@@ -96,6 +96,15 @@ public class Mimic extends Mob {
 	}
 
 	@Override
+	protected void onAdd() {
+		//made without spawnAt, like the debug scroll does. It would have no health at all
+		if (HT == 0){
+			setLevel( Dungeon.scalingDepth() );
+		}
+		super.onAdd();
+	}
+
+	@Override
 	public boolean add(Buff buff) {
 		if (super.add(buff)) {
 			if (buff.type == Buff.buffType.NEGATIVE && alignment == Alignment.NEUTRAL) {
@@ -311,6 +320,8 @@ public class Mimic extends Mob {
 			m = new CrystalMimic();
 		} else if (mimicType == EbonyMimic.class) {
 			m = new EbonyMimic();
+		} else if (mimicType == FakePasty.class) {
+			m = new FakePasty();
 		} else {
 			m = new Mimic();
 		}

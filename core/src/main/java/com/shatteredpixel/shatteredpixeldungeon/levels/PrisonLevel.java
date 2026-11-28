@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GoldThief;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Vesk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
@@ -90,6 +91,35 @@ public class PrisonLevel extends RegularLevel {
 	protected void createMobs() {
 		Wandmaker.Quest.spawnWandmaker(this, roomEntrance);
 		super.createMobs();
+
+		//its own generator, so the floor's loot doesn't depend on whether one showed up
+		Random.pushGenerator(Random.Long());
+			spawnGoldThief();
+		Random.popGenerator();
+	}
+
+	//at most one a run, each prison floor has a 1 in 4 chance until it has turned up
+	private void spawnGoldThief(){
+		if (Dungeon.branch != 0 || Dungeon.bossLevel()
+				|| Dungeon.LimitedDrops.GOLD_THIEF.count > 0
+				|| Random.Int(4) != 0){
+			return;
+		}
+		GoldThief thief = new GoldThief();
+		for (int tries = 0; tries < 50; tries++){
+			int cell = randomRespawnCell(thief);
+			if (cell != -1 && findMob(cell) == null && distance(cell, entrance()) > 8
+					&& traps.get(cell) == null && plants.get(cell) == null){
+				thief.pos = cell;
+				mobs.add(thief);
+				if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS){
+					map[cell] = Terrain.GRASS;
+					losBlocking[cell] = false;
+				}
+				Dungeon.LimitedDrops.GOLD_THIEF.count++;
+				return;
+			}
+		}
 	}
 
 	@Override

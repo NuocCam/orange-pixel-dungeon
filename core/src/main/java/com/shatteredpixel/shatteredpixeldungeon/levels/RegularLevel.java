@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.EbonyMimic;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.FakePasty;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GoldenMimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ijiraq;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
@@ -44,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SupplyRation;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.DocumentPage;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.GuidePage;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.RegionLorePage;
@@ -720,6 +722,33 @@ public abstract class RegularLevel extends Level {
 			}
 		Random.popGenerator();
 
+		//a pasty which bites. Last, so it can't land on any of the loot
+		if (hasPasties()) {
+			Random.pushGenerator(Random.Long());
+				spawnFakePasty();
+			Random.popGenerator();
+		}
+
+	}
+
+	//false where real ones never lie around, it would be a giveaway
+	protected boolean hasPasties(){
+		return true;
+	}
+
+	//1 in 20 for each ordinary floor from the second, and never more than one
+	private void spawnFakePasty(){
+		if (Dungeon.branch != 0 || Dungeon.bossLevel() || Dungeon.depth < 2 || Dungeon.depth > 24
+				|| Random.Int(20) != 0){
+			return;
+		}
+		int cell = randomDropCell();
+		if (cell == -1) return;
+		if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
+			map[cell] = Terrain.GRASS;
+			losBlocking[cell] = false;
+		}
+		mobs.add(Mimic.spawnAt(cell, FakePasty.class, new Pasty()));
 	}
 
 	private static HashMap<Document, Dungeon.LimitedDrops> limitedDocs = new HashMap<>();

@@ -213,6 +213,12 @@ public class JungleLevel extends RegularLevel {
 		}
 	}
 
+	//rations here are all berries, so a pasty on the floor would be a giveaway
+	@Override
+	protected boolean hasPasties() {
+		return false;
+	}
+
 	@Override
 	protected void createItems() {
 		super.createItems();

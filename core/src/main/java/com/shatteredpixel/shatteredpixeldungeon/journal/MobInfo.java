@@ -289,6 +289,8 @@ public class MobInfo {
 		add(Bandit.class, NORMAL, NORMAL, NORMAL, LOW).can("bandit")
 				.drop(RING, 0.5f).rarer()
 				.drop(ARTIFACT, 0.5f).rarer();
+		add(GoldThief.class, NORMAL, NORMAL, NORMAL, LOW).can("goldthief")
+				.drop(Gold.class, 1f).note("goldthief");
 		add(SpectralNecromancer.class, HIGH, NONE, HIGH, NORMAL).can("spectralnecromancer")
 				.drop(ScrollOfRemoveCurse.class, 1f)
 				.drop(PotionOfHealing.class, 0.2f).rarer();
@@ -420,6 +422,8 @@ public class MobInfo {
 				.drop(TREASURE, 1f).note("extra_item");
 		add(CrystalMimic.class, FLOOR, FLOOR, FLOOR, FLOOR).can("crystalmimic")
 				.drop(TREASURE, 1f).note("what_it_holds");
+		add(FakePasty.class, FLOOR, FLOOR, FLOOR, FLOOR).can("fakepasty")
+				.drop(Pasty.class, 1f);
 		add(Statue.class, FLOOR, WEAPON, FLOOR, FLOOR).can("statue")
 				.drop(ITS_WEAPON, 1f);
 		add(ArmoredStatue.class, FLOOR, WEAPON, FLOOR, FLOOR).can("armoredstatue")

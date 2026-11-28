@@ -142,6 +142,7 @@ public class Dungeon {
 		BEAR_KILLS, //not a drop, the second bear always has the pelt
 		SKELE_WEP,
 		THEIF_MISC,
+		GOLD_THIEF, //an enemy, but counted the same way
 		GUARD_ARM,
 		SHAMAN_WAND,
 		DM200_EQUIP,
