@@ -29,6 +29,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.BoarSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HunterSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.IjiraqSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.FakePastySprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.GoldThiefSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.VeskSprite;
@@ -65,9 +67,19 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_3_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v1.3.2");
+		release(changeInfos, "v1.3.3");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new GoldThiefSprite(), Messages.get(Orange_v1_X_Changes.class, "v133_gold_thief_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v133_gold_thief_text")));
+
+		changes.addButton( new ChangeButton( new FakePastySprite(), Messages.get(Orange_v1_X_Changes.class, "v133_fake_pasty_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v133_fake_pasty_text")));
+
+		release(changeInfos, "v1.3.2");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.JUNGLE_PIE), Messages.get(Orange_v1_X_Changes.class, "v132_jungle_pie_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v132_jungle_pie_text")));
