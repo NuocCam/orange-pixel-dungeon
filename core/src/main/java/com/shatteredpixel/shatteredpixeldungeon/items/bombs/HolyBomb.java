@@ -78,6 +78,10 @@ public class HolyBomb extends Bomb {
 			}
 		}
 		
+		if (Dungeon.level.candles() != null){
+			Dungeon.level.candles().holyFlame(cell, explosionRange());
+		}
+
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 	}
 

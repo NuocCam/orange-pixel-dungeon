@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
+import com.shatteredpixel.shatteredpixeldungeon.journal.GraveyardRecords;
 import com.shatteredpixel.shatteredpixeldungeon.journal.JungleRecords;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -103,6 +104,9 @@ public class Badges {
 		HIGH_SCORE_1                ( 24 ),
 		APEX_PREDATOR               ( 25 ),
 		BURNT_BRIDGES               ( 26 ),
+		LAID_TO_REST                ( 27 ),
+		LAST_VIGIL                  ( 28 ),
+		LIGHT_SLEEPER               ( 29 ),
 
 		//silver
 		NO_MONSTERS_SLAIN           ( 32 ),
@@ -139,6 +143,8 @@ public class Badges {
 		HIGH_SCORE_2                ( 57 ),
 		WILD_COMPANION              ( 58, BadgeType.GLOBAL ),
 		STARVE_THE_BEAST            ( 59 ),
+		SHORT_FUSE                  ( 60, BadgeType.GLOBAL ),
+		LAMPLIGHTER                 ( 61 ),
 
 		//gold
 		ENEMY_HAZARDS               ( 64 ),
@@ -172,6 +178,8 @@ public class Badges {
 		FULL_COURSE                 ( 88 ),
 		HUNT_IS_OVER                ( 89 ),
 		MASTER_TRADER               ( 90, BadgeType.GLOBAL ),
+		NO_SHADOWS                  ( 91 ),
+		RARE_REMAINS                ( 92, BadgeType.GLOBAL ),
 
 		//platinum
 		MANY_BUFFS                  ( 96 ),
@@ -1124,6 +1132,36 @@ public class Badges {
 	public static void validateMasterTrader() {
 		if (JungleRecords.soldAllPelts()) {
 			displayBadge( Badge.MASTER_TRADER );
+		}
+	}
+
+	public static void validateGravekeeperSlain( boolean hitInDark ) {
+		earnedThisRun( Badge.LAID_TO_REST );
+		if (!hitInDark) earnedThisRun( Badge.NO_SHADOWS );
+	}
+
+	public static void validateLastVigil() {
+		earnedThisRun( Badge.LAST_VIGIL );
+	}
+
+	public static void validateLightSleeper() {
+		earnedThisRun( Badge.LIGHT_SLEEPER );
+	}
+
+	public static void validateLamplighter() {
+		earnedThisRun( Badge.LAMPLIGHTER );
+	}
+
+	//across every run too
+	public static void validateShortFuse() {
+		if (GraveyardRecords.stoppedCount() >= 10) {
+			displayBadge( Badge.SHORT_FUSE );
+		}
+	}
+
+	public static void validateRareRemains() {
+		if (GraveyardRecords.rareKinds() >= 4) {
+			displayBadge( Badge.RARE_REMAINS );
 		}
 	}
 

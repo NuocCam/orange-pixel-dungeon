@@ -39,6 +39,16 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Gnoll;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Golem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.CarrionRat;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadArcher;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Gloom;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.StoneAngel;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Mourner;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Snuffer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Kamikaze;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Pallbearer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Slasher;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ijiraq;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Bear;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Boar;
@@ -106,6 +116,18 @@ public class AscensionChallenge extends Buff {
 		modifiers.put(DM100.class,          4.5f);
 		modifiers.put(Guard.class,          4f);
 		modifiers.put(Necromancer.class,    4f);
+
+		//graveyard mobs scale like the prisoners they replace
+		modifiers.put(Slasher.class,        5f);
+		modifiers.put(CarrionRat.class,     5f);
+		modifiers.put(Kamikaze.class,       4.5f);
+		modifiers.put(Pallbearer.class,     4f);
+		modifiers.put(Snuffer.class,        5f);
+		modifiers.put(DeadArcher.class,     4.5f);
+		modifiers.put(Mourner.class,        4f);
+		modifiers.put(DeadKeeper.class,     4f);
+		modifiers.put(Gloom.class,          4.5f);
+		modifiers.put(StoneAngel.class,     4f);
 
 		modifiers.put(Bat.class,            2.5f);
 		modifiers.put(Brute.class,          2.25f);

@@ -100,6 +100,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.HighGrass;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.levels.graveyard.Candlelight;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.ThornHollowRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
@@ -392,6 +393,18 @@ public abstract class Level implements Bundlable {
 
 	public void playLevelMusic(){
 		//do nothing by default
+	}
+
+	public Candlelight candles(){
+		return null;
+	}
+
+	public boolean canUseSpot( Hero hero, int cell ){
+		return candles() != null && candles().canTapLight(hero, cell);
+	}
+
+	public void useSpot( Hero hero, int cell ){
+		candles().playerLights(hero, cell);
 	}
 	
 	@Override
@@ -1560,6 +1573,11 @@ public abstract class Level implements Bundlable {
 			}
 			
 			ShadowCaster.castShadow( cx, cy, width(), fieldOfView, blocking, Math.round(viewDist) );
+
+			//before mind vision and such, those work as normal in the dark
+			if (c == Dungeon.hero && Dungeon.level.candles() != null){
+				Dungeon.level.candles().shapeSight(Dungeon.hero, fieldOfView);
+			}
 		} else {
 			BArray.setFalse(fieldOfView);
 		}

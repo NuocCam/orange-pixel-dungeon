@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ImpShopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.RatKing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.WardenGhost;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -60,6 +61,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ShopkeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SpawnerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.StatueSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WandmakerSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
@@ -141,6 +143,7 @@ public class Notes {
 		HUNTER,
 		RAT_KING,
 		WANDMAKER,
+		WARDEN_GHOST,
 		TROLL,
 		IMP,
 
@@ -217,6 +220,8 @@ public class Notes {
 					return new Image(new RatKingSprite());
 				case WANDMAKER:
 					return new Image(new WandmakerSprite());
+				case WARDEN_GHOST:
+					return new Image(new WardenGhostSprite());
 				case TROLL:
 					return new Image(new BlacksmithSprite());
 				case IMP:
@@ -277,6 +282,7 @@ public class Notes {
 				case HUNTER:        return Messages.get(Hunter.class, "desc");
 				case RAT_KING:      return new RatKing().description(); //variable description based on holiday/run state
 				case WANDMAKER:     return Messages.get(Wandmaker.class, "desc");
+				case WARDEN_GHOST:  return Messages.get(WardenGhost.class, "desc");
 				case TROLL:         return Messages.get(Blacksmith.class, "desc");
 				case IMP:           return Messages.get(Imp.class, "desc");
 

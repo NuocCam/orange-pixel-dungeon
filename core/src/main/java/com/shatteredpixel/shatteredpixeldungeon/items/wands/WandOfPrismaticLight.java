@@ -69,7 +69,7 @@ public class WandOfPrismaticLight extends DamageWand {
 	public void onZap(Ballistica beam) {
 		affectMap(beam);
 		
-		if (Dungeon.level.viewDistance < 6 ){
+		if (Dungeon.level.viewDistance < 6 || Dungeon.level.candles() != null){
 			if (Dungeon.isChallenged(Challenges.DARKNESS)){
 				Buff.prolong( curUser, Light.class, 2f + buffedLvl());
 			} else {

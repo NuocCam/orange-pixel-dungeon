@@ -1,0 +1,107 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.sprites;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Halo;
+import com.watabou.noosa.MovieClip;
+import com.watabou.noosa.TextureFilm;
+import com.watabou.utils.PointF;
+
+public class DeadKeeperSprite extends GuardSprite {
+
+	public DeadKeeperSprite() {
+		super();
+		texture( Assets.Sprites.DEAD_KEEPER );
+		play( idle, true );
+	}
+
+	@Override
+	public void link( Char ch ) {
+		super.link( ch );
+		if (ch instanceof DeadKeeper){
+			Halo glow = new Halo( 14, 0xFFB02E, 0.3f );
+			Lantern lantern = new Lantern( (DeadKeeper) ch, this, glow );
+			glow.visible = lantern.visible = false;
+			GameScene.effect( glow );
+			GameScene.effect( lantern );
+		}
+	}
+
+	//drawn apart, the hero often sees only one of the two
+	private static class Lantern extends MovieClip {
+
+		private final DeadKeeper keeper;
+		private final CharSprite owner;
+		private final Halo glow;
+		private PointF at;
+		private float bob;
+
+		private Lantern( DeadKeeper keeper, CharSprite owner, Halo glow ){
+			super( Assets.Sprites.SCOUT_LANTERN );
+			this.keeper = keeper;
+			this.owner = owner;
+			this.glow = glow;
+
+			//crystal wisp frames, only the first row is drawn
+			TextureFilm frames = new TextureFilm( texture, 12, 14 );
+			Animation fly = new Animation( 6, true );
+			fly.frames( frames, 0, 0, 0, 1 );
+			play( fly );
+		}
+
+		@Override
+		public void update() {
+			super.update();
+
+			if (!keeper.isAlive() || keeper.sprite != owner || owner.parent == null){
+				glow.killAndErase();
+				killAndErase();
+				return;
+			}
+
+			int cell = keeper.lanternCell();
+			glow.visible = visible = cell != -1 && Dungeon.level.heroFOV[cell];
+			if (cell == -1) return;
+
+			PointF to = DungeonTilemap.raisedTileCenterToWorld( cell );
+			if (at == null || !visible){
+				at = to;
+			} else {
+				float step = Math.min( 1, Game.elapsed*8 );
+				at.x += (to.x - at.x)*step;
+				at.y += (to.y - at.y)*step;
+			}
+			bob += Game.elapsed*4;
+
+			x = at.x - width()/2f;
+			y = at.y - height()/2f + (float)Math.sin(bob);
+			glow.point( at.x, at.y );
+		}
+	}
+}

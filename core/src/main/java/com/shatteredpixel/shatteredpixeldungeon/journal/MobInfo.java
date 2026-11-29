@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.*;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultLaser;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultSentry;
@@ -32,8 +33,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.DeathMask;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.BlessedTaper;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ScaleArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
@@ -232,11 +236,11 @@ public class MobInfo {
 				.drop(MysteryMeat.class, 0.06f);
 		add(Boar.class, NORMAL, NORMAL, NORMAL, LOW).can("boar")
 				.drop(MysteryMeat.class, 0.1f);
-		add(Toad.class, VERY_HIGH, LOW, LOW, VERY_HIGH).can("toad")
+		add(Toad.class, VERY_HIGH, LOW, LOW, HIGH).can("toad")
 				.drop(PotionOfHealing.class, 1/6f).rarer();
 		add(Wolf.class, NORMAL, HIGH, NORMAL, NORMAL)
 				.drop(WolfPelt.class, 2/3f).note("three_a_run");
-		add(Bear.class, VERY_HIGH, HIGH, NORMAL, HIGH)
+		add(Bear.class, VERY_HIGH, NORMAL, NORMAL, HIGH)
 				.drop(BearPelt.class, 0.5f).note("one_a_run")
 				.drop(TIER2_WEAPON, 0.2f).rarer();
 		add(Mantis.class, NORMAL, HIGH, NORMAL, NONE).can("mantis");
@@ -286,6 +290,37 @@ public class MobInfo {
 		add(Necromancer.class, HIGH, NONE, HIGH, NORMAL).can("necromancer")
 				.drop(PotionOfHealing.class, 0.2f).rarer();
 
+		//**** graveyard ****
+		add(Slasher.class, NORMAL, NORMAL, NORMAL, NORMAL)
+				.drop(WEAPON_ANY, 0.2f).rarer();
+		add(CarrionRat.class, LOW, LOW, NORMAL, LOW).can("carrionrat")
+				.drop(PotionOfHealing.class, 1/6f).rarer();
+		add(Kamikaze.class, NORMAL, VERY_HIGH, NORMAL, LOW).can("kamikaze")
+				.drop(Bomb.class, 0.1f);
+		add(Pallbearer.class, HIGH, HIGH, LOW, VERY_HIGH).can("pallbearer")
+				.drop(ARMOR, 0.2f).rarer()
+				.drop(BlessedTaper.class, 0.2f);
+		add(Snuffer.class, NORMAL, NORMAL, HIGH, LOW).can("snuffer")
+				.drop(RING, 0.015f).rarer()
+				.drop(ARTIFACT, 0.015f).rarer();
+		add(DeadArcher.class, NORMAL, HIGH, NORMAL, NORMAL).can("deadarcher")
+				.drop(SCROLL, 0.3f);
+		add(Mourner.class, HIGH, NONE, NORMAL, NORMAL).can("mourner")
+				.drop(PotionOfHealing.class, 0.2f).rarer();
+		add(DeadKeeper.class, HIGH, HIGH, NORMAL, HIGH).can("deadkeeper")
+				.drop(ARMOR, 0.2f).rarer();
+
+		add(Gloom.class, NORMAL, HIGH, HIGH, NORMAL).can("gloom")
+				.drop(SCROLL, 1f);
+		add(StoneAngel.class, HIGH, VERY_HIGH, NORMAL, NORMAL).can("stoneangel")
+				.drop(ARMOR, 1f)
+				.drop(BlessedTaper.class, 1f).pieces("2");
+		add(WaxEater.class, NORMAL, NORMAL, HIGH, LOW).can("waxeater")
+				.drop(RING, 0.5f)
+				.drop(ARTIFACT, 0.5f);
+		add(TwinGravedigger.class, NORMAL, NORMAL, NORMAL, NORMAL).can("twingravedigger")
+				.drop(WEAPON_ANY, 1f).note("twingravedigger");
+
 		add(Bandit.class, NORMAL, NORMAL, NORMAL, LOW).can("bandit")
 				.drop(RING, 0.5f).rarer()
 				.drop(ARTIFACT, 0.5f).rarer();
@@ -305,6 +340,9 @@ public class MobInfo {
 
 		add(Tengu.class, VERY_HIGH, HIGH, HIGH, NORMAL).can("tengu")
 				.drop(TengusMask.class, 1f);
+		add(Gravekeeper.class, VERY_HIGH, VERY_HIGH, HIGH, NORMAL).can("gravekeeper")
+				.drop(DeathMask.class, 1f);
+		add(Gravekeeper.RisenDead.class, LOW, NORMAL, NORMAL, NORMAL).can("risendead");
 
 		//**** caves ****
 		add(Bat.class, NORMAL, NORMAL, NORMAL, LOW).can("bat")

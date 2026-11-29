@@ -42,6 +42,7 @@ public class Assets {
 		public static final String TILES_SEWERS = "environment/tiles_sewers.png";
 		public static final String TILES_JUNGLE = "environment/tiles_jungle.png";
 		public static final String TILES_PRISON = "environment/tiles_prison.png";
+		public static final String TILES_GRAVEYARD = "environment/tiles_graveyard.png";
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";
 		public static final String TILES_HALLS  = "environment/tiles_halls.png";
@@ -368,5 +369,23 @@ public class Assets {
 		public static final String VAULT_TOKENS_DOOR= "sprites/vault_tokens_door.png";
 		public static final String VAULT_MIRROR     = "sprites/vault_mirror.png";
 		public static final String VAULT_BOSS_ELEMENTAL= "sprites/vault_boss_elemental.png";
+
+		//underground graveyard
+		public static final String GRAVE_SLASHER    = "sprites/graveyard/slasher.png";
+		public static final String GRAVE_TWINS      = "sprites/graveyard/twins.png";
+		public static final String DEAD_ARCHER      = "sprites/graveyard/dead_archer.png";
+		public static final String DEAD_KEEPER      = "sprites/graveyard/dead_keeper.png";
+		public static final String CARRION_RAT      = "sprites/graveyard/carrion_rat.png";
+		public static final String KAMIKAZE         = "sprites/graveyard/kamikaze.png";
+		public static final String MOURNER          = "sprites/graveyard/mourner.png";
+		public static final String SNUFFER          = "sprites/graveyard/snuffer.png";
+		public static final String WAX_EATER        = "sprites/graveyard/wax_eater.png";
+		public static final String PALLBEARER       = "sprites/graveyard/pallbearer.png";
+		public static final String STONE_ANGEL      = "sprites/graveyard/stone_angel.png";
+		public static final String GLOOM            = "sprites/graveyard/gloom.png";
+		public static final String SCOUT_LANTERN    = "sprites/graveyard/lantern.png";
+		public static final String GRAVEKEEPER      = "sprites/graveyard/gravekeeper.png";
+		public static final String WARDEN_GHOST     = "sprites/graveyard/warden_ghost.png";
+		public static final String CANDLES          = "sprites/graveyard/candles.png";
 	}
 }

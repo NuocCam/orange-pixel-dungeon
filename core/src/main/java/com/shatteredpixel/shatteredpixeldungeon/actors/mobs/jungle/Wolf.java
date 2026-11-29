@@ -42,7 +42,7 @@ public class Wolf extends JungleAnimal {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 2, 9 );
+		return Random.NormalIntRange( 2, 8 );
 	}
 
 	@Override

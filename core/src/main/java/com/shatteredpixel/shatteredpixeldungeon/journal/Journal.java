@@ -50,6 +50,7 @@ public class Journal {
 		Bestiary.restore( bundle );
 		Document.restore( bundle );
 		JungleRecords.restore( bundle );
+		GraveyardRecords.restore( bundle );
 		
 		loaded = true;
 	}
@@ -60,6 +61,7 @@ public class Journal {
 		Bestiary.unload();
 		Document.unload();
 		JungleRecords.restore( new Bundle() );
+		GraveyardRecords.restore( new Bundle() );
 		loaded = false;
 		saveNeeded = false;
 	}
@@ -82,6 +84,7 @@ public class Journal {
 		Bestiary.store(bundle);
 		Document.store(bundle);
 		JungleRecords.store(bundle);
+		GraveyardRecords.store(bundle);
 		
 		try {
 			FileUtils.bundleToFile( JOURNAL_FILE, bundle );

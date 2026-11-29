@@ -87,7 +87,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public boolean visibleOutOfFFOV = false;
 
 	public enum State {
-		BURNING, LEVITATING, INVISIBLE, PARALYSED, FROZEN, ILLUMINATED, CHILLED, DARKENED, MARKED, HEALING, SHIELDED, HEARTS, GLOWING, AURA
+		BURNING, LEVITATING, INVISIBLE, PARALYSED, FROZEN, ILLUMINATED, CHILLED, DARKENED, MARKED, HEALING, SHIELDED, HEARTS, GLOWING, AURA, VEILED
 	}
 	
 	protected Animation idle;
@@ -114,6 +114,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected TorchHalo light;
 	protected ShieldHalo shield;
 	protected AlphaTweener invisible;
+	private boolean veiled;
 	protected Flare aura;
 	
 	protected EmoIcon emo;
@@ -453,6 +454,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				if (glowBlock != null) glowBlock.killAndErase();
 				glowBlock = GlowBlock.lighten(this);
 				break;
+			case VEILED:
+				veiled = true;
+				alpha(0.4f);
+				break;
 			case AURA:
 				if (aura != null)   aura.killAndErase();
 				float size = Math.max(width(), height());
@@ -506,7 +511,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 					invisible.killAndErase();
 					invisible = null;
 				}
-				alpha(1f);
+				alpha(veiled ? 0.4f : 1f);
 				break;
 			case PARALYSED:
 				paused = false;
@@ -562,6 +567,13 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				if (glowBlock != null){
 					glowBlock.darken();
 					glowBlock = null;
+				}
+				break;
+			case VEILED:
+				//kill() removes every state, even ones never added
+				if (veiled){
+					veiled = false;
+					if (invisible == null) alpha(1f);
 				}
 				break;
 			case AURA:
@@ -651,7 +663,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	@Override
 	public void resetColor() {
 		super.resetColor();
-		if (invisible != null){
+		if (invisible != null || veiled){
 			alpha(0.4f);
 		}
 	}

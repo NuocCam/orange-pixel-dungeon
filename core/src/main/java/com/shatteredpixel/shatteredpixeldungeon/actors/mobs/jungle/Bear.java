@@ -46,7 +46,7 @@ public class Bear extends JungleAnimal {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 2, 7 );
+		return Random.NormalIntRange( 2, 6 );
 	}
 
 	@Override

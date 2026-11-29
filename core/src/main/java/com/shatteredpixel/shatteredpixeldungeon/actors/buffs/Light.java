@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.GravelightMatch;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
@@ -51,8 +52,9 @@ public class Light extends FlavourBuff {
 	@Override
 	public void detach() {
 		target.viewDistance = Dungeon.level.viewDistance;
-		Dungeon.observe();
 		super.detach();
+		//after detaching, dark floors check for the buff itself
+		Dungeon.observe();
 	}
 
 	public void weaken( int amount ){
@@ -72,6 +74,7 @@ public class Light extends FlavourBuff {
 	@Override
 	public void fx(boolean on) {
 		if (on) target.sprite.add(CharSprite.State.ILLUMINATED);
-		else target.sprite.remove(CharSprite.State.ILLUMINATED);
+		//the gravelight match may still be going
+		else if (target.buff(GravelightMatch.MatchFlame.class) == null) target.sprite.remove(CharSprite.State.ILLUMINATED);
 	}
 }

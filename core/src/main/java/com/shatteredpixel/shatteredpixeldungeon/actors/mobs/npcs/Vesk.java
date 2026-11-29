@@ -29,6 +29,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ijiraq;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -41,6 +43,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.CultistDeathMask;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.DeathMask;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
@@ -96,19 +100,19 @@ public class Vesk extends NPC {
 	public void damage( int dmg, Object src ) {
 		//one hit from a guard is the end of him, nothing else can touch him
 		if (isKeeper(src)){
-			killedByGuard((Guard) src);
+			killedByGuard((Mob) src);
 		}
 	}
 
-	//a real prison guard who is still hostile. An ijiraq posing as one doesnt count
+	//a real prison guard or a dead keeper who is still hostile. An ijiraq posing as one doesnt count
 	public static boolean isKeeper( Object ch ){
-		return ch != null && ch.getClass() == Guard.class
-				&& ((Guard) ch).alignment == Char.Alignment.ENEMY;
+		return ch != null && (ch.getClass() == Guard.class || ch.getClass() == DeadKeeper.class)
+				&& ((Mob) ch).alignment == Char.Alignment.ENEMY;
 	}
 
 	private boolean spotted;
 
-	public void spottedBy( Guard guard ){
+	public void spottedBy( Mob guard ){
 		if (!spotted){
 			spotted = true;
 			guard.yell( Messages.get(this, "guard_spots") );
@@ -116,7 +120,7 @@ public class Vesk extends NPC {
 		}
 	}
 
-	public void killedByGuard( Guard guard ){
+	public void killedByGuard( Mob guard ){
 		if (Quest.dead) return;
 		Quest.dead = true;
 
@@ -261,7 +265,9 @@ public class Vesk extends NPC {
 
 		if (item instanceof TengusMask){
 			Quest.deal = MASK;
-			CultistMask mask = new CultistMask();
+			CultistMask mask;
+			if (item instanceof DeathMask)  mask = new CultistDeathMask();
+			else                            mask = new CultistMask();
 			if (!mask.collect(hero.belongings.backpack)){
 				Dungeon.level.drop(mask, hero.pos);
 			}
@@ -308,7 +314,7 @@ public class Vesk extends NPC {
 		public static boolean heard;     //the chanting message has been shown
 		public static boolean dealDone;
 		public static boolean dead;
-		public static int deal;          //0 none, 1 cursed gear, 2 tengu's mask, 3 cloak
+		public static int deal;          //0 none, 1 cursed gear, 2 a mask, 3 cloak
 		public static boolean met;       //he has introduced himself
 		public static int heldFavor;     //owed by the blacksmith once his quest is done
 

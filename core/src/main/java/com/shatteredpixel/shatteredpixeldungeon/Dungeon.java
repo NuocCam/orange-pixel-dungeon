@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Vesk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.WardenGhost;
 import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.FoodPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
@@ -158,6 +159,7 @@ public class Dungeon {
 		LORE_SEWERS,
 		LORE_JUNGLE,
 		LORE_PRISON,
+		LORE_GRAVEYARD,
 		LORE_CAVES,
 		LORE_CITY,
 		LORE_HALLS;
@@ -233,6 +235,8 @@ public class Dungeon {
 
 	//half of all runs go through a jungle instead of the sewers
 	public static boolean jungle;
+	//half get a graveyard instead of the prison, rolled seperately
+	public static boolean graveyard;
 
 	//we initialize the seed separately so that things like interlevelscene can access it early
 	public static void initSeed(){
@@ -251,6 +255,7 @@ public class Dungeon {
 		}
 		//picked here as well, the loading screen needs it before init() runs
 		jungle = rollJungle(seed);
+		graveyard = rollGraveyard(seed);
 	}
 
 	//decides the first region from the seed alone, so replaying a seed gives the same one.
@@ -266,6 +271,22 @@ public class Dungeon {
 			boolean result = Random.Int(2) == 0;
 		Random.popGenerator();
 		return result;
+	}
+
+	public static boolean rollGraveyard(long seed){
+		if (DeviceCompat.isDebug()){
+			String forced = System.getenv("OPD_SECOND");
+			if ("graveyard".equals(forced)) return true;
+			if ("prison".equals(forced)) return false;
+		}
+		Random.pushGenerator( seed + 0x4752415645L );
+			boolean result = Random.Int(2) == 0;
+		Random.popGenerator();
+		return result;
+	}
+
+	public static boolean inGraveyard(int depth){
+		return graveyard && branch == 0 && depth >= 6 && depth <= 10;
 	}
 
 	public static boolean inJungle(){
@@ -326,6 +347,7 @@ public class Dungeon {
 		Blacksmith.Quest.reset();
 		Imp.Quest.reset();
 		Vesk.Quest.reset();
+		WardenGhost.Quest.reset();
 
 		hero = new Hero();
 		hero.live();
@@ -366,10 +388,12 @@ public class Dungeon {
 				case 7:
 				case 8:
 				case 9:
-					level = new PrisonLevel();
+					level = Region.at(depth).newLevel();
+					if (level == null) level = new PrisonLevel();
 					break;
 				case 10:
-					level = new PrisonBossLevel();
+					level = Region.at(depth).newBossLevel();
+					if (level == null) level = new PrisonBossLevel();
 					break;
 				case 11:
 				case 12:
@@ -662,6 +686,7 @@ public class Dungeon {
 	private static final String DAILY	    = "daily";
 	private static final String DAILY_REPLAY= "daily_replay";
 	private static final String JUNGLE		= "jungle";
+	private static final String GRAVEYARD	= "graveyard";
 	private static final String LAST_PLAYED = "last_played";
 	private static final String CHALLENGES	= "challenges";
 	private static final String MOBS_TO_CHAMPION	= "mobs_to_champion";
@@ -690,6 +715,7 @@ public class Dungeon {
 			bundle.put( DAILY, daily );
 			bundle.put( DAILY_REPLAY, dailyReplay );
 			bundle.put( JUNGLE, jungle );
+			bundle.put( GRAVEYARD, graveyard );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
 			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
@@ -724,6 +750,7 @@ public class Dungeon {
 			Blacksmith	.Quest.storeInBundle( quests );
 			Imp			.Quest.storeInBundle( quests );
 			Vesk		.Quest.storeInBundle( quests );
+			WardenGhost	.Quest.storeInBundle( quests );
 			bundle.put( QUESTS, quests );
 			
 			SpecialRoom.storeRoomsInBundle( bundle );
@@ -794,6 +821,7 @@ public class Dungeon {
 		dailyReplay = bundle.getBoolean( DAILY_REPLAY );
 		//false when the key is missing, so saves from older verisons stay in the sewers
 		jungle = bundle.getBoolean( JUNGLE );
+		graveyard = bundle.getBoolean( GRAVEYARD );
 
 		Actor.clear();
 		Actor.restoreNextID( bundle );
@@ -834,6 +862,7 @@ public class Dungeon {
 				Blacksmith.Quest.restoreFromBundle( quests );
 				Imp.Quest.restoreFromBundle( quests );
 				Vesk.Quest.restoreFromBundle( quests );
+				WardenGhost.Quest.restoreFromBundle( quests );
 			} else {
 				Ghost.Quest.reset();
 				Hunter.Quest.reset();
@@ -841,6 +870,7 @@ public class Dungeon {
 				Blacksmith.Quest.reset();
 				Imp.Quest.reset();
 				Vesk.Quest.reset();
+				WardenGhost.Quest.reset();
 			}
 			
 			SpecialRoom.restoreRoomsFromBundle(bundle);

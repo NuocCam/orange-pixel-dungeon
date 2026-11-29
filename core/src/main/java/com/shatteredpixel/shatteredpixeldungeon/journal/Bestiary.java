@@ -62,6 +62,19 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GoldThief;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.FakePasty;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Golem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Goo;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.CarrionRat;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadArcher;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Gloom;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Gravekeeper;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.StoneAngel;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.TwinGravedigger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.WaxEater;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Mourner;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Snuffer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Kamikaze;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Pallbearer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Slasher;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Amalgam;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GreatCrab;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
@@ -117,6 +130,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultLaser;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultSentry;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.WardenGhost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultBossElemental;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultDM100;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultDM200;
@@ -237,12 +251,14 @@ public enum Bestiary {
 				Skink.class, Deer.class, Boar.class, Toad.class, Wolf.class, Bear.class,
 				Mantis.class, Squirrel.class,
 				Skeleton.class, Thief.class, DM100.class, Guard.class, Necromancer.class,
+				Slasher.class, CarrionRat.class, Kamikaze.class, Pallbearer.class,
+				Snuffer.class, DeadArcher.class, Mourner.class, DeadKeeper.class,
 				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, DM200.class,
 				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Monk.class, Golem.class,
 				RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class);
 
 		BOSSES.addEntities(Goo.class, Amalgam.class,
-				Tengu.class,
+				Tengu.class, Gravekeeper.class, Gravekeeper.RisenDead.class,
 				Pylon.class, DM300.class,
 				DwarfKing.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
@@ -256,14 +272,15 @@ public enum Bestiary {
 				Acidic.class,
 				TormentedSpirit.class, PhantomPiranha.class, CrystalMimic.class, ArmoredStatue.class,
 				Ijiraq.class, Gecko.class, DireWolf.class,
-				GoldThief.class, FakePasty.class);
+				GoldThief.class, FakePasty.class,
+				Gloom.class, StoneAngel.class, WaxEater.class, TwinGravedigger.class);
 
 		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
 				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
 				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
 				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
 
-		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class);
+		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class);
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class,
 				DriedRose.GhostHero.class,

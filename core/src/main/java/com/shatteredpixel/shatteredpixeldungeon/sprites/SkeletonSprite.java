@@ -32,10 +32,12 @@ public class SkeletonSprite extends MobSprite {
 		super();
 		
 		texture( Assets.Sprites.SKELETON );
-		
-		TextureFilm frames = new TextureFilm( texture, 12, texHeight() );
 
-		int c = texOffset();
+		setup( texOffset(), texHeight() );
+	}
+
+	protected void setup( int c, int height ){
+		TextureFilm frames = new TextureFilm( texture, 12, height );
 
 		idle = new Animation( 12, true );
 		idle.frames( frames, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 1+c, 2+c, 3+c );

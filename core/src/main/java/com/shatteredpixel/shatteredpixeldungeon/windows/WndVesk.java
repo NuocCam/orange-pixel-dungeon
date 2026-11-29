@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Vesk;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.DeathMask;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
@@ -51,8 +52,10 @@ public class WndVesk extends WndOptions {
 
 	private static String greeting(){
 		String text = Messages.get(Vesk.class, Vesk.Quest.met ? "return" : "intro");
-		if (Dungeon.hero.belongings.getItem(TengusMask.class) != null){
-			text += "\n\n" + Messages.get(Vesk.class, "see_mask");
+		//a death mask is a TengusMask too, but he says something else
+		TengusMask mask = Dungeon.hero.belongings.getItem(TengusMask.class);
+		if (mask != null){
+			text += "\n\n" + Messages.get(Vesk.class, mask instanceof DeathMask ? "see_death_mask" : "see_mask");
 		}
 		if (Dungeon.hero.heroClass == HeroClass.ROGUE
 				&& Dungeon.hero.belongings.getItem(CloakOfShadows.class) != null){
@@ -96,8 +99,9 @@ public class WndVesk extends WndOptions {
 		}
 	}
 
-	//which of the four offers this is, used for his lines
+	//which offer this is, used for his lines
 	private static String kind( Item item ){
+		if (item instanceof DeathMask)      return "death_mask";
 		if (item instanceof TengusMask)     return "mask";
 		if (item instanceof CloakOfShadows) return "cloak";
 		if (item instanceof Ring || item instanceof Artifact || item instanceof Wand) return "relic";

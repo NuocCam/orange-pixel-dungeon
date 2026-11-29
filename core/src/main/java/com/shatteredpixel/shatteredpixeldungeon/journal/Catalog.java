@@ -27,11 +27,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.ArcaneResin;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.CultistMask;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.CultistDeathMask;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.DeathMask;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.BlessedTaper;
+import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.GravelightMatch;
 import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
 import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
@@ -243,7 +247,8 @@ public enum Catalog {
 		TRINKETS.addItems(Generator.Category.TRINKET.classes);
 
 		MISC_EQUIPMENT.addItems(BrokenSeal.class, SpiritBow.class, Waterskin.class, VelvetPouch.class, FoodPouch.class,
-				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class, Amulet.class);
+				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class, Amulet.class,
+				GravelightMatch.class);
 
 
 
@@ -287,7 +292,8 @@ public enum Catalog {
 				GooBlob.class, BeastMarrow.class, TengusMask.class, CultistMask.class, MetalShard.class, KingsCrown.class,
 				LiquidMetal.class, ArcaneResin.class,
 				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class,
-				GeckoTail.class, WolfPelt.class, DireWolfPelt.class, BearPelt.class);
+				GeckoTail.class, WolfPelt.class, DireWolfPelt.class, BearPelt.class,
+				BlessedTaper.class, DeathMask.class, CultistDeathMask.class);
 
 	}
 

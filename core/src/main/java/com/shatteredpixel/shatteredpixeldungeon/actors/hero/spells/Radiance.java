@@ -61,7 +61,7 @@ public class Radiance extends ClericSpell {
 		GameScene.flash( 0x80FFFFFF );
 		Sample.INSTANCE.play(Assets.Sounds.BLAST);
 
-		if (Dungeon.level.viewDistance < 6 ){
+		if (Dungeon.level.viewDistance < 6 || Dungeon.level.candles() != null){
 			Buff.prolong(hero, Light.class, Dungeon.isChallenged(Challenges.DARKNESS) ? 20 : 100);
 		}
 

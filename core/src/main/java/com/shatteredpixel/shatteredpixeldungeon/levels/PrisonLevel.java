@@ -84,18 +84,30 @@ public class PrisonLevel extends RegularLevel {
 
 	@Override
 	protected ArrayList<Room> initRooms() {
-		return Vesk.Quest.spawnRoom(Wandmaker.Quest.spawnRoom(super.initRooms()));
+		return Vesk.Quest.spawnRoom(residentRooms(super.initRooms()));
+	}
+
+	protected ArrayList<Room> residentRooms(ArrayList<Room> rooms){
+		return Wandmaker.Quest.spawnRoom(rooms);
+	}
+
+	protected void spawnResidents(){
+		Wandmaker.Quest.spawnWandmaker(this, roomEntrance);
 	}
 
 	@Override
 	protected void createMobs() {
-		Wandmaker.Quest.spawnWandmaker(this, roomEntrance);
+		spawnResidents();
 		super.createMobs();
 
 		//its own generator, so the floor's loot doesn't depend on whether one showed up
 		Random.pushGenerator(Random.Long());
-			spawnGoldThief();
+			spawnVisitors();
 		Random.popGenerator();
+	}
+
+	protected void spawnVisitors(){
+		spawnGoldThief();
 	}
 
 	//at most one a run, each prison floor has a 1 in 4 chance until it has turned up
@@ -243,7 +255,8 @@ public class PrisonLevel extends RegularLevel {
 
 	public static void addPrisonVisuals(Level level, Group group){
 		for (int i=0; i < level.length(); i++) {
-			if (level.map[i] == Terrain.WALL_DECO) {
+			//no torches in the dark, they'd light nothing
+			if (level.map[i] == Terrain.WALL_DECO && level.candles() == null) {
 				group.add( new Torch( i ) );
 			}
 			//alt deco is a chasm visual in the prison

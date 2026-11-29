@@ -30,6 +30,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.CarrionRat;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Pallbearer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Slasher;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Snuffer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.*;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
@@ -72,7 +76,7 @@ public class Ijiraq extends Mob {
 	private static final int DAMAGE_MULT = 2; //+100%
 
 	//every enemy it can pretend to be, with the sheet that has their red eyed version.
-	//only living things from the normal spawn rotations, so no bosses or summons can get in here.
+	//only things from the normal spawn rotations, so no bosses or summons can get in here.
 	//Necromancers are left out as they have no melee attack to copy
 	private static final HashMap<Class<? extends Mob>, String> DISGUISES = new HashMap<>();
 	static {
@@ -114,6 +118,10 @@ public class Ijiraq extends Mob {
 		DISGUISES.put(Bear.class,                   "bear");
 		DISGUISES.put(Gecko.class,                  "gecko");
 		DISGUISES.put(DireWolf.class,               "dire_wolf");
+		DISGUISES.put(Slasher.class,                "slasher");
+		DISGUISES.put(Pallbearer.class,             "pallbearer");
+		DISGUISES.put(CarrionRat.class,             "carrion_rat");
+		DISGUISES.put(Snuffer.class,                "snuffer");
 	}
 
 	{

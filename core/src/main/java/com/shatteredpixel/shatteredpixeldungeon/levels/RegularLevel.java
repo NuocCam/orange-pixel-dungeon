@@ -584,6 +584,7 @@ public abstract class RegularLevel extends Level {
 
 			//a total of 6 pages drop randomly, the rest are specially dropped or are given at the start
 			missingPages.remove(Document.GUIDE_SEARCHING);
+			missingPages.remove(Document.GUIDE_CANDLES);
 
 			//chance to find a page is 0/25/50/75/100% for floors 1/2/3/4/5+
 			float dropChance = 0.25f*(Dungeon.depth-1);
@@ -613,7 +614,24 @@ public abstract class RegularLevel extends Level {
 						Document own = Region.at(Dungeon.depth).loreDoc();
 						regionDoc = own != null ? own : Document.SEWERS_GUARD;
 						break;
-					case 2: regionDoc = Document.PRISON_WARDEN; break;
+					case 2:
+						regionDoc = Document.PRISON_WARDEN;
+						Document other = Region.at(Dungeon.depth).loreDoc();
+						if (other != null){
+							//the two sets share one page a run
+							if (limitedDocs.get(regionDoc).dropped() || limitedDocs.get(other).dropped()){
+								regionDoc = null;
+							} else {
+								//from the run seed so every floor agrees
+								Random.pushGenerator( Dungeon.seed + 0x4C4544474552L );
+									boolean ledger = Random.Int(2) == 0;
+								Random.popGenerator();
+								if (!other.allPagesFound() && (ledger || regionDoc.allPagesFound())){
+									regionDoc = other;
+								}
+							}
+						}
+						break;
 					case 3: regionDoc = Document.CAVES_EXPLORER; break;
 					case 4: regionDoc = Document.CITY_WARLOCK; break;
 					case 5: regionDoc = Document.HALLS_KING; break;
@@ -756,6 +774,7 @@ public abstract class RegularLevel extends Level {
 		limitedDocs.put(Document.SEWERS_GUARD, Dungeon.LimitedDrops.LORE_SEWERS);
 		limitedDocs.put(Document.HUNTER_NOTES, Dungeon.LimitedDrops.LORE_JUNGLE);
 		limitedDocs.put(Document.PRISON_WARDEN, Dungeon.LimitedDrops.LORE_PRISON);
+		limitedDocs.put(Document.GRAVEKEEPER_LEDGER, Dungeon.LimitedDrops.LORE_GRAVEYARD);
 		limitedDocs.put(Document.CAVES_EXPLORER, Dungeon.LimitedDrops.LORE_CAVES);
 		limitedDocs.put(Document.CITY_WARLOCK, Dungeon.LimitedDrops.LORE_CITY);
 		limitedDocs.put(Document.HALLS_KING, Dungeon.LimitedDrops.LORE_HALLS);

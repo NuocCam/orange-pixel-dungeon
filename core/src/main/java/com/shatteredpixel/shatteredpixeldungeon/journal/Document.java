@@ -44,6 +44,7 @@ public enum Document {
 	SEWERS_GUARD(ItemSpriteSheet.SEWER_PAGE, true),
 	HUNTER_NOTES(ItemSpriteSheet.SEWER_PAGE, true),
 	PRISON_WARDEN(ItemSpriteSheet.PRISON_PAGE, true),
+	GRAVEKEEPER_LEDGER(ItemSpriteSheet.PRISON_PAGE, true),
 	CAVES_EXPLORER(ItemSpriteSheet.CAVES_PAGE, true),
 	CITY_WARLOCK(ItemSpriteSheet.CITY_PAGE, true),
 	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true);
@@ -123,8 +124,9 @@ public enum Document {
 	}
 
 	public boolean allPagesFound(){
-		for( Integer val : pagesStates.values()){
-			if (val == NOT_FOUND){
+		for( String page : pagesStates.keySet()){
+			//not every run finds the candle note
+			if (pagesStates.get(page) == NOT_FOUND && !page.equals(GUIDE_CANDLES)){
 				return false;
 			}
 		}
@@ -212,6 +214,8 @@ public enum Document {
 					return new ItemSprite( ItemSpriteSheet.SPIRIT_BOW );
 				case "Magic":
 					return new ItemSprite( ItemSpriteSheet.WAND_FIREBOLT );
+				case Document.GUIDE_CANDLES:
+					return new ItemSprite( ItemSpriteSheet.GRAVE_MATCH );
 			}
 		}
 	}
@@ -254,17 +258,21 @@ public enum Document {
 	public static final String GUIDE_DIEING         = "Dieing";
 
 	public static final String GUIDE_SEARCHING      = "Searching";
+	public static final String GUIDE_CANDLES        = "Candles";
 
 	public static final String KING_ATTRITION       = "attrition";
 
 	public static final String INTRO_JUNGLE         = "Jungle";
+	public static final String INTRO_GRAVEYARD      = "Graveyard";
 
 	//which intro to show on entering a region. Pages sit in region order, except that
-	// another first region can bring its own page, kept at the very end
+	// another first or second region can bring its own page, kept at the end
 	public static String introPage( int region ){
 		//checks the run, not the floor, as depth may not be updated while loading
-		String own = Region.ofRun().introPage();
-		if (region == 1 && own != null){
+		String own = null;
+		if (region == 1)      own = Region.ofRun().introPage();
+		else if (region == 2) own = Region.secondOfRun().introPage();
+		if (own != null){
 			return own;
 		}
 		return INTROS.pageNames().toArray(new String[0])[region];
@@ -289,6 +297,8 @@ public enum Document {
 		ADVENTURERS_GUIDE.pagesStates.put("Levelling",          debug ? READ : NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put("Positioning",        debug ? READ : NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put("Magic",              debug ? READ : NOT_FOUND);
+		//lies beside the match on graveyard floor 6
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_CANDLES,        debug ? READ : NOT_FOUND);
 		
 		//given in sewers
 		ALCHEMY_GUIDE.pagesStates.put("Potions",                debug ? READ : NOT_FOUND);
@@ -308,8 +318,9 @@ public enum Document {
 		INTROS.pagesStates.put("Caves",                         debug ? READ : NOT_FOUND);
 		INTROS.pagesStates.put("City",                          debug ? READ : NOT_FOUND);
 		INTROS.pagesStates.put("Halls",                         debug ? READ : NOT_FOUND);
-		//has to stay last, the pages above are looked up by region number
+		//must stay at the end, the pages above go by region number
 		INTROS.pagesStates.put(INTRO_JUNGLE,                    debug ? READ : NOT_FOUND);
+		INTROS.pagesStates.put(INTRO_GRAVEYARD,                 debug ? READ : NOT_FOUND);
 
 		SEWERS_GUARD.pagesStates.put("new_position",            debug ? READ : NOT_FOUND);
 		SEWERS_GUARD.pagesStates.put("dangerous",               debug ? READ : NOT_FOUND);
@@ -331,6 +342,13 @@ public enum Document {
 		PRISON_WARDEN.pagesStates.put("rotberry",               debug ? READ : NOT_FOUND);
 		PRISON_WARDEN.pagesStates.put("no_support",             debug ? READ : NOT_FOUND);
 		PRISON_WARDEN.pagesStates.put("letter",                 debug ? READ : NOT_FOUND);
+
+		GRAVEKEEPER_LEDGER.pagesStates.put("job",               debug ? READ : NOT_FOUND);
+		GRAVEKEEPER_LEDGER.pagesStates.put("candles",           debug ? READ : NOT_FOUND);
+		GRAVEKEEPER_LEDGER.pagesStates.put("lantern_guards",    debug ? READ : NOT_FOUND);
+		GRAVEKEEPER_LEDGER.pagesStates.put("things_in_the_dark",debug ? READ : NOT_FOUND);
+		GRAVEKEEPER_LEDGER.pagesStates.put("wardens_vigil",     debug ? READ : NOT_FOUND);
+		GRAVEKEEPER_LEDGER.pagesStates.put("last_entry",        debug ? READ : NOT_FOUND);
 
 		CAVES_EXPLORER.pagesStates.put("expedition",            debug ? READ : NOT_FOUND);
 		CAVES_EXPLORER.pagesStates.put("gold",                  debug ? READ : NOT_FOUND);

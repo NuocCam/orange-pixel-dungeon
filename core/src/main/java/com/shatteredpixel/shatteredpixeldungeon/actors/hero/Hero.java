@@ -1000,6 +1000,9 @@ public class Hero extends Char {
 				
 			} else if (curAction instanceof HeroAction.Alchemy) {
 				actResult = actAlchemy( (HeroAction.Alchemy)curAction );
+
+			} else if (curAction instanceof HeroAction.UseSpot) {
+				actResult = actUseSpot( (HeroAction.UseSpot)curAction );
 				
 			} else {
 				actResult = false;
@@ -1178,6 +1181,27 @@ public class Hero extends Char {
 
 		} else if (getCloser( dst )) {
 
+			return true;
+
+		} else {
+			ready();
+			return false;
+		}
+	}
+
+	private boolean actUseSpot( HeroAction.UseSpot action ) {
+		int dst = action.dst;
+		//whatever allowed it may have run out on the way
+		if (!Dungeon.level.canUseSpot(this, dst)) {
+			ready();
+			return false;
+
+		} else if (Dungeon.level.distance(dst, pos) <= 1) {
+			//action is cleared when the animation is done
+			Dungeon.level.useSpot(this, dst);
+			return false;
+
+		} else if (getCloser( dst )) {
 			return true;
 
 		} else {
@@ -2114,6 +2138,11 @@ public class Hero extends Char {
 			} else {
 				curAction = new HeroAction.Attack( ch );
 			}
+
+		//picking up from underfoot comes first
+		} else if (Dungeon.level.canUseSpot(this, cell) && !(cell == pos && heap != null)) {
+
+			curAction = new HeroAction.UseSpot( cell );
 
 		//TODO perhaps only trigger this if hero is already adjacent? reducing mistaps
 		} else if (Dungeon.level instanceof MiningLevel &&

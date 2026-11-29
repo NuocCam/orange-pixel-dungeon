@@ -250,6 +250,10 @@ public class WarpBeacon extends ArmorAbility {
 
 		Emitter e;
 
+		public int cellHere(){
+			return depth == Dungeon.depth && branch == Dungeon.branch ? pos : -1;
+		}
+
 		@Override
 		public void fx(boolean on) {
 			if (on && depth == Dungeon.depth) {

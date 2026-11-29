@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobSpawner;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
@@ -43,15 +44,22 @@ public class Region {
 
 	private static final Region NORMAL = new Region();
 	private static final Region JUNGLE = new JungleRegion();
+	private static final Region GRAVEYARD = new GraveyardRegion();
 
 	//the region of this depth on the current branch
 	public static Region at( int depth ){
-		return Dungeon.inJungle(depth) ? JUNGLE : NORMAL;
+		if (Dungeon.inJungle(depth))    return JUNGLE;
+		if (Dungeon.inGraveyard(depth)) return GRAVEYARD;
+		return NORMAL;
 	}
 
 	//the first region of the current run, whatever floor we happen to be on
 	public static Region ofRun(){
 		return Dungeon.jungle ? JUNGLE : NORMAL;
+	}
+
+	public static Region secondOfRun(){
+		return Dungeon.graveyard ? GRAVEYARD : NORMAL;
 	}
 
 	//the same for a saved game which isn't loaded yet
@@ -69,12 +77,12 @@ public class Region {
 		return MobSpawner.RARE_ALTS.get(cls);
 	}
 
-	//level for the regular floors of the first region
+	//level for the regular floors of the region
 	public Level newLevel(){
 		return null;
 	}
 
-	//level for the boss floor of the first region
+	//level for the boss floor of the region
 	public Level newBossLevel(){
 		return null;
 	}
@@ -88,12 +96,12 @@ public class Region {
 		return 0;
 	}
 
-	//journal page shown on entering the first region
+	//journal page shown on entering the region
 	public String introPage(){
 		return null;
 	}
 
-	//the journal pages left lying around the first region
+	//a first region's pages replace the guard's, a second's share with the warden's
 	public Document loreDoc(){
 		return null;
 	}
@@ -138,5 +146,8 @@ public class Region {
 	}
 
 	public void removeSecrets( ArrayList<Class<? extends SecretRoom>> secrets ){
+	}
+
+	public void shopExtras( ArrayList<Item> stock ){
 	}
 }

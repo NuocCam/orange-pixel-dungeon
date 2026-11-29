@@ -76,6 +76,12 @@ public class HeroAction {
 		}
 	}
 	
+	public static class UseSpot extends HeroAction {
+		public UseSpot( int spot ) {
+			this.dst = spot;
+		}
+	}
+
 	public static class Alchemy extends HeroAction {
 		public Alchemy( int pot ) {
 			this.dst = pot;

@@ -31,6 +31,7 @@ public class RegionLorePage {
 			case SEWERS_GUARD: default:     return new RegionLorePage.Sewers();
 			case HUNTER_NOTES:              return new RegionLorePage.Jungle();
 			case PRISON_WARDEN:             return new RegionLorePage.Prison();
+			case GRAVEKEEPER_LEDGER:        return new RegionLorePage.Graveyard();
 			case CAVES_EXPLORER:            return new RegionLorePage.Caves();
 			case CITY_WARLOCK:              return new RegionLorePage.City();
 			case HALLS_KING:                return new RegionLorePage.Halls();
@@ -67,6 +68,17 @@ public class RegionLorePage {
 		@Override
 		public Document document() {
 			return Document.PRISON_WARDEN;
+		}
+	}
+
+	public static class Graveyard extends DocumentPage {
+		{
+			image = ItemSpriteSheet.PRISON_PAGE;
+		}
+
+		@Override
+		public Document document() {
+			return Document.GRAVEKEEPER_LEDGER;
 		}
 	}
 

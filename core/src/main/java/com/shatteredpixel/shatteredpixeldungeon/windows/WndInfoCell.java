@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.graveyard.Candlelight;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
@@ -39,7 +40,17 @@ public class WndInfoCell extends Window {
 	
 	private static final int WIDTH = 120;
 
+	private static Candlelight candleAt( int cell ){
+		Candlelight candles = Dungeon.level.candles();
+		//null if there's no candle to see here
+		return candles != null && candles.seenAt(cell) ? candles : null;
+	}
+
 	public static Image cellImage( int cell ){
+		if (candleAt(cell) != null){
+			return candleAt(cell).image(cell);
+		}
+
 		int tile = Dungeon.level.map[cell];
 		if (Dungeon.level.water[cell] && tile != Terrain.DEEP_WATER) {
 			tile = Terrain.WATER;
@@ -84,6 +95,9 @@ public class WndInfoCell extends Window {
 	}
 
 	public static String cellName( int cell ){
+		if (candleAt(cell) != null){
+			return candleAt(cell).name(cell);
+		}
 
 		CustomTilemap customTile = null;
 		int x = cell % Dungeon.level.width();
@@ -165,6 +179,9 @@ public class WndInfoCell extends Window {
 		} else {
 
 			desc += Dungeon.level.tileDesc(Dungeon.level.map[cell]);
+		}
+		if (candleAt(cell) != null){
+			desc = candleAt(cell).desc(cell);
 		}
 		titlebar.setRect(0, 0, WIDTH, 0);
 		add(titlebar);
