@@ -22,11 +22,15 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui.changelist;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
+import com.shatteredpixel.shatteredpixeldungeon.levels.graveyard.CandleVisual;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.ChangesScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BoarSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.DeadKeeperSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.SnufferSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HunterSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.IjiraqSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FakePastySprite;
@@ -72,9 +76,34 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_4_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
+		release(changeInfos, "v1.4.1");
+
+		ChangeInfo changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new DeadKeeperSprite(), Messages.get(Orange_v1_X_Changes.class, "v141_lantern_range_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v141_lantern_range_text")));
+
+		changes = section(changeInfos, "buffs", CharSprite.POSITIVE);
+
+		changes.addButton( new ChangeButton( CandleVisual.image(true, false), Messages.get(Orange_v1_X_Changes.class, "v141_candles_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v141_candles_text")));
+
+		changes = section(changeInfos, "nerfs", CharSprite.NEGATIVE);
+
+		changes.addButton( new ChangeButton( new SnufferSprite(), Messages.get(Orange_v1_X_Changes.class, "v141_snuffer_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v141_snuffer_text")));
+
+		changes.addButton( new ChangeButton( new DeadKeeper.ScoutLantern().image(), Messages.get(Orange_v1_X_Changes.class, "v141_lantern_speed_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v141_lantern_speed_text")));
+
+		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING), Messages.get(Orange_v1_X_Changes.class, "v141_fixes_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v141_fixes_text")));
+
 		release(changeInfos, "v1.4.0");
 
-		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new SlasherSprite(), Messages.get(Orange_v1_X_Changes.class, "v140_graveyard_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v140_graveyard_text")));
