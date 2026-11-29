@@ -76,9 +76,16 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_4_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
+		release(changeInfos, "v1.4.2");
+
+		ChangeInfo changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING), Messages.get(Orange_v1_X_Changes.class, "v142_fixes_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v142_fixes_text")));
+
 		release(changeInfos, "v1.4.1");
 
-		ChangeInfo changes = section(changeInfos, "changes", CharSprite.WARNING);
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
 
 		changes.addButton( new ChangeButton( new DeadKeeperSprite(), Messages.get(Orange_v1_X_Changes.class, "v141_lantern_range_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v141_lantern_range_text")));

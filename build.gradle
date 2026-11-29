@@ -16,8 +16,8 @@ allprojects {
         appApplicationId = 'nuoccam.orangepixeldungeon'
 
         //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 936
-        appVersionName = '1.4.1'
+        appVersionCode = 937
+        appVersionName = '1.4.2'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
