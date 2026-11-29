@@ -320,7 +320,8 @@ public class Vesk extends NPC {
 
 		//one of floors 7-9. It comes from the seed, so picking it doesnt disturb level generation
 		public static int floor(){
-			return 7 + (int)Math.floorMod(Dungeon.seed / 31, 3L);
+			//no Math.floorMod, the ios runtime doesnt have it and floor 6 crashes
+			return 7 + (int)((Dungeon.seed / 31 % 3 + 3) % 3);
 		}
 
 		public static ArrayList<Room> spawnRoom( ArrayList<Room> rooms ){

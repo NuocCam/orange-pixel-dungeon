@@ -160,7 +160,7 @@ public class WardenGhost extends NPC {
 
 		public static int floor(){
 			//floors 7-9, from the seed so it doesnt disturb levelgen
-			return 7 + (int)Math.floorMod(Dungeon.seed / 37, 3L);
+			return 7 + (int)((Dungeon.seed / 37 % 3 + 3) % 3);
 		}
 
 		public static void candleLit( int cell ){

@@ -327,11 +327,12 @@ public class UnstableSpellbook extends Artifact {
 			
 			if (level() < levelCap && scrolls.size() > 0) {
 				desc += "\n\n" + Messages.get(this, "desc_index");
-				ArrayList<String> missing = new ArrayList<>();
+				String missing = "";
 				for (Class<?> scroll : scrolls) {
-					missing.add("_" + Messages.get(scroll, "name") + "_");
+					if (!missing.isEmpty()) missing += ", ";
+					missing += "_" + Messages.get(scroll, "name") + "_";
 				}
-				desc += "\n" + String.join(", ", missing);
+				desc += "\n" + missing;
 			}
 		}
 		
