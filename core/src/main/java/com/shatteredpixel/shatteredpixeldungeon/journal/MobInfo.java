@@ -300,7 +300,7 @@ public class MobInfo {
 		add(Pallbearer.class, HIGH, HIGH, LOW, VERY_HIGH).can("pallbearer")
 				.drop(ARMOR, 0.2f).rarer()
 				.drop(BlessedTaper.class, 0.2f);
-		add(Snuffer.class, NORMAL, NORMAL, HIGH, LOW).can("snuffer")
+		add(Snuffer.class, LOW, NORMAL, HIGH, LOW).can("snuffer")
 				.drop(RING, 0.015f).rarer()
 				.drop(ARTIFACT, 0.015f).rarer();
 		add(DeadArcher.class, NORMAL, HIGH, NORMAL, NORMAL).can("deadarcher")
@@ -315,7 +315,7 @@ public class MobInfo {
 		add(StoneAngel.class, HIGH, VERY_HIGH, NORMAL, NORMAL).can("stoneangel")
 				.drop(ARMOR, 1f)
 				.drop(BlessedTaper.class, 1f).pieces("2");
-		add(WaxEater.class, NORMAL, NORMAL, HIGH, LOW).can("waxeater")
+		add(WaxEater.class, LOW, NORMAL, HIGH, LOW).can("waxeater")
 				.drop(RING, 0.5f)
 				.drop(ARTIFACT, 0.5f);
 		add(TwinGravedigger.class, NORMAL, NORMAL, NORMAL, NORMAL).can("twingravedigger")

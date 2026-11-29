@@ -164,31 +164,58 @@ public class GraveyardLevel extends PrisonLevel {
 				wanted = 2;
 			}
 
+			//water still counts above, or wet floors would be way too dark
+			ArrayList<Integer> dry = new ArrayList<>();
 			//tall grass hides a candle, so that's the last choice
 			ArrayList<Integer> clear = new ArrayList<>();
 			for (int cell : spots) {
+				if (map[cell] == Terrain.WATER) continue;
+				dry.add(cell);
 				if (map[cell] != Terrain.HIGH_GRASS && map[cell] != Terrain.FURROWED_GRASS) {
 					clear.add(cell);
 				}
 			}
 
+			//nothing but water, so it gets a stone to stand on
+			if (wanted > 0 && dry.isEmpty()) {
+				int stone = Random.element(spots);
+				Level.set(stone, Terrain.EMPTY, this);
+				dry.add(stone);
+				clear.add(stone);
+			}
+
 			ArrayList<Integer> favoured = new ArrayList<>();
 			if (room instanceof ChapelRoom) {
 				for (Point p : ((ChapelRoom) room).altar()) {
-					if (spots.contains(pointToCell(p))) favoured.add(pointToCell(p));
+					favoured.add(pointToCell(p));
 				}
 			}
 
-			for (int i = 0; i < wanted && !spots.isEmpty(); i++) {
-				Integer cell;
-				if (!favoured.isEmpty()) {
-					cell = favoured.remove(0);
-				} else {
-					cell = Random.element(clear.isEmpty() ? spots : clear);
+			for (int i = 0; i < wanted && !dry.isEmpty(); i++) {
+				Integer cell = null;
+				while (cell == null && !favoured.isEmpty()) {
+					int altar = favoured.remove(0);
+					if (dry.contains(altar)) cell = altar;
+				}
+				if (cell == null) {
+					//away from the next room's candle too, if there's space for that
+					ArrayList<Integer> choices = clear.isEmpty() ? dry : clear;
+					ArrayList<Integer> apart = new ArrayList<>();
+					for (int choice : choices) {
+						boolean near = false;
+						for (int other : candles.cells()) {
+							if (distance(choice, other) <= Candlelight.RADIUS) near = true;
+						}
+						if (!near) apart.add(choice);
+					}
+					cell = Random.element(apart.isEmpty() ? choices : apart);
 				}
 				candles.add(cell, false);
-				spots.remove(cell);
-				clear.remove(cell);
+				//two in one room never share the same light
+				for (int j = dry.size()-1; j >= 0; j--) {
+					if (distance(cell, dry.get(j)) <= Candlelight.RADIUS) dry.remove(j);
+				}
+				clear.retainAll(dry);
 			}
 		}
 
@@ -233,7 +260,7 @@ public class GraveyardLevel extends PrisonLevel {
 				int cell = pointToCell(p);
 				if (!room.inside(p) || PathFinder.distance[cell] == Integer.MAX_VALUE) continue;
 				if (candles.has(cell))        own.add(cell);
-				else if (candleFits(cell))    free.add(cell);
+				else if (candleFits(cell) && map[cell] != Terrain.WATER) free.add(cell);
 			}
 			if (own.isEmpty() && free.isEmpty()) continue;
 

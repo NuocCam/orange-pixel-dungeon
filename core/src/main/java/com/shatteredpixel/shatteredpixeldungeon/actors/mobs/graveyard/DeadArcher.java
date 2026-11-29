@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.DeadArcherSprite;
@@ -44,6 +45,8 @@ public class DeadArcher extends GraveMob {
 
 		loot = Generator.Category.SCROLL;
 		lootChance = 0.3f;
+
+		HUNTING = new Hunting();
 	}
 
 	@Override
@@ -79,6 +82,22 @@ public class DeadArcher extends GraveMob {
 			reload = 2; //an arrow every other turn
 		}
 		return super.doAttack( enemy );
+	}
+
+	private class Hunting extends Mob.Hunting {
+		@Override
+		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
+			//holds its ground between arrows, melee is for whoever walks up
+			if (enemyInFOV && reload > 0 && !isCharmedBy(enemy)
+					&& !Dungeon.level.adjacent(pos, enemy.pos)
+					&& new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE ).collisionPos == enemy.pos) {
+				enemySeen = true;
+				target = enemy.pos;
+				spend( TICK );
+				return true;
+			}
+			return super.act( enemyInFOV, justAlerted );
+		}
 	}
 
 	private static final String RELOAD = "reload";

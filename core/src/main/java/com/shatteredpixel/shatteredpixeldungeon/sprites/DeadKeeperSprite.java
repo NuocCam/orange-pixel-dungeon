@@ -27,10 +27,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.Halo;
 import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.TextureFilm;
+import com.watabou.utils.BArray;
 import com.watabou.utils.PointF;
 
 public class DeadKeeperSprite extends GuardSprite {
@@ -50,6 +53,7 @@ public class DeadKeeperSprite extends GuardSprite {
 			glow.visible = lantern.visible = false;
 			GameScene.effect( glow );
 			GameScene.effect( lantern );
+			GameScene.floorEffect( lantern.range );
 		}
 	}
 
@@ -61,12 +65,24 @@ public class DeadKeeperSprite extends GuardSprite {
 		private final Halo glow;
 		private PointF at;
 		private float bob;
+		//shaded floor showing everything it can see
+		private final Group range = new Group();
+		private final ColorBlock[] tiles;
+		private boolean[] seen;
 
 		private Lantern( DeadKeeper keeper, CharSprite owner, Halo glow ){
 			super( Assets.Sprites.SCOUT_LANTERN );
 			this.keeper = keeper;
 			this.owner = owner;
 			this.glow = glow;
+
+			int side = 2*DeadKeeper.LANTERN_RADIUS + 1;
+			tiles = new ColorBlock[side*side];
+			for (int i = 0; i < tiles.length; i++){
+				tiles[i] = new ColorBlock( DungeonTilemap.SIZE, DungeonTilemap.SIZE, 0x40FFB02E );
+				tiles[i].visible = false;
+				range.add( tiles[i] );
+			}
 
 			//crystal wisp frames, only the first row is drawn
 			TextureFilm frames = new TextureFilm( texture, 12, 14 );
@@ -81,12 +97,32 @@ public class DeadKeeperSprite extends GuardSprite {
 
 			if (!keeper.isAlive() || keeper.sprite != owner || owner.parent == null){
 				glow.killAndErase();
+				range.killAndErase();
 				killAndErase();
 				return;
 			}
 
 			int cell = keeper.lanternCell();
 			glow.visible = visible = cell != -1 && Dungeon.level.heroFOV[cell];
+
+			if (seen == null || seen.length != Dungeon.level.length()){
+				seen = new boolean[Dungeon.level.length()];
+			}
+			BArray.setFalse( seen );
+			keeper.shine( seen );
+			int w = Dungeon.level.width();
+			int side = 2*DeadKeeper.LANTERN_RADIUS + 1;
+			for (int i = 0; i < tiles.length; i++){
+				int col = cell%w + i%side - DeadKeeper.LANTERN_RADIUS;
+				int row = cell/w + i/side - DeadKeeper.LANTERN_RADIUS;
+				int tile = col + row*w;
+				//part of it can show even with the lantern itself out of sight
+				tiles[i].visible = cell != -1 && col >= 0 && col < w && row >= 0
+						&& tile < seen.length && seen[tile]
+						&& Dungeon.level.heroFOV[tile] && !Dungeon.level.solid[tile];
+				tiles[i].x = col*DungeonTilemap.SIZE;
+				tiles[i].y = row*DungeonTilemap.SIZE;
+			}
 			if (cell == -1) return;
 
 			PointF to = DungeonTilemap.raisedTileCenterToWorld( cell );

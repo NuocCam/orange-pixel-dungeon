@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -39,7 +40,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.DeadKeeperSprite;
+import com.watabou.noosa.Image;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -59,8 +62,9 @@ public class DeadKeeper extends GraveMob {
 	private int lantern = -1;
 	//asleep: where the lantern is headed. awake: last sighting
 	private int goal = -1;
-	//no faster than the hero, even if hunting acts again
+	//one step a turn at most, even if hunting acts again
 	private boolean flown = false;
+	private int flaps = 0;
 	private boolean spotted = false;
 	private boolean ambushed = false;
 	private final HashSet<Class> stirred = new HashSet<>();
@@ -105,6 +109,22 @@ public class DeadKeeper extends GraveMob {
 		return isAlive() && lantern != -1 && Dungeon.level.insideMap(lantern) ? lantern : -1;
 	}
 
+	//stands in for the lantern when someone examines its cell
+	public static class ScoutLantern {
+
+		public String name(){
+			return Messages.get(DeadKeeper.class, "lantern_name");
+		}
+
+		public String desc(){
+			return Messages.get(DeadKeeper.class, "lantern_desc");
+		}
+
+		public Image image(){
+			return new Image(Assets.Sprites.SCOUT_LANTERN, 0, 0, 12, 14);
+		}
+	}
+
 	public boolean everSpotted(){
 		return spotted;
 	}
@@ -134,6 +154,7 @@ public class DeadKeeper extends GraveMob {
 		int old = lantern;
 		if (old == cell) return;
 		lantern = cell;
+		spot();
 		if (nearHero(old) || nearHero(cell)){
 			Dungeon.observe();
 		}
@@ -161,8 +182,10 @@ public class DeadKeeper extends GraveMob {
 			}
 		}
 		if (best == -1) return false;
-		moveLantern(best);
 		flown = true;
+		//flies 3 steps in every 5, so its 0.6x the hero's speed and can be outrun
+		flaps = (flaps + 1) % 5;
+		if (flaps != 0 && flaps != 3) moveLantern(best);
 		return true;
 	}
 
@@ -213,6 +236,12 @@ public class DeadKeeper extends GraveMob {
 		return alignment == Alignment.ENEMY && buff(Amok.class) == null;
 	}
 
+	//any time its light is on them counts for the badge, mid fight too
+	private void spot(){
+		//a held keeper sees nothing
+		if (!spotted && paralysed == 0 && scouting() && inLantern() != null) spotted = true;
+	}
+
 	private void wake(){
 		notice();
 		state = WANDERING;
@@ -233,6 +262,8 @@ public class DeadKeeper extends GraveMob {
 		if (!Dungeon.level.insideMap(lantern) || Dungeon.level.distance(pos, lantern) > 2*LEASH){
 			moveLantern(pos);
 		}
+		//they may have walked into it since last turn
+		spot();
 		return super.act();
 	}
 
@@ -291,6 +322,8 @@ public class DeadKeeper extends GraveMob {
 
 	@Override
 	public void damage( int dmg, Object src ) {
+		//checked while its still alive, a dead keeper lights nothing
+		spot();
 		AiState before = state;
 		boolean wasAlerted = alerted;
 		//only an effect's first tick wakes it

@@ -40,7 +40,7 @@ public class Snuffer extends GraveMob {
 	{
 		spriteClass = SnufferSprite.class;
 
-		HP = HT = 20;
+		HP = HT = 16;
 		defenseSkill = 14;
 		baseSpeed = 2f;
 
@@ -58,7 +58,8 @@ public class Snuffer extends GraveMob {
 	public float speed() {
 		//ijiraqs read speed from one which isnt on a floor
 		if (pos <= 0) return super.speed();
-		return inSoftLight() ? super.speed()/2f : super.speed();
+		//2 in the dark, 0.75 in light so the hero can walk away
+		return inSoftLight() ? super.speed()*0.375f : super.speed();
 	}
 
 	@Override

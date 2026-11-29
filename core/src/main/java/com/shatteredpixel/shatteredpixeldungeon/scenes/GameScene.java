@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DemonSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
@@ -123,6 +124,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoPlant;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoTrap;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
@@ -1230,6 +1232,11 @@ public class GameScene extends PixelScene {
 		if (scene != null) scene.effects.add( effect );
 	}
 
+	//drawn on the ground, under items and characters
+	public static void floorEffect( Gizmo effect ) {
+		if (scene != null) scene.floorEmitters.add( effect );
+	}
+
 	public static void effectOverFog( Visual effect ) {
 		if (scene != null) scene.overFogEffects.add( effect );
 	}
@@ -1801,6 +1808,14 @@ public class GameScene extends PixelScene {
 		Trap trap = Dungeon.level.traps.get( cell );
 		if (trap != null && trap.visible) objects.add(trap);
 
+		if (Dungeon.level.heroFOV[cell]) {
+			for (Mob m : Dungeon.level.mobs) {
+				if (m instanceof DeadKeeper && ((DeadKeeper) m).lanternCell() == cell) {
+					objects.add(new DeadKeeper.ScoutLantern());
+				}
+			}
+		}
+
 		return objects;
 	}
 
@@ -1812,6 +1827,8 @@ public class GameScene extends PixelScene {
 			else if (obj instanceof Heap)   names.add(Messages.titleCase( ((Heap)obj).title() ));
 			else if (obj instanceof Plant)  names.add(Messages.titleCase( ((Plant) obj).name() ));
 			else if (obj instanceof Trap)   names.add(Messages.titleCase( ((Trap) obj).name() ));
+			else if (obj instanceof DeadKeeper.ScoutLantern)
+											names.add(Messages.titleCase( ((DeadKeeper.ScoutLantern) obj).name() ));
 		}
 		return names;
 	}
@@ -1834,6 +1851,10 @@ public class GameScene extends PixelScene {
 			GameScene.show( new WndInfoTrap((Trap) o));
 			//traps are often harmful to trigger, so let the player ID just by examine
 			Bestiary.setSeen(o.getClass());
+		} else if ( o instanceof DeadKeeper.ScoutLantern ){
+			DeadKeeper.ScoutLantern lantern = (DeadKeeper.ScoutLantern) o;
+			GameScene.show( new WndTitledMessage( lantern.image(),
+					Messages.titleCase( lantern.name() ), lantern.desc() ));
 		} else {
 			GameScene.show( new WndMessage( Messages.get(GameScene.class, "dont_know") ) ) ;
 		}
@@ -1884,10 +1905,13 @@ public class GameScene extends PixelScene {
 			} else if (objects.get(0) instanceof Trap) {
 				title = textLines.remove(0);
 				image = TerrainFeaturesTilemap.tile(cell, Dungeon.level.map[cell]);
+			} else if (objects.get(0) instanceof DeadKeeper.ScoutLantern) {
+				title = textLines.remove(0);
+				image = ((DeadKeeper.ScoutLantern) objects.get(0)).image();
 			}
 
 			//determine first text line
-			if (objects.isEmpty()) {
+			if (objects.isEmpty() || objects.get(0) instanceof DeadKeeper.ScoutLantern) {
 				textLines.add(0, Messages.get(GameScene.class, "go_here"));
 			} else if (objects.get(0) instanceof Hero) {
 				textLines.add(0, Messages.get(GameScene.class, "cancel"));

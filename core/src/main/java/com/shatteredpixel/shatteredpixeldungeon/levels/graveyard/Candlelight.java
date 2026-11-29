@@ -49,7 +49,7 @@ import java.util.Arrays;
 
 public class Candlelight implements Bundlable {
 
-	public static final int RADIUS = 5;
+	public static final int RADIUS = 6;
 	public static final int DARK_SIGHT = 3;
 	public static final int DARK_SIGHT_CHALLENGE = 2;
 
