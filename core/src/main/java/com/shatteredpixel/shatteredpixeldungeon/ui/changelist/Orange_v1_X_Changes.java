@@ -31,9 +31,13 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.HunterSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.IjiraqSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FakePastySprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GoldThiefSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.GravekeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.SlasherSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.VeskSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ToadSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentIcon;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
@@ -45,6 +49,7 @@ public class Orange_v1_X_Changes {
 	private static final int ORANGE = 0xFF9933;
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add_v1_4_Changes(changeInfos);
 		add_v1_3_Changes(changeInfos);
 		add_v1_2_Changes(changeInfos);
 		add_v1_1_Changes(changeInfos);
@@ -63,6 +68,37 @@ public class Orange_v1_X_Changes {
 		changes.hardlight(color);
 		changeInfos.add(changes);
 		return changes;
+	}
+
+	public static void add_v1_4_Changes( ArrayList<ChangeInfo> changeInfos ) {
+
+		release(changeInfos, "v1.4.0");
+
+		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new SlasherSprite(), Messages.get(Orange_v1_X_Changes.class, "v140_graveyard_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v140_graveyard_text")));
+
+		changes.addButton( new ChangeButton( new GravekeeperSprite(), Messages.get(Orange_v1_X_Changes.class, "v140_gravekeeper_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v140_gravekeeper_text")));
+
+		changes.addButton( new ChangeButton( new WardenGhostSprite(), Messages.get(Orange_v1_X_Changes.class, "v140_warden_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v140_warden_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DEATH_MASK), Messages.get(Orange_v1_X_Changes.class, "v140_death_mask_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v140_death_mask_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.JOURNAL), Messages.get(Orange_v1_X_Changes.class, "v140_journal_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v140_journal_text")));
+
+		changes = section(changeInfos, "nerfs", CharSprite.NEGATIVE);
+
+		changes.addButton( new ChangeButton( new ToadSprite(), Messages.get(Orange_v1_X_Changes.class, "v140_jungle_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v140_jungle_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.STONE_BLAST), Messages.get(Orange_v1_X_Changes.class, "v140_runestone_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v140_runestone_text")));
+
 	}
 
 	public static void add_v1_3_Changes( ArrayList<ChangeInfo> changeInfos ) {
