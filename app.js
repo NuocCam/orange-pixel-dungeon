@@ -49,6 +49,7 @@ const UI = {
 		missing: 'Page not found', nopage: 'No detailed page for this yet.',
 		foot: 'Fan wiki. Orange Pixel Dungeon is based on Shattered Pixel Dungeon by Evan Debenham, itself based on Pixel Dungeon by Watabou. Game art and text are GPL-3.0.',
 		scaled: 'Some combat stats are not fixed numbers. See the details below.',
+		history: 'Patch history', kinds: { new: 'New', change: 'Change', buff: 'Buff', nerf: 'Nerf', fix: 'Bug fix' },
 		stats: { tier: 'Tier', health: 'HP', armor: 'Armor', accuracy: 'Accuracy', evasion: 'Evasion', damage: 'Damage', per_level: 'Per upgrade (min / max)', blocks: 'Blocks', strength: 'Strength needed', delay: 'Attack time', reach: 'Reach', speed: 'Speed', xp: 'EXP', max_level: 'EXP Cap' },
 		props: 'Properties',
 		prop: { BOSS: 'Boss', MINIBOSS: 'Miniboss', BOSS_MINION: 'Boss minion', UNDEAD: 'Undead', DEMONIC: 'Demonic', INORGANIC: 'Inorganic', FIERY: 'Fiery', ICY: 'Icy', ACIDIC: 'Acidic', ELECTRIC: 'Electric', LARGE: 'Large', IMMOVABLE: 'Immovable', STATIC: 'Static', OBJECT: 'Object' },
@@ -60,6 +61,7 @@ const UI = {
 		missing: 'Không tìm thấy trang', nopage: 'Chưa có trang chi tiết cho mục này.',
 		foot: 'Wiki của người hâm mộ. Orange Pixel Dungeon dựa trên Shattered Pixel Dungeon của Evan Debenham, dựa trên Pixel Dungeon của Watabou. Hình ảnh và chữ trong game theo giấy phép GPL-3.0.',
 		scaled: 'Một số chỉ số chiến đấu không cố định. Xem chi tiết bên dưới.',
+		history: 'Lịch sử cập nhật', kinds: { new: 'Mới', change: 'Thay đổi', buff: 'Tăng sức mạnh', nerf: 'Giảm sức mạnh', fix: 'Sửa lỗi' },
 		stats: { tier: 'Bậc', health: 'Sinh lực', armor: 'Giáp', accuracy: 'Độ chính xác', evasion: 'Né tránh', damage: 'Sát thương', per_level: 'Mỗi cấp (tối thiểu / tối đa)', blocks: 'Chặn', strength: 'Sức mạnh cần', delay: 'Thời gian đánh', reach: 'Tầm đánh', speed: 'Tốc độ', xp: 'Kinh nghiệm', max_level: 'Giới hạn cấp nhận EXP' },
 		props: 'Thuộc tính',
 		prop: { BOSS: 'Trùm', MINIBOSS: 'Trùm phụ', BOSS_MINION: 'Tay sai của trùm', UNDEAD: 'Xác sống', DEMONIC: 'Ác quỷ', INORGANIC: 'Vô cơ', FIERY: 'Lửa', ICY: 'Băng', ACIDIC: 'Axit', ELECTRIC: 'Điện', LARGE: 'To lớn', IMMOVABLE: 'Không thể bị đẩy', STATIC: 'Đứng yên', OBJECT: 'Vật thể' },
@@ -93,8 +95,9 @@ function collect() {
 		pages[e.id] = { id: e.id, title: (e[lang] || e.en).name, cat: own.category || GROUP_CAT[e.group] || 'items', entry: e, body: own.body || '' };
 	}
 	for (const [id, p] of Object.entries(W.pages[lang])) {
-		if (!pages[id]) pages[id] = { id, title: p.title, cat: p.category, body: p.body };
+		if (!pages[id]) pages[id] = { id, title: p.title, cat: p.category, body: p.body, art: entries[p.art] };
 	}
+	pages['patch-history'] = { id: 'patch-history', title: t().history, cat: 'opd', body: '', art: entries.MagicOrange };
 	index = Object.values(pages).map(p => {
 		const e = p.entry;
 		const desc = e ? (e[lang] || e.en).desc : '';
@@ -127,13 +130,13 @@ function icon(e, box) {
 	// whole number scales keep the pixels square
 	const k = Math.max(1, Math.floor(box / Math.max(w, h)));
 	const k2 = Math.max(w, h) > box ? box / Math.max(w, h) : k;
-	return `<span class="icon" style="width:${w * k2}px;height:${h * k2}px;background-image:url('img/${e.sheet}');background-position:${-x * k2}px ${-y * k2}px;background-size:${sw * k2}px ${sh * k2}px"></span>`;
+	return `<span class="icon" style="width:${w * k2}px;height:${h * k2}px;background-image:url('img/${e.sheet}');background-position:${-x * k2}px ${-y * k2}px;background-size:${sw * k2}px ${sh * k2}px${e.glow ? `;filter:drop-shadow(0 0 2px ${e.glow}) drop-shadow(0 0 3px ${e.glow})` : ''}"></span>`;
 }
 
 const link = id => '#/' + encodeURIComponent(id);
 
 function card(p) {
-	return `<a class="card" href="${link(p.id)}"><span class="iconbox">${icon(p.entry, 32)}</span><span>${esc(p.title)}<small>${esc(catName(p.cat))}</small></span></a>`;
+	return `<a class="card" href="${link(p.id)}"><span class="iconbox">${icon(p.entry || p.art, 32)}</span><span>${esc(p.title)}<small>${esc(catName(p.cat))}</small></span></a>`;
 }
 
 function markdown(body) {
@@ -149,6 +152,31 @@ function talentList(list) {
 		out += `<div class="talent"><b>${esc(x.name)}</b> <small>(${x.points} ${t().points})</small><br>${gameText(x.desc)}</div>`;
 	}
 	return out;
+}
+
+// a scrolling box of changes, newest version first. without an id it lists everything, grouped under the things changed
+function historyBox(id) {
+	const rows = (W.history || []).filter(h => !id || h.ids.includes(id));
+	if (!rows.length) return '';
+	const line = h => `<li><b class="kind ${h.kind}">${t().kinds[h.kind]}</b> ${esc(h[lang])}</li>`;
+	const name = x => `<a href="${link(x)}">${icon(pages[x].entry || pages[x].art, 20)}${esc(pages[x].title)}</a>`;
+	let out = '';
+	for (const v of [...new Set(rows.map(h => h.v))]) {
+		const inVersion = rows.filter(h => h.v === v);
+		out += `<h4>${esc(v.toUpperCase())}</h4><ul>`;
+		if (id) {
+			out += inVersion.map(line).join('');
+		} else {
+			for (const key of [...new Set(inVersion.map(h => h.ids.join(' ')))]) {
+				const lines = inVersion.filter(h => h.ids.join(' ') === key);
+				if (!key) out += lines.map(line).join('');
+				else out += `<li><span class="targets">${lines[0].ids.map(name).join(' ')}</span><ul>${lines.map(line).join('')}</ul></li>`;
+			}
+		}
+		out += '</ul>';
+	}
+	return (id ? `<h2>${t().history}</h2><p><a href="${link('patch-history')}">${t().history} »</a></p>` : '')
+		+ `<div class="history${id ? '' : ' all'}">${out}</div>`;
 }
 
 function entryPage(p) {
@@ -207,7 +235,7 @@ function render() {
 		for (const [s, names] of Object.entries(SECTIONS)) {
 			out += `<h2>${names[lang === 'en' ? 0 : 1]}</h2><div class="cards">`;
 			for (const [c, v] of Object.entries(CATS)) {
-				if (v[0] === s && byCat[c]) out += `<a class="card" href="#/c/${c}"><span class="iconbox">${icon((byCat[c].find(p => p.entry && p.entry.icon) || {}).entry, 32)}</span><span>${esc(catName(c))}<small>${byCat[c].length}</small></span></a>`;
+				if (v[0] === s && byCat[c]) out += `<a class="card" href="#/c/${c}"><span class="iconbox">${icon((byCat[c].map(p => p.entry || p.art).find(e => e && e.icon)), 32)}</span><span>${esc(catName(c))}<small>${byCat[c].length}</small></span></a>`;
 			}
 			out += '</div>';
 		}
@@ -226,7 +254,7 @@ function render() {
 		current = p.cat;
 		document.title = p.title + ' | OPD Wiki';
 		main.innerHTML = `<div class="crumbs"><a href="#/">${t().home}</a> › <a href="#/c/${p.cat}">${esc(catName(p.cat))}</a></div><h1>${esc(p.title)}</h1>`
-			+ `<div class="article">${p.entry ? entryPage(p) : markdown(p.body)}</div>`;
+			+ `<div class="article">${p.entry ? entryPage(p) : markdown(p.body)}${historyBox(p.id === 'patch-history' ? '' : p.id)}</div>`;
 		contents();
 	} else {
 		main.innerHTML = `<h1>${t().missing}</h1><p><a href="#/">${t().home}</a></p>`;
@@ -253,7 +281,7 @@ function showResults() {
 	picked = 0;
 	box.innerHTML = hits.map((h, i) => {
 		const at = Math.max(0, h.x.folded.indexOf(h.word) - 30);
-		return `<a href="${link(h.x.p.id)}" class="${i === 0 ? 'on' : ''}"><span class="iconbox">${icon(h.x.p.entry, 32)}</span><span>${esc(h.x.p.title)}<small>${esc(catName(h.x.p.cat))} · ${esc(h.x.text.slice(at, at + 80))}</small></span></a>`;
+		return `<a href="${link(h.x.p.id)}" class="${i === 0 ? 'on' : ''}"><span class="iconbox">${icon(h.x.p.entry || h.x.p.art, 32)}</span><span>${esc(h.x.p.title)}<small>${esc(catName(h.x.p.cat))} · ${esc(h.x.text.slice(at, at + 80))}</small></span></a>`;
 	}).join('') || `<div class="none">${t().none}</div>`;
 	box.hidden = false;
 }

@@ -89,3 +89,15 @@ footer { padding: 18px; text-align: center; color: var(--dim); font-size: 12px; 
 	body.menu nav { display: block; }
 	main { padding: 16px; }
 }
+
+.history { max-height: 420px; overflow: auto; margin: 0 0 16px; padding: 4px 14px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }
+.history.all { max-height: calc(100vh - 190px); }
+.history h4 { margin: 12px 0 4px; color: var(--accent); font-size: 15px; }
+.history ul { margin: 0; padding-left: 22px; }
+.history li { margin: 3px 0; }
+.history .targets a { display: inline-flex; align-items: center; gap: 5px; margin: 0 12px 4px 0; vertical-align: middle; }
+.history .targets .icon { display: inline-block; flex: none; }
+.kind { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; margin-right: 3px; color: var(--dim); }
+.kind.new { color: var(--accent); }
+.kind.buff { color: #4cbb6a; }
+.kind.nerf { color: #e0604f; }
