@@ -10,7 +10,7 @@ Builds are on the [releases page](https://github.com/NuocCam/orange-pixel-dungeo
 ## Info
 - This project DOES use AI-Generation for some assets and codes, however I guaranteed you all experience is original (unless those I already credited) and I put a lot of human works in it, this project is the love of my life and updates is guaranteed. This also mean my project never going to make it in Evan's Discord but that alright I guess
 - If you have any suggestions, bugs report feel free to create them [here](https://github.com/NuocCam/orange-pixel-dungeon/issues)
-- We have a built-in wiki (Made by AI but verified by me [Wiki](https://nuoccam.github.io/orange-pixel-dungeon/#/)
+- We have a built-in [Wiki](https://nuoccam.github.io/orange-pixel-dungeon/#/) (made by AI but verified by me)
 - You can contact me at discord via my username (_nuoccam)
 
 ## Credits
