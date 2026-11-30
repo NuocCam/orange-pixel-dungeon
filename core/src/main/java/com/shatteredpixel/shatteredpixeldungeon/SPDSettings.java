@@ -195,7 +195,7 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean systemFont(){
-		return getBoolean(KEY_SYSTEMFONT, Languages.requiresSmoothFont(language()));
+		return getBoolean(KEY_SYSTEMFONT, false);
 	}
 
 	public static void vibration(boolean value){
@@ -222,7 +222,6 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_INTRO		= "intro";
 
-	public static final String KEY_SUPPORT_NAGGED= "support_nagged";
 	public static final String KEY_VICTORY_NAGGED= "victory_nagged";
 	public static final String KEY_VAULT_INJURE_WARNS = "vault_injure_warns";
 	
@@ -264,14 +263,6 @@ public class SPDSettings extends GameSettings {
 
 	public static long lastDaily() {
 		return getLong( KEY_LAST_DAILY, 0);
-	}
-
-	public static void supportNagged( boolean value ) {
-		put( KEY_SUPPORT_NAGGED, value );
-	}
-
-	public static boolean supportNagged() {
-		return getBoolean(KEY_SUPPORT_NAGGED, false);
 	}
 
 	public static void victoryNagged( boolean value ) {
