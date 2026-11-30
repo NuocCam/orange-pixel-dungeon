@@ -101,7 +101,7 @@ public class Gecko extends JungleAnimal {
 	public void rollToDropLoot() {
 		super.rollToDropLoot();
 
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (!canDropLoot()) return;
 
 		//the gas it stuns with, which always comes along
 		Item potion = new PotionOfParalyticGas();

@@ -1106,8 +1106,14 @@ public abstract class Mob extends Char {
 		return lootChance * dropBonus;
 	}
 	
+	public boolean canDropLoot(){
+		//stops on the same level as xp, so nothing can be farmed forever
+		//enemies without their own cap still drop for a maxed hero
+		return Dungeon.hero.lvl <= maxLvl || maxLvl >= Hero.MAX_LEVEL-1;
+	}
+
 	public void rollToDropLoot(){
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (!canDropLoot()) return;
 
 		MasterThievesArmband.StolenTracker stolen = buff(MasterThievesArmband.StolenTracker.class);
 		if (stolen == null || !stolen.itemWasStolen()) {

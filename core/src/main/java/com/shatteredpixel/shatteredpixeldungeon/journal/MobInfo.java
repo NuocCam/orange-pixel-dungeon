@@ -262,7 +262,7 @@ public class MobInfo {
 				.drop(GeckoTail.class, 0.67f)
 				.drop(PotionOfParalyticGas.class, 1f);
 		add(DireWolf.class, HIGH, NORMAL, HIGH, NORMAL).can("direwolf")
-				.drop(DireWolfPelt.class, 1f);
+				.drop(DireWolfPelt.class, 1f).note("three_a_run");
 
 		add(FetidRat.class, HIGH, LOW, NORMAL, HIGH).can("fetidrat");
 		add(GnollTrickster.class, HIGH, NORMAL, NORMAL, NORMAL).can("gnolltrickster")
@@ -291,7 +291,7 @@ public class MobInfo {
 				.drop(PotionOfHealing.class, 0.2f).rarer();
 
 		//**** graveyard ****
-		add(Slasher.class, NORMAL, NORMAL, NORMAL, NORMAL)
+		add(Slasher.class, NORMAL, NORMAL, NORMAL, NORMAL).can("slasher")
 				.drop(WEAPON_ANY, 0.2f).rarer();
 		add(CarrionRat.class, LOW, LOW, NORMAL, LOW).can("carrionrat")
 				.drop(PotionOfHealing.class, 1/6f).rarer();

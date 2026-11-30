@@ -1656,6 +1656,10 @@ public class GameScene extends PixelScene {
 		}
 	}
 	
+	public static boolean selecting( CellSelector.Listener listener ) {
+		return cellSelector != null && cellSelector.listener == listener;
+	}
+
 	public static boolean cancelCellSelector() {
 		if (cellSelector.listener != null && cellSelector.listener != defaultCellListener) {
 			cellSelector.resetKeyHold();

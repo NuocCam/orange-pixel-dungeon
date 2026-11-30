@@ -32,6 +32,7 @@ public class Slasher extends GraveMob {
 
 	{
 		spriteClass = SlasherSprite.class;
+		properties.add(Property.INORGANIC); //nothing in there to poison, same as a skeleton
 
 		HP = HT = 28;
 		defenseSkill = 10;

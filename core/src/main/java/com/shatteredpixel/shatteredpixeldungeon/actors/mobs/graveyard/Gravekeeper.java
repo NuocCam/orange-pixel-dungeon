@@ -354,6 +354,7 @@ public class Gravekeeper extends GraveMob {
 
 		{
 			spriteClass = SlasherSprite.class;
+			properties.add(Property.INORGANIC);
 
 			//much frailer than a slasher
 			HP = HT = 12;

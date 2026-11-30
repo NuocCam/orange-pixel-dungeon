@@ -39,6 +39,7 @@ public class Pallbearer extends GraveMob {
 
 	{
 		spriteClass = PallbearerSprite.class;
+		properties.add(Property.INORGANIC);
 
 		HP = HT = 40;
 		defenseSkill = 6;
@@ -110,7 +111,7 @@ public class Pallbearer extends GraveMob {
 	public void rollToDropLoot() {
 		super.rollToDropLoot();
 		//20% taper, on top of the armor and its limit
-		if (Dungeon.hero.lvl <= maxLvl + 2 && Random.Float() < 0.2f){
+		if (canDropLoot() && Random.Float() < 0.2f){
 			Dungeon.level.drop(new BlessedTaper(), pos).sprite.drop();
 		}
 	}

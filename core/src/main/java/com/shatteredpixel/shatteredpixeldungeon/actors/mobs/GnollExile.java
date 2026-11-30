@@ -99,7 +99,7 @@ public class GnollExile extends Gnoll {
 	public void rollToDropLoot() {
 		super.rollToDropLoot();
 
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (!canDropLoot()) return;
 
 		//drops 2 or 3 random items
 		ArrayList<Item> items = new ArrayList<>();

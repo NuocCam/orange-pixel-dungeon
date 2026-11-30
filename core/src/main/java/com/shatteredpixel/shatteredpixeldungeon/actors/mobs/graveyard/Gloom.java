@@ -48,6 +48,7 @@ public class Gloom extends GraveMob {
 
 	{
 		spriteClass = GloomSprite.class;
+		properties.add(Property.INORGANIC);
 
 		HP = HT = 25;
 		defenseSkill = 14;

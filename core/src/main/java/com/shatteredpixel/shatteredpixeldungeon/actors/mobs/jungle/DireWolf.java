@@ -77,10 +77,12 @@ public class DireWolf extends JungleAnimal {
 		return 4;
 	}
 
-	//always has its pelt, even for a hero who gets nothing else from it
+	//the pelt comes even for a hero who gets nothing else from it
 	@Override
 	public void rollToDropLoot() {
-		if (!prey){
+		//3 a run like wolf pelts, so it cant be farmed
+		if (!prey && Dungeon.LimitedDrops.DIRE_WOLF_PELT.count < 3){
+			Dungeon.LimitedDrops.DIRE_WOLF_PELT.count++;
 			Dungeon.level.drop(new DireWolfPelt(), pos).sprite.drop();
 		}
 		super.rollToDropLoot();

@@ -35,6 +35,7 @@ public class StoneAngel extends GraveMob {
 
 	{
 		spriteClass = StoneAngelSprite.class;
+		properties.add(Property.INORGANIC);
 
 		HP = HT = 40;
 		defenseSkill = 8;
@@ -97,7 +98,7 @@ public class StoneAngel extends GraveMob {
 	@Override
 	public void rollToDropLoot() {
 		super.rollToDropLoot();
-		if (Dungeon.hero.lvl <= maxLvl + 2){
+		if (canDropLoot()){
 			Dungeon.level.drop(new BlessedTaper().quantity(2), pos).sprite.drop();
 		}
 	}

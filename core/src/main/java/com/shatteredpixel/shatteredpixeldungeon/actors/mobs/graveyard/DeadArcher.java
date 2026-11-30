@@ -36,6 +36,7 @@ public class DeadArcher extends GraveMob {
 
 	{
 		spriteClass = DeadArcherSprite.class;
+		properties.add(Property.INORGANIC);
 
 		HP = HT = 24;
 		defenseSkill = 9;

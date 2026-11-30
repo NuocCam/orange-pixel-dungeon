@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CultistPower;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -30,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
+import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
 //a cultist cleric casts hex from their dark tome. It costs hp, not charges
@@ -76,7 +78,9 @@ public class HexSpell extends TargetedClericSpell {
 	protected void onTargetSelected( HolyTome tome, Hero hero, Integer target ) {
 		if (target == null) return;
 
-		if (CultistPower.cast(hero, Actor.findChar(target))){
+		Char ch = Actor.findChar(target);
+		if (CultistPower.cast(hero, ch)){
+			QuickSlotButton.target(ch);
 			onSpellCast(tome, hero);
 		} else {
 			GLog.w(Messages.get(CultistPower.class, canCast(hero) ? "bad_target" : "no_hp"));

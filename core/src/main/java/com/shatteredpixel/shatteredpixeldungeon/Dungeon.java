@@ -139,6 +139,7 @@ public class Dungeon {
 		//Other limited enemy drops
 		SLIME_WEP,
 		WOLF_PELT,
+		DIRE_WOLF_PELT,
 		BEAR_PELT,
 		BEAR_KILLS, //not a drop, the second bear always has the pelt
 		SKELE_WEP,

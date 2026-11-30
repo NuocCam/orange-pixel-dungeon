@@ -39,7 +39,10 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
+import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 
 //the hex button, and the power a cultist draws from the cursed gear they wear.
@@ -120,16 +123,36 @@ public class CultistPower extends Buff implements ActionIndicator.Action {
 		Hero hero = Dungeon.hero;
 		if (hero.HP <= cost(hero)){
 			GLog.w(Messages.get(this, "no_hp"));
+		} else if (aimed != null && GameScene.selecting(targeting)){
+			//second tap goes at the crosshair, like the bow
+			GameScene.handleCell(aimed.pos);
 		} else {
 			GameScene.selectCell(targeting);
+			Char last = QuickSlotButton.lastTarget;
+			if (BloodHex.canHex(last) && Actor.chars().contains(last)){
+				aimed = last;
+				crosshair = Icons.TARGET.get();
+				last.sprite.parent.addToFront(crosshair);
+				crosshair.point(last.sprite.center(crosshair));
+			}
 		}
 	}
+
+	private Char aimed;
+	private Image crosshair;
 
 	private final CellSelector.Listener targeting = new CellSelector.Listener() {
 		@Override
 		public void onSelect( Integer cell ) {
+			if (crosshair != null) crosshair.remove();
+			crosshair = null;
+			aimed = null;
+
 			if (cell == null) return;
-			if (!cast(Dungeon.hero, Actor.findChar(cell))){
+			Char ch = Actor.findChar(cell);
+			if (cast(Dungeon.hero, ch)){
+				QuickSlotButton.target(ch);
+			} else {
 				GLog.w(Messages.get(CultistPower.this, "bad_target"));
 			}
 		}

@@ -73,6 +73,7 @@ public class DeadKeeper extends GraveMob {
 
 	{
 		spriteClass = DeadKeeperSprite.class;
+		properties.add(Property.INORGANIC);
 
 		HP = HT = 40;
 		defenseSkill = 10;
