@@ -68,7 +68,7 @@ jobs:
           OUT="dist/OrangePixelDungeon-v${VERSION}-Android.apk"
           "$BT/zipalign" -f -p 4 "$APK" aligned.apk
           "$BT/apksigner" sign --ks release.jks --ks-pass "pass:$STORE_PASS" --key-pass "pass:$ALIAS_PASS" \
-            --ks-key-alias "$ALIAS" --out "$OUT" aligned.apk
+            --ks-key-alias "$ALIAS" --v4-signing-enabled false --out "$OUT" aligned.apk
           "$BT/apksigner" verify "$OUT"
 
           cp desktop/build/libs/desktop-*.jar "dist/OrangePixelDungeon-v${VERSION}-Desktop.jar"
