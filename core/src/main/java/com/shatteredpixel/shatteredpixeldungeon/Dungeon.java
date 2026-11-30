@@ -977,6 +977,7 @@ public class Dungeon {
 		info.daily = bundle.getBoolean( DAILY );
 		info.dailyReplay = bundle.getBoolean( DAILY_REPLAY );
 		info.jungle = bundle.getBoolean( JUNGLE );
+		info.graveyard = bundle.getBoolean( GRAVEYARD );
 		info.lastPlayed = bundle.getLong( LAST_PLAYED );
 
 		Hero.preview( info, bundle.getBundle( HERO ) );

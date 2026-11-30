@@ -398,8 +398,8 @@ public class WandOfLivingEarth extends DamageWand {
 
 		@Override
 		public int attackSkill(Char target) {
-			//same as the hero
-			return 2*defenseSkill + 5;
+			//same as the hero. not from defenseSkill, thats 0 so it cant dodge
+			return Dungeon.hero.lvl + 9;
 		}
 
 		@Override

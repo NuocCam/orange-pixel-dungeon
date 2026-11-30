@@ -149,6 +149,7 @@ public class GamesInProgress {
 		info.daily = Dungeon.daily;
 		info.dailyReplay = Dungeon.dailyReplay;
 		info.jungle = Dungeon.jungle;
+		info.graveyard = Dungeon.graveyard;
 
 		info.level = Dungeon.hero.lvl;
 		info.str = Dungeon.hero.STR;
@@ -187,6 +188,7 @@ public class GamesInProgress {
 		public boolean daily;
 		public boolean dailyReplay;
 		public boolean jungle;
+		public boolean graveyard;
 		public long lastPlayed;
 
 		public int level;

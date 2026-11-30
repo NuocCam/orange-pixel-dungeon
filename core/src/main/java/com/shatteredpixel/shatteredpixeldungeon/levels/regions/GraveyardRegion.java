@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.regions;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.CarrionRat;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadArcher;
@@ -51,6 +52,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 public class GraveyardRegion extends Region {
+
+	@Override
+	public String loadingSplash() {
+		return Assets.Splashes.GRAVEYARD;
+	}
+
+	@Override
+	public int loadingCenter() {
+		return 415; //the house
+	}
 
 	@Override
 	public String introPage() {

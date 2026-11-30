@@ -200,6 +200,17 @@ public class InterlevelScene extends PixelScene {
 					}
 					break;
 				case 2:
+					Region second;
+					if (mode == Mode.CONTINUE){
+						second = Region.secondOfSave(GamesInProgress.check(GamesInProgress.curSlot));
+					} else {
+						second = Region.secondOfRun();
+					}
+					if (second.loadingSplash() != null){
+						loadingAsset = second.loadingSplash();
+						loadingCenter = second.loadingCenter();
+						break;
+					}
 					loadingAsset = Assets.Splashes.PRISON;
 					switch (Random.Int(3)){
 						case 0: loadingCenter = 190; break; //focus on left skeleton

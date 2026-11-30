@@ -67,6 +67,10 @@ public class Region {
 		return info.jungle ? JUNGLE : NORMAL;
 	}
 
+	public static Region secondOfSave( GamesInProgress.Info info ){
+		return info.graveyard ? GRAVEYARD : NORMAL;
+	}
+
 	//the plain mobs of a floor, unshuffled. A floor with its own gets no rare extras either
 	public ArrayList<Class<? extends Mob>> mobRotation( int depth ){
 		return null;
@@ -87,7 +91,7 @@ public class Region {
 		return null;
 	}
 
-	//loading screen art of the first region, and the point it's centered on
+	//loading screen art of the region, and the point it's centered on
 	public String loadingSplash(){
 		return null;
 	}
