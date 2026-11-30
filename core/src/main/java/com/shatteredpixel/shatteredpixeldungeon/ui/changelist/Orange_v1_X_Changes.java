@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui.changelist;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.levels.graveyard.CandleVisual;
@@ -42,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.SlasherSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.VeskSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ToadSprite;
+import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentIcon;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
@@ -76,9 +78,48 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_4_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
+		release(changeInfos, "v1.4.3");
+
+		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( CandleVisual.image(true, false), Messages.get(Orange_v1_X_Changes.class, "v143_splash_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_splash_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new HeroIcon(HeroSubClass.CULTIST), Messages.get(Orange_v1_X_Changes.class, "v143_hex_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_hex_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.SHUFFLE), Messages.get(Orange_v1_X_Changes.class, "v143_altmode_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_altmode_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.INFO), Messages.get(Orange_v1_X_Changes.class, "v143_popup_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_popup_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.LANGS), Messages.get(Orange_v1_X_Changes.class, "v143_languages_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_languages_text")));
+
+		changes = section(changeInfos, "buffs", CharSprite.POSITIVE);
+
+		changes.addButton( new ChangeButton( new SlasherSprite(), Messages.get(Orange_v1_X_Changes.class, "v143_immune_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_immune_text")));
+
+		changes = section(changeInfos, "nerfs", CharSprite.NEGATIVE);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.GOLD), Messages.get(Orange_v1_X_Changes.class, "v143_loot_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_loot_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DIRE_WOLF_PELT), Messages.get(Orange_v1_X_Changes.class, "v143_pelt_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_pelt_text")));
+
+		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING), Messages.get(Orange_v1_X_Changes.class, "v143_fixes_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v143_fixes_text")));
+
 		release(changeInfos, "v1.4.2");
 
-		ChangeInfo changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
+		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
 
 		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING), Messages.get(Orange_v1_X_Changes.class, "v142_fixes_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v142_fixes_text")));
