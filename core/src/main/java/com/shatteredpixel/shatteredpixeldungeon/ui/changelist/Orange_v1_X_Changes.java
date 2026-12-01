@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui.changelist;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
@@ -43,6 +44,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.SlasherSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.VeskSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ToadSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.BabyDragonSprite;
+import com.watabou.noosa.Image;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentIcon;
@@ -55,6 +58,7 @@ public class Orange_v1_X_Changes {
 	private static final int ORANGE = 0xFF9933;
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add_v1_5_Changes(changeInfos);
 		add_v1_4_Changes(changeInfos);
 		add_v1_3_Changes(changeInfos);
 		add_v1_2_Changes(changeInfos);
@@ -74,6 +78,30 @@ public class Orange_v1_X_Changes {
 		changes.hardlight(color);
 		changeInfos.add(changes);
 		return changes;
+	}
+
+	public static void add_v1_5_Changes( ArrayList<ChangeInfo> changeInfos ) {
+
+		release(changeInfos, "v1.5.0");
+
+		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v1_X_Changes.class, "v150_floors_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v150_floors_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.GOLD, new ItemSprite.Glowing(0x8800FF)), Messages.get(Orange_v1_X_Changes.class, "v150_hoard_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v150_hoard_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_EGG), Messages.get(Orange_v1_X_Changes.class, "v150_egg_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v150_egg_text")));
+
+		changes.addButton( new ChangeButton( new BabyDragonSprite(), Messages.get(Orange_v1_X_Changes.class, "v150_teen_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v150_teen_text")));
+
+		//the whole sprite is too big for a button, so just its head
+		changes.addButton( new ChangeButton( new Image(Assets.Sprites.ADULT_DRAGON, 19, 0, 15, 16), Messages.get(Orange_v1_X_Changes.class, "v150_adult_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v150_adult_text")));
+
 	}
 
 	public static void add_v1_4_Changes( ArrayList<ChangeInfo> changeInfos ) {
