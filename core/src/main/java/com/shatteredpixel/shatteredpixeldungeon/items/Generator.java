@@ -910,6 +910,16 @@ public class Generator {
 		return false;
 	}
 
+	public static void returnArtifact(Class<?extends Artifact> artifact) {
+		Category cat = Category.ARTIFACT;
+		for (int i = 0; i < cat.classes.length; i++){
+			if (cat.classes[i].equals(artifact)) {
+				//not ++, so returning it twice cant make two of them
+				cat.probs[i] = cat.defaultProbs[i];
+			}
+		}
+	}
+
 	private static final String FIRST_DECK = "first_deck";
 	private static final String GENERAL_PROBS = "general_probs";
 	private static final String CATEGORY_PROBS = "_probs";

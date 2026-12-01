@@ -1,0 +1,200 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.items;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
+
+import java.util.ArrayList;
+
+public class DragonEgg extends Item {
+
+	{
+		image = ItemSpriteSheet.DRAGON_EGG;
+
+		//you keep it until it hatches or breaks
+		unique = true;
+	}
+
+	public static final String AC_POUR = "POUR";
+
+	//0 to 6 as an egg, its xp is what ages it
+	public int age = 0;
+	public int ageExp = 0;
+
+	//damage taken. kept this way round so a saved egg doesnt need the hero to know its max
+	private int wounds = 0;
+	private float partialHeal = 0;
+
+	public int maxHp() {
+		//10 to 20 from your level, and 2 more for each year of its own
+		return Math.min(20, 10 + (Dungeon.hero.lvl - 1)/2) + 2*age;
+	}
+
+	public int hp() {
+		return maxHp() - wounds;
+	}
+
+	public void hurt( int dmg, Hero hero ) {
+		wounds += dmg;
+		if (hp() <= 0) {
+			detachAll( hero.belongings.backpack );
+			GLog.n( Messages.get(this, "broke") );
+			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
+		}
+		updateQuickslot();
+	}
+
+	//it hatches at 7, xp past that is kept for the teen
+	public void earnExp( int exp, Hero hero ) {
+		ageExp += exp;
+		while (age < 7 && ageExp >= BabyDragon.maxExp(age)) {
+			ageExp -= BabyDragon.maxExp(age);
+			age++;
+			GLog.p( Messages.get(this, "grown", age) );
+		}
+		updateQuickslot();
+		if (age >= 7) hatch( hero );
+	}
+
+	//false if there's nowhere for the dragon to go yet
+	public boolean hatch( Hero hero ) {
+		ArrayList<Integer> spots = new ArrayList<>();
+		for (int ofs : PathFinder.NEIGHBOURS8) {
+			int cell = hero.pos + ofs;
+			if (Dungeon.level.passable[cell] && Actor.findChar(cell) == null) spots.add(cell);
+		}
+		if (spots.isEmpty()) return false;
+
+		BabyDragon baby = new BabyDragon();
+		baby.pos = Random.element(spots);
+		baby.age = age;
+		baby.ageExp = ageExp;
+		baby.updateStats();
+		GameScene.add( baby, 1f );
+		Dungeon.level.occupyCell( baby );
+
+		//the whistle takes the egg's slot
+		detachAll( hero.belongings.backpack );
+		new DragonWhistle().collect( hero.belongings.backpack );
+		GLog.p( Messages.get(this, "hatched") );
+		baby.earnExp( 0 );
+		return true;
+	}
+
+	//once every turn the hero's healing runs
+	public void tick( Hero hero, boolean canHeal ) {
+		//it was ready but had no room before
+		if (age >= 7 && hatch(hero)) return;
+		if (canHeal && wounds > 0) {
+			partialHeal += 0.1f; //1 hp every 10 turns
+			if (partialHeal >= 0.999f) {
+				partialHeal = 0;
+				wounds--;
+				updateQuickslot();
+			}
+		}
+	}
+
+	@Override
+	public ArrayList<String> actions( Hero hero ) {
+		ArrayList<String> actions = new ArrayList<>(); //no dropping or throwing it
+		PotionOfHealing potion = hero.belongings.getItem(PotionOfHealing.class);
+		if (wounds > 0 && potion != null && potion.isKnown() && !Dungeon.isChallenged(Challenges.NO_HEALING)) {
+			actions.add( AC_POUR );
+		}
+		return actions;
+	}
+
+	@Override
+	public void execute( Hero hero, String action ) {
+
+		super.execute( hero, action );
+
+		if (action.equals( AC_POUR ) && actions(hero).contains( AC_POUR )) {
+			hero.belongings.getItem(PotionOfHealing.class).detach( hero.belongings.backpack );
+			Catalog.countUse( PotionOfHealing.class );
+			wounds = 0;
+			GLog.p( Messages.get(this, "poured") );
+			Sample.INSTANCE.play( Assets.Sounds.DRINK );
+			hero.spendAndNext( 1f );
+		}
+	}
+
+	@Override
+	public String desc() {
+		return super.desc() + "\n\n" + Messages.get(this, "health", hp(), maxHp());
+	}
+
+	private static final String AGE		= "age";
+	private static final String AGE_EXP	= "age_exp";
+	private static final String WOUNDS	= "wounds";
+	private static final String PARTIAL	= "partial_heal";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( AGE, age );
+		bundle.put( AGE_EXP, ageExp );
+		bundle.put( WOUNDS, wounds );
+		bundle.put( PARTIAL, partialHeal );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		age = bundle.getInt( AGE );
+		ageExp = bundle.getInt( AGE_EXP );
+		wounds = bundle.getInt( WOUNDS );
+		partialHeal = bundle.getFloat( PARTIAL );
+	}
+
+	@Override
+	public boolean keptThroughLostInventory() {
+		return true;
+	}
+
+	@Override
+	public boolean isIdentified() {
+		return true;
+	}
+
+	@Override
+	public boolean isUpgradable() {
+		return false;
+	}
+
+}

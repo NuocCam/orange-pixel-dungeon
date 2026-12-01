@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
@@ -67,6 +68,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.CityLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.DeadEndLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.HallsBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.HallsLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.LastLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
@@ -350,6 +352,8 @@ public class Dungeon {
 		Vesk.Quest.reset();
 		WardenGhost.Quest.reset();
 
+		HiddenLevel.initForRun();
+
 		hero = new Hero();
 		hero.live();
 		
@@ -446,6 +450,9 @@ public class Dungeon {
 				default:
 					level = new DeadEndLevel();
 			}
+		} else if (branch == HiddenLevel.BRANCH) {
+			level = HiddenLevel.create(depth);
+			if (level == null) level = new DeadEndLevel();
 		} else {
 			level = new DeadEndLevel();
 		}
@@ -531,6 +538,7 @@ public class Dungeon {
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
 				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
+				|| Dungeon.level instanceof HiddenLevel
 				|| (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null)){
 			return false;
 		}
@@ -757,6 +765,8 @@ public class Dungeon {
 			SpecialRoom.storeRoomsInBundle( bundle );
 			SecretRoom.storeRoomsInBundle( bundle );
 			
+			HiddenLevel.storeSchedule( bundle );
+
 			Statistics.storeInBundle( bundle );
 			Notes.storeInBundle( bundle );
 			Generator.storeInBundle( bundle );
@@ -876,6 +886,8 @@ public class Dungeon {
 			
 			SpecialRoom.restoreRoomsFromBundle(bundle);
 			SecretRoom.restoreRoomsFromBundle(bundle);
+
+			HiddenLevel.restoreSchedule(bundle);
 
 			generatedLevels.clear();
 			for (int i : bundle.getIntArray(GENERATED_LEVELS)){
@@ -1118,6 +1130,7 @@ public class Dungeon {
 
 		for (Char ch : Actor.chars()){
 			if (ch instanceof WandOfWarding.Ward
+					|| ch instanceof BabyDragon
 					|| ch instanceof WandOfRegrowth.Lotus
 					|| ch instanceof SpiritHawk.HawkAlly
 					|| ch.buff(PowerOfMany.PowerBuff.class) != null){

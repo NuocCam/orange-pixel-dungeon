@@ -61,12 +61,17 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.Shad
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Stasis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Surprise;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Wound;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArmband;
@@ -388,6 +393,26 @@ public abstract class Mob extends Char {
 					return ch;
 				}
 			}
+		}
+
+		//monsters go for the grown dragon first, as long as they can get at it
+		if (alignment == Alignment.ENEMY && state != PASSIVE && state != SLEEPING
+				&& buff( Amok.class ) == null) {
+			Char reachable = null;
+			for (Mob mob : Dungeon.level.mobs) {
+				//any of its four tiles will do
+				Mob dragon = mob;
+				if (mob instanceof DragonPart) dragon = ((DragonPart) mob).dragon;
+				if (dragon instanceof AdultDragon && fieldOfView[mob.pos] && dragon.invisible <= 0
+						&& !isCharmedBy( mob )) {
+					if (canAttack( mob )) return mob;
+					if (reachable == null && Dungeon.findStep( this, mob.pos,
+							Dungeon.level.passable, fieldOfView, true ) != -1) {
+						reachable = mob;
+					}
+				}
+			}
+			if (reachable != null) return reachable;
 		}
 
 		//find a new enemy if..
@@ -1009,6 +1034,17 @@ public abstract class Mob extends Char {
 					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 				}
 				Dungeon.hero.earnExp(exp, getClass());
+				//the egg or dragon only gets xp while you still do
+				if (exp > 0) {
+					int dragonExp = 1;
+					if (Char.hasProp(this, Property.BOSS)) dragonExp = 5;
+					//the dragon goes first so the kill that hatches it isnt counted twice
+					for (Mob mob : Dungeon.level.mobs) {
+						if (mob instanceof BabyDragon) ((BabyDragon) mob).earnExp(dragonExp);
+					}
+					DragonEgg egg = Dungeon.hero.belongings.getItem(DragonEgg.class);
+					if (egg != null) egg.earnExp(dragonExp, Dungeon.hero);
+				}
 				//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
 				if (exp == 0 && Dungeon.level instanceof VaultLevel){
 					Item ring = Dungeon.hero.belongings.ring();
@@ -1756,6 +1792,15 @@ public abstract class Mob extends Char {
 	public static void holdAllies( Level level, int holdFromPos ){
 		heldAllies.clear();
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
+			//the grown dragon doesnt take the stairs, it goes back to its whistle
+			if (mob instanceof AdultDragon) {
+				DragonWhistle whistle = Dungeon.hero.belongings.getItem( DragonWhistle.class );
+				if (whistle != null) {
+					whistle.sendAway( (AdultDragon) mob );
+					level.mobs.remove( mob );
+					continue;
+				}
+			}
 			//preserve directable allies or empowered intelligent allies no matter where they are
 			if (mob instanceof DirectableAlly
 				|| (mob.intelligentAlly && PowerOfMany.getPoweredAlly() == mob)) {

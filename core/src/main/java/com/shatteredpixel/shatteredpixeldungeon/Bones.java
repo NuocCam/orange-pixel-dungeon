@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.RemainsItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.Random;
@@ -60,6 +61,8 @@ public class Bones {
 		depth = Math.max(Dungeon.depth, Statistics.deepestFloor-5);
 
 		branch = Dungeon.branch;
+		//a later run may never find that hidden floor, so they turn up on a normal one
+		if (branch == HiddenLevel.BRANCH) branch = 0;
 
 		//daily runs do not interact with remains
 		if (Dungeon.daily) {

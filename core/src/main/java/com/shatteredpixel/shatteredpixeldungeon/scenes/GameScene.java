@@ -70,6 +70,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -120,6 +121,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoCell;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoPlant;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoTrap;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
@@ -180,6 +182,7 @@ public class GameScene extends PixelScene {
 	private StatusPane status;
 
 	private BossHealthBar boss;
+	private float bossTop;
 
 	private GameLog log;
 
@@ -522,6 +525,7 @@ public class GameScene extends PixelScene {
 			//
 			boss.setPos(boss.left(), boss.top() + buffBarRowAdjusts[2]);
 		}
+		bossTop = boss.top();
 		add(boss);
 
 		resume = new ResumeIndicator();
@@ -638,7 +642,13 @@ public class GameScene extends PixelScene {
 		Camera.main.panTo(hero.center(), 2.5f);
 
 		if (InterlevelScene.mode != InterlevelScene.Mode.NONE) {
-			if (Dungeon.depth == Statistics.deepestFloor
+			if (Dungeon.level instanceof HiddenLevel) {
+				//no floor number here, it isnt one
+				GLog.h(Messages.get(Dungeon.level, "arrive"));
+				if (InterlevelScene.mode == InterlevelScene.Mode.DESCEND) {
+					Sample.INSTANCE.play(Assets.Sounds.DESCEND);
+				}
+			} else if (Dungeon.depth == Statistics.deepestFloor
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
 				GLog.h(Messages.get(this, "descend"), Dungeon.depth);
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
@@ -1012,7 +1022,15 @@ public class GameScene extends PixelScene {
 		float tagWidth = Tag.SIZE + (tagsOnLeft ? insets.left : insets.right);
 		float tagLeft = tagsOnLeft ? 0 : uiCamera.width - tagWidth;
 
-		float y = SPDSettings.interfaceSize() == 0 ? scene.toolbar.top()-2 : scene.status.top()-2;
+		//the boss bar moves under the dragon's pane if they'd overlap
+		float bossY = scene.bossTop;
+		if (scene.status.petBottom() > bossY && scene.boss.left() < scene.status.petRight()) {
+			bossY = scene.status.petBottom() + 1;
+		}
+		scene.boss.setPos(scene.boss.left(), bossY);
+
+		float statusTop = scene.status.top() - scene.status.extraHeight();
+		float y = SPDSettings.interfaceSize() == 0 ? scene.toolbar.top()-2 : statusTop-2;
 		if (SPDSettings.interfaceSize() == 0){
 			if (tagsOnLeft) {
 				scene.log.setRect(tagWidth, y, uiCamera.width - tagWidth - insets.right, 0);
@@ -1029,7 +1047,7 @@ public class GameScene extends PixelScene {
 
 		float pos = scene.toolbar.top();
 		if (tagsOnLeft && SPDSettings.interfaceSize() > 0){
-			pos = scene.status.top();
+			pos = statusTop;
 		}
 
 		if (scene.tagAttack){
@@ -1841,6 +1859,8 @@ public class GameScene extends PixelScene {
 		if (o == Dungeon.hero){
 			GameScene.show( new WndHero() );
 		} else if ( o instanceof Mob && ((Mob) o).isActive() ){
+			//looking at any of its tiles shows the grown dragon
+			if (o instanceof DragonPart) o = ((DragonPart) o).dragon;
 			GameScene.show(new WndInfoMob((Mob) o));
 			if (o instanceof Snake && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_SURPRISE_ATKS)){
 				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_SURPRISE_ATKS);

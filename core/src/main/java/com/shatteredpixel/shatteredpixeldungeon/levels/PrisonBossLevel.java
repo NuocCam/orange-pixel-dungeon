@@ -34,6 +34,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StormCloud;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Doom;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -344,6 +348,33 @@ public class PrisonBossLevel extends Level {
 		
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
 			if (mob != tengu && (safeArea == null || !safeArea.inside(cellToPoint(mob.pos)))){
+				//any of its tiles outside takes the whole dragon with it
+				if (mob instanceof DragonPart) {
+					mob = ((DragonPart) mob).dragon;
+					if (!Dungeon.level.mobs.contains(mob)) continue;
+				}
+				//the grown dragon goes back to its whistle
+				if (mob instanceof AdultDragon) {
+					DragonWhistle whistle = Dungeon.hero.belongings.getItem( DragonWhistle.class );
+					if (whistle != null) {
+						whistle.sendAway( (AdultDragon) mob );
+						continue;
+					}
+				}
+				//destroying the baby dragon would lose it for good, it hops over to the hero instead
+				if (mob instanceof BabyDragon && safeArea != null) {
+					int best = -1;
+					for (int i = 0; i < length(); i++) {
+						if (safeArea.inside(cellToPoint(i)) && passable[i] && Actor.findChar(i) == null
+								&& (best == -1 || trueDistance(i, Dungeon.hero.pos) < trueDistance(best, Dungeon.hero.pos))) {
+							best = i;
+						}
+					}
+					((BabyDragon) mob).followHero();
+					if (best != -1) mob.pos = best;
+					if (mob.sprite != null) mob.sprite.place(mob.pos);
+					continue;
+				}
 				mob.destroy();
 				if (mob.sprite != null)
 					mob.sprite.killAndErase();

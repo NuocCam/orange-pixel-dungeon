@@ -47,6 +47,8 @@ public class Assets {
 		public static final String TILES_CITY   = "environment/tiles_city.png";
 		public static final String TILES_HALLS  = "environment/tiles_halls.png";
 
+		public static final String TILES_HOARD  = "environment/tiles_hoard.png";
+
 		public static final String TILES_CAVES_CRYSTAL  = "environment/tiles_caves_crystal.png";
 		public static final String TILES_CAVES_GNOLL    = "environment/tiles_caves_gnoll.png";
 
@@ -69,6 +71,7 @@ public class Assets {
 		public static final String CITY_QUEST       = "environment/custom_tiles/city_quest.png";
 		public static final String CITY_BOSS        = "environment/custom_tiles/city_boss.png";
 		public static final String HALLS_SP         = "environment/custom_tiles/halls_special.png";
+		public static final String HOARD_DECOR      = "environment/custom_tiles/hoard_decor.png";
 	}
 	
 	//TODO include other font assets here? Some are platform specific though...
@@ -299,6 +302,8 @@ public class Assets {
 		public static final String MANTIS   = "sprites/mantis.png";
 		public static final String SQUIRREL = "sprites/squirrel.png";
 		public static final String GECKO    = "sprites/gecko.png";
+		public static final String BABY_DRAGON  = "sprites/baby_dragon.png";
+		public static final String ADULT_DRAGON = "sprites/adult_dragon.png";
 		public static final String DIRE_WOLF = "sprites/dire_wolf.png";
 		public static final String BRUTE    = "sprites/brute.png";
 		public static final String SPINNER  = "sprites/spinner.png";

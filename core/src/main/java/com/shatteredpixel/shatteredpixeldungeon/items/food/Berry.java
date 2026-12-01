@@ -56,9 +56,14 @@ public class Berry extends Food {
 	@Override
 	protected void satisfy(Hero hero) {
 		super.satisfy(hero);
+		findSeed(hero, hero.pos);
+	}
+
+	//every second berry has a seed in it, whoever of you eats it
+	public static void findSeed( Hero hero, int pos ){
 		SeedCounter counter = Buff.count(hero, SeedCounter.class, 1);
 		if (counter.count() >= 2){
-			Dungeon.level.drop(Generator.randomUsingDefaults(Generator.Category.SEED), hero.pos).sprite.drop();
+			Dungeon.level.drop(Generator.randomUsingDefaults(Generator.Category.SEED), pos).sprite.drop();
 			counter.detach();
 		}
 	}

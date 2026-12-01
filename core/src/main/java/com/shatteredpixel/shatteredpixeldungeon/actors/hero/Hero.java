@@ -70,6 +70,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Momentum;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PhysicalEmpower;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SnipersMark;
@@ -99,6 +100,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type;
@@ -935,6 +937,7 @@ public class Hero extends Char {
 		}
 		BuffIndicator.refreshHero();
 		BuffIndicator.refreshBoss();
+		BuffIndicator.refreshPet();
 		
 		if (paralysed > 0) {
 			
@@ -1199,6 +1202,8 @@ public class Hero extends Char {
 		} else if (Dungeon.level.distance(dst, pos) <= 1) {
 			//action is cleared when the animation is done
 			Dungeon.level.useSpot(this, dst);
+			//a spot that only asked something leaves the hero free again
+			if (curAction == null) ready();
 			return false;
 
 		} else if (getCloser( dst )) {
@@ -1868,6 +1873,12 @@ public class Hero extends Char {
 		int effectiveDamage = preHP - postHP;
 
 		if (effectiveDamage <= 0) return;
+
+		//an egg in your bag gets hit just as hard, only poison cant reach it
+		DragonEgg egg = belongings.getItem(DragonEgg.class);
+		if (egg != null && !(src instanceof Poison)){
+			egg.hurt(effectiveDamage, this);
+		}
 
 		if (buff(Challenge.DuelParticipant.class) != null){
 			buff(Challenge.DuelParticipant.class).addDamage(effectiveDamage);

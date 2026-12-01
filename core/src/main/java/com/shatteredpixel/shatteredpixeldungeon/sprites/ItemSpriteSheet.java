@@ -870,6 +870,16 @@ public class ItemSpriteSheet {
 		assignItemRect(FOOD_POUCH,  14, 15);
 	}
 
+	private static final int DRAGON =                                       xy(1, 13);  //16 slots
+	public static final int DRAGON_EGG      = DRAGON+0;
+	public static final int DRAGON_WHISTLE  = DRAGON+1;
+	public static final int DRAGON_FIREBALL = DRAGON+2;
+	static{
+		assignItemRect(DRAGON_EGG,      10, 13);
+		assignItemRect(DRAGON_WHISTLE,  14, 9);
+		assignItemRect(DRAGON_FIREBALL, 14, 14);
+	}
+
 	private static final int DOCUMENTS  =                                   xy(1, 32);  //16 slots
 	public static final int GUIDE_PAGE  = DOCUMENTS+0;
 	public static final int ALCH_PAGE   = DOCUMENTS+1;

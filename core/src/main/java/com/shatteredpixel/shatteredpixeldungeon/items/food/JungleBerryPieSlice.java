@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.food;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
@@ -64,25 +66,25 @@ public class JungleBerryPieSlice extends Food {
 		effect( hero, Random.Int(3) );
 	}
 
-	public static void effect( Hero hero, int which ) {
+	public static void effect( Char ch, int which ) {
 		switch (which) {
 			case REMEDY:
-				GLog.i( Messages.get(JungleBerryPieSlice.class, "remedy") );
-				Buff.detach( hero, Poison.class );
-				Buff.detach( hero, Bleeding.class );
-				Buff.detach( hero, Cripple.class );
+				if (ch == Dungeon.hero) GLog.i( Messages.get(JungleBerryPieSlice.class, "remedy") );
+				Buff.detach( ch, Poison.class );
+				Buff.detach( ch, Bleeding.class );
+				Buff.detach( ch, Cripple.class );
 				break;
 			case GLOW:
-				GLog.i( Messages.get(JungleBerryPieSlice.class, "glow") );
-				int amount = Math.max(1, Math.round(hero.HT * 0.1f));
+				if (ch == Dungeon.hero) GLog.i( Messages.get(JungleBerryPieSlice.class, "glow") );
+				int amount = Math.max(1, Math.round(ch.HT * 0.1f));
 				//setHeal only keeps the bigger one, so add on to whatever is already healing us
-				Healing healing = hero.buff(Healing.class);
+				Healing healing = ch.buff(Healing.class);
 				if (healing != null)    healing.increaseHeal(amount);
-				else                    Buff.affect(hero, Healing.class).setHeal(amount, 0, 1);
+				else                    Buff.affect(ch, Healing.class).setHeal(amount, 0, 1);
 				break;
 			case RUSH:
-				GLog.i( Messages.get(JungleBerryPieSlice.class, "rush") );
-				Buff.prolong( hero, Stamina.class, RUSH_TURNS );
+				if (ch == Dungeon.hero) GLog.i( Messages.get(JungleBerryPieSlice.class, "rush") );
+				Buff.prolong( ch, Stamina.class, RUSH_TURNS );
 				break;
 		}
 	}

@@ -33,8 +33,15 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.SealedTreasure;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.Game;
+import com.watabou.utils.Callback;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -79,7 +86,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 
 	@Override
 	protected boolean usableOnItem(Item item) {
-		return uncursable(item);
+		return item instanceof SealedTreasure || uncursable(item);
 	}
 
 	public static boolean uncursable( Item item ){
@@ -97,8 +104,46 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	}
 
 	@Override
+	protected boolean asksFirst(Item item) {
+		return item instanceof SealedTreasure && Dungeon.level instanceof HiddenLevel
+				&& ((HiddenLevel) Dungeon.level).cleanseWarning() != null;
+	}
+
+	@Override
 	protected void onItemSelected(Item item) {
+		if (asksFirst(item)) {
+			SealedTreasure seal = (SealedTreasure) item;
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					GameScene.show(new WndOptions(
+							new ItemSprite(seal),
+							Messages.titleCase(seal.name()),
+							((HiddenLevel) Dungeon.level).cleanseWarning(),
+							Messages.get(ScrollOfRemoveCurse.class, "warn_yes"),
+							Messages.get(ScrollOfRemoveCurse.class, "warn_no")) {
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0) {
+								goAhead(seal);
+								new Flare( 6, 32 ).show( curUser.sprite, 2f );
+								((ScrollOfRemoveCurse) curItem).readAnimation();
+								Sample.INSTANCE.play( Assets.Sounds.READ );
+							}
+						}
+					});
+				}
+			});
+			return;
+		}
+
 		new Flare( 6, 32 ).show( curUser.sprite, 2f );
+
+		//dragon treasure needs two scrolls, nothing else opens it
+		if (item instanceof SealedTreasure) {
+			cleanseSeal((SealedTreasure) item);
+			return;
+		}
 
 		boolean procced = uncurse( curUser, item );
 
@@ -111,6 +156,28 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			GLog.p( Messages.get(this, "cleansed") );
 		} else {
 			GLog.i( Messages.get(this, "not_cleansed") );
+		}
+	}
+
+	//the player said yes, so the scroll gets used now
+	public void goAhead( SealedTreasure seal ) {
+		//the spellbook's borrowed scroll was never in the bag
+		if (!anonymous) {
+			curItem = detach(curUser.belongings.backpack);
+		}
+		((HiddenLevel) Dungeon.level).onCleanse();
+		cleanseSeal(seal);
+	}
+
+	private void cleanseSeal( SealedTreasure seal ) {
+		Item freed = seal.cleanse( curUser );
+		if (freed == null) {
+			GLog.i( Messages.get(seal, "weakened") );
+		} else {
+			GLog.p( Messages.get(seal, "broken", freed.name()) );
+		}
+		if (curUser.buff(Degrade.class) != null) {
+			Degrade.detach(curUser, Degrade.class);
 		}
 	}
 

@@ -261,6 +261,8 @@ public abstract class Recipe {
 	}
 	
 	public static boolean usableInRecipe(Item item){
+		if (item instanceof SealedTreasure || item instanceof DragonEgg || item instanceof DragonWhistle) return false;
+
 		//only upgradeable thrown weapons and wands allowed among equipment items
 		if (item instanceof EquipableItem){
 			return item.cursedKnown && !item.cursed &&

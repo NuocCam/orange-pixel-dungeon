@@ -93,6 +93,10 @@ public abstract class InventoryScroll extends Scroll {
 	}
 	
 	protected abstract void onItemSelected( Item item );
+
+	protected boolean asksFirst( Item item ){
+		return false; //true if onItemSelected asks the player, it uses the scroll up itself then
+	}
 	
 	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 
@@ -124,12 +128,13 @@ public abstract class InventoryScroll extends Scroll {
 
 				//SoU opens a separate window that can be cancelled
 				//so we don't do a lot of logic here
-				if (!identifiedByUse && !(curItem instanceof ScrollOfUpgrade)) {
+				boolean asks = ((InventoryScroll)curItem).asksFirst( item );
+				if (!identifiedByUse && !asks && !(curItem instanceof ScrollOfUpgrade)) {
 					curItem = detach(curUser.belongings.backpack);
 				}
 				((InventoryScroll)curItem).onItemSelected( item );
 
-				if (!(curItem instanceof ScrollOfUpgrade)) {
+				if (!asks && !(curItem instanceof ScrollOfUpgrade)) {
 					((InventoryScroll) curItem).readAnimation();
 					Sample.INSTANCE.play(Assets.Sounds.READ);
 				}

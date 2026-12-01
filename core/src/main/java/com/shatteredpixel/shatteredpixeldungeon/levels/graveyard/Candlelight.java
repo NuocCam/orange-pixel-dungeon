@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.graveyard;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -170,6 +171,16 @@ public class Candlelight implements Bundlable {
 	}
 
 	public void shapeSight( Hero hero, boolean[] fov ){
+		shapeSight(hero.pos, ownRange(hero), fov);
+	}
+
+	//the dragon has no light of its own, just a bit more or less than your bare eyes
+	public void shapeSight( BabyDragon dragon, boolean[] fov ){
+		int bare = Dungeon.isChallenged(Challenges.DARKNESS) ? DARK_SIGHT_CHALLENGE : DARK_SIGHT;
+		shapeSight(dragon.pos, Math.max(1, bare + dragon.sightChange()), fov);
+	}
+
+	private void shapeSight( int from, int range, boolean[] fov ){
 		int w = Dungeon.level.width();
 		if (glow == null || glow.length != fov.length){
 			glow = new boolean[fov.length];
@@ -181,9 +192,8 @@ public class Candlelight implements Bundlable {
 
 		//trimming instead of casting again keeps things like
 		//the warden seeing through grass
-		int range = ownRange(hero);
 		for (int i = 0; i < fov.length; i++){
-			if (fov[i] && !glow[i] && !inCircle(hero.pos, i, range, w)){
+			if (fov[i] && !glow[i] && !inCircle(from, i, range, w)){
 				fov[i] = false;
 			}
 		}

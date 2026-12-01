@@ -145,6 +145,7 @@ public class BuffIndicator extends Component {
 	
 	private static BuffIndicator heroInstance;
 	private static BuffIndicator bossInstance;
+	private static BuffIndicator petInstance;
 	
 	private LinkedHashMap<Buff, BuffButton> buffButtons = new LinkedHashMap<>();
 	private boolean needsRefresh;
@@ -173,6 +174,9 @@ public class BuffIndicator extends Component {
 		
 		if (this == heroInstance) {
 			heroInstance = null;
+		}
+		if (this == petInstance) {
+			petInstance = null;
 		}
 	}
 
@@ -420,5 +424,15 @@ public class BuffIndicator extends Component {
 
 	public static void setBossInstance(BuffIndicator boss){
 		bossInstance = boss;
+	}
+
+	public static void refreshPet(){
+		if (petInstance != null) {
+			petInstance.needsRefresh = true;
+		}
+	}
+
+	public static void setPetInstance(BuffIndicator pet){
+		petInstance = pet;
 	}
 }

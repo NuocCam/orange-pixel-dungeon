@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.food;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
@@ -51,24 +53,24 @@ public class FrozenCarpaccio extends Food {
 		return 10 * quantity;
 	}
 
-	public static void effect(Hero hero){
+	public static void effect(Char ch){
 		switch (Random.Int( 5 )) {
 			case 0:
-				GLog.i( Messages.get(FrozenCarpaccio.class, "invis") );
-				Buff.affect( hero, Invisibility.class, Invisibility.DURATION );
+				if (ch == Dungeon.hero) GLog.i( Messages.get(FrozenCarpaccio.class, "invis") );
+				Buff.affect( ch, Invisibility.class, Invisibility.DURATION );
 				break;
 			case 1:
-				GLog.i( Messages.get(FrozenCarpaccio.class, "hard") );
-				Barkskin.conditionallyAppend( hero, hero.HT / 4, 1 );
+				if (ch == Dungeon.hero) GLog.i( Messages.get(FrozenCarpaccio.class, "hard") );
+				Barkskin.conditionallyAppend( ch, ch.HT / 4, 1 );
 				break;
 			case 2:
-				GLog.i( Messages.get(FrozenCarpaccio.class, "refresh") );
-				PotionOfHealing.cure(hero);
+				if (ch == Dungeon.hero) GLog.i( Messages.get(FrozenCarpaccio.class, "refresh") );
+				PotionOfHealing.cure(ch);
 				break;
 			case 3:
-				GLog.i( Messages.get(FrozenCarpaccio.class, "better") );
-				hero.HP = Math.min( hero.HP + hero.HT / 4, hero.HT );
-				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(hero.HT / 4), FloatingText.HEALING );
+				if (ch == Dungeon.hero) GLog.i( Messages.get(FrozenCarpaccio.class, "better") );
+				ch.HP = Math.min( ch.HP + ch.HT / 4, ch.HT );
+				ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(ch.HT / 4), FloatingText.HEALING );
 				break;
 		}
 	}

@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -484,9 +487,13 @@ public abstract class Level implements Bundlable {
 		collection = bundle.getCollection( MOBS );
 		for (Bundlable m : collection) {
 			Mob mob = (Mob)m;
-			if (mob != null) {
+			if (mob != null && !(mob instanceof DragonPart)) {
 				mobs.add( mob );
 			}
+		}
+		//the grown dragons other tiles arent saved, they go back on here
+		for (Mob mob : mobs.toArray(new Mob[0])) {
+			if (mob instanceof AdultDragon) ((AdultDragon) mob).fillOut( this );
 		}
 		
 		collection = bundle.getCollection( BLOBS );
@@ -1577,6 +1584,8 @@ public abstract class Level implements Bundlable {
 			//before mind vision and such, those work as normal in the dark
 			if (c == Dungeon.hero && Dungeon.level.candles() != null){
 				Dungeon.level.candles().shapeSight(Dungeon.hero, fieldOfView);
+			} else if (c instanceof BabyDragon && Dungeon.level.candles() != null){
+				Dungeon.level.candles().shapeSight((BabyDragon) c, fieldOfView);
 			}
 		} else {
 			BArray.setFalse(fieldOfView);
@@ -1701,6 +1710,14 @@ public abstract class Level implements Bundlable {
 			}
 
 			for (Mob m : mobs){
+				//worked out fresh every time, it travels between floors and mustnt bring old sights along
+				if (m instanceof BabyDragon) {
+					if (m.fieldOfView == null || m.fieldOfView.length != length()){
+						m.fieldOfView = new boolean[length()];
+					}
+					Dungeon.level.updateFieldOfView( m, m.fieldOfView );
+					BArray.or(heroMindFov, m.fieldOfView, heroMindFov);
+				}
 				if (m instanceof WandOfWarding.Ward
 						|| m instanceof WandOfRegrowth.Lotus
 						|| m instanceof SpiritHawk.HawkAlly

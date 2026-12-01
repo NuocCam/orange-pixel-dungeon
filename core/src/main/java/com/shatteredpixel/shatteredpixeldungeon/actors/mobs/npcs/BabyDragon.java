@@ -1,0 +1,558 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
+
+import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfPurity;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHaste;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.SupplyRation;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.PhantomMeat;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.MeatPie;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.MagicOrange;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.JungleBerryPieSlice;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.FrozenCarpaccio;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Berry;
+import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WellFed;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Levitation;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.BlobImmunity;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Elemental;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFireblast;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blazing;
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfMight;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfMastery;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnchantment;
+import com.shatteredpixel.shatteredpixeldungeon.items.spells.MagicalInfusion;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.BabyDragonSprite;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
+
+public class BabyDragon extends DirectableAlly {
+
+	{
+		spriteClass = BabyDragonSprite.class;
+
+		baseSpeed = 1.25f;
+
+		//half damage from magic
+		resistances.addAll( AntiMagic.RESISTS );
+
+		//and none at all from fire. not the fiery trait, that makes water traps hurt
+		immunities.add( Fire.class );
+		immunities.add( Burning.class );
+		immunities.add( Blazing.class );
+		immunities.add( WandOfFireblast.class );
+		immunities.add( Elemental.FireElemental.class );
+	}
+
+	//upgrade items it has eaten, these carry over when it grows up
+	public int strengthFeeds = 0;
+	public int upgradeFeeds = 0;
+
+	//7 to 20 as a teen
+	public int age = 7;
+	public int ageExp = 0;
+
+	//0 is full, same scale as the hero's
+	public float hunger = 0;
+
+	//switched with the whistle
+	public boolean flyMode = false;
+
+	private float resting = 0;
+	private int starved = 0;
+
+	//id of what you sent it after, -1 if nothing
+	private int quarry = -1;
+
+	//xp to get from this age to the next. 12 to hatch, then 189 more to reach 21,
+	//meant to take 10 floors or more even if you clear everything
+	public static int maxExp( int age ) {
+		if (age < 7) return 1 + age/3;
+		else         return age;
+	}
+
+	public int minDamage() {
+		return 2 + (age - 7)/2 + strengthFeeds; //2 at 7, 8 at 20
+	}
+
+	public int maxDamage() {
+		return 5 + (age - 7) + strengthFeeds; //5 at 7, 18 at 20
+	}
+
+	public int maxBlock() {
+		return 1 + (age - 7)/2 + upgradeFeeds;
+	}
+
+	//a tile less than you see as a teen, a tile more as an adult
+	public int sightChange() {
+		if (readyToGrow()) return 1;
+		else               return -1;
+	}
+
+	@Override
+	public String description() {
+		return super.description()
+				+ "\n\n" + Messages.get(this, "stats", age, HP, HT, minDamage(), maxDamage(),
+						maxBlock() + Barkskin.currentLevel(this))
+				+ "\n\n" + Messages.get(this, "fed", strengthFeeds, upgradeFeeds);
+	}
+
+	public int maxHp() {
+		return Math.round(Dungeon.hero.HT * 0.4f) + 3*(age - 7) + 5*upgradeFeeds;
+	}
+
+	//its stats grow with its age, some health and its aim follow the hero
+	public void updateStats() {
+		//same dodge as the hero
+		defenseSkill = Dungeon.hero.lvl + 4;
+		//from the floor's own sight, so dark floors dim it too
+		viewDistance = Math.max( 1, Dungeon.level.viewDistance + sightChange() );
+
+		int max = maxHp();
+		//missing hp stays the same both ways, so swapping a ring of might cant heal it
+		HP = Math.max(1, Math.min(max, HP + max - HT));
+		HT = max;
+	}
+
+	public void earnExp( int exp ) {
+		if (readyToGrow()) return;
+
+		ageExp += exp;
+		while (age < 21 && ageExp >= maxExp(age)) {
+			ageExp -= maxExp(age);
+			age++;
+			updateStats();
+			GLog.p( Messages.get(this, "grown", age) );
+		}
+
+		//the adult itself isnt in the game yet
+		if (readyToGrow()) {
+			ageExp = 0;
+			GLog.p( Messages.get(this, "ready") );
+		}
+	}
+
+	public boolean readyToGrow() {
+		return age >= 21;
+	}
+
+	//the only places it cant set down, traps are fine
+	protected boolean noFooting() {
+		return Dungeon.level.pit[pos] || Dungeon.level.map[pos] == Terrain.DEEP_WATER;
+	}
+
+	//false if theres nowhere to put its feet down
+	public boolean fly( boolean on ) {
+		//with levitation it keeps floating, so it can stop flapping anywhere
+		if (!on && buff(Levitation.class) == null && noFooting()) {
+			GLog.w( Messages.get(this, "no_ground") );
+			return false;
+		}
+		flyMode = on;
+		flying = on || buff(Levitation.class) != null;
+		if (on) GLog.i( Messages.get(this, "takeoff") );
+		else    GLog.i( Messages.get(this, "landed") );
+		Sample.INSTANCE.play( Assets.Sounds.MISS );
+		//grass, webs and the like once it touches down
+		if (!flying) Dungeon.level.occupyCell( this );
+		return true;
+	}
+
+	@Override
+	public boolean remove( Buff buff ) {
+		boolean removed = super.remove( buff );
+		//levitation turns flying off when it ends, right before anything underneath gets it.
+		//stays up if its in fly mode, or opens its wings if theres nothing to land on
+		if (removed && buff instanceof Levitation && isAlive()
+				&& (flyMode || noFooting())) {
+			flyMode = flying = true;
+		}
+		return removed;
+	}
+
+	//anything the hero can eat, raw blandfruit isnt
+	public static boolean canEat( Item item ) {
+		return item instanceof Food
+				&& !(item instanceof Blandfruit && ((Blandfruit) item).potionAttrib == null);
+	}
+
+	public static boolean canFeedUpgrade( Item item ) {
+		return item.isIdentified() && (givesStrength(item) || item instanceof ScrollOfUpgrade
+				|| item instanceof ScrollOfEnchantment || item instanceof MagicalInfusion
+				|| item instanceof PotionOfExperience);
+	}
+
+	private static boolean givesStrength( Item item ) {
+		return item instanceof PotionOfStrength || item instanceof PotionOfMastery
+				|| item instanceof ElixirOfMight;
+	}
+
+	//it takes 5 of each kind, experience it takes until its grown
+	public int feedsLeft( Item item ) {
+		if (item instanceof PotionOfExperience) {
+			if (readyToGrow()) return 0;
+			else               return 1;
+		}
+		if (givesStrength(item)) return 5 - strengthFeeds;
+		else                     return 5 - upgradeFeeds;
+	}
+
+	public void eat( Item food, Hero hero ) {
+		food.detach( hero.belongings.backpack );
+
+		float filling = ((Food) food).energy;
+		//the new year fish fills less, but leaves a bit for later
+		if (food instanceof Pasty && Holiday.getCurrentHoliday() == Holiday.LUNAR_NEW_YEAR) {
+			filling = Hunger.HUNGRY;
+		}
+		//half the value it'd have for you
+		hunger = Math.max( 0, hunger - filling/2f );
+		GLog.i( Messages.get(this, "ate") );
+		Sample.INSTANCE.play( Assets.Sounds.EAT );
+		SpellSprite.show( this, SpellSprite.FOOD );
+
+		//then whatever the food would do for you. raw meat and the nasty cooked fruits do nothing
+		if (food instanceof FrozenCarpaccio) {
+			FrozenCarpaccio.effect( this );
+
+		} else if (food instanceof PhantomMeat) {
+			PhantomMeat.effect( this );
+
+		} else if (food instanceof MagicOrange) {
+			PotionOfHealing.cure( this );
+			heal( Math.round(HT / 6f) );
+
+		} else if (food instanceof SupplyRation) {
+			heal( 5 );
+
+		} else if (food instanceof MeatPie) {
+			Buff.affect( this, WellFed.class ).reset();
+
+		} else if (food instanceof JungleBerryPieSlice) {
+			heal( Math.max(1, Math.round(HT * 0.05f)) );
+			JungleBerryPieSlice.effect( this, Random.Int(3) );
+
+		} else if (food instanceof Berry) {
+			Berry.findSeed( hero, pos );
+
+		} else if (food instanceof Blandfruit) {
+			Potion cooked = ((Blandfruit) food).potionAttrib;
+			if (cooked instanceof PotionOfHealing) {
+				PotionOfHealing.cure( this );
+				PotionOfHealing.heal( this );
+			} else if (cooked instanceof PotionOfStrength) {
+				if (strengthFeeds < 5) {
+					strengthFeeds++;
+					GLog.p( Messages.get(this, "stronger") );
+				}
+			} else if (cooked instanceof PotionOfExperience) {
+				earnExp( maxExp(age) );
+			} else if (cooked instanceof PotionOfInvisibility) {
+				Buff.prolong( this, Invisibility.class, Invisibility.DURATION );
+			} else if (cooked instanceof PotionOfLevitation) {
+				Buff.prolong( this, Levitation.class, Levitation.DURATION );
+			} else if (cooked instanceof PotionOfPurity) {
+				Buff.prolong( this, BlobImmunity.class, BlobImmunity.DURATION );
+			} else if (cooked instanceof PotionOfHaste) {
+				Buff.prolong( this, Haste.class, Haste.DURATION );
+			}
+
+		} else if (food instanceof Pasty) {
+			//holiday pasties, the ones that charge your gear do nothing for a dragon
+			switch (Holiday.getCurrentHoliday()) {
+				default:
+					break;
+				case LUNAR_NEW_YEAR:
+					Pasty.FishLeftover left = new Pasty.FishLeftover();
+					if (!left.collect()) {
+						Dungeon.level.drop( left, hero.pos ).sprite.drop();
+					}
+					break;
+				case PRIDE:
+					for (Char ch : Actor.chars()) {
+						if (ch.alignment == Alignment.ENEMY && Dungeon.level.adjacent(pos, ch.pos)
+								&& !Char.hasProp(ch, Property.BOSS) && !Char.hasProp(ch, Property.MINIBOSS)) {
+							Buff.affect( ch, Charm.class, 5f ).object = id();
+							break;
+						}
+					}
+					break;
+				case SHATTEREDPD_BIRTHDAY:
+				case PD_BIRTHDAY:
+					earnExp( Math.max(2, maxExp(age)/10) );
+					break;
+				case HALLOWEEN:
+					heal( Math.max(3, HT/20) );
+					break;
+				case NEW_YEARS:
+					Buff.affect( this, Barrier.class ).setShield( Math.max(5, HT/10) );
+					break;
+			}
+		}
+
+		hero.spendAndNext( 1f );
+	}
+
+	public void feedUpgrade( Item item, Hero hero ) {
+		if (feedsLeft(item) <= 0) return;
+
+		item.detach( hero.belongings.backpack );
+		if (item instanceof PotionOfExperience) {
+			//a whole year, the way it gives you a whole level
+			earnExp( maxExp(age) );
+		} else if (givesStrength(item)) {
+			strengthFeeds++;
+			GLog.p( Messages.get(this, "stronger") );
+		} else {
+			upgradeFeeds++;
+			updateStats();
+			GLog.p( Messages.get(this, "tougher") );
+		}
+		if (item instanceof Potion) Sample.INSTANCE.play( Assets.Sounds.DRINK );
+		else                        Sample.INSTANCE.play( Assets.Sounds.READ );
+		SpellSprite.show( this, SpellSprite.FOOD );
+		hero.spendAndNext( 1f );
+	}
+
+	//lights up where its been sent, in orange
+	protected void mark( int cell ) {
+		if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+			GameScene.targetedCell( cell, 1f ).hardlight( 0xFF8800 );
+		}
+	}
+
+	@Override
+	public void targetChar( Char ch ) {
+		super.targetChar( ch );
+		quarry = ch.id();
+		mark( ch.pos );
+	}
+
+	//any other order calls the last one off
+	@Override
+	public void defendPos( int cell ) {
+		quarry = -1;
+		super.defendPos( cell );
+		mark( cell );
+	}
+
+	@Override
+	public void followHero() {
+		quarry = -1;
+		super.followHero();
+	}
+
+	@Override
+	public void clearDefensingPos() {
+		quarry = -1;
+		super.clearDefensingPos();
+	}
+
+	//stays on what you sent it after until its dead or neither of you can see it. without this
+	//one turn of being stuck loses it, and it wont pick a sleeping one back up
+	@Override
+	protected Char chooseEnemy() {
+		Char sent = (Char) Actor.findById( quarry );
+		if (sent == null || !sent.isAlive() || sent.alignment != Alignment.ENEMY || sent.invisible > 0
+				|| (!fieldOfView[sent.pos] && !Dungeon.level.heroFOV[sent.pos])) {
+			quarry = -1;
+			return super.chooseEnemy();
+		}
+		if (buff( Amok.class ) != null || buff( Terror.class ) != null || buff( Dread.class ) != null
+				|| isCharmedBy( sent ) || sent.isInvulnerable( getClass() )) {
+			return super.chooseEnemy();
+		}
+		state = HUNTING;
+		target = sent.pos;
+		return sent;
+	}
+
+	@Override
+	protected boolean act() {
+		Buff.affect( this, DragonAppetite.class );
+		updateStats();
+		//dealt here and not in spend, so it never dies halfway through a move
+		if (starved > 0) {
+			damage( starved, new Hunger() );
+			starved = 0;
+			if (!isAlive()) return true;
+		}
+		int from = pos;
+		boolean done = super.act();
+		//you see through its eyes, so look again once it has moved
+		if (pos != from) Dungeon.observe();
+		return done;
+	}
+
+	@Override
+	protected void spend( float time ) {
+		float before = cooldown();
+		super.spend( time );
+		//counted by time and not by how often it acts
+		float passed = cooldown() - before;
+
+		float was = hunger;
+		hunger = Math.min( Hunger.STARVING, hunger + passed );
+		if (was < Hunger.STARVING && hunger >= Hunger.STARVING) {
+			GLog.n( Messages.get(this, "starving") );
+		} else if (was < Hunger.HUNGRY && hunger >= Hunger.HUNGRY) {
+			GLog.w( Messages.get(this, "hungry") );
+		}
+
+		//every 10 turns it heals 1, or loses some if its starving
+		resting += passed;
+		while (resting >= 10) {
+			resting -= 10;
+			//it wastes away far faster than you do, 3% of its health and never less than 2
+			if (hunger >= Hunger.STARVING) starved += Math.max(2, Math.round(HT * 0.03f));
+			else if (HP < HT)              HP++;
+		}
+	}
+
+	@Override
+	public int attackSkill( Char target ) {
+		return Dungeon.hero.lvl + 9;
+	}
+
+	@Override
+	public int damageRoll() {
+		return Random.NormalIntRange( minDamage(), maxDamage() );
+	}
+
+	@Override
+	public int drRoll() {
+		return super.drRoll() + Random.NormalIntRange( 0, maxBlock() );
+	}
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		Dungeon.observe();
+
+		//gone for good, so the whistle is too
+		DragonWhistle whistle = Dungeon.hero.belongings.getItem(DragonWhistle.class);
+		if (whistle != null) whistle.detachAll( Dungeon.hero.belongings.backpack );
+		GLog.n( Messages.get(this, "gone") );
+	}
+
+	private static final String STRENGTH_FEEDS	= "strength_feeds";
+	private static final String UPGRADE_FEEDS	= "upgrade_feeds";
+	private static final String AGE				= "age";
+	private static final String AGE_EXP			= "age_exp";
+	private static final String HUNGER			= "hunger";
+	private static final String RESTING			= "resting";
+	private static final String STARVED			= "starved";
+	private static final String FLY_MODE		= "fly_mode";
+	private static final String QUARRY			= "quarry";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( STRENGTH_FEEDS, strengthFeeds );
+		bundle.put( UPGRADE_FEEDS, upgradeFeeds );
+		bundle.put( AGE, age );
+		bundle.put( AGE_EXP, ageExp );
+		bundle.put( HUNGER, hunger );
+		bundle.put( RESTING, resting );
+		bundle.put( STARVED, starved );
+		bundle.put( FLY_MODE, flyMode );
+		bundle.put( QUARRY, quarry );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		strengthFeeds = bundle.getInt( STRENGTH_FEEDS );
+		upgradeFeeds = bundle.getInt( UPGRADE_FEEDS );
+		age = bundle.getInt( AGE );
+		ageExp = bundle.getInt( AGE_EXP );
+		hunger = bundle.getFloat( HUNGER );
+		resting = bundle.getFloat( RESTING );
+		starved = bundle.getInt( STARVED );
+		flyMode = bundle.getBoolean( FLY_MODE );
+		if (bundle.contains( QUARRY )) quarry = bundle.getInt( QUARRY );
+		if (flyMode) flying = true;
+	}
+
+	//shows its hunger with the same icons as yours
+	public static class DragonAppetite extends Buff {
+
+		@Override
+		public int icon() {
+			float hunger = ((BabyDragon) target).hunger;
+			if (hunger < Hunger.HUNGRY)        return BuffIndicator.NONE;
+			else if (hunger < Hunger.STARVING) return BuffIndicator.HUNGER;
+			else                               return BuffIndicator.STARVATION;
+		}
+
+		@Override
+		public String name() {
+			if (((BabyDragon) target).hunger < Hunger.STARVING) return Messages.get(this, "hungry");
+			else                                                return Messages.get(this, "starving");
+		}
+
+		@Override
+		public String desc() {
+			if (((BabyDragon) target).hunger < Hunger.STARVING) return Messages.get(this, "hungry_desc");
+			else                                                return Messages.get(this, "starving_desc");
+		}
+	}
+
+}

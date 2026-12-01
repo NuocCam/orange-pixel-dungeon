@@ -26,14 +26,24 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CircleArc;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
 import com.watabou.input.GameAction;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
@@ -63,6 +73,19 @@ public class StatusPane extends Component {
 	private Image Dot; //a visual darkening over HP and shield that shows total incoming DOT
 	private BitmapText hpText;
 	private Button heroInfoOnBar;
+
+	//the dragon gets a smaller pane of its own, like a second party member
+	private NinePatch petBg;
+	private Image petAvatar;
+	private Button petInfo;
+	private Image petHP;
+	private BitmapText petHPText;
+	private Image petExp;
+	private BitmapText petExpText;
+	private BitmapText petLevel;
+	private BuffIndicator petBuffs;
+	private Object pet; //the egg or the baby shown, null hides the pane
+	private float petWarning;
 
 	private Image exp;
 	private BitmapText expText;
@@ -188,6 +211,71 @@ public class StatusPane extends Component {
 		};
 		add(heroInfoOnBar);
 
+		if (large)  petBg = new NinePatch( asset, 0, 64, 41, 39, 33, 0, 4, 0 );
+		else        petBg = new NinePatch( asset, 0,  0, 82, 38, 32, 0, 5, 0 );
+		add( petBg );
+
+		petInfo = new Button(){
+			@Override
+			protected void onPointerDown() {
+				Sample.INSTANCE.play( Assets.Sounds.CLICK );
+				petBg.brightness(1.2f);
+			}
+
+			@Override
+			protected void onPointerUp() {
+				petBg.resetColor();
+			}
+
+			@Override
+			protected void onClick () {
+				DragonWhistle whistle = Dungeon.hero.belongings.getItem(DragonWhistle.class);
+				if (whistle != null && whistle.away != null && whistle.away == pet) {
+					//resting, the whistle's window can call it back
+					GameScene.show( new WndUseItem( null, whistle ) );
+				} else if (pet instanceof BabyDragon) {
+					Camera.main.panTo( ((BabyDragon) pet).sprite.center(), 5f );
+					GameScene.show( new WndInfoMob( (BabyDragon) pet ) );
+				} else if (pet instanceof DragonEgg) {
+					//its item window, so healing potions can be poured from here
+					GameScene.show( new WndUseItem( null, (DragonEgg) pet ) );
+				}
+			}
+
+			@Override
+			protected String hoverText() {
+				if (pet instanceof BabyDragon)    return Messages.titleCase(((BabyDragon) pet).name());
+				else if (pet instanceof DragonEgg) return Messages.titleCase(((DragonEgg) pet).name());
+				else                               return null;
+			}
+		};
+		add( petInfo );
+
+		//its hp bar is shorter than yours
+		if (large)  petHP = new Image(asset, 38, 103, 90, 9);
+		else        petHP = new Image(asset, 14, 40, 36, 4);
+		add( petHP );
+
+		petHPText = new BitmapText(PixelScene.pixelFont);
+		petHPText.alpha(0.6f);
+		add( petHPText );
+
+		if (large)  petExp = new Image(asset, 0, 121, 90, 7);
+		else        petExp = new Image(asset, 0, 48, 17, 4);
+		add( petExp );
+
+		petExpText = new BitmapText(PixelScene.pixelFont);
+		petExpText.hardlight( 0xFFFFAA );
+		petExpText.alpha(0.6f);
+		add( petExpText );
+
+		petLevel = new BitmapText( PixelScene.pixelFont);
+		petLevel.hardlight( 0xFFFFAA );
+		add( petLevel );
+
+		petBg.visible = petInfo.visible = petInfo.active = false;
+		petHP.visible = petHPText.visible = petExp.visible = petExpText.visible = petLevel.visible = false;
+
 		if (large)  exp = new Image(asset, 0, 121, 128, 7);
 		else        exp = new Image(asset, 0, 48, 17, 4);
 		add( exp );
@@ -311,9 +399,72 @@ public class StatusPane extends Component {
 			busy.y = y + 37;
 		}
 
+		//under yours, or above it on the large interface where yours is at the bottom
+		petBg.x = bg.x;
+		if (large) {
+			petBg.y = y - 39;
+			petBg.size( 122, petBg.height );
+		} else {
+			petBg.y = y + 39;
+			petBg.size( 68, petBg.height );
+		}
+		petInfo.setRect( petBg.x, petBg.y, 30, large ? 39 : 36 );
+
+		if (petAvatar != null) {
+			petAvatar.x = petBg.x + 15 - petAvatar.width / 2f;
+			petAvatar.y = petBg.y + 16 - petAvatar.height / 2f;
+			PixelScene.align(petAvatar);
+		}
+
+		petHP.x = petBg.x + 30;
+		if (large) {
+			petHP.y = petBg.y + 19;
+			petExp.x = petBg.x + 30;
+			petExp.y = petBg.y + 30;
+
+			petHPText.y = petHP.y + 1;
+			petExpText.y = petExp.y;
+
+			if (petBuffs != null) petBuffs.setRect( petBg.x + 31, petBg.y, 142, 16 );
+		} else {
+			petHP.y = petBg.y + 2;
+			petExp.x = petBg.x + 2;
+			petExp.y = petBg.y + 30;
+
+			petHPText.scale.set(PixelScene.align(0.5f));
+			petHPText.x = petHP.x + 1;
+			petHPText.y = petHP.y + (petHP.height - (petHPText.baseLine()+petHPText.scale.y))/2f;
+			petHPText.y -= 0.001f; //prefer to be slightly higher
+			PixelScene.align(petHPText);
+
+			petExpText.scale.set(PixelScene.align(0.5f));
+			petExpText.x = petExp.x + 1;
+			petExpText.y = petExp.y + (petExp.height - (petExpText.baseLine()+petExpText.scale.y))/2f;
+			petExpText.y -= 0.001f;
+			PixelScene.align(petExpText);
+
+			if (petBuffs != null) petBuffs.setRect( petBg.x + 31, petBg.y + 8, 55, 16 );
+		}
+
 		counter.point(busy.center());
 	}
-	
+
+	//how far the panes reach above this one's top
+	public float extraHeight(){
+		if (large && pet != null) return 39;
+		return 0;
+	}
+
+	//where the dragon's pane ends, 0 if its not in the way up top
+	public float petBottom(){
+		if (!large && pet != null) return petBg.y + petBg.height;
+		return 0;
+	}
+
+	public float petRight(){
+		return petBg.x + petBg.width();
+	}
+
 	private static final int[] warningColors = new int[]{0x660000, 0xCC0000, 0x660000};
 
 	private int oldHP = 0;
@@ -367,6 +518,120 @@ public class StatusPane extends Component {
 			oldHP = health;
 			oldShield = shield;
 			oldMax = max;
+		}
+
+		//the egg you carry, or the dragon if its on this floor or resting in the whistle
+		Object found = null;
+		boolean resting = false;
+		//copies, since the game thread changes these while we draw
+		for (Item item : Dungeon.hero.belongings.backpack.items.toArray( new Item[0] )) {
+			if (item instanceof DragonEgg) {
+				found = item;
+			} else if (item instanceof DragonWhistle) {
+				AdultDragon away = ((DragonWhistle) item).away;
+				if (away != null) {
+					found = away;
+					resting = true;
+				} else {
+					for (Char ch : Actor.chars()) {
+						if (ch instanceof BabyDragon) found = ch;
+					}
+				}
+			}
+		}
+
+		if (found != pet) {
+			pet = found;
+
+			if (petAvatar != null) {
+				remove(petAvatar);
+				petAvatar.destroy();
+				petAvatar = null;
+			}
+			if (petBuffs != null) {
+				BuffIndicator.setPetInstance(null);
+				remove(petBuffs);
+				petBuffs.destroy();
+				petBuffs = null;
+			}
+			if (pet instanceof DragonEgg) {
+				petAvatar = new ItemSprite( ItemSpriteSheet.DRAGON_EGG );
+				add(petAvatar);
+			} else if (pet instanceof BabyDragon) {
+				//the grown one is too big for the box, so just its head
+				if (pet instanceof AdultDragon) petAvatar = new Image( Assets.Sprites.ADULT_DRAGON, 19, 0, 15, 16 );
+				else                            petAvatar = ((BabyDragon) pet).sprite();
+				add(petAvatar);
+				petBuffs = new BuffIndicator( (BabyDragon) pet, large );
+				BuffIndicator.setPetInstance(petBuffs);
+				add(petBuffs);
+			}
+
+			petBg.visible = petInfo.visible = petInfo.active = pet != null;
+			petHP.visible = petHPText.visible = petExp.visible = petExpText.visible = petLevel.visible = pet != null;
+			layout();
+			//the game log and boss bar may need to move
+			GameScene.layoutTags();
+		}
+
+		if (pet != null) {
+			int petHealth, petShield = 0, petMax, petAge, petAgeExp;
+			if (pet instanceof DragonEgg) {
+				petHealth = ((DragonEgg) pet).hp();
+				petMax = ((DragonEgg) pet).maxHp();
+				petAge = ((DragonEgg) pet).age;
+				petAgeExp = ((DragonEgg) pet).ageExp;
+			} else {
+				petHealth = ((BabyDragon) pet).HP;
+				petShield = ((BabyDragon) pet).shielding();
+				petMax = ((BabyDragon) pet).HT;
+				petAge = ((BabyDragon) pet).age;
+				petAgeExp = ((BabyDragon) pet).ageExp;
+			}
+
+			float petPercent = Math.max(0, petHealth / (float)petMax);
+			petHP.scale.x = Math.min(1, petPercent);
+
+			//the xp bar and level box are its age
+			if (petAge >= 21) {
+				petExp.scale.x = 1;
+				petExpText.text("MAX");
+			} else {
+				petExp.scale.x = Math.min(1, petAgeExp / (float)BabyDragon.maxExp(petAge));
+				petExpText.text(petAgeExp + "/" + BabyDragon.maxExp(petAge));
+			}
+
+			if (petShield <= 0) petHPText.text(petHealth + "/" + petMax);
+			else                petHPText.text(petHealth + "+" + petShield + "/" + petMax);
+			petHPText.measure();
+			petExpText.measure();
+
+			if (large){
+				petHPText.x = petHP.x + (90 - petHPText.width())/2f;
+				petExpText.x = petExp.x + (90 - petExpText.width())/2f;
+				petLevel.text( "lv. " + petAge );
+				petLevel.measure();
+				petLevel.x = petBg.x + (30f - petLevel.width()) / 2f;
+				petLevel.y = petBg.y + 33f - petLevel.baseLine() / 2f;
+			} else {
+				petLevel.text( Integer.toString( petAge ) );
+				petLevel.measure();
+				petLevel.x = petBg.x + 25.5f - petLevel.width() / 2f;
+				petLevel.y = petBg.y + 31.0f - petLevel.baseLine() / 2f;
+			}
+			PixelScene.align(petLevel);
+
+			if (petPercent < 0.3f) {
+				petWarning += Game.elapsed * 5f *(0.4f - petPercent);
+				petWarning %= 1f;
+				petAvatar.tint(ColorMath.interpolate(petWarning, warningColors), 0.5f );
+			} else {
+				petAvatar.resetColor();
+			}
+
+			//greyed out while it rests
+			if (resting) petAvatar.alpha( 0.4f );
+			if (petBuffs != null) petBuffs.visible = !resting;
 		}
 
 		if (large) {
@@ -428,6 +693,13 @@ public class StatusPane extends Component {
 		shieldHP.alpha(value);
 		hp.alpha(value);
 		hpText.alpha(0.6f*value);
+		petBg.alpha(value);
+		if (petAvatar != null) petAvatar.alpha(value);
+		petHP.alpha(value);
+		petHPText.alpha(0.6f*value);
+		petExp.alpha(value);
+		petExpText.alpha(0.6f*value);
+		petLevel.alpha(value);
 		exp.alpha(value);
 		if (expText != null) expText.alpha(0.6f*value);
 		level.alpha(value);
