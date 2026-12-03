@@ -22,8 +22,13 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
 public class GamblersAxe extends BattleAxe {
+
+	{
+		image = ItemSpriteSheet.GAMBLERS_AXE;
+	}
 
 	@Override
 	public int damageRoll(Char owner) {

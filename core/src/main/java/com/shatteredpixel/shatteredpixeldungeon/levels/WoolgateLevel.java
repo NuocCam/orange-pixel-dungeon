@@ -93,7 +93,7 @@ public class WoolgateLevel extends HiddenLevel {
 
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_SEWERS;
+		return Assets.Environment.TILES_WOOLGATE;
 	}
 
 	@Override

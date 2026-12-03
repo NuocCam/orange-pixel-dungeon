@@ -22,11 +22,16 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Rage;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
 public class RisingBlade extends Longsword {
+
+	{
+		image = ItemSpriteSheet.RISING_BLADE;
+	}
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {

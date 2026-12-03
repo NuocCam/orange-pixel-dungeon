@@ -23,11 +23,16 @@ package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.watabou.utils.PathFinder;
 
 public class Venomtail extends Flail {
+
+	{
+		image = ItemSpriteSheet.VENOMTAIL;
+	}
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {

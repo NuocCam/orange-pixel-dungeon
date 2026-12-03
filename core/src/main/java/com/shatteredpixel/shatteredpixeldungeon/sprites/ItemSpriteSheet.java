@@ -874,10 +874,22 @@ public class ItemSpriteSheet {
 	public static final int DRAGON_EGG      = DRAGON+0;
 	public static final int DRAGON_WHISTLE  = DRAGON+1;
 	public static final int DRAGON_FIREBALL = DRAGON+2;
+	public static final int DRAGON_EGG_FROST = DRAGON+3;
+	public static final int DRAGON_EGG_STORM = DRAGON+4;
+	public static final int GAMBLERS_AXE    = DRAGON+5;
+	public static final int VENOMTAIL       = DRAGON+6;
+	public static final int TEMPEST         = DRAGON+7;
+	public static final int RISING_BLADE    = DRAGON+8;
 	static{
 		assignItemRect(DRAGON_EGG,      10, 13);
 		assignItemRect(DRAGON_WHISTLE,  14, 9);
 		assignItemRect(DRAGON_FIREBALL, 14, 14);
+		assignItemRect(DRAGON_EGG_FROST, 10, 13);
+		assignItemRect(DRAGON_EGG_STORM, 10, 13);
+		assignItemRect(GAMBLERS_AXE,    16, 16);
+		assignItemRect(VENOMTAIL,       14, 14);
+		assignItemRect(TEMPEST,         15, 16);
+		assignItemRect(RISING_BLADE,    15, 15);
 	}
 
 	private static final int DOCUMENTS  =                                   xy(1, 32);  //16 slots

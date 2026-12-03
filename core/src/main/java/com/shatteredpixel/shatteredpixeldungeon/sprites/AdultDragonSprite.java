@@ -66,10 +66,14 @@ public class AdultDragonSprite extends MobSprite {
 	@Override
 	public void link( Char ch ) {
 		super.link( ch );
-		if (ch instanceof BabyDragon && ((BabyDragon) ch).kind != BabyDragon.FIRE) {
-			texture( BabyDragon.sheet( ((BabyDragon) ch).kind, true ) );
-			play( curAnim, true );
-		}
+		if (ch instanceof BabyDragon) paint( ((BabyDragon) ch).kind );
+	}
+
+	//windows and the journal make a sprite without linking it, so the dragon calls this too
+	public void paint( int kind ) {
+		if (kind == BabyDragon.FIRE) return;
+		texture( BabyDragon.sheet( kind, true ) );
+		play( curAnim, true );
 	}
 
 	public AdultDragonSprite() {

@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.watabou.noosa.audio.Sample;
@@ -33,6 +34,10 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 
 public class Tempest extends Katana {
+
+	{
+		image = ItemSpriteSheet.TEMPEST;
+	}
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {

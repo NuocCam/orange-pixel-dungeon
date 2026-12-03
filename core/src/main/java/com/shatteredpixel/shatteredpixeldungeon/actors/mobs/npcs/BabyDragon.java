@@ -84,12 +84,16 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.MagicalInfusion;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.AdultDragonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BabyDragonSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
+
+import java.util.Arrays;
 
 public class BabyDragon extends DirectableAlly {
 
@@ -101,13 +105,16 @@ public class BabyDragon extends DirectableAlly {
 		//half damage from magic
 		resistances.addAll( AntiMagic.RESISTS );
 
-		//and none at all from fire. not the fiery trait, that makes water traps hurt
-		immunities.add( Fire.class );
-		immunities.add( Burning.class );
-		immunities.add( Blazing.class );
-		immunities.add( WandOfFireblast.class );
-		immunities.add( Elemental.FireElemental.class );
+		//and none at all from its own element, fire until it is told otherwise. not the fiery trait, that makes water traps hurt
+		immunities.addAll( Arrays.asList( FIRE_PROOF ) );
 	}
+
+	private static final Class[] FIRE_PROOF = { Fire.class, Burning.class, Blazing.class, WandOfFireblast.class,
+			Elemental.FireElemental.class };
+	private static final Class[] FROST_PROOF = { Chill.class, Frost.class, Freezing.class, Chilling.class,
+			WandOfFrost.class, Elemental.FrostElemental.class };
+	private static final Class[] STORM_PROOF = { Electricity.class, Shocking.class, WandOfLightning.class,
+			Elemental.ShockElemental.class };
 
 	//fire, frost or storm. set once when the egg hatches, and it grows up the same
 	public static final int FIRE = 0, FROST = 1, STORM = 2;
@@ -158,22 +165,23 @@ public class BabyDragon extends DirectableAlly {
 		else               return -1;
 	}
 
+	@Override
+	public CharSprite sprite() {
+		CharSprite sprite = super.sprite();
+		if (sprite instanceof BabyDragonSprite) ((BabyDragonSprite) sprite).paint( kind );
+		if (sprite instanceof AdultDragonSprite) ((AdultDragonSprite) sprite).paint( kind );
+		return sprite;
+	}
+
 	public void setKind( int kind ) {
 		this.kind = kind;
-		//each one shrugs off its own element, on top of fire
-		if (kind == FROST) {
-			immunities.add( Chill.class );
-			immunities.add( Frost.class );
-			immunities.add( Freezing.class );
-			immunities.add( Chilling.class );
-			immunities.add( WandOfFrost.class );
-			immunities.add( Elemental.FrostElemental.class );
-		} else if (kind == STORM) {
-			immunities.add( Electricity.class );
-			immunities.add( Shocking.class );
-			immunities.add( WandOfLightning.class );
-			immunities.add( Elemental.ShockElemental.class );
-		}
+		//each one shrugs off its own element and no other
+		immunities.removeAll( Arrays.asList( FIRE_PROOF ) );
+		immunities.removeAll( Arrays.asList( FROST_PROOF ) );
+		immunities.removeAll( Arrays.asList( STORM_PROOF ) );
+		if (kind == FROST)      immunities.addAll( Arrays.asList( FROST_PROOF ) );
+		else if (kind == STORM) immunities.addAll( Arrays.asList( STORM_PROOF ) );
+		else                    immunities.addAll( Arrays.asList( FIRE_PROOF ) );
 	}
 
 	//the sprite sheet for a colour
@@ -193,6 +201,8 @@ public class BabyDragon extends DirectableAlly {
 	public String description() {
 		String text = super.description();
 		if (kind != FIRE) text = Messages.get(this, "desc_" + kind);
+		//the journal describes one that was never on a floor, so it has no age or health to show
+		if (Dungeon.level != null && !Dungeon.level.mobs.contains( this )) return text;
 		return text
 				+ "\n\n" + Messages.get(this, "stats", age, HP, HT, minDamage(), maxDamage(),
 						maxBlock() + Barkskin.currentLevel(this))

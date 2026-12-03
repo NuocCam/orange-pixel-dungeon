@@ -55,6 +55,9 @@ public class DragonEgg extends Item {
 
 	public static final String AC_POUR = "POUR";
 
+	//fire, frost or storm. it is picked when you find it, and what is close by can change it
+	public int kind = Random.chances( new float[]{ 4, 3, 3 } );
+
 	//0 to 6 as an egg, its xp is what ages it
 	public int age = 0;
 	public int ageExp = 0;
@@ -62,6 +65,34 @@ public class DragonEgg extends Item {
 	//damage taken. kept this way round so a saved egg doesnt need the hero to know its max
 	private int wounds = 0;
 	private float partialHeal = 0;
+
+	@Override
+	public int image() {
+		if (kind == BabyDragon.FROST) return ItemSpriteSheet.DRAGON_EGG_FROST;
+		if (kind == BabyDragon.STORM) return ItemSpriteSheet.DRAGON_EGG_STORM;
+		return ItemSpriteSheet.DRAGON_EGG;
+	}
+
+	//water within 2 tiles makes it frost, flames or embers fire, and lightning storm. with several
+	//it stays as it is if that is one of them, and with none it keeps what it was
+	public void watch( Hero hero ) {
+		ArrayList<Integer> near = new ArrayList<>();
+		int w = Dungeon.level.width();
+		for (int dy = -2; dy <= 2; dy++) {
+			for (int dx = -2; dx <= 2; dx++) {
+				int cell = hero.pos + dx + dy * w;
+				if (!Dungeon.level.insideMap( cell )) continue;
+				if (Dungeon.level.water[cell] && !near.contains( BabyDragon.FROST )) near.add( BabyDragon.FROST );
+				if ((Dungeon.level.map[cell] == Terrain.EMBERS || Blob.volumeAt( cell, Fire.class ) > 0)
+						&& !near.contains( BabyDragon.FIRE )) near.add( BabyDragon.FIRE );
+				if (Blob.volumeAt( cell, Electricity.class ) > 0 && !near.contains( BabyDragon.STORM )) near.add( BabyDragon.STORM );
+			}
+		}
+		if (!near.isEmpty() && !near.contains( kind )) {
+			kind = Random.element( near );
+			updateQuickslot();
+		}
+	}
 
 	public int maxHp() {
 		//10 to 20 from your level, and 2 more for each year of its own
@@ -103,28 +134,9 @@ public class DragonEgg extends Item {
 		}
 		if (spots.isEmpty()) return false;
 
-		//water close by makes it frost, flames or embers fire, and lightning storm.
-		//with none of those (or several) it's chosen between what's there, or at random
-		ArrayList<Integer> near = new ArrayList<>();
-		int w = Dungeon.level.width();
-		for (int dy = -2; dy <= 2; dy++) {
-			for (int dx = -2; dx <= 2; dx++) {
-				int cell = hero.pos + dx + dy * w;
-				if (!Dungeon.level.insideMap( cell )) continue;
-				if (Dungeon.level.water[cell] && !near.contains( BabyDragon.FROST )) near.add( BabyDragon.FROST );
-				if ((Dungeon.level.map[cell] == Terrain.EMBERS || Blob.volumeAt( cell, Fire.class ) > 0)
-						&& !near.contains( BabyDragon.FIRE )) near.add( BabyDragon.FIRE );
-				if (Blob.volumeAt( cell, Electricity.class ) > 0 && !near.contains( BabyDragon.STORM )) near.add( BabyDragon.STORM );
-			}
-		}
-
 		BabyDragon baby = new BabyDragon();
-		if (near.isEmpty()) {
-			//fire 40%, frost 30%, storm 30%
-			baby.setKind( Random.chances( new float[]{ 4, 3, 3 } ) );
-		} else {
-			baby.setKind( Random.element( near ) );
-		}
+		watch( hero );
+		baby.setKind( kind );
 		baby.pos = Random.element(spots);
 		baby.age = age;
 		baby.ageExp = ageExp;
@@ -142,6 +154,7 @@ public class DragonEgg extends Item {
 
 	//once every turn the hero's healing runs
 	public void tick( Hero hero, boolean canHeal ) {
+		watch( hero );
 		//it was ready but had no room before
 		if (age >= 7 && hatch(hero)) return;
 		if (canHeal && wounds > 0) {
@@ -181,13 +194,14 @@ public class DragonEgg extends Item {
 
 	@Override
 	public String desc() {
-		return super.desc() + "\n\n" + Messages.get(this, "health", hp(), maxHp());
+		return super.desc() + "\n\n" + Messages.get(this, "kind_" + kind) + "\n\n" + Messages.get(this, "health", hp(), maxHp());
 	}
 
 	private static final String AGE		= "age";
 	private static final String AGE_EXP	= "age_exp";
 	private static final String WOUNDS	= "wounds";
 	private static final String PARTIAL	= "partial_heal";
+	private static final String KIND	= "kind";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -196,6 +210,7 @@ public class DragonEgg extends Item {
 		bundle.put( AGE_EXP, ageExp );
 		bundle.put( WOUNDS, wounds );
 		bundle.put( PARTIAL, partialHeal );
+		bundle.put( KIND, kind );
 	}
 
 	@Override
@@ -205,6 +220,8 @@ public class DragonEgg extends Item {
 		ageExp = bundle.getInt( AGE_EXP );
 		wounds = bundle.getInt( WOUNDS );
 		partialHeal = bundle.getFloat( PARTIAL );
+		//eggs from before the colours keep the one they were given
+		if (bundle.contains( KIND )) kind = bundle.getInt( KIND );
 	}
 
 	@Override

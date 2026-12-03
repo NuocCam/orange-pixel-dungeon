@@ -137,6 +137,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.FihBlade;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.GamblersAxe;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RisingBlade;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Tempest;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Venomtail;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RunicHammer;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.Bundle;
@@ -216,6 +220,7 @@ public enum Catalog {
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T4.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T5.classes);
 		MELEE_WEAPONS.addItems(RunicHammer.class); //only from the troll blacksmith
+		MELEE_WEAPONS.addItems(GamblersAxe.class, Venomtail.class, Tempest.class, RisingBlade.class); //only from hidden floors
 
 		ARMOR.addItems(Generator.Category.ARMOR.classes);
 
