@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -63,7 +65,7 @@ public class Tempest extends Katana {
 		damage = super.proc(attacker, defender, damage);
 
 		//a third of the time it arcs, half damage to every enemy next to the target
-		if (Random.Int(3) == 0) {
+		if (storm || Random.Int(3) == 0) {
 			ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 			for (int ofs : PathFinder.NEIGHBOURS8) {
 				Char ch = Actor.findChar(defender.pos + ofs);
@@ -78,6 +80,39 @@ public class Tempest extends Katana {
 			}
 		}
 		return damage;
+	}
+
+	//the lunge always arcs
+	private boolean storm = false;
+
+	@Override
+	protected void duelistAbility(Hero hero, Integer target) {
+		//+(4+lvl) damage, less than a katana as the arc comes with it
+		int dmgBoost = augment.damageFactor(4 + buffedLvl());
+		Rapier.lungeAbility(hero, target, 1, dmgBoost, this);
+	}
+
+	@Override
+	protected void beforeAbilityUsed(Hero hero, Char target) {
+		super.beforeAbilityUsed(hero, target);
+		storm = true;
+	}
+
+	@Override
+	protected void afterAbilityUsed(Hero hero) {
+		storm = false;
+		super.afterAbilityUsed(hero);
+	}
+
+	@Override
+	public String abilityInfo() {
+		int dmgBoost = 4 + buffedLvl();
+		return Messages.get(this, "ability_desc", augment.damageFactor(min()+dmgBoost), augment.damageFactor(max()+dmgBoost));
+	}
+
+	public String upgradeAbilityStat(int level) {
+		int dmgBoost = 4 + level;
+		return augment.damageFactor(min(level)+dmgBoost) + "-" + augment.damageFactor(max(level)+dmgBoost);
 	}
 
 }

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -60,6 +61,31 @@ public class RisingBlade extends Longsword {
 		damage = Math.round(damage * (1f + 0.1f * rising.count));
 		rising.add(5);
 		return damage;
+	}
+
+	@Override
+	protected void duelistAbility(Hero hero, Integer target) {
+		//+(4+lvl) damage, a bit less than a longsword as it builds a stack too
+		int dmgBoost = augment.damageFactor(4 + buffedLvl());
+		Sword.cleaveAbility(hero, target, 1, dmgBoost, this);
+	}
+
+	@Override
+	protected void beforeAbilityUsed(Hero hero, Char target) {
+		super.beforeAbilityUsed(hero, target);
+		//one stack on top of the one the hit builds
+		Buff.affect(hero, Rising.class).add(5);
+	}
+
+	@Override
+	public String abilityInfo() {
+		int dmgBoost = 4 + buffedLvl();
+		return Messages.get(this, "ability_desc", augment.damageFactor(min()+dmgBoost), augment.damageFactor(max()+dmgBoost));
+	}
+
+	public String upgradeAbilityStat(int level) {
+		int dmgBoost = 4 + level;
+		return augment.damageFactor(min(level)+dmgBoost) + "-" + augment.damageFactor(max(level)+dmgBoost);
 	}
 
 	//same stacks as rage, just stronger
