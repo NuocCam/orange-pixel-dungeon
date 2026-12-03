@@ -58,6 +58,7 @@ public class Orange_v1_X_Changes {
 	private static final int ORANGE = 0xFF9933;
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add_v1_6_Changes(changeInfos);
 		add_v1_5_Changes(changeInfos);
 		add_v1_4_Changes(changeInfos);
 		add_v1_3_Changes(changeInfos);
@@ -78,6 +79,34 @@ public class Orange_v1_X_Changes {
 		changes.hardlight(color);
 		changeInfos.add(changes);
 		return changes;
+	}
+
+	public static void add_v1_6_Changes( ArrayList<ChangeInfo> changeInfos ) {
+
+		release(changeInfos, "v1.6.0");
+
+		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v1_X_Changes.class, "v160_woolgate_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v160_woolgate_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.GAMBLERS_AXE), Messages.get(Orange_v1_X_Changes.class, "v160_relics_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v160_relics_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_EGG_FROST), Messages.get(Orange_v1_X_Changes.class, "v160_colours_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v160_colours_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.STYLUS), Messages.get(Orange_v1_X_Changes.class, "v160_enchants_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v160_enchants_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.JOURNAL), Messages.get(Orange_v1_X_Changes.class, "v160_journal_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v160_journal_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.INFO), Messages.get(Orange_v1_X_Changes.class, "v160_pools_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v160_pools_text")));
+
 	}
 
 	public static void add_v1_5_Changes( ArrayList<ChangeInfo> changeInfos ) {
