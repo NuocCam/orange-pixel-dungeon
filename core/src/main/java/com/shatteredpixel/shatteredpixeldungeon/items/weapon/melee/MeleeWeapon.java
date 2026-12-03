@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Masterwork;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
+import com.shatteredpixel.shatteredpixeldungeon.levels.WoolgateLevel;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
@@ -253,6 +254,14 @@ public class MeleeWeapon extends Weapon {
 
 	//relics show as relics instead of a tier
 	public boolean relic = false;
+
+	@Override
+	public boolean doPickUp(Hero hero, int pos) {
+		if (!super.doPickUp(hero, pos)) return false;
+		//the woolgate gives you one of two
+		if (relic && Dungeon.level instanceof WoolgateLevel) ((WoolgateLevel) Dungeon.level).relicTaken(pos);
+		return true;
+	}
 
 	@Override
 	public int min(int lvl) {

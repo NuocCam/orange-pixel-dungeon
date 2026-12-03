@@ -36,8 +36,13 @@ public class RisingBlade extends Longsword {
 	}
 
 	@Override
+	public int min(int lvl) {
+		return  4 + lvl;
+	}
+
+	@Override
 	public int max(int lvl) {
-		return  24 +    //a bit over a tier 4, the effect and the low strength req do the rest
+		return  19 +    //the stacks do the rest
 				lvl*(tier+1);
 	}
 

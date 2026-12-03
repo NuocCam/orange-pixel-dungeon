@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.StrayLamb;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.GamblersAxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RisingBlade;
@@ -37,13 +38,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Tempest;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Venomtail;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
-import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
 public class WoolgateLevel extends HiddenLevel {
@@ -53,13 +50,13 @@ public class WoolgateLevel extends HiddenLevel {
 		color2 = 0x59994a;
 	}
 
-	//# wall, . plate, $ lamb, o bell, r the relics, a b c the gates of each pen, < in, > out
+	//# wall, . plate, $ lamb, o bell, r the two pedestals for the relics, a b c the gates of each pen, < in, > out
 	//bottom up the pens are a, b and c. A gate opens when every plate in its pen has a lamb on it
 	public static final String[] MAP = {
 		"#########",
 		"#   >   #",
 		"#       #",
-		"#   r   #",
+		"#  r r  #",
 		"####c####",
 		"# .  .  #",
 		"#  $$   #",
@@ -158,6 +155,10 @@ public class WoolgateLevel extends HiddenLevel {
 
 	@Override
 	protected void createItems() {
+		int which = 0;
+		for (int cell = 0; cell < length(); cell++) {
+			if (at(cell) == 'r') drop( relic(offer[which++]), cell );
+		}
 	}
 
 	@Override
@@ -209,36 +210,11 @@ public class WoolgateLevel extends HiddenLevel {
 
 	@Override
 	public boolean canUseSpot( Hero hero, int cell ) {
-		if (at(cell) == 'o') return !open[penOf(cell)];
-		return at(cell) == 'r' && !taken;
+		return at(cell) == 'o' && !open[penOf(cell)];
 	}
 
 	@Override
 	public void useSpot( Hero hero, int cell ) {
-		if (at(cell) == 'r') {
-			//only asking for now
-			hero.curAction = null;
-			Game.runOnRenderThread(new Callback() {
-				@Override
-				public void call() {
-					GameScene.show(new WndOptions(
-							new ItemSprite(relic(offer[0])),
-							Messages.titleCase(Messages.get(WoolgateLevel.this, "relic_title")),
-							Messages.get(WoolgateLevel.this, "relic_ask",
-									relic(offer[0]).name(), relic(offer[0]).desc(), relic(offer[1]).name(), relic(offer[1]).desc()),
-							Messages.get(WoolgateLevel.this, "relic_take", relic(offer[0]).name()),
-							Messages.get(WoolgateLevel.this, "relic_take", relic(offer[1]).name()),
-							Messages.get(WoolgateLevel.this, "relic_leave")) {
-						@Override
-						protected void onSelect( int index ) {
-							if (index < 2) takeRelic(hero, offer[index]);
-						}
-					});
-				}
-			});
-			return;
-		}
-
 		//the bell puts the lambs of its pen back where they started, if nothing stands there
 		int pen = penOf(cell);
 		for (Mob mob : mobs) {
@@ -263,17 +239,18 @@ public class WoolgateLevel extends HiddenLevel {
 		hero.sprite.operate(cell);
 	}
 
-	public void takeRelic( Hero hero, int which ) {
-		if (taken) return;
-		Item item = relic(which);
-		if (!item.collect()) {
-			//no room, so it waits at your feet
-			drop(item, hero.pos);
-		}
+	//one of the two was picked up, so the other fades
+	public void relicTaken( int pos ) {
+		if (taken || at(pos) != 'r') return;
 		taken = true;
-		GLog.p( Messages.get(this, "relic_taken", item.name()) );
-		Sample.INSTANCE.play(Assets.Sounds.ITEM);
-		hero.spendAndNext(1f);
+		for (int cell = 0; cell < length(); cell++) {
+			Heap heap = heaps.get(cell);
+			if (at(cell) != 'r' || cell == pos || heap == null) continue;
+			if (heroFOV[cell]) CellEmitter.get(cell).burst(Speck.factory(Speck.WOOL), 8);
+			heap.destroy();
+		}
+		Sample.INSTANCE.play(Assets.Sounds.PUFF);
+		GLog.p( Messages.get(this, "relic_taken") );
 	}
 
 	@Override

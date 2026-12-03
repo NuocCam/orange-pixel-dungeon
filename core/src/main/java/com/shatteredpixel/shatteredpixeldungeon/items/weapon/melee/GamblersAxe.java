@@ -30,12 +30,17 @@ public class GamblersAxe extends BattleAxe {
 		image = ItemSpriteSheet.GAMBLERS_AXE;
 		tier = 5;
 		relic = true;
-		ACC = 1f;
+		ACC = 1.15f; //a lucky swing
+	}
+
+	@Override
+	public int min(int lvl) {
+		return  1 + lvl;
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  24 +    //a bit over a tier 4, the effect and the low strength req do the rest
+		return  20 +    //wide, the best of 3 rolls is what counts
 				lvl*(tier+1);
 	}
 

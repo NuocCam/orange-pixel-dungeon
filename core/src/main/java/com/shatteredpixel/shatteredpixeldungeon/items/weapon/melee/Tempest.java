@@ -39,11 +39,17 @@ public class Tempest extends Katana {
 		image = ItemSpriteSheet.TEMPEST;
 		tier = 5;
 		relic = true;
+		DLY = 0.8f; //1.25x speed
+	}
+
+	@Override
+	public int min(int lvl) {
+		return  3 + lvl;
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  24 +    //a bit over a tier 4, the effect and the low strength req do the rest
+		return  21 +    //fast, so each hit is small
 				lvl*(tier+1);
 	}
 
@@ -54,7 +60,7 @@ public class Tempest extends Katana {
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
-		damage = Math.round(super.proc(attacker, defender, damage) * 1.25f);
+		damage = super.proc(attacker, defender, damage);
 
 		//a third of the time it arcs, half damage to every enemy next to the target
 		if (Random.Int(3) == 0) {

@@ -35,11 +35,17 @@ public class Venomtail extends Flail {
 		tier = 5;
 		relic = true;
 		ACC = 1f;
+		RCH = 2;    //the chain reaches 2 tiles
+	}
+
+	@Override
+	public int min(int lvl) {
+		return  4 + lvl;
 	}
 
 	@Override
 	public int max(int lvl) {
-		return  24 +    //a bit over a tier 4, the effect and the low strength req do the rest
+		return  20 +    //poison does the rest
 				lvl*(tier+1);
 	}
 
