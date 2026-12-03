@@ -20,6 +20,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
@@ -113,6 +114,7 @@ public class ScrollOfDebug extends Scroll {
                 "If you set a variable from this command, the return value of the method will be stored into the variable."),
         INSPECT(Object.class, "<object>", "Gives a list of supported methods for the indicated class."),
         GOTO(null, "<depth>", "Sends your character to the indicated depth."),
+        HIDDEN(null, "<woolgate|hoard>", "Sends your character to a brand new hidden floor, as if the stairs on this depth led there."),
         WARP(null, "[<cell>]", "Targeted teleportation. Optionally takes a cell location, most easily assigned by variable"),
         MACRO(null, "<name>",
                 "Store a sequence of scroll of debug commands to a single name",
@@ -470,6 +472,19 @@ public class ScrollOfDebug extends Scroll {
                 return true;
             }
 
+            if(command == Command.HIDDEN) {
+                HiddenLevel.Kind kind = null;
+                for (HiddenLevel.Kind k : HiddenLevel.Kind.values()) {
+                    if (k.name().toLowerCase().contains(input[1].toLowerCase())) kind = k;
+                }
+                if (kind == null) {
+                    GLog.w("Unknown hidden floor: " + input[1] + ". Try woolgate or hoard.");
+                    return false;
+                }
+                gotoHidden(kind);
+                return true;
+            }
+
             Class _cls = storedVariable != null ? storedVariable.getClass()
                     : trie.findClass(input[1], command.paramClass);
 
@@ -805,6 +820,25 @@ public class ScrollOfDebug extends Scroll {
         } catch (ClassNotFoundException e) { preRework = true; }
         before1_3_0 = preRework;
     }
+    // sends you to a fresh hidden floor on the current depth.
+    private static void gotoHidden(HiddenLevel.Kind kind) {
+        Mob.holdAllies( Dungeon.level );
+        try { saveAll(); } catch (IOException e) {
+            reportException("Unable to save game!", e);
+            return;
+        }
+        try {
+            Game.scene().destroy();
+        } catch (Exception e) {
+            Game.reportException(e);
+        }
+        HiddenLevel.setFloor(depth, kind);
+        branch = HiddenLevel.BRANCH;
+        generatedLevels.remove(Integer.valueOf(depth + 1000*branch)); // never the one from last time
+        switchLevel(newLevel(), -1);
+        Game.switchScene(GameScene.class);
+    }
+
     // force sends you to the corresponding depth.
     private static void gotoDepth(int targetDepth) {
             Mob.holdAllies( Dungeon.level );

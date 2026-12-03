@@ -90,6 +90,11 @@ public abstract class HiddenLevel extends Level {
 		return result;
 	}
 
+	//for the scroll of debug
+	public static void setFloor( int depth, Kind kind ) {
+		schedule.put( depth, kind );
+	}
+
 	public static void initForRun() {
 		schedule = roll( Dungeon.seed );
 	}
