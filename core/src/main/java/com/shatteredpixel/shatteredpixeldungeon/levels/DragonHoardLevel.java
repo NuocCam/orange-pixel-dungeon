@@ -181,8 +181,8 @@ public class DragonHoardLevel extends HiddenLevel {
 			else                      hoard.add(item.identify(false));
 		}
 
-		//a relic now and then, 1 hoard in 3
-		if (Random.Int(3) == 0) hoard.add(WoolgateLevel.relic(Random.Int(WoolgateLevel.RELICS)));
+		//always one relic
+		hoard.add(WoolgateLevel.relic(Random.Int(WoolgateLevel.RELICS)));
 
 		hoard.add(new Ankh());
 		hoard.add(new Stylus());
