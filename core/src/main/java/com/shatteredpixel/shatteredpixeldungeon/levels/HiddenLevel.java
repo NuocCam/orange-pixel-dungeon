@@ -45,12 +45,13 @@ public abstract class HiddenLevel extends Level {
 	//every hidden floor shares this branch, with the depth of the floor above
 	public static final int BRANCH = 2;
 
-	//1 in 100 for each set of stairs that some hidden floor is behind them
-	public static final int ODDS = 100, MAX_PER_RUN = 2;
+	//1 in 66 for each set of stairs that some hidden floor is behind them
+	public static final int ODDS = 66, MAX_PER_RUN = 2;
 
 	//saves keep these by name, so dont rename or remove one
 	public enum Kind {
-		DRAGON_HOARD(DragonHoardLevel.class, 1, 10);
+		DRAGON_HOARD(DragonHoardLevel.class, 1, 10),
+		WOOLGATE(WoolgateLevel.class, 3, 8);
 
 		private final Class<? extends HiddenLevel> level;
 		private final int first, last;
