@@ -28,6 +28,20 @@ public class GamblersAxe extends BattleAxe {
 
 	{
 		image = ItemSpriteSheet.GAMBLERS_AXE;
+		tier = 5;
+		relic = true;
+		ACC = 1f;
+	}
+
+	@Override
+	public int max(int lvl) {
+		return  24 +    //a bit over a tier 4, the effect and the low strength req do the rest
+				lvl*(tier+1);
+	}
+
+	@Override
+	public int STRReq(int lvl) {
+		return STRReq(1, lvl); //10 only
 	}
 
 	@Override

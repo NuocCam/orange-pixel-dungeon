@@ -251,6 +251,9 @@ public class MeleeWeapon extends Weapon {
 
 	public int tier;
 
+	//relics show as relics instead of a tier
+	public boolean relic = false;
+
 	@Override
 	public int min(int lvl) {
 		return  tier +  //base
@@ -314,7 +317,7 @@ public class MeleeWeapon extends Weapon {
 		String info = super.info();
 
 		if (levelKnown) {
-			info += "\n\n" + Messages.get(MeleeWeapon.class, "stats_known", tier, augment.damageFactor(min()), augment.damageFactor(max()), STRReq());
+			info += "\n\n" + Messages.get(MeleeWeapon.class, relic ? "stats_relic" : "stats_known", tier, augment.damageFactor(min()), augment.damageFactor(max()), STRReq());
 			if (Dungeon.hero != null) {
 				if (STRReq() > Dungeon.hero.STR()) {
 					info += " " + Messages.get(Weapon.class, "too_heavy");
