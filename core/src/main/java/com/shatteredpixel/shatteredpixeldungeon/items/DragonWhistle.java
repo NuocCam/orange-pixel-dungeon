@@ -185,6 +185,7 @@ public class DragonWhistle extends Item {
 		grown.strengthFeeds = teen.strengthFeeds;
 		grown.upgradeFeeds = teen.upgradeFeeds;
 		grown.hunger = teen.hunger;
+		grown.setKind( teen.kind );
 		grown.updateStats();
 		grown.HP = grown.HT;
 

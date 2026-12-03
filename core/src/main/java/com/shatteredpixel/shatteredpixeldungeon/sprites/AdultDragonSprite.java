@@ -23,11 +23,17 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.particles.Emitter;
@@ -45,6 +51,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.PointF;
+import java.util.ArrayList;
 
 public class AdultDragonSprite extends MobSprite {
 
@@ -54,6 +61,16 @@ public class AdultDragonSprite extends MobSprite {
 	//the zap animation is it rearing back, this is it breathing out
 	private Animation spew;
 	private int breathCell;
+
+	//the sheet is picked once it knows which dragon it is
+	@Override
+	public void link( Char ch ) {
+		super.link( ch );
+		if (ch instanceof BabyDragon && ((BabyDragon) ch).kind != BabyDragon.FIRE) {
+			texture( BabyDragon.sheet( ((BabyDragon) ch).kind, true ) );
+			play( curAnim, true );
+		}
+	}
 
 	public AdultDragonSprite() {
 		super();
@@ -254,52 +271,96 @@ public class AdultDragonSprite extends MobSprite {
 		PointF mouth = new PointF( flipHorizontal ? x + width() - 41 : x + 41,
 				y + (aloft ? 11.5f : 13) );
 
+		int kind = dragon.kind;
 		if (!dragon.friendIn( cone )) {
-			//the same flames as a wand of fireblast
-			Ballistica longest = null;
-			for (Ballistica ray : cone.outerRays) {
-				if (longest == null || ray.dist > longest.dist) {
-					longest = ray;
+			Char main = Actor.findChar( breathCell );
+			if (kind == BabyDragon.STORM && main != null && main.sprite != null) {
+				//one bolt to what it's fighting, and on from there to the nearest two
+				ArrayList<Lightning.Arc> arcs = new ArrayList<>();
+				arcs.add( new Lightning.Arc( new PointF( mouth ), main.sprite.center() ) );
+				for (Char other : dragon.arcs( main )) {
+					arcs.add( new Lightning.Arc( main.sprite.center(), other.sprite.center() ) );
 				}
-				((MagicMissile) parent.recycle( MagicMissile.class )).reset( MagicMissile.FIRE_CONE,
-						new PointF( mouth ), DungeonTilemap.raisedTileCenterToWorld(ray.path.get(ray.dist)), null );
+				parent.addToFront( new Lightning( arcs, new Callback() {
+					@Override
+					public void call() {
+						dragon.onZapComplete();
+					}
+				} ) );
+			} else {
+				//the same flames as a wand of fireblast, or its frost
+				int type = MagicMissile.FIRE_CONE;
+				if (kind == BabyDragon.FROST) type = MagicMissile.FROST_CONE;
+				if (kind == BabyDragon.STORM) type = MagicMissile.SPARK_CONE;
+				Ballistica longest = null;
+				for (Ballistica ray : cone.outerRays) {
+					if (longest == null || ray.dist > longest.dist) {
+						longest = ray;
+					}
+					((MagicMissile) parent.recycle( MagicMissile.class )).reset( type,
+							new PointF( mouth ), DungeonTilemap.raisedTileCenterToWorld(ray.path.get(ray.dist)), null );
+				}
+				((MagicMissile) parent.recycle( MagicMissile.class )).reset( type,
+						new PointF( mouth ), DungeonTilemap.raisedTileCenterToWorld(longest.path.get(longest.dist/2)),
+						new Callback() {
+							@Override
+							public void call() {
+								dragon.onZapComplete();
+							}
+						} );
 			}
-			((MagicMissile) parent.recycle( MagicMissile.class )).reset( MagicMissile.FIRE_CONE,
-					new PointF( mouth ), DungeonTilemap.raisedTileCenterToWorld(longest.path.get(longest.dist/2)),
-					new Callback() {
-						@Override
-						public void call() {
-							dragon.onZapComplete();
-						}
-					} );
 
 		} else {
 			final int landed = dragon.fireballLands( breathCell );
 			PointF end = DungeonTilemap.raisedTileCenterToWorld(landed);
-			MissileSprite fireball = (MissileSprite) parent.recycle( MissileSprite.class );
-			//its placed by its middle, half a fireball out from there clears the mouth
-			PointF start = new PointF( mouth.x + (flipHorizontal ? -1 : 1), mouth.y );
-			fireball.reset( start, end, new Item() {
-				{
-					image = ItemSpriteSheet.DRAGON_FIREBALL;
-				}
-			}, new Callback() {
-				@Override
-				public void call() {
-					for (int ofs : PathFinder.NEIGHBOURS9) {
-						if (!Dungeon.level.solid[landed + ofs]) {
-							CellEmitter.get( landed + ofs ).burst( FlameParticle.FACTORY, 4 );
-						}
+			if (kind == BabyDragon.FIRE) {
+				MissileSprite fireball = (MissileSprite) parent.recycle( MissileSprite.class );
+				//its placed by its middle, half a fireball out from there clears the mouth
+				PointF start = new PointF( mouth.x + (flipHorizontal ? -1 : 1), mouth.y );
+				fireball.reset( start, end, new Item() {
+					{
+						image = ItemSpriteSheet.DRAGON_FIREBALL;
 					}
-					dragon.onZapComplete();
+				}, new Callback() {
+					@Override
+					public void call() {
+						for (int ofs : PathFinder.NEIGHBOURS9) {
+							if (!Dungeon.level.solid[landed + ofs]) {
+								CellEmitter.get( landed + ofs ).burst( FlameParticle.FACTORY, 4 );
+							}
+						}
+						dragon.onZapComplete();
+					}
+				} );
+				//flies straight like a spirit arrow, no tumbling
+				fireball.angularSpeed = 0;
+			} else {
+				//a ball of frost or a bolt of lightning, bursting where it lands
+				final boolean frost = kind == BabyDragon.FROST;
+				Callback burst = new Callback() {
+					@Override
+					public void call() {
+						for (int ofs : PathFinder.NEIGHBOURS9) {
+							if (!Dungeon.level.solid[landed + ofs]) {
+								if (frost) CellEmitter.get( landed + ofs ).burst( SnowParticle.FACTORY, 4 );
+								else       CellEmitter.get( landed + ofs ).burst( SparkParticle.FACTORY, 4 );
+							}
+						}
+						dragon.onZapComplete();
+					}
+				};
+				if (frost) {
+					((MagicMissile) parent.recycle( MagicMissile.class )).reset( MagicMissile.FROST,
+							new PointF( mouth ), end, burst );
+				} else {
+					parent.addToFront( new Lightning( new PointF( mouth ), landed, burst ) );
 				}
-			} );
-			//flies straight like a spirit arrow, no tumbling
-			fireball.angularSpeed = 0;
+			}
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
-		Sample.INSTANCE.play( Assets.Sounds.BURNING );
+		if (kind == BabyDragon.FIRE) Sample.INSTANCE.play( Assets.Sounds.BURNING );
+		if (kind == BabyDragon.STORM) Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
 	}
 
 	@Override

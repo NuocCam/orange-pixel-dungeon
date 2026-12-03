@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.watabou.noosa.Game;
 
 //laid out like the jungle animals, so it moves like one. a bigger second row has it flying
@@ -35,6 +37,16 @@ public class BabyDragonSprite extends JungleSprite {
 		//12 to 17 are one wing beat, 18 to 20 bite. 23x18 so the wings fit
 		for (int i = 0; i < 9; i++) {
 			frames.add( 12 + i, 23*i, 11, 23*(i+1), 29 );
+		}
+	}
+
+	//the sheet is picked once it knows which dragon it is
+	@Override
+	public void link( Char ch ) {
+		super.link( ch );
+		if (ch instanceof BabyDragon && ((BabyDragon) ch).kind != BabyDragon.FIRE) {
+			texture( BabyDragon.sheet( ((BabyDragon) ch).kind, false ) );
+			play( curAnim, true );
 		}
 	}
 

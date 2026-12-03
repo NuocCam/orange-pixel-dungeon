@@ -559,7 +559,7 @@ public class StatusPane extends Component {
 				add(petAvatar);
 			} else if (pet instanceof BabyDragon) {
 				//the grown one is too big for the box, so just its head
-				if (pet instanceof AdultDragon) petAvatar = new Image( Assets.Sprites.ADULT_DRAGON, 19, 0, 15, 16 );
+				if (pet instanceof AdultDragon) petAvatar = new Image( BabyDragon.sheet( ((BabyDragon) pet).kind, true ), 19, 0, 15, 16 );
 				else                            petAvatar = ((BabyDragon) pet).sprite();
 				add(petAvatar);
 				petBuffs = new BuffIndicator( (BabyDragon) pet, large );

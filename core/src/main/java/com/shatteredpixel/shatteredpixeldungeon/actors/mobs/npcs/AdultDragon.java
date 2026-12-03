@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -31,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ConeAOE;
@@ -466,19 +468,54 @@ public class AdultDragon extends BabyDragon {
 		next();
 	}
 
+	//the two enemies nearest the one a storm bolt hits, within 2 tiles. closest first, and the same
+	//order for the sprite and for the damage
+	public ArrayList<Char> arcs( Char main ) {
+		ArrayList<Char> near = new ArrayList<>();
+		for (Char ch : Actor.chars()) {
+			if (ch != main && !mine( ch ) && ch.alignment == Alignment.ENEMY && ch.isAlive()
+					&& Dungeon.level.distance( main.pos, ch.pos ) <= 2) {
+				near.add( ch );
+			}
+		}
+		ArrayList<Char> out = new ArrayList<>();
+		for (int n = 0; n < 2; n++) {
+			Char best = null;
+			for (Char ch : near) {
+				if (out.contains( ch )) continue;
+				int d = Dungeon.level.distance( main.pos, ch.pos );
+				if (best == null || d < Dungeon.level.distance( main.pos, best.pos )
+						|| (d == Dungeon.level.distance( main.pos, best.pos ) && ch.id() < best.id())) {
+					best = ch;
+				}
+			}
+			if (best != null) out.add( best );
+		}
+		return out;
+	}
+
 	public void breathe() {
 		spend( TICK );
 		Invisibility.dispel( this );
 
 		ArrayList<Char> caught = new ArrayList<>();
+		ArrayList<Char> arced = new ArrayList<>();
 		ConeAOE cone = flames( enemy.pos );
 		boolean fireball = friendIn( cone );
 		if (!fireball) {
-			for (int cell : cone.cells) {
-				Char ch = Actor.findChar( cell );
-				if (ch != null && ch.alignment == Alignment.ENEMY) caught.add( ch );
+			if (kind == STORM) {
+				//one bolt at what it's fighting, which jumps on to two more nearby
+				caught.add( enemy );
+				arced = arcs( enemy );
+				caught.addAll( arced );
+				breathWait = 4;
+			} else {
+				for (int cell : cone.cells) {
+					Char ch = Actor.findChar( cell );
+					if (ch != null && ch.alignment == Alignment.ENEMY) caught.add( ch );
+				}
+				breathWait = 6;
 			}
-			breathWait = 6;
 		} else {
 			//bursts where it lands, never on your side
 			int landed = fireballLands( enemy.pos );
@@ -492,16 +529,25 @@ public class AdultDragon extends BabyDragon {
 		for (Char ch : caught) {
 			int low = 20 + Dungeon.hero.lvl/2; //30-55 at level 20
 			int high = 35 + Dungeon.hero.lvl;
-			if (fireball) {
+			if (fireball || arced.contains( ch )) {
 				low /= 2;
 				high /= 2;
 			}
 			int dmg = Random.NormalIntRange( low, high );
 			if (Char.hasProp( ch, Property.BOSS )) dmg /= 2;
-			//straight through armor, and fireproof things shrug it off
-			ch.damage( dmg, new Burning() );
-			if (ch.isAlive()) {
-				Buff.affect( ch, Burning.class ).reignite( ch );
+			//straight through armor, and anything that shrugs off the element shrugs this off
+			if (kind == FROST) {
+				ch.damage( dmg, new Chill() );
+				if (ch.isAlive()) {
+					Buff.prolong( ch, Chill.class, 4f );
+				}
+			} else if (kind == STORM) {
+				ch.damage( dmg, new Shocking() );
+			} else {
+				ch.damage( dmg, new Burning() );
+				if (ch.isAlive()) {
+					Buff.affect( ch, Burning.class ).reignite( ch );
+				}
 			}
 		}
 	}

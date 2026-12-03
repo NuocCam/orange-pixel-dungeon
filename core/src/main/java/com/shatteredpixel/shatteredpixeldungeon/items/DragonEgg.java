@@ -25,10 +25,14 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -99,7 +103,28 @@ public class DragonEgg extends Item {
 		}
 		if (spots.isEmpty()) return false;
 
+		//water close by makes it frost, flames or embers fire, and lightning storm.
+		//with none of those (or several) it's chosen between what's there, or at random
+		ArrayList<Integer> near = new ArrayList<>();
+		int w = Dungeon.level.width();
+		for (int dy = -2; dy <= 2; dy++) {
+			for (int dx = -2; dx <= 2; dx++) {
+				int cell = hero.pos + dx + dy * w;
+				if (!Dungeon.level.insideMap( cell )) continue;
+				if (Dungeon.level.water[cell] && !near.contains( BabyDragon.FROST )) near.add( BabyDragon.FROST );
+				if ((Dungeon.level.map[cell] == Terrain.EMBERS || Blob.volumeAt( cell, Fire.class ) > 0)
+						&& !near.contains( BabyDragon.FIRE )) near.add( BabyDragon.FIRE );
+				if (Blob.volumeAt( cell, Electricity.class ) > 0 && !near.contains( BabyDragon.STORM )) near.add( BabyDragon.STORM );
+			}
+		}
+
 		BabyDragon baby = new BabyDragon();
+		if (near.isEmpty()) {
+			//fire 40%, frost 30%, storm 30%
+			baby.setKind( Random.chances( new float[]{ 4, 3, 3 } ) );
+		} else {
+			baby.setKind( Random.element( near ) );
+		}
 		baby.pos = Random.element(spots);
 		baby.age = age;
 		baby.ageExp = ageExp;

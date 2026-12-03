@@ -37,6 +37,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.JungleBerryPieSlice;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.FrozenCarpaccio;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Berry;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WellFed;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Levitation;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
@@ -51,12 +53,18 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Freezing;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Elemental;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFireblast;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFrost;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blazing;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Chilling;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -100,6 +108,10 @@ public class BabyDragon extends DirectableAlly {
 		immunities.add( WandOfFireblast.class );
 		immunities.add( Elemental.FireElemental.class );
 	}
+
+	//fire, frost or storm. set once when the egg hatches, and it grows up the same
+	public static final int FIRE = 0, FROST = 1, STORM = 2;
+	public int kind = FIRE;
 
 	//upgrade items it has eaten, these carry over when it grows up
 	public int strengthFeeds = 0;
@@ -146,9 +158,42 @@ public class BabyDragon extends DirectableAlly {
 		else               return -1;
 	}
 
+	public void setKind( int kind ) {
+		this.kind = kind;
+		//each one shrugs off its own element, on top of fire
+		if (kind == FROST) {
+			immunities.add( Chill.class );
+			immunities.add( Frost.class );
+			immunities.add( Freezing.class );
+			immunities.add( Chilling.class );
+			immunities.add( WandOfFrost.class );
+			immunities.add( Elemental.FrostElemental.class );
+		} else if (kind == STORM) {
+			immunities.add( Electricity.class );
+			immunities.add( Shocking.class );
+			immunities.add( WandOfLightning.class );
+			immunities.add( Elemental.ShockElemental.class );
+		}
+	}
+
+	//the sprite sheet for a colour
+	public static String sheet( int kind, boolean adult ) {
+		if (kind == FROST) return adult ? Assets.Sprites.ADULT_DRAGON_FROST : Assets.Sprites.BABY_DRAGON_FROST;
+		if (kind == STORM) return adult ? Assets.Sprites.ADULT_DRAGON_STORM : Assets.Sprites.BABY_DRAGON_STORM;
+		return adult ? Assets.Sprites.ADULT_DRAGON : Assets.Sprites.BABY_DRAGON;
+	}
+
+	@Override
+	public String name() {
+		if (kind == FIRE) return super.name();
+		return Messages.get(this, "name_" + kind);
+	}
+
 	@Override
 	public String description() {
-		return super.description()
+		String text = super.description();
+		if (kind != FIRE) text = Messages.get(this, "desc_" + kind);
+		return text
 				+ "\n\n" + Messages.get(this, "stats", age, HP, HT, minDamage(), maxDamage(),
 						maxBlock() + Barkskin.currentLevel(this))
 				+ "\n\n" + Messages.get(this, "fed", strengthFeeds, upgradeFeeds);
@@ -501,6 +546,7 @@ public class BabyDragon extends DirectableAlly {
 	private static final String STARVED			= "starved";
 	private static final String FLY_MODE		= "fly_mode";
 	private static final String QUARRY			= "quarry";
+	private static final String KIND			= "kind";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -514,6 +560,7 @@ public class BabyDragon extends DirectableAlly {
 		bundle.put( STARVED, starved );
 		bundle.put( FLY_MODE, flyMode );
 		bundle.put( QUARRY, quarry );
+		bundle.put( KIND, kind );
 	}
 
 	@Override
@@ -528,6 +575,8 @@ public class BabyDragon extends DirectableAlly {
 		starved = bundle.getInt( STARVED );
 		flyMode = bundle.getBoolean( FLY_MODE );
 		if (bundle.contains( QUARRY )) quarry = bundle.getInt( QUARRY );
+		//dragons from before the colours are fire
+		setKind( bundle.getInt( KIND ) );
 		if (flyMode) flying = true;
 	}
 
