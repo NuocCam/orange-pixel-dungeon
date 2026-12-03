@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.JungleBerryPieSlice;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.FrozenCarpaccio;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Berry;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WellFed;
@@ -93,6 +94,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 
 public class BabyDragon extends DirectableAlly {
@@ -426,15 +428,32 @@ public class BabyDragon extends DirectableAlly {
 		hero.spendAndNext( 1f );
 	}
 
-	//lights up where its been sent, in orange
+	//lights up where its been sent, in orange. a new order puts the old lights out
+	private ArrayList<Integer> marked = new ArrayList<>();
+
 	protected void mark( int cell ) {
 		if (ShatteredPixelDungeon.scene() instanceof GameScene) {
 			GameScene.targetedCell( cell, 1f ).hardlight( 0xFF8800 );
+			marked.add( cell );
 		}
+	}
+
+	protected void unmark() {
+		synchronized (TargetedCell.cells) {
+			for (int cell : marked) {
+				TargetedCell old = TargetedCell.cells.get( cell );
+				if (old != null) {
+					old.killAndErase();
+					TargetedCell.cells.remove( cell );
+				}
+			}
+		}
+		marked.clear();
 	}
 
 	@Override
 	public void targetChar( Char ch ) {
+		unmark();
 		super.targetChar( ch );
 		quarry = ch.id();
 		mark( ch.pos );
@@ -444,6 +463,7 @@ public class BabyDragon extends DirectableAlly {
 	@Override
 	public void defendPos( int cell ) {
 		quarry = -1;
+		unmark();
 		super.defendPos( cell );
 		mark( cell );
 	}
@@ -451,12 +471,14 @@ public class BabyDragon extends DirectableAlly {
 	@Override
 	public void followHero() {
 		quarry = -1;
+		unmark();
 		super.followHero();
 	}
 
 	@Override
 	public void clearDefensingPos() {
 		quarry = -1;
+		unmark();
 		super.clearDefensingPos();
 	}
 
