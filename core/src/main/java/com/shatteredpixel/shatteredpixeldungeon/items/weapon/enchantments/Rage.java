@@ -59,7 +59,7 @@ public class Rage extends Weapon.Enchantment {
 		}
 
 		public int count = 0;
-		private float left = 0;
+		protected float left = 0;
 
 		public void add( int cap ) {
 			count = Math.min( cap, count + 1 );
