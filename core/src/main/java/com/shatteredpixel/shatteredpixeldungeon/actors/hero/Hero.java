@@ -162,7 +162,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Quarterstaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sai;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scimitar;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Machete;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WornShortsword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -579,7 +579,7 @@ public class Hero extends Char {
 			}
 		}
 
-		if (buff(Scimitar.SwordDance.class) != null){
+		if (buff(Machete.SwordDance.class) != null){
 			accuracy *= 1.50f;
 		}
 
@@ -872,7 +872,7 @@ public class Hero extends Char {
 			}
 
 			//ditto for furor + sword dance!
-			if (buff(Scimitar.SwordDance.class) != null){
+			if (buff(Machete.SwordDance.class) != null){
 				speed += 0.6f;
 			}
 

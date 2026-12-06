@@ -238,11 +238,11 @@ public class ItemSpriteSheet {
 	public static final int DAGGER          = WEP_TIER1+4;
 	public static final int MAGES_STAFF     = WEP_TIER1+5;
 	static{
-		assignItemRect(WORN_SHORTSWORD, 13, 13);
-		assignItemRect(CUDGEL,          15, 15);
+		assignItemRect(WORN_SHORTSWORD, 16, 16);
+		assignItemRect(CUDGEL         , 16, 16);
 		assignItemRect(GLOVES,          12, 16);
-		assignItemRect(RAPIER,          13, 14);
-		assignItemRect(DAGGER,          12, 13);
+		assignItemRect(RAPIER         , 16, 16);
+		assignItemRect(DAGGER         , 16, 16);
 		assignItemRect(MAGES_STAFF,     15, 16);
 	}
 
@@ -254,26 +254,26 @@ public class ItemSpriteSheet {
 	public static final int DIRK            = WEP_TIER2+4;
 	public static final int SICKLE          = WEP_TIER2+5;
 	static{
-		assignItemRect(SHORTSWORD,      13, 13);
-		assignItemRect(HAND_AXE,        12, 14);
-		assignItemRect(SPEAR,           16, 16);
-		assignItemRect(QUARTERSTAFF,    16, 16);
+		assignItemRect(SHORTSWORD     , 16, 16);
+		assignItemRect(HAND_AXE       , 16, 16);
+		assignItemRect(SPEAR          , 16, 16);
+		assignItemRect(QUARTERSTAFF   , 16, 16);
 		assignItemRect(DIRK,            13, 14);
 		assignItemRect(SICKLE,          15, 15);
 	}
 
 	private static final int WEP_TIER3      =                               xy(1, 8);   //8 slots
 	public static final int SWORD           = WEP_TIER3+0;
-	public static final int MACE            = WEP_TIER3+1;
-	public static final int SCIMITAR        = WEP_TIER3+2;
+	public static final int NUTCRACKER     = WEP_TIER3+1;
+	public static final int MACHETE        = WEP_TIER3+2;
 	public static final int ROUND_SHIELD    = WEP_TIER3+3;
 	public static final int SAI             = WEP_TIER3+4;
 	public static final int WHIP            = WEP_TIER3+5;
 	public static final int FIH_BLADE       = WEP_TIER3+6;
 	static{
-		assignItemRect(SWORD,           14, 14);
-		assignItemRect(MACE,            15, 15);
-		assignItemRect(SCIMITAR,        13, 16);
+		assignItemRect(SWORD          , 16, 16);
+		assignItemRect(NUTCRACKER     , 16, 16);
+		assignItemRect(MACHETE        , 16, 16);
 		assignItemRect(ROUND_SHIELD,    16, 16);
 		assignItemRect(SAI,             16, 16);
 		assignItemRect(WHIP,            14, 14);
@@ -289,7 +289,7 @@ public class ItemSpriteSheet {
 	public static final int CROSSBOW        = WEP_TIER4+5;
 	public static final int KATANA          = WEP_TIER4+6;
 	static{
-		assignItemRect(LONGSWORD,       15, 15);
+		assignItemRect(LONGSWORD      , 16, 16);
 		assignItemRect(BATTLE_AXE,      16, 16);
 		assignItemRect(FLAIL,           14, 14);
 		assignItemRect(RUNIC_BLADE,     14, 14);

@@ -37,10 +37,10 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 
-public class Mace extends MeleeWeapon {
+public class Nutcracker extends MeleeWeapon {
 
 	{
-		image = ItemSpriteSheet.MACE;
+		image = ItemSpriteSheet.NUTCRACKER;
 		hitSound = Assets.Sounds.HIT_CRUSH;
 		hitSoundPitch = 1f;
 
@@ -63,7 +63,7 @@ public class Mace extends MeleeWeapon {
 	protected void duelistAbility(Hero hero, Integer target) {
 		//+(5+1.5*lvl) damage, roughly +55% base dmg, +60% scaling
 		int dmgBoost = augment.damageFactor(5 + Math.round(1.5f*buffedLvl()));
-		Mace.heavyBlowAbility(hero, target, 1, dmgBoost, this);
+		Nutcracker.heavyBlowAbility(hero, target, 1, dmgBoost, this);
 	}
 
 	@Override

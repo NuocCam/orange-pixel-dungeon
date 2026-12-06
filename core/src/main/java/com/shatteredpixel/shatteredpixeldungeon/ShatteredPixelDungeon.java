@@ -53,6 +53,17 @@ public class ShatteredPixelDungeon extends Game {
 				com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey.class,
 				"com.shatteredpixel.shatteredpixeldungeon.items.keys.SkeletonKey" );
 
+		//scimitar and mace became the machete and nutcracker in 1.6.1
+		com.watabou.utils.Bundle.addAlias(
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Machete.class,
+				"com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scimitar" );
+		com.watabou.utils.Bundle.addAlias(
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Machete.SwordDance.class,
+				"com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scimitar$SwordDance" );
+		com.watabou.utils.Bundle.addAlias(
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Nutcracker.class,
+				"com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Mace" );
+
 	}
 	
 	@Override

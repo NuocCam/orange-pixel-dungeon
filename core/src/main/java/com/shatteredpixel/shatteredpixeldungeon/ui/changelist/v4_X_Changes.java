@@ -62,7 +62,7 @@ public class v4_X_Changes {
 				"\n" +
 				"I've been inclined to do this since the success of the Skeleton Key, and realizing it was the first artifact I added in about 10 years!"));
 
-		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.SCIMITAR), "More New Visuals",
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.MACHETE), "More New Visuals",
 				"Now that the in-game art overhaul project has started that will also be a focus moving forward. I can't give any guarantees, especially as the work is dependant on artists who have other projects too, but v4.1 will definitely include various new artwork. In particular I'd like to focus on general environment art, treasure rooms, and various equipment item sprites."));
 
 		changes.addButton( new ChangeButton( ChangeIcons.V081_MISC, "Misc. Changes",
