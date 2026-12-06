@@ -83,9 +83,24 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_6_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v1.6.0");
+		release(changeInfos, "v1.6.1");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v1_X_Changes.class, "v161_hidden_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v161_hidden_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.SWORD), Messages.get(Orange_v1_X_Changes.class, "v161_art_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v161_art_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.NUTCRACKER), Messages.get(Orange_v1_X_Changes.class, "v161_rename_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v161_rename_text")));
+
+		release(changeInfos, "v1.6.0");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v1_X_Changes.class, "v160_woolgate_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v160_woolgate_text")));
