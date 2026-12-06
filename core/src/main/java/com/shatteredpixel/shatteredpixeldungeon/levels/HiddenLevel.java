@@ -45,13 +45,13 @@ public abstract class HiddenLevel extends Level {
 	//every hidden floor shares this branch, with the depth of the floor above
 	public static final int BRANCH = 2;
 
-	//1 in 66 for each set of stairs that some hidden floor is behind them
+	//after the one every run gets, 1 in 66 for each set of stairs for the other floor
 	public static final int ODDS = 66, MAX_PER_RUN = 2;
 
 	//saves keep these by name, so dont rename or remove one
 	public enum Kind {
 		DRAGON_HOARD(DragonHoardLevel.class, 1, 10),
-		WOOLGATE(WoolgateLevel.class, 3, 8);
+		WOOLGATE(WoolgateLevel.class, 1, 24);
 
 		private final Class<? extends HiddenLevel> level;
 		private final int first, last;
@@ -76,11 +76,20 @@ public abstract class HiddenLevel extends Level {
 		SparseArray<Kind> result = new SparseArray<>();
 		//its own generator so nothing else in the run shifts around
 		Random.pushGenerator( seed ^ 0x48494444454EL );
+			//every run gets one, only the other floor is a long shot
+			Kind first = Random.element( Kind.values() );
+			ArrayList<Integer> spots = new ArrayList<>();
+			for (int depth = 1; depth <= 23; depth++) {
+				if (first.canFollow(depth)) spots.add(depth);
+			}
+			result.put( Random.element(spots), first );
+
 			for (int depth = 1; depth <= 23 && result.size < MAX_PER_RUN; depth++) {
 				ArrayList<Kind> eligible = new ArrayList<>();
 				for (Kind kind : Kind.values()) {
 					if (kind.canFollow(depth) && !result.containsValue(kind, true)) eligible.add(kind);
 				}
+				if (result.get(depth) != null) continue;
 				//one roll for the stairs, then an equal pick of what's behind them
 				if (!eligible.isEmpty() && Random.Int(ODDS) == 0) {
 					result.put(depth, Random.element(eligible));
