@@ -258,8 +258,8 @@ public class ItemSpriteSheet {
 		assignItemRect(HAND_AXE       , 16, 16);
 		assignItemRect(SPEAR          , 16, 16);
 		assignItemRect(QUARTERSTAFF   , 16, 16);
-		assignItemRect(DIRK,            13, 14);
-		assignItemRect(SICKLE,          15, 15);
+		assignItemRect(DIRK           , 16, 16);
+		assignItemRect(SICKLE         , 16, 16);
 	}
 
 	private static final int WEP_TIER3      =                               xy(1, 8);   //8 slots
@@ -275,8 +275,8 @@ public class ItemSpriteSheet {
 		assignItemRect(NUTCRACKER     , 16, 16);
 		assignItemRect(MACHETE        , 16, 16);
 		assignItemRect(ROUND_SHIELD,    16, 16);
-		assignItemRect(SAI,             16, 16);
-		assignItemRect(WHIP,            14, 14);
+		assignItemRect(SAI            , 16, 16);
+		assignItemRect(WHIP           , 16, 16);
 		assignItemRect(FIH_BLADE,       15, 15);
 	}
 
@@ -290,12 +290,12 @@ public class ItemSpriteSheet {
 	public static final int KATANA          = WEP_TIER4+6;
 	static{
 		assignItemRect(LONGSWORD      , 16, 16);
-		assignItemRect(BATTLE_AXE,      16, 16);
-		assignItemRect(FLAIL,           14, 14);
+		assignItemRect(BATTLE_AXE     , 16, 16);
+		assignItemRect(FLAIL          , 16, 16);
 		assignItemRect(RUNIC_BLADE,     14, 14);
-		assignItemRect(ASSASSINS_BLADE, 14, 15);
+		assignItemRect(ASSASSINS_BLADE, 16, 16);
 		assignItemRect(CROSSBOW,        15, 15);
-		assignItemRect(KATANA,          15, 16);
+		assignItemRect(KATANA         , 16, 16);
 	}
 
 	private static final int WEP_TIER5      =                               xy(1, 9);   //8 slots
