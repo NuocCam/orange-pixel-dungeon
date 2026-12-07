@@ -22,8 +22,36 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.Bundle;
 
+//a long hall to the right with a shadow dragon's egg at the end. Something wakes once you cross the line
 public class ElderDragonDenLevel extends HiddenLevel {
+
+	//the hall is 9 tiles tall between the walls, the elder dragon's head fills all of it
+	private static final String[] MAP = {
+		"################################################################",
+		"#         t                                                    #",
+		"#         t                                              E     #",
+		"#         t                                                    #",
+		"#         t                                                    #",
+		"#<        t                                                   >#",
+		"#         t                                                    #",
+		"#         t                                                    #",
+		"#         t                                                    #",
+		"#         t                                                    #",
+		"################################################################"
+	};
+
+	//the column of the line you cross to wake it
+	public static final int TRIGGER = 10;
+
+	private boolean chasing = false;
 
 	@Override
 	public String tilesTex() {
@@ -35,12 +63,107 @@ public class ElderDragonDenLevel extends HiddenLevel {
 		return Assets.Environment.WATER_CAVES;
 	}
 
+	public static char at( int cell ) {
+		return MAP[cell / 64].charAt(cell % 64);
+	}
+
 	@Override
 	protected boolean build() {
-		return false; //the real map comes with the next task
+
+		setSize(64, MAP.length);
+
+		int entrance = 0, exit = 0;
+		for (int cell = 0; cell < length(); cell++) {
+			switch (at(cell)) {
+				case '#':
+					map[cell] = Terrain.WALL;
+					break;
+				case 't':
+					map[cell] = Terrain.EMBERS;
+					break;
+				case 'E':
+					map[cell] = Terrain.PEDESTAL;
+					break;
+				case '<':
+					entrance = cell;
+					map[cell] = Terrain.EMPTY;
+					break;
+				case '>':
+					exit = cell;
+					map[cell] = Terrain.EMPTY;
+					break;
+				default:
+					map[cell] = Terrain.EMPTY;
+			}
+		}
+
+		addStairs( entrance, exit );
+		return true;
 	}
 
 	@Override
 	protected void createItems() {
+		for (int cell = 0; cell < length(); cell++) {
+			if (at(cell) == 'E') {
+				DragonEgg egg = new DragonEgg();
+				egg.kind = BabyDragon.SHADOW;
+				drop( egg, cell );
+			}
+		}
 	}
+
+	public boolean chasing() {
+		return chasing;
+	}
+
+	public void trigger() {
+		if (chasing) return;
+		chasing = true;
+		GLog.n( Messages.get(this, "awake") );
+	}
+
+	@Override
+	public void occupyCell( Char ch ) {
+		super.occupyCell( ch );
+		if (ch instanceof Hero && ch.pos % 64 >= TRIGGER) trigger();
+	}
+
+	@Override
+	public String tileName( int tile ) {
+		switch (tile) {
+			case Terrain.EMBERS:
+				return Messages.get(this, "line_name");
+			case Terrain.PEDESTAL:
+				return Messages.get(this, "pedestal_name");
+			default:
+				return super.tileName( tile );
+		}
+	}
+
+	@Override
+	public String tileDesc( int tile ) {
+		switch (tile) {
+			case Terrain.EMBERS:
+				return Messages.get(this, "line_desc");
+			case Terrain.PEDESTAL:
+				return Messages.get(this, "pedestal_desc");
+			default:
+				return super.tileDesc( tile );
+		}
+	}
+
+	private static final String CHASING = "chasing";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( CHASING, chasing );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		chasing = bundle.getBoolean( CHASING );
+	}
+
 }
