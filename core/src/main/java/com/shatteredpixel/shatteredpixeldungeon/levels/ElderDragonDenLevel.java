@@ -23,11 +23,17 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ElderShadowDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonScale;
+import com.shatteredpixel.shatteredpixeldungeon.items.FlashPowder;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.ShinyBauble;
+import com.shatteredpixel.shatteredpixeldungeon.items.WindFeather;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.DartLineTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FallingStoneTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlamethrowerTrap;
@@ -47,10 +53,10 @@ public class ElderDragonDenLevel extends HiddenLevel {
 		"#         t   d    s     d                   d    s      E     #",
 		"#         t              d  s       d  s                       #",
 		"#         t   d    s                d        d    s            #",
-		"#<        t   d          d  s       d  s     d                >#",
-		"#         t   d    s     d                   d    s            #",
+		"#<        t  bd    gw    d ps     w d  s    gd b    p         >#",
+		"#         t   d    s    bd                   d    s            #",
 		"#         t              d  s       d  s                       #",
-		"#         t   d    s                d        d    s            #",
+		"#         t   d    s                d b      d    s            #",
 		"#         t   d       F  d       F  d  s     d  F              #",
 		"################################################################"
 	};
@@ -123,10 +129,24 @@ public class ElderDragonDenLevel extends HiddenLevel {
 	@Override
 	protected void createItems() {
 		for (int cell = 0; cell < length(); cell++) {
-			if (at(cell) == 'E') {
-				DragonEgg egg = new DragonEgg();
-				egg.kind = BabyDragon.SHADOW;
-				drop( egg, cell );
+			switch (at(cell)) {
+				case 'E':
+					DragonEgg egg = new DragonEgg();
+					egg.kind = BabyDragon.SHADOW;
+					drop( egg, cell );
+					break;
+				case 'b':
+					drop( new ShinyBauble(), cell );
+					break;
+				case 'p':
+					drop( new FlashPowder(), cell );
+					break;
+				case 'w':
+					drop( new WindFeather(), cell );
+					break;
+				case 'g':
+					drop( new DragonScale(), cell );
+					break;
 			}
 		}
 	}
@@ -151,6 +171,20 @@ public class ElderDragonDenLevel extends HiddenLevel {
 		}
 		Actor.add( hazards );
 		return hazards;
+	}
+
+	//none of these are for taking out of here
+	@Override
+	protected void onLeave() {
+		Hero hero = Dungeon.hero;
+		boolean any = false;
+		for (Class<? extends Item> type : new Class[]{ShinyBauble.class, FlashPowder.class, WindFeather.class, DragonScale.class}) {
+			for (Item item : hero.belongings.getAllItems( type )) {
+				item.detachAll( hero.belongings.backpack );
+				any = true;
+			}
+		}
+		if (any) GLog.n( Messages.get( this, "dust" ) );
 	}
 
 	public boolean chasing() {

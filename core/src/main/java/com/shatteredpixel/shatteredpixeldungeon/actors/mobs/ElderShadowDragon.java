@@ -73,6 +73,8 @@ public class ElderShadowDragon extends Mob {
 	private int pause = 0;
 	private int stunned = 0;
 	private int catches = 0;
+	//turns it cant line anything up after it comes round
+	private int blinded = 0;
 
 	//turns until the next claw or breath is lined up, the cells it has marked and when it lands
 	private int gap = 0;
@@ -104,6 +106,10 @@ public class ElderShadowDragon extends Mob {
 		stunned = Math.max( stunned, Math.round( turns ) );
 		marked.clear();
 		if (sprite instanceof ElderShadowDragonSprite) ((ElderShadowDragonSprite) sprite).stunned();
+	}
+
+	public void blind( int turns ) {
+		blinded = Math.max( blinded, turns );
 	}
 
 	private void cover( int column ) {
@@ -151,6 +157,11 @@ public class ElderShadowDragon extends Mob {
 			marked.clear();
 			gap = Random.NormalIntRange( 4, 6 );
 			if (sprite instanceof ElderShadowDragonSprite) ((ElderShadowDragonSprite) sprite).calm();
+			return;
+		}
+
+		if (blinded > 0) {
+			blinded--;
 			return;
 		}
 
@@ -267,6 +278,7 @@ public class ElderShadowDragon extends Mob {
 	private static final String PAUSE   = "pause";
 	private static final String STUNNED = "stunned";
 	private static final String CATCHES = "catches";
+	private static final String BLINDED = "blinded";
 	private static final String GAP     = "gap";
 	private static final String MARKED  = "marked";
 	private static final String CLAW    = "claw";
@@ -279,6 +291,7 @@ public class ElderShadowDragon extends Mob {
 		bundle.put( PAUSE, pause );
 		bundle.put( STUNNED, stunned );
 		bundle.put( CATCHES, catches );
+		bundle.put( BLINDED, blinded );
 		bundle.put( GAP, gap );
 		int[] cells = new int[marked.size()];
 		for (int i = 0; i < cells.length; i++) cells[i] = marked.get( i );
@@ -294,6 +307,7 @@ public class ElderShadowDragon extends Mob {
 		pause = bundle.getInt( PAUSE );
 		stunned = bundle.getInt( STUNNED );
 		catches = bundle.getInt( CATCHES );
+		blinded = bundle.getInt( BLINDED );
 		gap = bundle.getInt( GAP );
 		for (int cell : bundle.getIntArray( MARKED )) marked.add( cell );
 		claw = bundle.getBoolean( CLAW );

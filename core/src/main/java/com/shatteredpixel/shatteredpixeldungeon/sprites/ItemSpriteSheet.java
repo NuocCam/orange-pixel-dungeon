@@ -881,6 +881,10 @@ public class ItemSpriteSheet {
 	public static final int TEMPEST         = DRAGON+7;
 	public static final int RISING_BLADE    = DRAGON+8;
 	public static final int DRAGON_EGG_SHADOW = DRAGON+9;
+	public static final int SHINY_BAUBLE    = DRAGON+10;
+	public static final int FLASH_POWDER    = DRAGON+11;
+	public static final int WIND_FEATHER    = DRAGON+12;
+	public static final int DRAGON_SCALE    = DRAGON+13;
 	static{
 		assignItemRect(DRAGON_EGG,      10, 13);
 		assignItemRect(DRAGON_WHISTLE,  14, 9);
@@ -888,6 +892,10 @@ public class ItemSpriteSheet {
 		assignItemRect(DRAGON_EGG_FROST, 10, 13);
 		assignItemRect(DRAGON_EGG_STORM, 10, 13);
 		assignItemRect(DRAGON_EGG_SHADOW, 10, 13);
+		assignItemRect(SHINY_BAUBLE,    10, 11);
+		assignItemRect(FLASH_POWDER,    11, 11);
+		assignItemRect(WIND_FEATHER,    12, 12);
+		assignItemRect(DRAGON_SCALE,    11, 12);
 		assignItemRect(GAMBLERS_AXE,    16, 16);
 		assignItemRect(VENOMTAIL,       14, 14);
 		assignItemRect(TEMPEST,         15, 16);
