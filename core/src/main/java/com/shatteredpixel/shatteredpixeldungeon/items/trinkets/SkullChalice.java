@@ -107,7 +107,7 @@ public class SkullChalice extends Trinket {
 	//before the rat skull has its say
 	public static float ijiraqChance(){
 		int level = carriedLevel();
-		if (level < 0)      return .01f;
+		if (level < 0)      return .005f;
 		else if (level < 3) return .10f;
 		else                return .20f;
 	}
