@@ -125,6 +125,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PrismaticImage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.RatKing;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ElderShadowDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Sheep;
@@ -149,6 +150,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SentryRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.AlarmTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.DartLineTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FallingStoneTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlamethrowerTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.BlazingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.BurningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ChillingTrap;
@@ -283,7 +287,7 @@ public enum Bestiary {
 				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
 				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
 
-		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class);
+		NEUTRAL.addEntities(ElderShadowDragon.class, Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class);
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class, BabyDragon.class, AdultDragon.class,
 				DriedRose.GhostHero.class,
@@ -296,7 +300,8 @@ public enum Bestiary {
 				ConfusionTrap.class, ToxicTrap.class, CorrosionTrap.class,
 				FlockTrap.class, SummoningTrap.class, WeakeningTrap.class, CursingTrap.class,
 				GeyserTrap.class, ExplosiveTrap.class, RockfallTrap.class, PitfallTrap.class,
-				DistortionTrap.class, DisarmingTrap.class, GrimTrap.class);
+				DistortionTrap.class, DisarmingTrap.class, GrimTrap.class,
+				FlamethrowerTrap.class, DartLineTrap.class, FallingStoneTrap.class);
 
 		PLANT.addEntities(Rotberry.class, Sungrass.class, Fadeleaf.class, Icecap.class,
 				Firebloom.class, Sorrowmoss.class, Swiftthistle.class, Blindweed.class,

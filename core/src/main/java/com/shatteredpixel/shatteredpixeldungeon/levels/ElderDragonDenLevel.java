@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -99,7 +100,7 @@ public class ElderDragonDenLevel extends HiddenLevel {
 					break;
 				case 'F':
 					map[cell] = Terrain.TRAP;
-					setTrap( new FlamethrowerTrap().phase( cell % 64 % 4 ), cell ).reveal();
+					setTrap( new FlamethrowerTrap().phase( cell % 64 * 7 / 5 % 4 ), cell ).reveal();
 					break;
 				case 'd':
 					map[cell] = Terrain.TRAP;
@@ -185,6 +186,9 @@ public class ElderDragonDenLevel extends HiddenLevel {
 			}
 		}
 		if (any) GLog.n( Messages.get( this, "dust" ) );
+		for (DragonEgg egg : hero.belongings.getAllItems( DragonEgg.class )) {
+			if (egg.kind == BabyDragon.SHADOW) Badges.validateNightEgg();
+		}
 	}
 
 	public boolean chasing() {

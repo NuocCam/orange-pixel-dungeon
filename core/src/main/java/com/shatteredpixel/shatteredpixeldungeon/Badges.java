@@ -180,6 +180,7 @@ public class Badges {
 		MASTER_TRADER               ( 90, BadgeType.GLOBAL ),
 		NO_SHADOWS                  ( 91 ),
 		RARE_REMAINS                ( 92, BadgeType.GLOBAL ),
+		NIGHT_EGG                   ( 93 ),
 
 		//platinum
 		MANY_BUFFS                  ( 96 ),
@@ -1163,6 +1164,10 @@ public class Badges {
 		if (GraveyardRecords.rareKinds() >= 4) {
 			displayBadge( Badge.RARE_REMAINS );
 		}
+	}
+
+	public static void validateNightEgg() {
+		earnedThisRun( Badge.NIGHT_EGG );
 	}
 
 	private static void earnedThisRun( Badge badge ) {
