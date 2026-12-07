@@ -24,9 +24,11 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ElderShadowDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 
@@ -120,6 +122,11 @@ public class ElderDragonDenLevel extends HiddenLevel {
 		if (chasing) return;
 		chasing = true;
 		GLog.n( Messages.get(this, "awake") );
+
+		ElderShadowDragon dragon = new ElderShadowDragon();
+		mobs.add( dragon );
+		dragon.start( TRIGGER - ElderShadowDragon.START_BEHIND );
+		GameScene.add( dragon );
 	}
 
 	@Override
