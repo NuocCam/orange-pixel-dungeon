@@ -50,16 +50,26 @@ public abstract class HiddenLevel extends Level {
 
 	//saves keep these by name, so dont rename or remove one
 	public enum Kind {
-		DRAGON_HOARD(DragonHoardLevel.class, 1, 10),
-		WOOLGATE(WoolgateLevel.class, 1, 24);
+		DRAGON_HOARD(DragonHoardLevel.class, 1, 10, true),
+		WOOLGATE(WoolgateLevel.class, 1, 24, true),
+		ELDER_DRAGON_DEN(ElderDragonDenLevel.class, 11, 23, false);
 
 		private final Class<? extends HiddenLevel> level;
 		private final int first, last;
+		//false means it only comes from the extra roll, never as the floor every run gets
+		private final boolean guaranteed;
 
-		Kind( Class<? extends HiddenLevel> level, int first, int last ) {
+		Kind( Class<? extends HiddenLevel> level, int first, int last, boolean guaranteed ) {
 			this.level = level;
 			this.first = first;
 			this.last = last;
+			this.guaranteed = guaranteed;
+		}
+
+		//the den and the hoard are never in the same run
+		public boolean conflicts( Kind other ) {
+			return this == DRAGON_HOARD && other == ELDER_DRAGON_DEN
+					|| this == ELDER_DRAGON_DEN && other == DRAGON_HOARD;
 		}
 
 		public boolean canFollow( int depth ) {
@@ -77,7 +87,11 @@ public abstract class HiddenLevel extends Level {
 		//its own generator so nothing else in the run shifts around
 		Random.pushGenerator( seed ^ 0x48494444454EL );
 			//every run gets one, only the other floor is a long shot
-			Kind first = Random.element( Kind.values() );
+			ArrayList<Kind> kinds = new ArrayList<>();
+			for (Kind kind : Kind.values()) {
+				if (kind.guaranteed) kinds.add( kind );
+			}
+			Kind first = Random.element( kinds );
 			ArrayList<Integer> spots = new ArrayList<>();
 			for (int depth = 1; depth <= 23; depth++) {
 				if (first.canFollow(depth)) spots.add(depth);
@@ -88,6 +102,9 @@ public abstract class HiddenLevel extends Level {
 				ArrayList<Kind> eligible = new ArrayList<>();
 				for (Kind kind : Kind.values()) {
 					if (kind.canFollow(depth) && !result.containsValue(kind, true)) eligible.add(kind);
+					for (Kind taken : result.valueList()) {
+						if (kind.conflicts(taken)) eligible.remove(kind);
+					}
 				}
 				if (result.get(depth) != null) continue;
 				//one roll for the stairs, then an equal pick of what's behind them
