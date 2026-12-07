@@ -22,11 +22,16 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ElderShadowDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.DartLineTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FallingStoneTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlamethrowerTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -38,15 +43,15 @@ public class ElderDragonDenLevel extends HiddenLevel {
 	//the hall is 9 tiles tall between the walls, the elder dragon's head fills all of it
 	private static final String[] MAP = {
 		"################################################################",
-		"#         t                                                    #",
-		"#         t                                              E     #",
-		"#         t                                                    #",
-		"#         t                                                    #",
-		"#<        t                                                   >#",
-		"#         t                                                    #",
-		"#         t                                                    #",
-		"#         t                                                    #",
-		"#         t                                                    #",
+		"#         t   d  F       d     F    d  s  F  d       F         #",
+		"#         t   d    s     d                   d    s      E     #",
+		"#         t              d  s       d  s                       #",
+		"#         t   d    s                d        d    s            #",
+		"#<        t   d          d  s       d  s     d                >#",
+		"#         t   d    s     d                   d    s            #",
+		"#         t              d  s       d  s                       #",
+		"#         t   d    s                d        d    s            #",
+		"#         t   d       F  d       F  d  s     d  F              #",
 		"################################################################"
 	};
 
@@ -86,6 +91,18 @@ public class ElderDragonDenLevel extends HiddenLevel {
 				case 'E':
 					map[cell] = Terrain.PEDESTAL;
 					break;
+				case 'F':
+					map[cell] = Terrain.TRAP;
+					setTrap( new FlamethrowerTrap().phase( cell % 64 % 4 ), cell ).reveal();
+					break;
+				case 'd':
+					map[cell] = Terrain.TRAP;
+					setTrap( new DartLineTrap(), cell ).reveal();
+					break;
+				case 's':
+					map[cell] = Terrain.TRAP;
+					setTrap( new FallingStoneTrap(), cell ).reveal();
+					break;
 				case '<':
 					entrance = cell;
 					map[cell] = Terrain.EMPTY;
@@ -112,6 +129,28 @@ public class ElderDragonDenLevel extends HiddenLevel {
 				drop( egg, cell );
 			}
 		}
+	}
+
+	private Actor hazards;
+
+	//the jets and stones count turns, so they need something to tick them
+	@Override
+	public Actor addRespawner() {
+		if (hazards == null) {
+			hazards = new Actor() {
+				@Override
+				protected boolean act() {
+					for (Trap trap : traps.valueList()) {
+						if (trap instanceof FlamethrowerTrap) ((FlamethrowerTrap) trap).tick();
+						if (trap instanceof FallingStoneTrap) ((FallingStoneTrap) trap).tick();
+					}
+					spend( TICK );
+					return true;
+				}
+			};
+		}
+		Actor.add( hazards );
+		return hazards;
 	}
 
 	public boolean chasing() {
