@@ -178,6 +178,7 @@ public class BabyDragon extends DirectableAlly {
 	public void setKind( int kind ) {
 		this.kind = kind;
 		//each one shrugs off its own element and no other
+		baseSpeed = kind == SHADOW ? 1.5f : 1.25f; //a fifth faster than the rest
 		immunities.removeAll( Arrays.asList( FIRE_PROOF ) );
 		immunities.removeAll( Arrays.asList( FROST_PROOF ) );
 		immunities.removeAll( Arrays.asList( STORM_PROOF ) );
