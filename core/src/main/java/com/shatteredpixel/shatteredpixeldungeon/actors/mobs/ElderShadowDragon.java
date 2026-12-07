@@ -25,16 +25,18 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ShadowWall;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
+import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.watabou.utils.Callback;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ElderShadowDragonSprite;
@@ -150,8 +152,28 @@ public class ElderShadowDragon extends Mob {
 			for (int cell : marked) {
 				Char ch = Actor.findChar( cell );
 				if (ch != null && ch != this) ch.damage( Math.round( ch.HT * (claw ? CLAW_DAMAGE : BREATH_DAMAGE) ), this );
-				if (!claw) GameScene.add( Blob.seed( cell, 4, Fire.class ) );
-				if (sprite != null) CellEmitter.get( cell ).burst( claw ? ShadowParticle.UP : FlameParticle.FACTORY, 5 );
+				if (sprite != null) CellEmitter.get( cell ).burst( claw ? ShadowParticle.UP : MagicMissile.OrbParticle.BURST, 5 );
+			}
+			if (!claw && sprite != null && sprite.parent != null) {
+				//one fast orb down each row of the breath, from its mouth to the far end
+				ArrayList<Integer> ends = new ArrayList<>();
+				for (int cell : marked) {
+					boolean longest = true;
+					for (int other : marked) {
+						if (other / width == cell / width && other % width > cell % width) longest = false;
+					}
+					if (longest) ends.add( cell );
+				}
+				for (final int end : ends) {
+					MagicMissile orb = (MagicMissile) sprite.parent.recycle( MagicMissile.class );
+					orb.reset( MagicMissile.ENERGY_ORB, new PointF( sprite.x + 128, sprite.y + 82 ), DungeonTilemap.raisedTileCenterToWorld( end ), new Callback() {
+						@Override
+						public void call() {
+							CellEmitter.center( end ).burst( MagicMissile.OrbParticle.BURST, 14 );
+						}
+					} );
+					orb.setSpeed( 520f );
+				}
 			}
 			if (sprite != null) PixelScene.shake( claw ? 3 : 2, 0.4f );
 			marked.clear();

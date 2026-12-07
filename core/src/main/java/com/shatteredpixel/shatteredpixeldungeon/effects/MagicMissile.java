@@ -74,6 +74,7 @@ public class MagicMissile extends Emitter {
 	public static final int ELMO            = 15;
 	public static final int POISON          = 16;
 	public static final int LIGHT_MISSILE   = 17;
+	public static final int ENERGY_ORB      = 18;
 
 	public static final int MAGIC_MISS_CONE = 100;
 	public static final int FROST_CONE      = 101;
@@ -207,6 +208,10 @@ public class MagicMissile extends Emitter {
 			case LIGHT_MISSILE:
 				size( 4 );
 				pour( WhiteParticle.YELLOW, 0.01f );
+				break;
+			case ENERGY_ORB:
+				size( 6 );
+				pour( OrbParticle.FACTORY, 0.004f );
 				break;
 
 			case MAGIC_MISS_CONE:
@@ -375,6 +380,62 @@ public class MagicMissile extends Emitter {
 		}
 	}
 	
+	//dark blue at the edge, aqua in the middle and the odd white hot spark
+	public static class OrbParticle extends PixelParticle.Shrinking {
+
+		public static final Emitter.Factory FACTORY = new Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				((OrbParticle)emitter.recycle( OrbParticle.class )).reset( x, y );
+			}
+			@Override
+			public boolean lightMode() {
+				return true;
+			}
+		};
+
+		public static final Emitter.Factory BURST = new Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				((OrbParticle)emitter.recycle( OrbParticle.class )).resetBurst( x, y );
+			}
+			@Override
+			public boolean lightMode() {
+				return true;
+			}
+		};
+
+		public OrbParticle() {
+			super();
+
+			lifespan = 0.35f;
+		}
+
+		public void reset( float x, float y ) {
+			revive();
+
+			this.x = x;
+			this.y = y;
+
+			left = lifespan;
+			size = 5;
+
+			if (Random.Int( 7 ) == 0) {
+				color( 0xDDFFFF );
+			} else {
+				color( ColorMath.random( 0x1030FF, 0x3CF0FF ) );
+			}
+
+			speed.set( Random.Float( -12, +12 ), Random.Float( -12, +12 ) );
+		}
+
+		public void resetBurst( float x, float y ) {
+			reset( x, y );
+
+			speed.polar( Random.Float( PointF.PI2 ), Random.Float( 50, 110 ) );
+		}
+	}
+
 	public static class EarthParticle extends PixelParticle.Shrinking {
 		
 		public static final Emitter.Factory FACTORY = new Factory() {

@@ -38,19 +38,20 @@ public class ElderShadowDragonSprite extends MobSprite {
 
 		TextureFilm frames = new TextureFilm( texture, 160, 144 );
 
-		idle = new Animation( 3, true );
-		idle.frames( frames, 0, 0, 1, 0 );
+		//the mane and fur sway and the glow pulses over 6 frames
+		idle = new Animation( 6, true );
+		idle.frames( frames, 0, 1, 2, 3, 4, 5 );
 
 		run = idle.clone();
 		attack = idle.clone();
 		die = idle.clone();
 
 		//mouth wide while it lines up a claw or a breath, and slack when it is stunned
-		open = new Animation( 1, true );
-		open.frames( frames, 2 );
+		open = new Animation( 10, true );
+		open.frames( frames, 6, 7 );
 
-		stunned = new Animation( 1, true );
-		stunned.frames( frames, 3 );
+		stunned = new Animation( 3, true );
+		stunned.frames( frames, 8, 9 );
 
 		play( idle );
 	}
