@@ -25,8 +25,17 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ShadowWall;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.Random;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ElderShadowDragonSprite;
 import com.watabou.utils.Bundle;
@@ -42,6 +51,7 @@ public class ElderShadowDragon extends Mob {
 	public static final int PAUSE_AFTER_CATCH = 2;
 	public static final float CATCH_DAMAGE = 0.4f;
 	public static final int THROW_AHEAD = 6;
+	public static final float CLAW_DAMAGE = 0.25f, BREATH_DAMAGE = 0.3f;
 
 	//the hall is 64 wide with 9 open rows, 1 to 9. its head is on the bottom one, which puts the
 	//tall sprite over all of them
@@ -64,6 +74,20 @@ public class ElderShadowDragon extends Mob {
 	private int stunned = 0;
 	private int catches = 0;
 
+	//turns until the next claw or breath is lined up, the cells it has marked and when it lands
+	private int gap = 0;
+	private ArrayList<Integer> marked = new ArrayList<>();
+	private boolean claw = false;
+	private int wait = 0;
+
+	public ArrayList<Integer> marked() {
+		return new ArrayList<>( marked );
+	}
+
+	public boolean clawing() {
+		return claw;
+	}
+
 	//the last column the dark has reached
 	public int front() {
 		return front;
@@ -72,11 +96,14 @@ public class ElderShadowDragon extends Mob {
 	public void start( int column ) {
 		front = column;
 		pos = BOTTOM_ROW * Dungeon.level.width() + column;
+		gap = Random.NormalIntRange( 4, 6 );
 		for (int x = 1; x <= column; x++) cover( x );
 	}
 
 	public void stun( float turns ) {
 		stunned = Math.max( stunned, Math.round( turns ) );
+		marked.clear();
+		if (sprite instanceof ElderShadowDragonSprite) ((ElderShadowDragonSprite) sprite).stunned();
 	}
 
 	private void cover( int column ) {
@@ -89,6 +116,7 @@ public class ElderShadowDragon extends Mob {
 	protected boolean act() {
 		if (stunned > 0) {
 			stunned--;
+			if (stunned == 0 && sprite instanceof ElderShadowDragonSprite) ((ElderShadowDragonSprite) sprite).calm();
 		} else if (pause > 0) {
 			pause--;
 		} else {
@@ -100,9 +128,69 @@ public class ElderShadowDragon extends Mob {
 				if (sprite != null) moveSprite( from, pos );
 			}
 			catchAll();
+			attack();
 		}
 		spend( TICK );
 		return true;
+	}
+
+	//lines up a claw or a breath, and a turn or more later it lands
+	private void attack() {
+		Hero hero = Dungeon.hero;
+		int width = Dungeon.level.width();
+		if (!marked.isEmpty()) {
+			if (--wait > 0) return;
+
+			for (int cell : marked) {
+				Char ch = Actor.findChar( cell );
+				if (ch != null && ch != this) ch.damage( Math.round( ch.HT * (claw ? CLAW_DAMAGE : BREATH_DAMAGE) ), this );
+				if (!claw) GameScene.add( Blob.seed( cell, 4, Fire.class ) );
+				if (sprite != null) CellEmitter.get( cell ).burst( claw ? ShadowParticle.UP : FlameParticle.FACTORY, 5 );
+			}
+			if (sprite != null) PixelScene.shake( claw ? 3 : 2, 0.4f );
+			marked.clear();
+			gap = Random.NormalIntRange( 4, 6 );
+			if (sprite instanceof ElderShadowDragonSprite) ((ElderShadowDragonSprite) sprite).calm();
+			return;
+		}
+
+		if (--gap > 0 || !hero.isAlive() || hero.pos % width <= front) return;
+
+		int hx = hero.pos % width, hy = hero.pos / width;
+		claw = Random.Int( 2 ) == 0;
+		if (claw) {
+			//a patch of 3x3 right behind you with you on its edge, so you step on, or one in front of you to go round
+			int cx = Random.Int( 2 ) == 0 ? hx - 1 : hx + 3;
+			int cy = Math.max( TOP_ROW + 1, Math.min( BOTTOM_ROW - 1, hy + Random.IntRange( -1, 1 ) ) );
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dy = -1; dy <= 1; dy++) {
+					mark( cx + dx, cy + dy );
+				}
+			}
+		} else {
+			//two rows of it down the hall from where you stand, the second one towards the middle
+			int other = hy < 5 ? hy + 1 : hy > 5 ? hy - 1 : hy + (Random.Int( 2 ) == 0 ? 1 : -1);
+			for (int x = hx; x <= hx + 8; x++) {
+				mark( x, hy );
+				mark( x, other );
+			}
+		}
+		wait = Math.max( 1, Math.min( 3, (int)Math.ceil( hero.cooldown() ) ) );
+		for (int cell : marked) {
+			GameScene.targetedCell( cell, wait * TICK );
+		}
+		if (Dungeon.level.heroFOV[hero.pos]) {
+			GLog.w( Messages.get( this, claw ? "claw" : "breath" ) );
+			hero.interrupt();
+		}
+		if (sprite instanceof ElderShadowDragonSprite) ((ElderShadowDragonSprite) sprite).open();
+	}
+
+	private void mark( int x, int y ) {
+		int cell = y * Dungeon.level.width() + x;
+		if (x >= 1 && x <= LAST + 1 && y >= TOP_ROW && y <= BOTTOM_ROW && Dungeon.level.passable[cell] && !marked.contains( cell )) {
+			marked.add( cell );
+		}
 	}
 
 	//everyone in the dark gets hurt and thrown out in front of it. only the hero makes it rest
@@ -122,6 +210,7 @@ public class ElderShadowDragon extends Mob {
 				if (catches == 0 && dmg >= ch.HP) dmg = Math.max( 0, ch.HP - 1 );
 				catches++;
 				pause = PAUSE_AFTER_CATCH;
+				marked.clear();
 			}
 			ch.damage( dmg, this );
 			if (!ch.isAlive()) continue;
@@ -178,6 +267,10 @@ public class ElderShadowDragon extends Mob {
 	private static final String PAUSE   = "pause";
 	private static final String STUNNED = "stunned";
 	private static final String CATCHES = "catches";
+	private static final String GAP     = "gap";
+	private static final String MARKED  = "marked";
+	private static final String CLAW    = "claw";
+	private static final String WAIT    = "wait";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -186,6 +279,12 @@ public class ElderShadowDragon extends Mob {
 		bundle.put( PAUSE, pause );
 		bundle.put( STUNNED, stunned );
 		bundle.put( CATCHES, catches );
+		bundle.put( GAP, gap );
+		int[] cells = new int[marked.size()];
+		for (int i = 0; i < cells.length; i++) cells[i] = marked.get( i );
+		bundle.put( MARKED, cells );
+		bundle.put( CLAW, claw );
+		bundle.put( WAIT, wait );
 	}
 
 	@Override
@@ -195,6 +294,10 @@ public class ElderShadowDragon extends Mob {
 		pause = bundle.getInt( PAUSE );
 		stunned = bundle.getInt( STUNNED );
 		catches = bundle.getInt( CATCHES );
+		gap = bundle.getInt( GAP );
+		for (int cell : bundle.getIntArray( MARKED )) marked.add( cell );
+		claw = bundle.getBoolean( CLAW );
+		wait = bundle.getInt( WAIT );
 	}
 
 }

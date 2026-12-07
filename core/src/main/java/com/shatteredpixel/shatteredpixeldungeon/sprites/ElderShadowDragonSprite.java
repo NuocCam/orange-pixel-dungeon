@@ -28,6 +28,9 @@ import com.watabou.noosa.TextureFilm;
 //middle of the picture, on its bottom row
 public class ElderShadowDragonSprite extends MobSprite {
 
+	private Animation open;
+	private Animation stunned;
+
 	public ElderShadowDragonSprite() {
 		super();
 
@@ -42,6 +45,25 @@ public class ElderShadowDragonSprite extends MobSprite {
 		attack = idle.clone();
 		die = idle.clone();
 
+		//mouth wide while it lines up a claw or a breath, and slack when it is stunned
+		open = new Animation( 1, true );
+		open.frames( frames, 2 );
+
+		stunned = new Animation( 1, true );
+		stunned.frames( frames, 3 );
+
+		play( idle );
+	}
+
+	public void open() {
+		play( open );
+	}
+
+	public void stunned() {
+		play( stunned );
+	}
+
+	public void calm() {
 		play( idle );
 	}
 
