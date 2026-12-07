@@ -111,7 +111,7 @@ public class Amalgam extends Mob {
 	private static final int PREY_FAR = 8;
 	//how long it waits for them before going to get one
 	private static final int PATIENCE = 10;
-	private static final int MEAL_HEALING = 10;
+	private static final int MEAL_HEALING = 20;
 
 	private static final float MOVE_COOLDOWN = 4;
 	private static final int SPIT_RANGE = 6;
@@ -669,6 +669,8 @@ public class Amalgam extends Mob {
 			BossHealthBar.assignBoss( this );
 			Dungeon.level.seal();
 		}
+		//it can't fight back while it waits, so it takes 30% less
+		if (feeding && dmg > 0) dmg = Math.max(1, Math.round(dmg * 0.7f));
 		int before = HP + shielding();
 		super.damage(dmg, src);
 		//one hit can't skip a feeding, however big it is
