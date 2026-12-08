@@ -55,17 +55,6 @@ public class DragonEgg extends Item {
 
 	public static final String AC_POUR = "POUR";
 
-	//the den's egg can't join one you already have
-	@Override
-	public boolean doPickUp( Hero hero, int pos ) {
-		if (kind == BabyDragon.SHADOW && (hero.belongings.getItem( DragonEgg.class ) != null
-				|| hero.belongings.getItem( DragonWhistle.class ) != null)) {
-			GLog.w( Messages.get(this, "refused") );
-			return false;
-		}
-		return super.doPickUp( hero, pos );
-	}
-
 	//fire, frost or storm. it is picked when you find it, and what is close by can change it
 	public int kind = Random.chances( new float[]{ 4, 3, 3 } );
 
