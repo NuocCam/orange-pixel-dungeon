@@ -30,7 +30,6 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
@@ -380,16 +379,6 @@ public class AdultDragon extends BabyDragon {
 	//turns until it can breathe again
 	private float breathWait = 0;
 
-	//where a shadow dragon's bolt is going to burst, once it has whined. -1 when nothing is marked
-	private int tellCell = -1;
-
-	public int tellCell() {
-		return tellCell;
-	}
-
-	//what its own blast counts as, so nothing can be immune to it by accident
-	public static class Plasma {}
-
 	@Override
 	public int attackSkill( Char target ) {
 		return Dungeon.hero.lvl + 15;
@@ -464,17 +453,8 @@ public class AdultDragon extends BabyDragon {
 	protected boolean doAttack( Char enemy ) {
 		if (touching( enemy )) {
 			return super.doAttack( enemy );
-		} else if (kind == SHADOW && tellCell == -1) {
-			//the bolt takes a turn to charge, and where it will land shows up
-			tellCell = enemy.pos;
-			spend( TICK );
-			for (int ofs : PathFinder.NEIGHBOURS9) {
-				if (!Dungeon.level.solid[tellCell + ofs]) GameScene.targetedCell( tellCell + ofs, TICK );
-			}
-			if (sprite instanceof AdultDragonSprite) ((AdultDragonSprite) sprite).whine();
-			return true;
 		} else if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
-			sprite.zap( kind == SHADOW ? tellCell : enemy.pos );
+			sprite.zap( enemy.pos );
 			return false;
 		} else {
 			breathe();
@@ -515,10 +495,6 @@ public class AdultDragon extends BabyDragon {
 	}
 
 	public void breathe() {
-		if (kind == SHADOW) {
-			plasma();
-			return;
-		}
 		spend( TICK );
 		Invisibility.dispel( this );
 
@@ -576,34 +552,6 @@ public class AdultDragon extends BabyDragon {
 		}
 	}
 
-	//one charged bolt that bursts over 3x3. it kills anything normal it leaves under a fifth of its health
-	private void plasma() {
-		spend( TICK );
-		Invisibility.dispel( this );
-
-		int landed = tellCell != -1 ? tellCell : enemy.pos;
-		tellCell = -1;
-		breathWait = 8;
-
-		int low = 20 + Dungeon.hero.lvl/2;
-		int high = 35 + Dungeon.hero.lvl;
-		for (int ofs : PathFinder.NEIGHBOURS9) {
-			Char ch = Actor.findChar( landed + ofs );
-			if (ch == null || ch.alignment != Alignment.ENEMY) continue;
-
-			boolean big = Char.hasProp( ch, Property.BOSS ) || Char.hasProp( ch, Property.MINIBOSS );
-			//bosses take 1.25x of what fire does to others, not half of it
-			int dmg = big ? Random.NormalIntRange( low*5/4, high*5/4 ) : Random.NormalIntRange( low*3/2, high*3/2 );
-			ch.damage( dmg, new Plasma() );
-			if (!ch.isAlive()) continue;
-			if (!big && ch.HP*5 < ch.HT) {
-				ch.damage( ch.HP, new Plasma() );
-			} else {
-				Buff.prolong( ch, Blindness.class, 3f );
-			}
-		}
-	}
-
 	@Override
 	protected void spend( float time ) {
 		float before = cooldown();
@@ -612,20 +560,17 @@ public class AdultDragon extends BabyDragon {
 	}
 
 	private static final String BREATH_WAIT = "breath_wait";
-	private static final String TELL_CELL = "tell_cell";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( BREATH_WAIT, breathWait );
-		bundle.put( TELL_CELL, tellCell );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		breathWait = bundle.getFloat( BREATH_WAIT );
-		tellCell = bundle.contains( TELL_CELL ) ? bundle.getInt( TELL_CELL ) : -1;
 	}
 
 }

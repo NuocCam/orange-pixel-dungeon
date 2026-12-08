@@ -118,8 +118,8 @@ public class BabyDragon extends DirectableAlly {
 	private static final Class[] STORM_PROOF = { Electricity.class, Shocking.class, WandOfLightning.class,
 			Elemental.ShockElemental.class };
 
-	//fire, frost, storm or shadow. set once when the egg hatches, and it grows up the same
-	public static final int FIRE = 0, FROST = 1, STORM = 2, SHADOW = 3;
+	//fire, frost or storm. set once when the egg hatches, and it grows up the same
+	public static final int FIRE = 0, FROST = 1, STORM = 2;
 	public int kind = FIRE;
 
 	//upgrade items it has eaten, these carry over when it grows up
@@ -178,20 +178,18 @@ public class BabyDragon extends DirectableAlly {
 	public void setKind( int kind ) {
 		this.kind = kind;
 		//each one shrugs off its own element and no other
-		baseSpeed = kind == SHADOW ? 1.5f : 1.25f; //a fifth faster than the rest
 		immunities.removeAll( Arrays.asList( FIRE_PROOF ) );
 		immunities.removeAll( Arrays.asList( FROST_PROOF ) );
 		immunities.removeAll( Arrays.asList( STORM_PROOF ) );
 		if (kind == FROST)      immunities.addAll( Arrays.asList( FROST_PROOF ) );
 		else if (kind == STORM) immunities.addAll( Arrays.asList( STORM_PROOF ) );
-		else                    immunities.addAll( Arrays.asList( FIRE_PROOF ) ); //shadow burns too
+		else                    immunities.addAll( Arrays.asList( FIRE_PROOF ) );
 	}
 
 	//the sprite sheet for a colour
 	public static String sheet( int kind, boolean adult ) {
 		if (kind == FROST) return adult ? Assets.Sprites.ADULT_DRAGON_FROST : Assets.Sprites.BABY_DRAGON_FROST;
 		if (kind == STORM) return adult ? Assets.Sprites.ADULT_DRAGON_STORM : Assets.Sprites.BABY_DRAGON_STORM;
-		if (kind == SHADOW) return adult ? Assets.Sprites.ADULT_DRAGON_SHADOW : Assets.Sprites.BABY_DRAGON_SHADOW;
 		return adult ? Assets.Sprites.ADULT_DRAGON : Assets.Sprites.BABY_DRAGON;
 	}
 

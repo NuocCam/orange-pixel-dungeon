@@ -265,13 +265,6 @@ public class AdultDragonSprite extends MobSprite {
 		super.zap( cell );
 	}
 
-	//it gathers dark sparks for a turn before a plasma bolt
-	public void whine() {
-		if (parent == null) return;
-		emitter().start( ShadowParticle.UP, 0.05f, 16 );
-		Sample.INSTANCE.play( Assets.Sounds.CHARGEUP );
-	}
-
 	private void breatheOut() {
 
 		final AdultDragon dragon = (AdultDragon) ch;
@@ -283,25 +276,6 @@ public class AdultDragonSprite extends MobSprite {
 				y + (aloft ? 11.5f : 13) );
 
 		int kind = dragon.kind;
-		if (kind == BabyDragon.SHADOW) {
-			//one charged bolt, then the dark bursts over the 3x3 it was aimed at
-			final int landed = breathCell;
-			((MagicMissile) parent.recycle( MagicMissile.class )).reset( MagicMissile.SHADOW,
-					new PointF( mouth ), DungeonTilemap.raisedTileCenterToWorld( landed ), new Callback() {
-						@Override
-						public void call() {
-							for (int ofs : PathFinder.NEIGHBOURS9) {
-								if (!Dungeon.level.solid[landed + ofs]) {
-									CellEmitter.get( landed + ofs ).burst( ShadowParticle.UP, 6 );
-								}
-							}
-							PixelScene.shake( 2, 0.3f );
-							dragon.onZapComplete();
-						}
-					} );
-			Sample.INSTANCE.play( Assets.Sounds.ZAP );
-			return;
-		}
 		if (!dragon.friendIn( cone )) {
 			Char main = Actor.findChar( breathCell );
 			if (kind == BabyDragon.STORM && main != null && main.sprite != null) {

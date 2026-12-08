@@ -70,14 +70,12 @@ public class DragonEgg extends Item {
 	public int image() {
 		if (kind == BabyDragon.FROST) return ItemSpriteSheet.DRAGON_EGG_FROST;
 		if (kind == BabyDragon.STORM) return ItemSpriteSheet.DRAGON_EGG_STORM;
-		if (kind == BabyDragon.SHADOW) return ItemSpriteSheet.DRAGON_EGG_SHADOW;
 		return ItemSpriteSheet.DRAGON_EGG;
 	}
 
 	//water within 2 tiles makes it frost, flames or embers fire, and lightning storm. with several
 	//it stays as it is if that is one of them, and with none it keeps what it was
 	public void watch( Hero hero ) {
-		if (kind == BabyDragon.SHADOW) return; //the den's egg stays shadow
 		ArrayList<Integer> near = new ArrayList<>();
 		int w = Dungeon.level.width();
 		for (int dy = -2; dy <= 2; dy++) {
