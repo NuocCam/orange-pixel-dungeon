@@ -74,6 +74,25 @@ public class ChampionSpoils extends Item {
 		return 30 * quantity;
 	}
 
+	//stands in for any kind in the alchemy guide
+	public static class PlaceHolder extends ChampionSpoils {
+
+		@Override
+		public boolean isSimilar(Item item) {
+			return item instanceof ChampionSpoils;
+		}
+
+		@Override
+		public String name() {
+			return Messages.get(ChampionSpoils.class, "name_any");
+		}
+
+		@Override
+		public String info() {
+			return "";
+		}
+	}
+
 	private static final String KIND = "kind";
 
 	@Override

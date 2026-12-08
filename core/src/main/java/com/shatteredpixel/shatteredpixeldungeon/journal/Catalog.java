@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.CultistMask;
 import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.CultistDeathMask;
 import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.DeathMask;
+import com.shatteredpixel.shatteredpixeldungeon.items.ChampionSpoils;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -94,6 +95,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfDr
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfHoneyedHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfIcyTouch;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ChampionsDraught;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfMight;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfTheHunt;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfVerdantRenewal;
@@ -284,7 +286,7 @@ public enum Catalog {
 				ShockingBrew.class, CausticBrew.class, AquaBrew.class, ElixirOfHoneyedHealing.class,
 				ElixirOfAquaticRejuvenation.class, ElixirOfArcaneArmor.class, ElixirOfDragonsBlood.class,
 				ElixirOfIcyTouch.class, ElixirOfToxicEssence.class, ElixirOfMight.class, ElixirOfFeatherFall.class,
-				FeralBrew.class, ElixirOfVerdantRenewal.class, ElixirOfTheHunt.class);
+				FeralBrew.class, ElixirOfVerdantRenewal.class, ElixirOfTheHunt.class, ChampionsDraught.class);
 
 		SPELLS.addItems( UnstableSpell.class, WildEnergy.class, TelekineticGrab.class, PhaseShift.class,
 				Alchemize.class, CurseInfusion.class, MagicalInfusion.class, Recycle.class,
@@ -298,7 +300,7 @@ public enum Catalog {
 				LiquidMetal.class, ArcaneResin.class,
 				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class,
 				GeckoTail.class, WolfPelt.class, DireWolfPelt.class, BearPelt.class,
-				BlessedTaper.class, DeathMask.class, CultistDeathMask.class);
+				BlessedTaper.class, DeathMask.class, CultistDeathMask.class, ChampionSpoils.class);
 
 	}
 

@@ -27,11 +27,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.ChampionSpoils;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHaste;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfMindVision;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.Brew;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -49,17 +46,13 @@ public class ChampionsDraught extends Elixir {
 		unique = true;
 	}
 
-	//only potions whose effect wears off, so nothing permanent gets wasted in here
-	public static final Class[] BASES = {PotionOfHealing.class, PotionOfHaste.class, PotionOfLevitation.class,
-			PotionOfInvisibility.class, PotionOfMindVision.class};
-
 	//the colours of the champion auras
 	private static final int[] COLORS = {0xFF8800, 0x8800FF, 0x00FF00, 0x0088FF, 0xFFFF00, 0xFF2222};
 
 	public int kind = 0;
-	public int base = 0;
+	public Class<? extends Potion> base = PotionOfHealing.class;
 
-	public ChampionsDraught set(int kind, int base){
+	public ChampionsDraught set(int kind, Class<? extends Potion> base){
 		this.kind = kind;
 		this.base = base;
 		return this;
@@ -70,8 +63,8 @@ public class ChampionsDraught extends Elixir {
 		identify();
 
 		Buff.affect(hero, ChampionForm.class).set(kind);
-		Potion potion = (Potion) Reflection.newInstance(BASES[base]);
-		potion.apply(hero);
+		//drinking it does what drinking the potion would, bad ones too
+		Reflection.newInstance(base).apply(hero);
 		GLog.p(Messages.get(this, "msg_" + ChampionSpoils.NAMES[kind]));
 	}
 
@@ -87,9 +80,8 @@ public class ChampionsDraught extends Elixir {
 
 	@Override
 	public String desc() {
-		Potion potion = (Potion) Reflection.newInstance(BASES[base]);
 		return Messages.get(this, "desc_" + ChampionSpoils.NAMES[kind], ChampionForm.TURNS[kind])
-				+ "\n\n" + Messages.get(this, "desc", Messages.titleCase(potion.name()));
+				+ "\n\n" + Messages.get(this, "desc", Messages.titleCase(Reflection.newInstance(base).name()));
 	}
 
 	@Override
@@ -102,6 +94,20 @@ public class ChampionsDraught extends Elixir {
 		return super.isSimilar(item) && ((ChampionsDraught) item).kind == kind && ((ChampionsDraught) item).base == base;
 	}
 
+	//the guide shows this one, whatever kind and potion it ends up as
+	public static class PlaceHolder extends ChampionsDraught {
+
+		@Override
+		public String name() {
+			return Messages.get(ChampionsDraught.class, "name_any");
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(ChampionsDraught.class, "desc_any");
+		}
+	}
+
 	private static final String KIND = "kind";
 	private static final String BASE = "base";
 
@@ -109,14 +115,14 @@ public class ChampionsDraught extends Elixir {
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(KIND, kind);
-		bundle.put(BASE, base);
+		bundle.put(BASE, base.getName());
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		kind = bundle.getInt(KIND);
-		base = bundle.getInt(BASE);
+		base = (Class<? extends Potion>) Reflection.forName(bundle.getString(BASE));
 	}
 
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe {
@@ -133,11 +139,8 @@ public class ChampionsDraught extends Elixir {
 				if (i instanceof ChampionSpoils) spoils = (ChampionSpoils) i;
 				else if (i instanceof Potion && i.isIdentified()) potion = (Potion) i;
 			}
-			if (spoils == null || potion == null) return false;
-			for (Class c : BASES){
-				if (potion.getClass() == c) return true;
-			}
-			return false;
+			//any potion will do, only the elixirs and brews are left out, they are potions in name only
+			return spoils != null && potion != null && !(potion instanceof Elixir) && !(potion instanceof Brew);
 		}
 
 		@Override
@@ -157,11 +160,7 @@ public class ChampionsDraught extends Elixir {
 		@Override
 		public Item sampleOutput(ArrayList<Item> ingredients) {
 			if (!testIngredients(ingredients)) return null;
-			int base = 0;
-			for (int i = 0; i < BASES.length; i++){
-				if (BASES[i] == potion.getClass()) base = i;
-			}
-			return new ChampionsDraught().set(spoils.kind, base);
+			return new ChampionsDraught().set(spoils.kind, potion.getClass());
 		}
 	}
 }

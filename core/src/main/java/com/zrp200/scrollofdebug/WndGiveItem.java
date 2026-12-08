@@ -2,8 +2,11 @@ package com.zrp200.scrollofdebug;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.ChampionSpoils;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ChampionsDraught;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -27,6 +30,8 @@ import java.util.ArrayList;
 /**
  * Debug window listing every item in the game, laid out like the journal's catalog.
  * Left click gives the item at +0, right click asks for a level and quantity first.
+ * Items that come in kinds (champion spoils and draughts) get an icon for each kind,
+ * and the find button lists every item whose name or class name has the typed text in it.
  */
 public class WndGiveItem extends Window {
 
@@ -37,6 +42,7 @@ public class WndGiveItem extends Window {
 
     private static final int EQUIPMENT = 0, CONSUMABLES = 1;
     private static int currentTab = EQUIPMENT;
+    private static String filter = "";
     private static final float[] scrollPositions = new float[2];
 
     private final RedButton[] tabButtons = new RedButton[2];
@@ -65,9 +71,32 @@ public class WndGiveItem extends Window {
         }
 
         status = PixelScene.renderTextBlock("Left click: give +0.  Right click: choose level and quantity.", 6);
-        status.maxWidth(width);
+        status.maxWidth(width - 40);
         add(status);
         status.setPos(0, height - STATUS_HEIGHT + 2);
+
+        RedButton find = new RedButton(filter.isEmpty() ? "Find" : "Clear", 6) {
+            @Override
+            protected void onClick() {
+                if (!filter.isEmpty()) {
+                    filter = "";
+                    showTab(currentTab);
+                    text("Find");
+                    return;
+                }
+                GameScene.show(new WndTextInput("Find item", "Part of an item's name or class name.", "", 20, false, "Find", "Cancel") {
+                    @Override
+                    public void onSelect(boolean positive, String text) {
+                        if (!positive || text.trim().isEmpty()) return;
+                        filter = text.trim().toLowerCase();
+                        GameScene.show(new WndGiveItem());
+                        WndGiveItem.this.hide();
+                    }
+                });
+            }
+        };
+        add(find);
+        find.setRect(width - 36, height - STATUS_HEIGHT, 36, STATUS_HEIGHT);
 
         grid = new ScrollingGridPane() {
             @Override
@@ -91,67 +120,120 @@ public class WndGiveItem extends Window {
 
         grid.clear();
         grid.scrollTo(0, 0);
-        for (Catalog catalog : tab == EQUIPMENT ? Catalog.equipmentCatalogs : Catalog.consumableCatalogs) {
-            ArrayList<Class<? extends Item>> classes = new ArrayList<>();
-            for (Class<?> cls : catalog.items()) {
-                if (Item.class.isAssignableFrom(cls)) classes.add(cls.asSubclass(Item.class));
+        if (!filter.isEmpty()) {
+            ArrayList<Item> found = new ArrayList<>();
+            for (Catalog catalog : Catalog.values()) {
+                for (Class<?> cls : catalog.items()) {
+                    if (!Item.class.isAssignableFrom(cls)) continue;
+                    for (Item sample : samples(cls.asSubclass(Item.class))) {
+                        if (sample.name().toLowerCase().contains(filter) || cls.getSimpleName().toLowerCase().contains(filter)) found.add(sample);
+                    }
+                }
             }
-            if (classes.isEmpty()) continue; // e.g. enchantments and glyphs are not items
+            grid.addHeader("_Find: " + filter + "_ (" + found.size() + "):");
+            for (Item sample : found) addGridItem(sample);
+            grid.setRect(grid.left(), grid.top(), grid.width(), grid.height());
+            return;
+        }
+        for (Catalog catalog : tab == EQUIPMENT ? Catalog.equipmentCatalogs : Catalog.consumableCatalogs) {
+            ArrayList<Item> samples = new ArrayList<>();
+            for (Class<?> cls : catalog.items()) {
+                if (Item.class.isAssignableFrom(cls)) samples.addAll(samples(cls.asSubclass(Item.class)));
+            }
+            if (samples.isEmpty()) continue; // e.g. enchantments and glyphs are not items
 
-            grid.addHeader("_" + Messages.titleCase(catalog.title()) + "_ (" + classes.size() + "):");
-            for (Class<? extends Item> cls : classes) addGridItem(cls);
+            grid.addHeader("_" + Messages.titleCase(catalog.title()) + "_ (" + samples.size() + "):");
+            for (Item sample : samples) addGridItem(sample);
         }
         grid.setRect(grid.left(), grid.top(), grid.width(), grid.height());
         grid.scrollTo(0, scrollPositions[tab]);
     }
 
-    private void addGridItem(final Class<? extends Item> cls) {
+    private static ArrayList<Item> samples(Class<? extends Item> cls) {
+        ArrayList<Item> list = new ArrayList<>();
+        if (cls == ChampionSpoils.class) {
+            for (int k = 0; k < ChampionSpoils.NAMES.length; k++) list.add(new ChampionSpoils().kind(k));
+            return list;
+        }
+        if (cls == ChampionsDraught.class) {
+            for (int k = 0; k < ChampionSpoils.NAMES.length; k++) list.add(new ChampionsDraught().set(k, PotionOfHealing.class));
+            return list;
+        }
         Item item = Reflection.newInstance(cls);
-        if (item == null) return;
+        if (item == null) return list;
         // show the real appearance rather than this run's randomized one
         if (item instanceof Ring) ((Ring) item).anonymize();
         else if (item instanceof Potion) ((Potion) item).anonymize();
         else if (item instanceof Scroll) ((Scroll) item).anonymize();
+        list.add(item);
+        return list;
+    }
 
-        ScrollingGridPane.GridItem gridItem = new ScrollingGridPane.GridItem(new ItemSprite(item.image, item.glowing())) {
+    /** A new item like the sample, with its kind and potion too. */
+    private static Item copyOf(Item sample) {
+        Item item = Reflection.newInstance(sample.getClass());
+        if (sample instanceof ChampionSpoils) {
+            ((ChampionSpoils) item).kind(((ChampionSpoils) sample).kind);
+        } else if (sample instanceof ChampionsDraught) {
+            ((ChampionsDraught) item).set(((ChampionsDraught) sample).kind, ((ChampionsDraught) sample).base);
+        }
+        return item;
+    }
+
+    private void addGridItem(final Item sample) {
+        ScrollingGridPane.GridItem gridItem = new ScrollingGridPane.GridItem(new ItemSprite(sample.image, sample.glowing())) {
             @Override
             public boolean onClick(float x, float y) {
                 if (!inside(x, y)) return false;
-                if (grid.lastClickButton == PointerEvent.RIGHT) askLevelAndQuantity(cls);
-                else give(cls, 0, 1);
+                if (grid.lastClickButton == PointerEvent.RIGHT) askLevelAndQuantity(sample);
+                else give(sample, 0, 1);
                 return true;
             }
         };
         grid.addItem(gridItem);
     }
 
-    private void askLevelAndQuantity(final Class<? extends Item> cls) {
-        String name = Messages.titleCase(Reflection.newInstance(cls).name());
-        GameScene.show(new WndTextInput(name, "Enter: level quantity (for example \"3 5\"). Both are optional.",
-                "0 1", 20, false, "Give", "Cancel") {
+    private void askLevelAndQuantity(final Item sample) {
+        final boolean draught = sample instanceof ChampionsDraught;
+        String help = draught ? "Enter: quantity and the potion it is brewed with (for example \"2 PotionOfFrost\"). Both are optional."
+                : "Enter: level quantity (for example \"3 5\"). Both are optional.";
+        GameScene.show(new WndTextInput(Messages.titleCase(sample.name()), help, draught ? "1 PotionOfHealing" : "0 1", 30, false, "Give", "Cancel") {
             @Override
             public void onSelect(boolean positive, String text) {
                 if (!positive) return;
                 String[] parts = text.trim().split("\\s+");
                 try {
+                    if (draught) {
+                        int quantity = parts.length > 0 && !parts[0].isEmpty() ? Integer.parseInt(parts[0].replaceFirst("^x", "")) : 1;
+                        if (quantity < 1) throw new NumberFormatException();
+                        Item custom = copyOf(sample);
+                        if (parts.length > 1) {
+                            Class potion = Reflection.forName("com.shatteredpixel.shatteredpixeldungeon.items.potions." + parts[1]);
+                            if (potion == null) potion = Reflection.forName("com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic." + parts[1]);
+                            if (potion == null || !Potion.class.isAssignableFrom(potion)) throw new NumberFormatException();
+                            ((ChampionsDraught) custom).base = potion;
+                        }
+                        give(custom, 0, quantity);
+                        return;
+                    }
                     int level = parts.length > 0 && !parts[0].isEmpty() ? Integer.parseInt(parts[0].replace("+", "")) : 0;
                     int quantity = parts.length > 1 ? Integer.parseInt(parts[1].replaceFirst("^x", "")) : 1;
                     if (quantity < 1) throw new NumberFormatException();
-                    give(cls, level, quantity);
+                    give(sample, level, quantity);
                 } catch (NumberFormatException e) {
-                    setStatus("Invalid input '" + text + "'. Use: level quantity");
+                    setStatus("Invalid input '" + text + "'.");
                 }
             }
         });
     }
 
     /** Stackable items are given as one stack, anything else as several separate items. */
-    private void give(Class<? extends Item> cls, int level, int quantity) {
+    private void give(Item sample, int level, int quantity) {
         Hero hero = Dungeon.hero;
         Item first = null;
-        int copies = Reflection.newInstance(cls).stackable ? 1 : quantity;
+        int copies = sample.stackable ? 1 : quantity;
         for (int i = 0; i < copies; i++) {
-            Item item = Reflection.newInstance(cls);
+            Item item = copyOf(sample);
             item.identify();
             if (level != 0) item.level(level);
             if (item.stackable) item.quantity(quantity);
@@ -172,7 +254,7 @@ public class WndGiveItem extends Window {
 
     private void setStatus(String text) {
         status.text(text);
-        status.maxWidth(width);
+        status.maxWidth(width - 40);
     }
 
     /** Debug-only HUD button that opens the window. */
