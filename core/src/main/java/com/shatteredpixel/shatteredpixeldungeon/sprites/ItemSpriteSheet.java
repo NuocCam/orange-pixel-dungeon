@@ -883,7 +883,7 @@ public class ItemSpriteSheet {
 	public static final int CHAMPION_SPOILS = DRAGON+9;  //6 kinds, 9 to 14
 	public static final int CHAMPION_DRAUGHT = DRAGON+15;
 	static{
-		for (int i = 0; i < 6; i++) assignItemRect(CHAMPION_SPOILS+i, 11, 15);
+		for (int i = 0; i < 6; i++) assignItemRect(CHAMPION_SPOILS+i, 16, 16);
 		assignItemRect(CHAMPION_DRAUGHT, 12, 14);
 		assignItemRect(DRAGON_EGG,      10, 13);
 		assignItemRect(DRAGON_WHISTLE,  14, 9);
