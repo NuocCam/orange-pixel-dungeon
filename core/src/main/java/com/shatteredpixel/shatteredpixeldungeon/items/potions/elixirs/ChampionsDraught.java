@@ -27,7 +27,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.ChampionSpoils;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHaste;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfMindVision;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.Brew;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -122,7 +126,16 @@ public class ChampionsDraught extends Elixir {
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		kind = bundle.getInt(KIND);
-		base = (Class<? extends Potion>) Reflection.forName(bundle.getString(BASE));
+		String saved = bundle.getString(BASE);
+		//the first build saved a number here, 0 to 4 for healing, haste, levitation, invisibility, mind vision
+		if (saved.contains(".")) {
+			base = (Class<? extends Potion>) Reflection.forName(saved);
+		} else {
+			Class[] old = {PotionOfHealing.class, PotionOfHaste.class, PotionOfLevitation.class,
+					PotionOfInvisibility.class, PotionOfMindVision.class};
+			int i = saved.isEmpty() ? 0 : Integer.parseInt(saved);
+			base = old[i >= 0 && i < old.length ? i : 0];
+		}
 	}
 
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe {
