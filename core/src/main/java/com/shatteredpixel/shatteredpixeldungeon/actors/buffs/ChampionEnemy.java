@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Bat;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Crab;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
@@ -54,7 +55,12 @@ public abstract class ChampionEnemy extends Buff {
 
 	@Override
 	public int icon() {
-		return BuffIndicator.CORRUPT;
+		//on the hero the draught timer shows the icon
+		return target instanceof Hero ? BuffIndicator.NONE : BuffIndicator.CORRUPT;
+	}
+
+	public int color() {
+		return color;
 	}
 
 	@Override
@@ -107,7 +113,14 @@ public abstract class ChampionEnemy extends Buff {
 			case 5:             buffCls = Growing.class;      break;
 		}
 
-		if (Dungeon.mobsToChampion <= 0 && Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES)) {
+		//outside the challenge a champion turns up now and then from floor 3, and always leaves spoils
+		boolean challenged = Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES);
+		if (!challenged && Dungeon.scalingDepth() < 3) {
+			Dungeon.mobsToChampion = Math.max(Dungeon.mobsToChampion, 12);
+			return;
+		}
+
+		if (Dungeon.mobsToChampion <= 0) {
 
 			//ijiraq never become champions, the next enemy gets it instead
 			if (m instanceof Ijiraq) return;
@@ -120,7 +133,9 @@ public abstract class ChampionEnemy extends Buff {
 
 			Buff.affect(m, buffCls);
 			//numbers of mobs until a champion scales from 1/8 to 1/6 as depths increases
-			Dungeon.mobsToChampion += 8 - Math.min(20, Dungeon.scalingDepth()-1)/10f;
+			//and about 1 in 26 down to 1 in 19 for the random ones
+			if (challenged) Dungeon.mobsToChampion += 8 - Math.min(20, Dungeon.scalingDepth()-1)/10f;
+			else Dungeon.mobsToChampion += 26 - Math.min(20, Dungeon.scalingDepth()-1)/3f;
 			if (m.state != m.PASSIVE) {
 				m.state = m.WANDERING;
 			}
@@ -143,8 +158,8 @@ public abstract class ChampionEnemy extends Buff {
 
 		@Override
 		public void detach() {
-			//don't trigger when killed by being knocked into a pit
-			if (target.flying || !Dungeon.level.pit[target.pos]) {
+			//don't trigger when killed by being knocked into a pit, or when a draught runs out on the hero
+			if (!(target instanceof Hero) && (target.flying || !Dungeon.level.pit[target.pos])) {
 				for (int i : PathFinder.NEIGHBOURS9) {
 					if (!Dungeon.level.solid[target.pos + i] && !Dungeon.level.water[target.pos + i]) {
 						GameScene.add(Blob.seed(target.pos + i, 2, Fire.class));
@@ -173,7 +188,8 @@ public abstract class ChampionEnemy extends Buff {
 
 		@Override
 		public float meleeDamageFactor() {
-			return 1.25f;
+			//the hero gets no extra reach, so a bit more damage instead
+			return target instanceof Hero ? 1.4f : 1.25f;
 		}
 
 		@Override
