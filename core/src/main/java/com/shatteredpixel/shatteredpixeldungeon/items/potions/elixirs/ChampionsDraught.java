@@ -32,7 +32,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfMindVision;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.Brew;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -85,7 +84,7 @@ public class ChampionsDraught extends Elixir {
 	@Override
 	public String desc() {
 		return Messages.get(this, "desc_" + ChampionSpoils.NAMES[kind], ChampionForm.TURNS[kind])
-				+ "\n\n" + Messages.get(this, "desc", Messages.titleCase(Reflection.newInstance(base).name()));
+				+ "\n\n" + Messages.get(this, "desc", Reflection.newInstance(base).name());
 	}
 
 	@Override
@@ -150,10 +149,10 @@ public class ChampionsDraught extends Elixir {
 			if (ingredients.size() != 2) return false;
 			for (Item i : ingredients){
 				if (i instanceof ChampionSpoils) spoils = (ChampionSpoils) i;
-				else if (i instanceof Potion && i.isIdentified()) potion = (Potion) i;
+				else if (i instanceof Potion) potion = (Potion) i;
 			}
-			//any potion will do, only the elixirs and brews are left out, they are potions in name only
-			return spoils != null && potion != null && !(potion instanceof Elixir) && !(potion instanceof Brew);
+			//any potion will do, known or not, even elixirs and brews. just not another draught
+			return spoils != null && potion != null && !(potion instanceof ChampionsDraught);
 		}
 
 		@Override
