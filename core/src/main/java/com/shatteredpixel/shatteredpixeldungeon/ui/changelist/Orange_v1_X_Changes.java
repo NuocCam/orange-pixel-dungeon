@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.VeskSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ToadSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BabyDragonSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.AmalgamSprite;
 import com.watabou.noosa.Image;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -58,6 +59,7 @@ public class Orange_v1_X_Changes {
 	private static final int ORANGE = 0xFF9933;
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add_v1_7_Changes(changeInfos);
 		add_v1_6_Changes(changeInfos);
 		add_v1_5_Changes(changeInfos);
 		add_v1_4_Changes(changeInfos);
@@ -79,6 +81,30 @@ public class Orange_v1_X_Changes {
 		changes.hardlight(color);
 		changeInfos.add(changes);
 		return changes;
+	}
+
+	public static void add_v1_7_Changes( ArrayList<ChangeInfo> changeInfos ) {
+
+		release(changeInfos, "v1.7.0");
+
+		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.CHAMPION_SPOILS), Messages.get(Orange_v1_X_Changes.class, "v170_champions_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v170_champions_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.CHAMPION_DRAUGHT), Messages.get(Orange_v1_X_Changes.class, "v170_draught_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v170_draught_text")));
+
+		changes = section(changeInfos, "buffs", CharSprite.POSITIVE);
+
+		changes.addButton( new ChangeButton( new AmalgamSprite(), Messages.get(Orange_v1_X_Changes.class, "v170_amalgam_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v170_amalgam_text")));
+
+		changes = section(changeInfos, "nerfs", CharSprite.NEGATIVE);
+
+		changes.addButton( new ChangeButton( new IjiraqSprite(), Messages.get(Orange_v1_X_Changes.class, "v170_ijiraq_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v170_ijiraq_text")));
+
 	}
 
 	public static void add_v1_6_Changes( ArrayList<ChangeInfo> changeInfos ) {
