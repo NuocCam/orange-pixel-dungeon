@@ -332,7 +332,12 @@ public class Potion extends Item {
 	public void apply( Hero hero ) {
 		shatter( hero.pos );
 	}
-	
+
+	//what a champion's draught does of this potion, without using one up. the few that ask you something first override it
+	public void drinkInside( Hero hero ) {
+		apply( hero );
+	}
+
 	public void shatter( int cell ) {
 		splash( cell );
 		if (Dungeon.level.heroFOV[cell]) {

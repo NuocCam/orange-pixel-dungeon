@@ -60,6 +60,13 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 
 	protected static boolean identifiedByUse = false;
 
+	//a champion's draught makes the potion it was brewed with. curItem is the draught, which is already used up
+	@Override
+	public void drinkInside(Hero hero) {
+		curItem = this;
+		drink(hero);
+	}
+
 	@Override
 	//need to override drink so that time isn't spent right away
 	protected void drink(final Hero hero) {

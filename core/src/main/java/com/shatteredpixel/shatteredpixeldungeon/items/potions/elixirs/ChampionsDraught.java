@@ -68,7 +68,7 @@ public class ChampionsDraught extends Elixir {
 
 		Buff.affect(hero, ChampionForm.class).set(kind);
 		//drinking it does what drinking the potion would, bad ones too
-		Reflection.newInstance(base).apply(hero);
+		Reflection.newInstance(base).drinkInside(hero);
 		GLog.p(Messages.get(this, "msg_" + ChampionSpoils.NAMES[kind]));
 	}
 
