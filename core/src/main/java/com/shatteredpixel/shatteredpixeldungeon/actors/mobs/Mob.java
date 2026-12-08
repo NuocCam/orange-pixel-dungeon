@@ -1154,6 +1154,8 @@ public abstract class Mob extends Char {
 		if (!canDropLoot()) return;
 
 		for (ChampionEnemy champion : buffs(ChampionEnemy.class)){
+			//the challenge makes far more champions, so they drop spoils only 1 in 4 times
+			if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES) && Random.Int(4) != 0) continue;
 			Dungeon.level.drop(new ChampionSpoils().kind(ChampionForm.kindOf(champion)), pos).sprite.drop();
 		}
 

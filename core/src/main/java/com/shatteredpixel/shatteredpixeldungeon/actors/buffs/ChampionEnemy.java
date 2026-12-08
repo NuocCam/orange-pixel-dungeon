@@ -113,10 +113,10 @@ public abstract class ChampionEnemy extends Buff {
 			case 5:             buffCls = Growing.class;      break;
 		}
 
-		//outside the challenge a champion turns up now and then from floor 3, and always leaves spoils
+		//outside the challenge a champion is rare, from floor 3, and always leaves spoils
 		boolean challenged = Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES);
 		if (!challenged && Dungeon.scalingDepth() < 3) {
-			Dungeon.mobsToChampion = Math.max(Dungeon.mobsToChampion, 12);
+			Dungeon.mobsToChampion = Math.max(Dungeon.mobsToChampion, 30);
 			return;
 		}
 
@@ -133,9 +133,9 @@ public abstract class ChampionEnemy extends Buff {
 
 			Buff.affect(m, buffCls);
 			//numbers of mobs until a champion scales from 1/8 to 1/6 as depths increases
-			//and about 1 in 26 down to 1 in 19 for the random ones
+			//and about 1 in 60 down to 1 in 45 for the random ones
 			if (challenged) Dungeon.mobsToChampion += 8 - Math.min(20, Dungeon.scalingDepth()-1)/10f;
-			else Dungeon.mobsToChampion += 26 - Math.min(20, Dungeon.scalingDepth()-1)/3f;
+			else Dungeon.mobsToChampion += 60 - Math.min(20, Dungeon.scalingDepth()-1)*0.75f;
 			if (m.state != m.PASSIVE) {
 				m.state = m.WANDERING;
 			}
