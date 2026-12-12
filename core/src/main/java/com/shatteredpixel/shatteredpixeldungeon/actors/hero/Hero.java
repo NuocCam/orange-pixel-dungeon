@@ -128,6 +128,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChargingHorn;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CrackedSpyglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
@@ -752,6 +753,8 @@ public class Hero extends Char {
 				&& (buff(Recharging.class) != null || buff(ArtifactRecharge.class) != null)){
 			dmg = Math.round(dmg * (1.025f + .025f*pointsInTalent(Talent.WEAPON_RECHARGING)));
 		}
+
+		dmg = Math.round(dmg * ChargingHorn.charge(this));
 
 		if (dmg < 0) dmg = 0;
 		return dmg;
@@ -2558,8 +2561,11 @@ public class Hero extends Char {
 	@Override
 	public void move(int step, boolean travelling) {
 		boolean wasHighGrass = Dungeon.level.map[step] == Terrain.HIGH_GRASS;
+		int from = pos;
 
 		super.move( step, travelling);
+
+		if (travelling && pos != from) ChargingHorn.onStep(this, pos - from);
 		
 		if (!flying && travelling) {
 			if (Dungeon.level.water[pos]) {

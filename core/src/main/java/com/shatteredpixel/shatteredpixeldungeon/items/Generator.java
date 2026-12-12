@@ -132,7 +132,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SkullChalice;
-import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HuntersHorn;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChargingHorn;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ThirteenLeafClover;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrapMechanism;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
@@ -616,7 +616,7 @@ public class Generator {
 					FerretTuft.class,
 					CrackedSpyglass.class,
 					SkullChalice.class,
-					HuntersHorn.class
+					ChargingHorn.class
 			};
 			TRINKET.defaultProbs = new float[]{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 			TRINKET.probs = TRINKET.defaultProbs.clone();

@@ -34,7 +34,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ijiraq;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Thief;
-import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HuntersHorn;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -136,7 +135,7 @@ public abstract class ChampionEnemy extends Buff {
 			//numbers of mobs until a champion scales from 1/8 to 1/6 as depths increases
 			//and about 1 in 60 down to 1 in 45 for the random ones
 			if (challenged) Dungeon.mobsToChampion += 8 - Math.min(20, Dungeon.scalingDepth()-1)/10f;
-			else Dungeon.mobsToChampion += (60 - Math.min(20, Dungeon.scalingDepth()-1)*0.75f) * HuntersHorn.intervalMultiplier();
+			else Dungeon.mobsToChampion += 60 - Math.min(20, Dungeon.scalingDepth()-1)*0.75f;
 			if (m.state != m.PASSIVE) {
 				m.state = m.WANDERING;
 			}
