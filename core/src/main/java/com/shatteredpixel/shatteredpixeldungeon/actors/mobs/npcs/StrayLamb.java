@@ -74,7 +74,7 @@ public class StrayLamb extends NPC {
 		int tile = level.map[to];
 		if (!straight || Actor.findChar(to) != null || !level.passable[to]
 				|| (tile != Terrain.EMPTY && tile != Terrain.PEDESTAL && tile != Terrain.ENTRANCE)) {
-			sprite.showStatus( CharSprite.NEUTRAL, Messages.get(this, "stuck") );
+			sprite.showStatus( CharSprite.NEUTRAL, Messages.get(this, Random.Int(30) == 0 ? "stuck_rare" : "stuck") );
 			hero.spendAndNext(1f);
 			return true;
 		}
