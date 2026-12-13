@@ -72,6 +72,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonScale;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
@@ -128,6 +131,10 @@ public class BabyDragon extends DirectableAlly {
 
 	//one pool for both kinds. older saves may hold more, they just cant eat any more
 	public static final int MAX_FEEDS = 9;
+
+	//what it wears, -1 for nothing. it sheds a scale at 14 and another at 21
+	public int gear = -1;
+	public int scalesShed = 0;
 
 	public int fed() {
 		return strengthFeeds + upgradeFeeds;
@@ -217,6 +224,7 @@ public class BabyDragon extends DirectableAlly {
 		if (kind != FIRE) text = Messages.get(this, "desc_" + kind);
 		//the journal describes one that was never on a floor, so it has no age or health to show
 		if (Dungeon.level != null && !Dungeon.level.mobs.contains( this )) return text;
+		if (gear >= 0) text += "\n\n" + Messages.get(this, "gear", DragonGear.of( gear, kind ).name());
 		return text
 				+ "\n\n" + Messages.get(this, "stats", age, HP, HT, minDamage(), maxDamage(),
 						maxBlock() + Barkskin.currentLevel(this))
@@ -312,6 +320,23 @@ public class BabyDragon extends DirectableAlly {
 			flyMode = flying = true;
 		}
 		return removed;
+	}
+
+	//into your pack, or at your feet if its full
+	private void give( Item item, Hero hero ) {
+		if (item.collect()) return;
+		Heap heap = Dungeon.level.drop( item, hero.pos );
+		if (heap.sprite != null) heap.sprite.drop();
+	}
+
+	//puts a piece on and gives back the one it had, null if there was none. takes a turn
+	public DragonGear wear( DragonGear piece, Hero hero ) {
+		piece.detach( hero.belongings.backpack );
+		DragonGear old = gear >= 0 ? DragonGear.of( gear, kind ) : null;
+		gear = piece.kind;
+		if (old != null) give( old, hero );
+		hero.spendAndNext( 1f );
+		return old;
 	}
 
 	//anything the hero can eat, raw blandfruit isnt
@@ -542,6 +567,14 @@ public class BabyDragon extends DirectableAlly {
 			starved = 0;
 			if (!isAlive()) return true;
 		}
+		int due = age >= 21 ? 2 : age >= 14 ? 1 : 0;
+		while (scalesShed < due) {
+			scalesShed++;
+			DragonScale scale = new DragonScale();
+			scale.colour = kind;
+			give( scale, Dungeon.hero );
+			GLog.p( Messages.get(this, "shed") );
+		}
 		int from = pos;
 		boolean done = super.act();
 		//you see through its eyes, so look again once it has moved
@@ -557,7 +590,8 @@ public class BabyDragon extends DirectableAlly {
 		float passed = cooldown() - before;
 
 		float was = hunger;
-		hunger = Math.min( Hunger.STARVING, hunger + passed );
+		//4/3 as fast with the heartstone
+		hunger = Math.min( Hunger.STARVING, hunger + (gear == DragonGear.HEARTSTONE ? passed * 4 / 3f : passed) );
 		if (was < Hunger.STARVING && hunger >= Hunger.STARVING) {
 			GLog.n( Messages.get(this, "starving") );
 		} else if (was < Hunger.HUNGRY && hunger >= Hunger.HUNGRY) {
@@ -574,6 +608,12 @@ public class BabyDragon extends DirectableAlly {
 		}
 	}
 
+	//the storm dragon bites faster
+	@Override
+	public float attackDelay() {
+		return kind == STORM ? super.attackDelay() * 0.85f : super.attackDelay();
+	}
+
 	@Override
 	public int attackSkill( Char target ) {
 		return Dungeon.hero.lvl + 9;
@@ -581,7 +621,12 @@ public class BabyDragon extends DirectableAlly {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( minDamage(), maxDamage() );
+		return Math.round( Random.NormalIntRange( minDamage(), maxDamage() ) * DragonGear.dealt( gear ) );
+	}
+
+	@Override
+	public int attackProc( Char enemy, int damage ) {
+		return DragonGear.proc( this, enemy, super.attackProc( enemy, damage ) );
 	}
 
 	@Override
@@ -610,6 +655,8 @@ public class BabyDragon extends DirectableAlly {
 	private static final String FLY_MODE		= "fly_mode";
 	private static final String QUARRY			= "quarry";
 	private static final String KIND			= "kind";
+	private static final String GEAR			= "gear";
+	private static final String SCALES_SHED		= "scales_shed";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -624,6 +671,8 @@ public class BabyDragon extends DirectableAlly {
 		bundle.put( FLY_MODE, flyMode );
 		bundle.put( QUARRY, quarry );
 		bundle.put( KIND, kind );
+		bundle.put( GEAR, gear );
+		bundle.put( SCALES_SHED, scalesShed );
 	}
 
 	@Override
@@ -638,6 +687,9 @@ public class BabyDragon extends DirectableAlly {
 		starved = bundle.getInt( STARVED );
 		flyMode = bundle.getBoolean( FLY_MODE );
 		if (bundle.contains( QUARRY )) quarry = bundle.getInt( QUARRY );
+		//old saves wear nothing and have shed nothing yet
+		gear = bundle.contains( GEAR ) ? bundle.getInt( GEAR ) : -1;
+		scalesShed = bundle.getInt( SCALES_SHED );
 		//dragons from before the colours are fire
 		setKind( bundle.getInt( KIND ) );
 		if (flyMode) flying = true;

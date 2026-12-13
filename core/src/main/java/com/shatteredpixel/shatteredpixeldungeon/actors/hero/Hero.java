@@ -103,6 +103,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type;
@@ -1870,6 +1871,8 @@ public class Hero extends Char {
 
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
 		dmg = (int)Math.ceil(dmg * RingOfTenacity.effectiveDamageMultiplier( this ));
+
+		dmg = DragonGear.guard( this, dmg, src );
 
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();

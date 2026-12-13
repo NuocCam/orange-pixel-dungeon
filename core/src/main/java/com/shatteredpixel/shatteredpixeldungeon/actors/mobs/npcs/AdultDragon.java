@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -392,8 +393,9 @@ public class AdultDragon extends BabyDragon {
 				Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID );
 	}
 
-	//true if you or anyone else who isnt an enemy would get caught
+	//true if you or anyone else who isnt an enemy would get caught. a storm bolt flies past friends
 	public boolean friendIn( ConeAOE cone ) {
+		if (kind == STORM) return false;
 		for (int cell : cone.cells) {
 			Char ch = Actor.findChar( cell );
 			if (ch != null && !mine( ch ) && ch.alignment != Alignment.ENEMY) {
@@ -442,6 +444,11 @@ public class AdultDragon extends BabyDragon {
 	//true if flames or a fireball from where it stands would get it, and none of your side
 	private boolean clearShot( Char enemy ) {
 		if (Dungeon.level.distance( closestTile( enemy.pos ), enemy.pos ) > 6) return false;
+		if (kind == STORM) {
+			//the bolt only needs a straight line
+			return new Ballistica( closestTile( enemy.pos ), enemy.pos,
+					Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID ).collisionPos == enemy.pos;
+		}
 		ConeAOE cone = flames( enemy.pos );
 		if (!friendIn( cone )) {
 			return cone.cells.contains( enemy.pos );
@@ -502,8 +509,9 @@ public class AdultDragon extends BabyDragon {
 
 		ArrayList<Char> caught = new ArrayList<>();
 		ArrayList<Char> arced = new ArrayList<>();
-		ConeAOE cone = flames( enemy.pos );
-		boolean fireball = friendIn( cone );
+		//a storm bolt needs no cone
+		ConeAOE cone = kind == STORM ? null : flames( enemy.pos );
+		boolean fireball = cone != null && friendIn( cone );
 		if (!fireball) {
 			if (kind == STORM) {
 				//one bolt at what it's fighting, which jumps on to two more nearby
@@ -527,10 +535,17 @@ public class AdultDragon extends BabyDragon {
 			}
 			breathWait = 3;
 		}
+		//5/6 as long with the heartstone, never under 3
+		if (gear == DragonGear.HEARTSTONE) breathWait = Math.max( 3, Math.round( breathWait * 5 / 6f ) );
 
 		for (Char ch : caught) {
 			int low = boost( 20 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //30-55 at level 20
 			int high = boost( 35 + Dungeon.hero.lvl, 2, strengthFeeds );
+			//the bolt at its target hits a quarter harder, until 6 items
+			if (kind == STORM && ch == enemy && fed() < 6) {
+				low = Math.round( low * 1.25f );
+				high = Math.round( high * 1.25f );
+			}
 			//the extra bolts do half, or three quarters with 9 items
 			if (fireball || arced.contains( ch )) {
 				if (!fireball && fed() >= 9) {
@@ -541,7 +556,7 @@ public class AdultDragon extends BabyDragon {
 					high /= 2;
 				}
 			}
-			int dmg = Random.NormalIntRange( low, high );
+			int dmg = Math.round( Random.NormalIntRange( low, high ) * DragonGear.breathDealt( gear ) );
 			//9 items, burning ones take a quarter more
 			if (kind == FIRE && fed() >= 9 && ch.buff( Burning.class ) != null) dmg = Math.round( dmg * 1.25f );
 			if (Char.hasProp( ch, Property.BOSS )) dmg /= 2;

@@ -218,6 +218,9 @@ public abstract class Recipe {
 		new CurseInfusion.Recipe(),
 		new ReclaimTrap.Recipe(),
 		new WildEnergy.Recipe(),
+		new DragonGear.Bulwark.Recipe(),
+		new DragonGear.Collar.Recipe(),
+		new DragonGear.Heartstone.Recipe(),
 		new StewedMeat.twoMeat()
 	};
 	

@@ -320,7 +320,36 @@ public class ItemSpriteSheet {
 		assignItemRect(RUNIC_HAMMER,16, 16);
 	}
 
-	                                                                                    //8 free slots
+	private static final int DRAGON_GEAR   =                               xy(9, 9);   //4 slots
+	public static final int DRAGON_SCALE    = DRAGON_GEAR+0;
+	public static final int DRAGON_BULWARK  = DRAGON_GEAR+1;
+	public static final int DRAGON_COLLAR   = DRAGON_GEAR+2;
+	public static final int DRAGON_HEARTSTONE = DRAGON_GEAR+3;
+	static{
+		assignItemRect(DRAGON_SCALE,    11, 12);
+		assignItemRect(DRAGON_BULWARK,  14, 12);
+		assignItemRect(DRAGON_COLLAR,   12, 14);
+		assignItemRect(DRAGON_HEARTSTONE, 13, 11);
+	}
+
+	//the same four in frost and storm colours. the storm ones sit in the free end of the armor row
+	private static final int DRAGON_GEAR_FROST = xy(13, 9);   //4 slots
+	private static final int DRAGON_GEAR_STORM = xy(13, 12);  //4 slots
+	static{
+		for (int base : new int[]{ DRAGON_GEAR_FROST, DRAGON_GEAR_STORM }){
+			assignItemRect(base+0, 11, 12);
+			assignItemRect(base+1, 14, 12);
+			assignItemRect(base+2, 12, 14);
+			assignItemRect(base+3, 13, 11);
+		}
+	}
+
+	//a fire icon in a colour's block, 0 is fire, 1 frost and 2 storm
+	public static int dragonGear( int fireIcon, int colour ) {
+		if (colour == 1) return fireIcon + DRAGON_GEAR_FROST - DRAGON_GEAR;
+		if (colour == 2) return fireIcon + DRAGON_GEAR_STORM - DRAGON_GEAR;
+		return fireIcon;
+	}
 
 	private static final int MISSILE_WEP    =                               xy(1, 10);  //16 slots. 3 per tier + bow
 	public static final int SPIRIT_BOW      = MISSILE_WEP+0;
