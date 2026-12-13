@@ -754,8 +754,6 @@ public class Hero extends Char {
 			dmg = Math.round(dmg * (1.025f + .025f*pointsInTalent(Talent.WEAPON_RECHARGING)));
 		}
 
-		dmg = Math.round(dmg * ChargingHorn.charge(this));
-
 		if (dmg < 0) dmg = 0;
 		return dmg;
 	}
@@ -1645,6 +1643,7 @@ public class Hero extends Char {
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
+		damage = ChargingHorn.gore(this, enemy, damage);
 
 		KindOfWeapon wep;
 		if (RingOfForce.fightingUnarmed(this) && !RingOfForce.unarmedGetsWeaponEnchantment(this)){
@@ -2599,7 +2598,9 @@ public class Hero extends Char {
 		boolean wasEnemy = attackTarget.alignment == Alignment.ENEMY
 				|| (attackTarget instanceof Mimic && attackTarget.alignment == Alignment.NEUTRAL);
 
+		ChargingHorn.begin(this, attackTarget);
 		boolean hit = attack(attackTarget);
+		ChargingHorn.push(this, attackTarget, hit);
 		
 		Invisibility.dispel();
 		spend( attackDelay() );

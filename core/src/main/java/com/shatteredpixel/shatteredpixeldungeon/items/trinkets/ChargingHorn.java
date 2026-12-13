@@ -22,12 +22,20 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.watabou.noosa.audio.Sample;
 
 public class ChargingHorn extends Trinket {
 
@@ -44,15 +52,20 @@ public class ChargingHorn extends Trinket {
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", bonus(buffedLvl()));
+			return Messages.get(this, "stats_desc", bonus(buffedLvl()), knockback(buffedLvl()));
 		} else {
-			return Messages.get(this, "typical_stats_desc", bonus(0));
+			return Messages.get(this, "typical_stats_desc", bonus(0), knockback(0));
 		}
 	}
 
-	//25%, 40%, 55%, 70%
-	private static int bonus( int level ){
-		return 25 + 15*level;
+	//20%, 30%, 40%, 50%
+	public static int bonus( int level ){
+		return 20 + 10*level;
+	}
+
+	//1, 1, 2, 2 tiles
+	public static int knockback( int level ){
+		return level >= 2 ? 2 : 1;
 	}
 
 	//called after every step the hero walks, delta is the direction of it
@@ -68,26 +81,67 @@ public class ChargingHorn extends Trinket {
 		charge.delta = delta;
 		charge.time = Actor.now();
 
-		if (charge.steps == 3){
+		if (charge.steps == 2 && hero.visibleEnemies() > 0){
 			hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(ChargingHorn.class, "charge"));
 		}
 	}
 
-	//what the next melee hit is multiplied by, and the charge is spent
-	public static float charge( Hero hero ){
+	//a charge is ready after 2 steps in a line, with the enemy right ahead
+	public static boolean ready( int steps, int delta, int heroPos, int enemyPos, float now, float time ){
+		return steps >= 2 && enemyPos == heroPos + delta && now - time <= 1.01f;
+	}
+
+	//marks the enemy of the hero's next attack when the charge is ready for it
+	public static void begin( Hero hero, Char enemy ){
 		int level = trinketLevel(ChargingHorn.class);
 		Charge charge = hero.buff(Charge.class);
-		if (level == -1 || charge == null || charge.steps < 3 || Actor.now() - charge.time > 1.01f){
-			return 1f;
+		if (level != -1 && charge != null && enemy.alignment != Char.Alignment.ALLY
+				&& !(hero.belongings.attackingWeapon() instanceof MissileWeapon)
+				&& ready(charge.steps, charge.delta, hero.pos, enemy.pos, Actor.now(), charge.time)){
+			charge.target = enemy;
 		}
+	}
+
+	//boosts the hit on the marked enemy, anything else (shockwave, combo) is left alone
+	public static int gore( Hero hero, Char enemy, int damage ){
+		Charge charge = hero.buff(Charge.class);
+		if (charge == null || charge.target != enemy){
+			return damage;
+		}
+		Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
+		return Math.round(damage * (1 + bonus(trinketLevel(ChargingHorn.class)) / 100f));
+	}
+
+	//after the attack: the charge is spent, hit or miss, but only a hit knocks the enemy back
+	public static void push( Hero hero, Char enemy, boolean hit ){
+		Charge charge = hero.buff(Charge.class);
+		if (charge == null || charge.target != enemy) return;
+		charge.target = null;
 		charge.steps = 0;
-		return 1f + bonus(level) / 100f;
+
+		if (hit && enemy.isAlive() && !Char.hasProp(enemy, Char.Property.BOSS) && !Char.hasProp(enemy, Char.Property.MINIBOSS)
+				&& !Pushing.pushingExistsForChar(enemy)){
+			int level = trinketLevel(ChargingHorn.class);
+			//same as combo's clobber, shortened so they never land in a pit
+			Ballistica trajectory = new Ballistica(hero.pos, enemy.pos, Ballistica.STOP_TARGET);
+			trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
+			int dist = knockback(level);
+			if (!enemy.flying) {
+				while (dist > trajectory.dist ||
+						(dist > 0 && Dungeon.level.pit[trajectory.path.get(dist)])) {
+					dist--;
+				}
+			}
+			WandOfBlastWave.throwChar(enemy, trajectory, dist, true, level >= 2, hero);
+		}
 	}
 
 	public static class Charge extends Buff {
 
 		public int steps = 0;
 		public int delta = 0;
+		//the enemy of the attack in progress, not saved
+		public Char target;
 		//not saved, the clock starts over with the game
 		public float time = 0;
 	}
