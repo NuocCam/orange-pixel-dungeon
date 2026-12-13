@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CollapsingVaultRoom;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -103,7 +104,7 @@ public class TelekineticGrab extends TargetedSpell {
 
 			Heap h = Dungeon.level.heaps.get(bolt.collisionPos);
 
-			if (h.type != Heap.Type.HEAP){
+			if (h.type != Heap.Type.HEAP || CollapsingVaultRoom.isPrize(Dungeon.level, h.pos)){
 				GLog.w(Messages.get(this, "cant_grab"));
 				hero.spend(Actor.TICK);
 				h.sprite.drop();
