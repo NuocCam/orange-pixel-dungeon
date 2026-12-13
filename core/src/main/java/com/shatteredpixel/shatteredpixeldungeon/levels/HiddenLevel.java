@@ -78,7 +78,8 @@ public abstract class HiddenLevel extends Level {
 	//which floor's stairs lead to which hidden floor this run
 	private static SparseArray<Kind> schedule = new SparseArray<>();
 
-	public static SparseArray<Kind> roll( long seed ) {
+	//dragon is the oath: the first floor is always the hoard, everything after is rolled as usual
+	public static SparseArray<Kind> roll( long seed, boolean dragon ) {
 		SparseArray<Kind> result = new SparseArray<>();
 		//its own generator so nothing else in the run shifts around
 		Random.pushGenerator( seed ^ 0x48494444454EL );
@@ -86,6 +87,7 @@ public abstract class HiddenLevel extends Level {
 			float[] weights = new float[Kind.values().length];
 			for (Kind kind : Kind.values()) weights[kind.ordinal()] = kind.weight;
 			Kind first = Kind.values()[Random.chances( weights )];
+			if (dragon) first = Kind.DRAGON_HOARD;
 			ArrayList<Integer> spots = new ArrayList<>();
 			for (int depth = 1; depth <= 23; depth++) {
 				if (first.canFollow(depth)) spots.add(depth);
@@ -113,7 +115,7 @@ public abstract class HiddenLevel extends Level {
 	}
 
 	public static void initForRun() {
-		schedule = roll( Dungeon.seed );
+		schedule = roll( Dungeon.seed, Dungeon.dragonOath );
 	}
 
 	private static final String DEPTHS	= "hidden_depths";
@@ -132,7 +134,7 @@ public abstract class HiddenLevel extends Level {
 	public static void restoreSchedule( Bundle bundle ) {
 		//runs from before hidden floors get thiers from the seed
 		if (!bundle.contains(DEPTHS)) {
-			initForRun();
+			schedule = roll( Dungeon.seed, bundle.getBoolean(Dungeon.DRAGON_OATH) );
 			return;
 		}
 		schedule = new SparseArray<>();
@@ -179,7 +181,7 @@ public abstract class HiddenLevel extends Level {
 			public void call() {
 				GameScene.show(new WndOptions(
 						Messages.titleCase(tileName(Terrain.EXIT)),
-						Messages.get(HiddenLevel.this, "leave"),
+						Messages.get(HiddenLevel.this, "leave") + leaveWarning(),
 						Messages.get(HiddenLevel.this, "leave_yes"),
 						Messages.get(HiddenLevel.this, "leave_no")) {
 					@Override
@@ -193,6 +195,10 @@ public abstract class HiddenLevel extends Level {
 			}
 		});
 		return false;
+	}
+
+	public String leaveWarning() {
+		return ""; //extra text for the leaving prompt
 	}
 
 	public String cleanseWarning() {

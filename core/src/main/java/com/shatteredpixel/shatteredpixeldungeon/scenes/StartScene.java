@@ -284,6 +284,8 @@ public class StartScene extends PixelScene {
 					steps.hardlight(1f, 1.5f, 0.67f);
 				} else if (info.mayhem){
 					steps.hardlight(2f, 1.1f, 0.4f);
+				} else if (info.dragonOath){
+					steps.hardlight(2f, 0.7f, 0.5f);
 				}
 				
 			}

@@ -123,6 +123,7 @@ public enum Rankings {
 		rec.customSeed  = Dungeon.customSeedText;
 		rec.daily       = Dungeon.daily;
 		rec.mayhem      = Dungeon.mayhem;
+		rec.oath        = Dungeon.dragonOath;
 
 		Badges.validateHighScore( rec.score );
 		
@@ -164,7 +165,7 @@ public enum Rankings {
 			size = records.size();
 		}
 
-		if (rec.customSeed.isEmpty() && !rec.mayhem) {
+		if (rec.customSeed.isEmpty() && !rec.mayhem && !rec.oath) {
 			totalNumber++;
 			if (win) {
 				wonNumber++;
@@ -265,6 +266,7 @@ public enum Rankings {
 	public static final String GAME_VERSION = "game_version";
 	public static final String SEED         = "seed";
 	public static final String MAYHEM       = "mayhem";
+	public static final String DRAGON_OATH  = "dragon_oath";
 	public static final String CUSTOM_SEED	= "custom_seed";
 	public static final String DAILY	    = "daily";
 	public static final String DAILY_REPLAY	= "daily_replay";
@@ -341,6 +343,7 @@ public enum Rankings {
 		rec.gameData.put( DAILY, Dungeon.daily );
 		rec.gameData.put( DAILY_REPLAY, Dungeon.dailyReplay );
 		rec.gameData.put( MAYHEM, Dungeon.mayhem );
+		rec.gameData.put( DRAGON_OATH, Dungeon.dragonOath );
 	}
 
 	public void loadGameData(Record rec){
@@ -384,11 +387,13 @@ public enum Rankings {
 			Dungeon.daily = rec.gameData.getBoolean(DAILY);
 			Dungeon.dailyReplay = rec.gameData.getBoolean(DAILY_REPLAY);
 			Dungeon.mayhem = rec.gameData.getBoolean(MAYHEM);
+			Dungeon.dragonOath = rec.gameData.getBoolean(DRAGON_OATH);
 		} else {
 			Dungeon.seed = -1;
 			Dungeon.customSeedText = "";
 			Dungeon.daily = Dungeon.dailyReplay = false;
 			Dungeon.mayhem = false;
+			Dungeon.dragonOath = false;
 		}
 	}
 	
@@ -502,6 +507,7 @@ public enum Rankings {
 		private static final String SEED    = "custom_seed";
 		private static final String DAILY   = "daily";
 		private static final String MAYHEM  = "mayhem";
+		private static final String OATH    = "oath";
 
 		private static final String DATE    = "date";
 		private static final String VERSION = "version";
@@ -524,6 +530,7 @@ public enum Rankings {
 		public String customSeed;
 		public boolean daily;
 		public boolean mayhem;
+		public boolean oath;
 
 		public String date;
 		public String version;
@@ -532,6 +539,9 @@ public enum Rankings {
 			if (win){
 				if (mayhem){
 					return Messages.get(this, "mayhem_won");
+				}
+				if (oath){
+					return Messages.get(this, "oath_won");
 				}
 				if (ascending){
 					return Messages.get(this, "ascended");
@@ -564,6 +574,7 @@ public enum Rankings {
 			customSeed  = bundle.getString( SEED );
 			daily       = bundle.getBoolean( DAILY );
 			mayhem      = bundle.getBoolean( MAYHEM );
+			oath        = bundle.getBoolean( OATH );
 
 			heroClass	= bundle.getEnum( CLASS, HeroClass.class );
 			armorTier	= bundle.getInt( TIER );
@@ -595,6 +606,7 @@ public enum Rankings {
 			bundle.put( SEED, customSeed );
 			bundle.put( DAILY, daily );
 			bundle.put( MAYHEM, mayhem );
+			bundle.put( OATH, oath );
 
 			bundle.put( CLASS, heroClass );
 			bundle.put( TIER, armorTier );

@@ -408,6 +408,8 @@ public class HeroSelectScene extends PixelScene {
 			btnOptions.icon().hardlight(2f, 1.33f, 0.5f);
 		} else if (SPDSettings.mayhem()){
 			btnOptions.icon().hardlight(2f, 1.1f, 0.4f);
+		} else if (SPDSettings.dragonOath()){
+			btnOptions.icon().hardlight(2f, 0.7f, 0.5f);
 		} else {
 			btnOptions.icon().resetColor();
 		}
@@ -630,6 +632,7 @@ public class HeroSelectScene extends PixelScene {
 
 		protected StyledButton challengeButton;
 		protected StyledButton mayhemButton;
+		protected StyledButton oathButton;
 
 		@Override
 		protected void createChildren() {
@@ -852,6 +855,34 @@ public class HeroSelectScene extends PixelScene {
 			add(mayhemButton);
 			buttons.add(mayhemButton);
 
+			//same as mayhem, a dragon egg is always on the first hidden floor
+			oathButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "oath"), 6){
+				@Override
+				protected void onClick() {
+					final boolean on = SPDSettings.dragonOath();
+					ShatteredPixelDungeon.scene().addToFront(new WndOptions(
+							Icons.get(on ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY),
+							Messages.get(HeroSelectScene.class, "oath"),
+							Messages.get(HeroSelectScene.class, "oath_desc") + "\n\n"
+									+ Messages.get(HeroSelectScene.class, on ? "oath_is_on" : "oath_is_off"),
+							Messages.get(HeroSelectScene.class, on ? "oath_turn_off" : "oath_turn_on"),
+							Messages.get(HeroSelectScene.class, "mayhem_close")){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
+								SPDSettings.dragonOath(!on);
+								updateOathButton();
+								updateOptionsColor();
+							}
+						}
+					});
+				}
+			};
+			oathButton.leftJustify = true;
+			updateOathButton();
+			add(oathButton);
+			buttons.add(oathButton);
+
 			int unlockedCount = 0;
 			for (HeroClass cls : HeroClass.values()){
 				if (cls.isUnlocked()) unlockedCount++;
@@ -896,6 +927,17 @@ public class HeroSelectScene extends PixelScene {
 			} else {
 				mayhemButton.icon(Icons.get(Icons.CHALLENGE_GREY));
 				mayhemButton.textColor(Window.WHITE);
+			}
+		}
+
+		private void updateOathButton(){
+			if (SPDSettings.dragonOath()){
+				oathButton.icon(Icons.get(Icons.CHALLENGE_COLOR));
+				oathButton.icon().hardlight(2f, 0.7f, 0.5f);
+				oathButton.textColor(0xFF6644);
+			} else {
+				oathButton.icon(Icons.get(Icons.CHALLENGE_GREY));
+				oathButton.textColor(Window.WHITE);
 			}
 		}
 

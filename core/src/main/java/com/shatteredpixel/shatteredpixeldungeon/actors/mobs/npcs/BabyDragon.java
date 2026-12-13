@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.Berry;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.OathBroken;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WellFed;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Levitation;
@@ -657,6 +658,7 @@ public class BabyDragon extends DirectableAlly {
 		DragonWhistle whistle = Dungeon.hero.belongings.getItem(DragonWhistle.class);
 		if (whistle != null) whistle.detachAll( Dungeon.hero.belongings.backpack );
 		GLog.n( Messages.get(this, "gone") );
+		OathBroken.breakOath( "dragon_died" );
 	}
 
 	private static final String STRENGTH_FEEDS	= "strength_feeds";

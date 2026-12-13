@@ -246,6 +246,9 @@ public class Dungeon {
 	//the ten floor sprint, set at the start of a run and never changed after
 	public static boolean mayhem;
 
+	//the first hidden floor is the dragon's hoard, set at the start of a run like mayhem
+	public static boolean dragonOath;
+
 	//we initialize the seed separately so that things like interlevelscene can access it early
 	public static void initSeed(){
 		if (daily) {
@@ -310,6 +313,7 @@ public class Dungeon {
 
 		initialVersion = version = Game.versionCode;
 		mayhem = false;
+		dragonOath = false;
 		challenges = SPDSettings.challenges();
 		mobsToChampion = 1;
 
@@ -358,6 +362,8 @@ public class Dungeon {
 		Vesk.Quest.reset();
 		WardenGhost.Quest.reset();
 
+		//daily runs have to stay the same for everyone, and the floors are rolled right after
+		dragonOath = !daily && SPDSettings.dragonOath();
 		HiddenLevel.initForRun();
 
 		hero = new Hero();
@@ -707,6 +713,7 @@ public class Dungeon {
 	private static final String JUNGLE		= "jungle";
 	private static final String GRAVEYARD	= "graveyard";
 	private static final String MAYHEM		= "mayhem";
+	public static final String DRAGON_OATH	= "dragon_oath";
 	private static final String LAST_PLAYED = "last_played";
 	private static final String CHALLENGES	= "challenges";
 	private static final String MOBS_TO_CHAMPION	= "mobs_to_champion";
@@ -737,6 +744,7 @@ public class Dungeon {
 			bundle.put( JUNGLE, jungle );
 			bundle.put( GRAVEYARD, graveyard );
 			bundle.put( MAYHEM, mayhem );
+			bundle.put( DRAGON_OATH, dragonOath );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
 			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
@@ -846,6 +854,7 @@ public class Dungeon {
 		jungle = bundle.getBoolean( JUNGLE );
 		graveyard = bundle.getBoolean( GRAVEYARD );
 		mayhem = bundle.getBoolean( MAYHEM );
+		dragonOath = bundle.getBoolean( DRAGON_OATH );
 
 		Actor.clear();
 		Actor.restoreNextID( bundle );
@@ -1005,6 +1014,7 @@ public class Dungeon {
 		info.jungle = bundle.getBoolean( JUNGLE );
 		info.graveyard = bundle.getBoolean( GRAVEYARD );
 		info.mayhem = bundle.getBoolean( MAYHEM );
+		info.dragonOath = bundle.getBoolean( DRAGON_OATH );
 		info.lastPlayed = bundle.getLong( LAST_PLAYED );
 
 		Hero.preview( info, bundle.getBundle( HERO ) );

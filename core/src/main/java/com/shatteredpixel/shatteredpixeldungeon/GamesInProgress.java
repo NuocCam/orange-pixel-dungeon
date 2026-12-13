@@ -151,6 +151,7 @@ public class GamesInProgress {
 		info.jungle = Dungeon.jungle;
 		info.graveyard = Dungeon.graveyard;
 		info.mayhem = Dungeon.mayhem;
+		info.dragonOath = Dungeon.dragonOath;
 
 		info.level = Dungeon.hero.lvl;
 		info.str = Dungeon.hero.STR;
@@ -191,6 +192,7 @@ public class GamesInProgress {
 		public boolean jungle;
 		public boolean graveyard;
 		public boolean mayhem;
+		public boolean dragonOath;
 		public long lastPlayed;
 
 		public int level;

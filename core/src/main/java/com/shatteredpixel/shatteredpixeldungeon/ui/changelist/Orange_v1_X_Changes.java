@@ -47,6 +47,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ToadSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BabyDragonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.AmalgamSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.AshImpSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.LeechSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BloodShrineSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RustMiteSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SnitchSprite;
@@ -64,6 +65,7 @@ public class Orange_v1_X_Changes {
 	private static final int ORANGE = 0xFF9933;
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add_v1_9_Changes(changeInfos);
 		add_v1_8_Changes(changeInfos);
 		add_v1_7_Changes(changeInfos);
 		add_v1_6_Changes(changeInfos);
@@ -87,6 +89,37 @@ public class Orange_v1_X_Changes {
 		changes.hardlight(color);
 		changeInfos.add(changes);
 		return changes;
+	}
+
+	public static void add_v1_9_Changes( ArrayList<ChangeInfo> changeInfos ) {
+
+		release(changeInfos, "v1.9.1");
+
+		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHALLENGE_COLOR), Messages.get(Orange_v1_X_Changes.class, "v191_mayhem_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v191_mayhem_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v1_X_Changes.class, "v191_floors_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v191_floors_text")));
+
+		changes.addButton( new ChangeButton( new LeechSprite(), Messages.get(Orange_v1_X_Changes.class, "v191_leech_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v191_leech_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.RIFT_BOMB), Messages.get(Orange_v1_X_Changes.class, "v191_rift_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v191_rift_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.CHAMPION_LAUREL), Messages.get(Orange_v1_X_Changes.class, "v191_laurel_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v191_laurel_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_EGG), Messages.get(Orange_v1_X_Changes.class, "v191_oath_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v191_oath_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v191_hidden_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v191_hidden_text")));
+
 	}
 
 	public static void add_v1_8_Changes( ArrayList<ChangeInfo> changeInfos ) {

@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.OathBroken;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -207,9 +208,21 @@ public class DragonHoardLevel extends HiddenLevel {
 		return spots;
 	}
 
+	//what an unbroken oath is about to lose, nothing once it is broken or the egg is taken
+	private String oathNote() {
+		if (!Dungeon.dragonOath || Dungeon.hero.buff(OathBroken.class) != null) return "";
+		return "\n\n" + Messages.get(DragonHoardLevel.class, "oath_warn");
+	}
+
+	@Override
+	public String leaveWarning() {
+		return egg == EGG_TAKEN ? "" : oathNote();
+	}
+
 	@Override
 	public String cleanseWarning() {
-		return egg == EGG_WAITING ? Messages.get(DragonHoardLevel.class, "stone_warn") : null;
+		if (egg != EGG_WAITING) return null;
+		return Messages.get(DragonHoardLevel.class, "stone_warn") + oathNote();
 	}
 
 	@Override
@@ -217,6 +230,7 @@ public class DragonHoardLevel extends HiddenLevel {
 		if (egg == EGG_WAITING) {
 			setEgg(EGG_STONE);
 			GLog.n( Messages.get(DragonHoardLevel.class, "egg_turned") );
+			OathBroken.breakOath( "egg_stone" );
 		}
 	}
 
@@ -356,6 +370,7 @@ public class DragonHoardLevel extends HiddenLevel {
 
 	@Override
 	protected void onLeave() {
+		if (egg != EGG_TAKEN) OathBroken.breakOath( "left_without" );
 		leaveTreasure();
 	}
 

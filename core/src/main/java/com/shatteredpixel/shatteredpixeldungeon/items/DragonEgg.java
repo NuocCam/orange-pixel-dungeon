@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.OathBroken;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
@@ -109,6 +110,7 @@ public class DragonEgg extends Item {
 			detachAll( hero.belongings.backpack );
 			GLog.n( Messages.get(this, "broke") );
 			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
+			OathBroken.breakOath( "egg_broke" );
 		}
 		updateQuickslot();
 	}
