@@ -220,7 +220,7 @@ public class WoolgateLevel extends HiddenLevel {
 		for (Mob mob : mobs) {
 			if (mob instanceof StrayLamb && ((StrayLamb) mob).pen == pen) {
 				Char other = Actor.findChar(((StrayLamb) mob).home);
-				if (other != null && !(other instanceof StrayLamb)) {
+				if (other != null && (!(other instanceof StrayLamb) || ((StrayLamb) other).pen != pen)) {
 					GLog.w( Messages.get(this, "bell_blocked") );
 					return;
 				}

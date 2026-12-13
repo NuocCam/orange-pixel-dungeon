@@ -555,10 +555,12 @@ public abstract class Char extends Actor {
 				return true;
 			}
 
+			int hpBefore = enemy.HP;
 			enemy.damage( effectiveDamage, this );
 
 			if (enemy.buff(Sanguine.SanguineTracker.class) != null) {
-				enemy.buff(Sanguine.SanguineTracker.class).heal(effectiveDamage);
+				//only what really got through counts, not shields or the like
+				enemy.buff(Sanguine.SanguineTracker.class).heal(Math.max(0, hpBefore - enemy.HP));
 			}
 
 			if (buff(FireImbue.class) != null)  buff(FireImbue.class).proc(enemy);

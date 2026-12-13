@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -239,7 +240,7 @@ public class DragonWhistle extends Item {
 	public void tick( boolean canHeal ) {
 		if (away == null) return;
 		away.updateStats();
-		if (canHeal && away.HP < away.HT) {
+		if (canHeal && away.HP < away.HT && away.hunger < Hunger.STARVING) {
 			partialHeal += away.HT / 200f; //empty to full in 200 turns
 			int whole = (int) partialHeal;
 			partialHeal -= whole;
