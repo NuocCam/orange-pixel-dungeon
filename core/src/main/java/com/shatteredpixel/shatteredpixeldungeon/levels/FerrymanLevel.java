@@ -1,0 +1,186 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.levels;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ferryman;
+import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
+
+//a bridge over a chasm, a gate at the far end and a ferryman who wants gold to open it
+public class FerrymanLevel extends HiddenLevel {
+
+	{
+		color1 = 0x4a4a6a;
+		color2 = 0x7a7aa0;
+	}
+
+	//# wall, ~ chasm, = bridge, c the gate, F the ferryman, < in, > out
+	public static final String[] MAP = {
+		"#########",
+		"#   >   #",
+		"#       #",
+		"####c####",
+		"#~~~=~~~#",
+		"#~~~=~~~#",
+		"#~~~=~~~#",
+		"#~~~=~~~#",
+		"#~~~=~~~#",
+		"#~~~=~~~#",
+		"#~~~=~~~#",
+		"#~~~=~~~#",
+		"#  F    #",
+		"#       #",
+		"#       #",
+		"#   <   #",
+		"#########"
+	};
+
+	public static final int W = 9;
+	public static final int GATE = 3*W + 4;
+
+	//true once the toll is paid and the gate is open
+	public boolean paid = false;
+
+	@Override
+	public String tilesTex() {
+		return Assets.Environment.TILES_HALLS;
+	}
+
+	@Override
+	public String waterTex() {
+		return Assets.Environment.WATER_HALLS;
+	}
+
+	public static char at( int cell ) {
+		return MAP[cell / W].charAt(cell % W);
+	}
+
+	public static int toll( int depth ) {
+		return 10 + 10*depth;
+	}
+
+	//1 to 5, one for each part of the dungeon
+	public static int band( int depth ) {
+		return Math.min( 5, (depth - 1) / 5 + 1 );
+	}
+
+	@Override
+	protected boolean build() {
+
+		setSize(W, MAP.length);
+
+		int entrance = 0, exit = 0;
+		for (int cell = 0; cell < length(); cell++) {
+			switch (at(cell)) {
+				case '#':
+					map[cell] = Terrain.WALL;
+					break;
+				case '~':
+					map[cell] = Terrain.CHASM;
+					break;
+				case '=':
+					map[cell] = Terrain.EMPTY_SP;
+					break;
+				case 'c':
+					map[cell] = Terrain.CRYSTAL_DOOR;
+					break;
+				case '<':
+					entrance = cell;
+					map[cell] = Terrain.EMPTY;
+					break;
+				case '>':
+					exit = cell;
+					map[cell] = Terrain.EMPTY;
+					break;
+				default:
+					map[cell] = Terrain.EMPTY;
+			}
+		}
+
+		addStairs( entrance, exit );
+
+		return true;
+	}
+
+	@Override
+	protected void createMobs() {
+		for (int cell = 0; cell < length(); cell++) {
+			if (at(cell) == 'F') {
+				Ferryman ferryman = new Ferryman();
+				ferryman.pos = cell;
+				mobs.add(ferryman);
+			}
+		}
+	}
+
+	@Override
+	protected void createItems() {
+	}
+
+	//the gate can also be opened by a key, not just the toll
+	public boolean isOpen() {
+		return map[GATE] != Terrain.CRYSTAL_DOOR;
+	}
+
+	public void openGate() {
+		paid = true;
+		Level.set(GATE, Terrain.EMPTY);
+		GameScene.updateMap(GATE);
+		if (heroFOV[GATE]) CellEmitter.get(GATE).start(Speck.factory(Speck.DISCOVER), 0.025f, 20);
+		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+		GLog.p( Messages.get(this, "gate_open") );
+		Dungeon.observe();
+	}
+
+	@Override
+	public String tileName( int tile ) {
+		if (tile == Terrain.CRYSTAL_DOOR) return Messages.get(this, "gate_name");
+		return super.tileName(tile);
+	}
+
+	@Override
+	public String tileDesc( int tile ) {
+		if (tile == Terrain.CRYSTAL_DOOR) return Messages.get(this, "gate_desc");
+		return super.tileDesc(tile);
+	}
+
+	private static final String PAID	= "paid";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( PAID, paid );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		paid = bundle.getBoolean( PAID );
+	}
+}

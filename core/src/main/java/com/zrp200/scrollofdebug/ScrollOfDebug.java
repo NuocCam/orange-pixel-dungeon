@@ -114,7 +114,7 @@ public class ScrollOfDebug extends Scroll {
                 "If you set a variable from this command, the return value of the method will be stored into the variable."),
         INSPECT(Object.class, "<object>", "Gives a list of supported methods for the indicated class."),
         GOTO(null, "<depth>", "Sends your character to the indicated depth."),
-        HIDDEN(null, "<woolgate|hoard|gallery>", "Sends your character to a brand new hidden floor, as if the stairs on this depth led there."),
+        HIDDEN(null, "<woolgate|hoard|gallery|ferryman>", "Sends your character to a brand new hidden floor, as if the stairs on this depth led there."),
         WARP(null, "[<cell>]", "Targeted teleportation. Optionally takes a cell location, most easily assigned by variable"),
         MACRO(null, "<name>",
                 "Store a sequence of scroll of debug commands to a single name",
@@ -478,7 +478,7 @@ public class ScrollOfDebug extends Scroll {
                     if (k.name().toLowerCase().contains(input[1].toLowerCase())) kind = k;
                 }
                 if (kind == null) {
-                    GLog.w("Unknown hidden floor: " + input[1] + ". Try woolgate, hoard or gallery.");
+                    GLog.w("Unknown hidden floor: " + input[1] + ". Try woolgate, hoard, gallery or ferryman.");
                     return false;
                 }
                 gotoHidden(kind);

@@ -716,6 +716,8 @@ public class InterlevelScene extends PixelScene {
 		Dungeon.saveAll();
 
 		Level level;
+		//a hidden floor has no floor below it, the chasm drops you onto the next real one
+		if (Dungeon.branch == HiddenLevel.BRANCH) Dungeon.branch = 0;
 		Dungeon.depth++;
 		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
 			level = Dungeon.loadLevel( GamesInProgress.curSlot );
