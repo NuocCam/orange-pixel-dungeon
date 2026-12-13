@@ -94,6 +94,8 @@ public abstract class SecretRoom extends SpecialRoom {
 		//some floors can't have every secret. Those ones keep their place in the queue
 		ArrayList<Class<? extends SecretRoom>> queue = new ArrayList<>(runSecrets);
 		Region.at(Dungeon.depth).removeSecrets(queue);
+		//if a region filtered out every secret, fall back to the whole list
+		if (queue.isEmpty()) queue.addAll(runSecrets);
 
 		//60% chance for front of queue, 30% chance for next, 10% for one after that
 		int index = Random.chances(new float[]{6, 3, 1});

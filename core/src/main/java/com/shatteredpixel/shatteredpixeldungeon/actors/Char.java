@@ -1017,16 +1017,17 @@ public abstract class Char extends Actor {
 			((Char) src).buff(Vorpal.VorpalTracker.class).detach();
 		}
 
-		if (buff(HolyMantle.HolyMantleBuff.class) != null) {
-			damage = HolyMantle.HolyMantleBuff.DamageReduction(damage);
-			buff(HolyMantle.HolyMantleBuff.class).detach();
-		}
-
 		Class<?> srcClass = src.getClass();
 		if (isImmune( srcClass )) {
 			damage = 0;
 		} else {
 			damage *= resist( srcClass );
+		}
+
+		//a hit we are immune to doesnt use up the mantle
+		if (damage > 0 && buff(HolyMantle.HolyMantleBuff.class) != null) {
+			damage = HolyMantle.HolyMantleBuff.DamageReduction(damage);
+			buff(HolyMantle.HolyMantleBuff.class).detach();
 		}
 
 		dmg = Math.round(damage);

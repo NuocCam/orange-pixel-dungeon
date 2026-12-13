@@ -129,7 +129,15 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 								new Flare( 6, 32 ).show( curUser.sprite, 2f );
 								((ScrollOfRemoveCurse) curItem).readAnimation();
 								Sample.INSTANCE.play( Assets.Sounds.READ );
+							} else if (identifiedByUse) {
+								//an unknown scroll is already gone, so go back to picking
+								GameScene.selectItem(itemSelector);
 							}
+						}
+
+						@Override
+						public void onBackPressed() {
+							if (!identifiedByUse) super.onBackPressed();
 						}
 					});
 				}
