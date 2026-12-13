@@ -233,7 +233,7 @@ public class CollapsingVaultRoom extends SpecialRoom {
 		}
 
 		private boolean waiting( int cell ){
-			if (turnsLeft >= 0) return false;
+			if (turnsLeft == 0) return false;
 			for (int i = 0; i < prizes.length; i++){
 				if (prizes[i] == cell && !taken(i)) return true;
 			}
