@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImag
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
@@ -394,6 +395,7 @@ public class Bomb extends Item {
 			validIngredients.put(MetalShard.class,              ShrapnelBomb.class);
 
 		validIngredients.put(BeastMarrow.class,             StampedeBomb.class);
+			validIngredients.put(ScrollOfTeleportation.class,   RiftBomb.class);
 		}
 		
 		private static final HashMap<Class<?extends Bomb>, Integer> bombCosts = new HashMap<>();
@@ -413,6 +415,7 @@ public class Bomb extends Item {
 			bombCosts.put(ArcaneBomb.class,     6);
 			bombCosts.put(ShrapnelBomb.class,   6);
 		bombCosts.put(StampedeBomb.class,   6);
+			bombCosts.put(RiftBomb.class,       2);
 		}
 		
 		@Override

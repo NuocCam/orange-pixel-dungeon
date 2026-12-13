@@ -215,6 +215,7 @@ public class ItemSpriteSheet {
 	public static final int ARCANE_BOMB     = BOMBS+10;
 	public static final int SHRAPNEL_BOMB   = BOMBS+11;
 	public static final int STAMPEDE_BOMB   = BOMBS+12;
+	public static final int RIFT_BOMB       = BOMBS+13;
 	
 	static{
 		assignItemRect(BOMB,            10, 13);
@@ -230,6 +231,7 @@ public class ItemSpriteSheet {
 		assignItemRect(ARCANE_BOMB,     10, 13);
 		assignItemRect(SHRAPNEL_BOMB,   10, 13);
 		assignItemRect(STAMPEDE_BOMB,   10, 13);
+		assignItemRect(RIFT_BOMB,       10, 13);
 	}
 
 	private static final int WEP_TIER1      =                               xy(1, 7);   //8 slots
