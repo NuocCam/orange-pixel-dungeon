@@ -21,11 +21,28 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
-//a statue tinted red
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.watabou.noosa.TextureFilm;
+
+//a statue that weeps blood
 public class BloodShrineSprite extends StatueSprite {
 
 	public BloodShrineSprite() {
 		super();
-		hardlight(1f, 0.45f, 0.45f);
+
+		texture( Assets.Sprites.BLOOD_SHRINE );
+
+		TextureFilm frames = new TextureFilm( texture, 12, 15 );
+
+		//rest, a drop hangs, it falls, it splashes
+		idle = new Animation( 3, true );
+		idle.frames( frames, 0, 0, 0, 0, 1, 1, 2, 3 );
+
+		play( idle );
+	}
+
+	@Override
+	public int blood() {
+		return 0xFF8A0A14;
 	}
 }
