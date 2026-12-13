@@ -48,7 +48,7 @@ public class Caltrops extends Item {
 
 	//called when a char moves onto a cell, one set of the heap is used per victim
 	public static void step( Level level, Char ch ) {
-		if (ch == Dungeon.hero || ch.flying || Char.hasProp( ch, Char.Property.IMMOVABLE )) return;
+		if (ch == Dungeon.hero || ch.flying || ch.alignment == Char.Alignment.NEUTRAL || Char.hasProp( ch, Char.Property.IMMOVABLE )) return;
 
 		Heap h = level.heaps.get( ch.pos );
 		if (h == null || h.type != Heap.Type.HEAP) return;

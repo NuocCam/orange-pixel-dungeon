@@ -98,9 +98,9 @@ public class Snitch extends Mob {
 				state = FLEEING;
 			}
 			//frozen, paralysed and magically asleep mobs all have paralysed above 0
-			//the squeal waits until it can see the hero
+			//the squeal waits until it can see the hero (fieldOfView is null on a freshly loaded mob)
 			if (fled && state != SLEEPING && paralysed <= 0 && ++turns >= 6
-					&& fieldOfView[Dungeon.hero.pos] && Dungeon.hero.invisible <= 0) {
+					&& fieldOfView != null && fieldOfView[Dungeon.hero.pos] && Dungeon.hero.invisible <= 0) {
 				squeal();
 			}
 		}
