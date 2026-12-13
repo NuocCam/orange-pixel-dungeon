@@ -37,7 +37,7 @@ public class StillGalleryLevel extends HiddenLevel {
 		color1 = 0x4b6636;
 		color2 = 0xf2f2f2;
 		//a few steps of light and no more
-		viewDistance = Math.min( viewDistance, 3 );
+		viewDistance = Math.min( viewDistance, SIGHT );
 	}
 
 	//# wall, S pillar (blocks sight like a wall), a the alcove, d its doorway, g gold, r runestone, < in, > out
@@ -66,6 +66,8 @@ public class StillGalleryLevel extends HiddenLevel {
 	};
 
 	public static final int W = 21;
+	//all you see here, even with a light
+	public static final int SIGHT = 3;
 	public static final int EXIT = 1*W + 10;
 
 	//where the watcher may stand: plain floor, never the alcove or its doorway, the stairs

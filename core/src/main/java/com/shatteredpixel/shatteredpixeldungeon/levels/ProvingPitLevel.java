@@ -168,21 +168,27 @@ public class ProvingPitLevel extends HiddenLevel {
 	protected void createItems() {
 	}
 
+	//kept, so a second call (an ankh brings the floor back) doesn't start a second timer
+	private Actor director;
+
 	//no enemies until the lever, and none that respawn. The one actor here only counts
 	@Override
 	public Actor addRespawner() {
-		Actor director = new Actor() {
-			{
-				actPriority = BUFF_PRIO;
-			}
+		if (director == null) {
+			director = new Actor() {
+				{
+					actPriority = BUFF_PRIO;
+				}
 
-			@Override
-			protected boolean act() {
-				spend( TICK );
-				tick();
-				return true;
-			}
-		};
+				@Override
+				protected boolean act() {
+					spend( TICK );
+					tick();
+					return true;
+				}
+			};
+		}
+		//adding the same one again changes nothing
 		Actor.addDelayed( director, 1 );
 		return director;
 	}
@@ -254,6 +260,7 @@ public class ProvingPitLevel extends HiddenLevel {
 	public static boolean fair( Mob mob ) {
 		return mob.alignment == Char.Alignment.ENEMY
 				&& !Char.hasProp(mob, Char.Property.IMMOVABLE) && !Char.hasProp(mob, Char.Property.BOSS)
+				&& !mob.rooted
 				&& !(mob instanceof Thief || mob instanceof Snitch || mob instanceof Bat || mob instanceof Guard
 					|| mob instanceof Mimic);
 	}

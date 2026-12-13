@@ -37,7 +37,6 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -133,11 +132,18 @@ public class MayhemTracker extends Buff {
 		}
 
 		int[] result = new int[Math.min( 3, pool.size() )];
-		Random.pushGenerator( Dungeon.seedForDepth( Dungeon.depth, 0 ) + 7919L * picks );
-			for (int i = 0; i < result.length; i++){
-				result[i] = pool.remove( Random.Int( pool.size() ) );
+		//its own little generator, so this can run on any thread without touching the shared one
+		long state = Dungeon.seedForDepth( Dungeon.depth, 0 ) + 7919L * picks;
+		for (int i = 0; i < result.length; i++){
+			//a few xorshift rounds from a mixed start, a zero start would never move
+			state = state * 6364136223846793005L + 1442695040888963407L;
+			for (int round = 0; round < 3; round++){
+				state ^= state << 13;
+				state ^= state >>> 7;
+				state ^= state << 17;
 			}
-		Random.popGenerator();
+			result[i] = pool.remove( (int) ((state >>> 33) % pool.size()) );
+		}
 		return result;
 	}
 

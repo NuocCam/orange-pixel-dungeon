@@ -25,11 +25,14 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Shadows;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.StillGalleryLevel;
+import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.PaleWatcherSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -72,7 +75,7 @@ public class PaleWatcher extends Mob {
 		Hero hero = Dungeon.hero;
 
 		//frozen while you can see it
-		if (Dungeon.level.heroFOV[pos] || !hero.isAlive()) {
+		if (!hero.isAlive() || seenBy( hero )) {
 			spend( TICK );
 			return true;
 		}
@@ -92,6 +95,19 @@ public class PaleWatcher extends Mob {
 			return true;
 		}
 		return moveSprite( oldPos, pos );
+	}
+
+	private boolean[] sight;
+
+	//your own eyes only, within the hall's 3 tiles. Mind vision, a dragon's sight or a light don't count
+	private boolean seenBy( Hero hero ) {
+		if (hero.buff( Blindness.class ) != null || hero.buff( Shadows.class ) != null) return false;
+		int range = Math.min( StillGalleryLevel.SIGHT, Math.round( hero.viewDistance ) );
+		if (Dungeon.level.distance( pos, hero.pos ) > range) return false;
+		int w = Dungeon.level.width();
+		if (sight == null || sight.length != Dungeon.level.length()) sight = new boolean[Dungeon.level.length()];
+		ShadowCaster.castShadow( hero.pos % w, hero.pos / w, w, sight, Dungeon.level.losBlocking, range );
+		return sight[pos];
 	}
 
 	//floor it may end a step on, going around anyone else who is standing in the way
