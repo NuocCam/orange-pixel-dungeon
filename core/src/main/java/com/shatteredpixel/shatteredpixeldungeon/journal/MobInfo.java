@@ -477,6 +477,7 @@ public class MobInfo {
 		add(GuardianTrap.Guardian.class, FLOOR, WEAPON, FLOOR, FLOOR).can("guardian")
 				.drop(ITS_WEAPON, 1f);
 		hazard(SentryRoom.Sentry.class).can("sentry");
+		hazard(PaleWatcher.class).can("palewatcher");
 		add(Ijiraq.class, FLOOR, FLOOR, FLOOR, FLOOR).can("ijiraq")
 				.drop(Gold.class, 1f)
 				.drop(PotionOfHealing.class, 1f).note("few_per_region");

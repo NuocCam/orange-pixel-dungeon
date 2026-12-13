@@ -50,16 +50,20 @@ public abstract class HiddenLevel extends Level {
 
 	//saves keep these by name, so dont rename or remove one
 	public enum Kind {
-		DRAGON_HOARD(DragonHoardLevel.class, 1, 10),
-		WOOLGATE(WoolgateLevel.class, 1, 24);
+		DRAGON_HOARD(DragonHoardLevel.class, 1, 10, 35),
+		WOOLGATE(WoolgateLevel.class, 1, 24, 20),
+		STILL_GALLERY(StillGalleryLevel.class, 3, 22, 20);
 
 		private final Class<? extends HiddenLevel> level;
 		private final int first, last;
+		//how often it is the one every run gets, against the others
+		private final int weight;
 
-		Kind( Class<? extends HiddenLevel> level, int first, int last ) {
+		Kind( Class<? extends HiddenLevel> level, int first, int last, int weight ) {
 			this.level = level;
 			this.first = first;
 			this.last = last;
+			this.weight = weight;
 		}
 
 		public boolean canFollow( int depth ) {
@@ -77,7 +81,9 @@ public abstract class HiddenLevel extends Level {
 		//its own generator so nothing else in the run shifts around
 		Random.pushGenerator( seed ^ 0x48494444454EL );
 			//every run gets one, only the other floor is a long shot
-			Kind first = Random.element( Kind.values() );
+			float[] weights = new float[Kind.values().length];
+			for (Kind kind : Kind.values()) weights[kind.ordinal()] = kind.weight;
+			Kind first = Kind.values()[Random.chances( weights )];
 			ArrayList<Integer> spots = new ArrayList<>();
 			for (int depth = 1; depth <= 23; depth++) {
 				if (first.canFollow(depth)) spots.add(depth);
