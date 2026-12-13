@@ -27,9 +27,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Awareness;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSight;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedLargeArea;
@@ -241,6 +243,9 @@ public class Dungeon {
 	//half get a graveyard instead of the prison, rolled seperately
 	public static boolean graveyard;
 
+	//the ten floor sprint, set at the start of a run and never changed after
+	public static boolean mayhem;
+
 	//we initialize the seed separately so that things like interlevelscene can access it early
 	public static void initSeed(){
 		if (daily) {
@@ -304,6 +309,7 @@ public class Dungeon {
 	public static void init() {
 
 		initialVersion = version = Game.versionCode;
+		mayhem = false;
 		challenges = SPDSettings.challenges();
 		mobsToChampion = 1;
 
@@ -360,6 +366,10 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+
+		//daily runs have to stay the same for everyone
+		mayhem = !daily && SPDSettings.mayhem();
+		if (mayhem) Buff.affect( hero, MayhemTracker.class );
 	}
 
 	public static boolean isChallenged( int mask ) {
@@ -696,6 +706,7 @@ public class Dungeon {
 	private static final String DAILY_REPLAY= "daily_replay";
 	private static final String JUNGLE		= "jungle";
 	private static final String GRAVEYARD	= "graveyard";
+	private static final String MAYHEM		= "mayhem";
 	private static final String LAST_PLAYED = "last_played";
 	private static final String CHALLENGES	= "challenges";
 	private static final String MOBS_TO_CHAMPION	= "mobs_to_champion";
@@ -725,6 +736,7 @@ public class Dungeon {
 			bundle.put( DAILY_REPLAY, dailyReplay );
 			bundle.put( JUNGLE, jungle );
 			bundle.put( GRAVEYARD, graveyard );
+			bundle.put( MAYHEM, mayhem );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
 			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
@@ -833,6 +845,7 @@ public class Dungeon {
 		//false when the key is missing, so saves from older verisons stay in the sewers
 		jungle = bundle.getBoolean( JUNGLE );
 		graveyard = bundle.getBoolean( GRAVEYARD );
+		mayhem = bundle.getBoolean( MAYHEM );
 
 		Actor.clear();
 		Actor.restoreNextID( bundle );
@@ -991,6 +1004,7 @@ public class Dungeon {
 		info.dailyReplay = bundle.getBoolean( DAILY_REPLAY );
 		info.jungle = bundle.getBoolean( JUNGLE );
 		info.graveyard = bundle.getBoolean( GRAVEYARD );
+		info.mayhem = bundle.getBoolean( MAYHEM );
 		info.lastPlayed = bundle.getLong( LAST_PLAYED );
 
 		Hero.preview( info, bundle.getBundle( HERO ) );

@@ -267,6 +267,9 @@ public class RankingsScene extends PixelScene {
 			} else if (!rec.customSeed.isEmpty()){
 				shield.copy( Icons.get(Icons.SEED) );
 				shield.hardlight(1f, 1.5f, 0.67f);
+			} else if (rec.mayhem){
+				shield.copy( Icons.get(Icons.CHALLENGE_COLOR) );
+				shield.hardlight(2f, 1.1f, 0.4f);
 			}
 
 			if (rec.herolevel != 0){

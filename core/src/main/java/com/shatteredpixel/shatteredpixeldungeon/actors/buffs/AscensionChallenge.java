@@ -148,6 +148,9 @@ public class AscensionChallenge extends Buff {
 	}
 
 	public static float statModifier(Char ch){
+		//the ten floor sprint uses this same lever
+		if (Dungeon.mayhem) return MayhemTracker.statModifier(ch);
+
 		if (Dungeon.hero == null || Dungeon.hero.buff(AscensionChallenge.class) == null){
 			return 1;
 		}

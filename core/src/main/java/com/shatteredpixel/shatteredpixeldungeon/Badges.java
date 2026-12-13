@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -861,6 +862,8 @@ public class Badges {
 	}
 	
 	public static void validateBossSlain() {
+		if (Dungeon.mayhem) MayhemTracker.bossSlain();
+
 		Badge badge = null;
 		switch (Dungeon.depth) {
 		case 5:
@@ -1262,7 +1265,7 @@ public class Badges {
 	
 	private static void displayBadge( Badge badge ) {
 
-		if (badge == null || (badge.type != BadgeType.JOURNAL && !Dungeon.customSeedText.isEmpty())) {
+		if (badge == null || (badge.type != BadgeType.JOURNAL && (!Dungeon.customSeedText.isEmpty() || Dungeon.mayhem))) {
 			return;
 		}
 		
@@ -1299,7 +1302,7 @@ public class Badges {
 	}
 	
 	public static void unlock( Badge badge ){
-		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || Dungeon.customSeedText.isEmpty())){
+		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || (Dungeon.customSeedText.isEmpty() && !Dungeon.mayhem))){
 			global.add( badge );
 			saveNeeded = true;
 		}

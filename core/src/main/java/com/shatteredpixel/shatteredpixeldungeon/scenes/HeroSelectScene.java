@@ -406,6 +406,8 @@ public class HeroSelectScene extends PixelScene {
 			btnOptions.icon().hardlight(1f, 1.5f, 0.67f);
 		} else if (SPDSettings.challenges() != 0){
 			btnOptions.icon().hardlight(2f, 1.33f, 0.5f);
+		} else if (SPDSettings.mayhem()){
+			btnOptions.icon().hardlight(2f, 1.1f, 0.4f);
 		} else {
 			btnOptions.icon().resetColor();
 		}
@@ -627,6 +629,7 @@ public class HeroSelectScene extends PixelScene {
 		private ArrayList<ColorBlock> spacers;
 
 		protected StyledButton challengeButton;
+		protected StyledButton mayhemButton;
 
 		@Override
 		protected void createChildren() {
@@ -821,6 +824,34 @@ public class HeroSelectScene extends PixelScene {
 			add(challengeButton);
 			buttons.add(challengeButton);
 
+			//not behind the first win, the on or off state shows in the icon and the text colour
+			mayhemButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "mayhem"), 6){
+				@Override
+				protected void onClick() {
+					final boolean on = SPDSettings.mayhem();
+					ShatteredPixelDungeon.scene().addToFront(new WndOptions(
+							Icons.get(on ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY),
+							Messages.get(HeroSelectScene.class, "mayhem"),
+							Messages.get(HeroSelectScene.class, "mayhem_desc") + "\n\n"
+									+ Messages.get(HeroSelectScene.class, on ? "mayhem_is_on" : "mayhem_is_off"),
+							Messages.get(HeroSelectScene.class, on ? "mayhem_turn_off" : "mayhem_turn_on"),
+							Messages.get(HeroSelectScene.class, "mayhem_close")){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
+								SPDSettings.mayhem(!on);
+								updateMayhemButton();
+								updateOptionsColor();
+							}
+						}
+					});
+				}
+			};
+			mayhemButton.leftJustify = true;
+			updateMayhemButton();
+			add(mayhemButton);
+			buttons.add(mayhemButton);
+
 			int unlockedCount = 0;
 			for (HeroClass cls : HeroClass.values()){
 				if (cls.isUnlocked()) unlockedCount++;
@@ -854,6 +885,17 @@ public class HeroSelectScene extends PixelScene {
 				ColorBlock spc = new ColorBlock(1, 1, 0xFF000000);
 				add(spc);
 				spacers.add(spc);
+			}
+		}
+
+		private void updateMayhemButton(){
+			if (SPDSettings.mayhem()){
+				mayhemButton.icon(Icons.get(Icons.CHALLENGE_COLOR));
+				mayhemButton.icon().hardlight(2f, 1.1f, 0.4f);
+				mayhemButton.textColor(0xFF9933);
+			} else {
+				mayhemButton.icon(Icons.get(Icons.CHALLENGE_GREY));
+				mayhemButton.textColor(Window.WHITE);
 			}
 		}
 

@@ -219,6 +219,7 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_LAST_CLASS	= "last_class";
 	public static final String KEY_CHALLENGES	= "challenges";
 	public static final String KEY_CUSTOM_SEED	= "custom_seed";
+	public static final String KEY_MAYHEM		= "mayhem";
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_INTRO		= "intro";
 
@@ -255,6 +256,14 @@ public class SPDSettings extends GameSettings {
 
 	public static String customSeed() {
 		return getString( KEY_CUSTOM_SEED, "", 20);
+	}
+
+	public static void mayhem( boolean value ){
+		put( KEY_MAYHEM, value );
+	}
+
+	public static boolean mayhem() {
+		return getBoolean( KEY_MAYHEM, false );
 	}
 
 	public static void lastDaily( long value ){

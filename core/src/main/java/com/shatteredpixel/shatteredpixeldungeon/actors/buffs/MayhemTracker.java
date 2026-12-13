@@ -1,0 +1,278 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndMayhemPick;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndMayhemWin;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Image;
+import com.watabou.utils.Callback;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
+
+import java.util.ArrayList;
+
+//keeps the run of mayhem descent: the ten floors, the augment picks and the win.
+//It also holds the enemy factor, which AscensionChallenge.statModifier hands out
+public class MayhemTracker extends Buff {
+
+	{
+		type = buffType.NEUTRAL;
+		revivePersists = true;
+	}
+
+	//deepest floor of the main dungeon seen, and the one we are on now
+	private int deepest = 0;
+	private int lastDepth = 0;
+	//picks that have not been made yet, and how many were made
+	public int pending = 0;
+	public int picks = 0;
+	//the boss of floor 5 has been paid for, and the boss of floor 10 is dead
+	private boolean bossPaid = false;
+	public boolean won = false;
+
+	//floors where you get a pick on arriving
+	private static boolean pickFloor( int depth ){
+		return depth == 3 || depth == 5 || depth == 7 || depth == 9;
+	}
+
+	@Override
+	public boolean attachTo( Char target ) {
+		dirty();
+		return super.attachTo( target );
+	}
+
+	@Override
+	public boolean act() {
+		Hero hero = (Hero) target;
+
+		int depth = Dungeon.depth;
+		if (Dungeon.branch == 0 && depth != lastDepth){
+			lastDepth = depth;
+			//floors can get skipped by falling, so count every one we passed
+			for (int d = deepest + 1; d <= depth; d++){
+				if (pickFloor( d )) pending++;
+			}
+			//going up and down the stairs must not give the arrival effects again
+			boolean deeper = depth > deepest;
+			if (deeper) deepest = depth;
+			if (deeper){
+				for (MayhemAugment a : augments( hero )){
+					a.onArrive( hero );
+				}
+			}
+		}
+
+		//one window at a time, the others wait until it is gone
+		if ((won || pending > 0) && ShatteredPixelDungeon.scene() instanceof GameScene){
+			//windows and the seeded roll belong on the render thread, and by then another
+			//turn may already have queued one, so look again before building anything
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					if (!(ShatteredPixelDungeon.scene() instanceof GameScene) || GameScene.showingWindow()) return;
+					if (won) GameScene.show( new WndMayhemWin() );
+					else if (pending > 0) GameScene.show( new WndMayhemPick( MayhemTracker.this ) );
+				}
+			});
+		}
+
+		spend( TICK );
+		return true;
+	}
+
+	//all the augments the hero has taken
+	public static ArrayList<MayhemAugment> augments( Hero hero ){
+		ArrayList<MayhemAugment> result = new ArrayList<>();
+		for (Class c : MayhemAugment.ALL){
+			MayhemAugment a = (MayhemAugment) hero.buff( c );
+			if (a != null) result.add( a );
+		}
+		return result;
+	}
+
+	public boolean owns( int index ){
+		return target.buff( MayhemAugment.ALL[index] ) != null;
+	}
+
+	//three different augments, none taken yet. The same seed and number of picks always
+	//gives the same three, so saving and loading can't be used to reroll
+	public static int[] offers( boolean[] owned, int picks ){
+		ArrayList<Integer> pool = new ArrayList<>();
+		for (int i = 0; i < owned.length; i++){
+			if (!owned[i]) pool.add( i );
+		}
+
+		int[] result = new int[Math.min( 3, pool.size() )];
+		Random.pushGenerator( Dungeon.seedForDepth( Dungeon.depth, 0 ) + 7919L * picks );
+			for (int i = 0; i < result.length; i++){
+				result[i] = pool.remove( Random.Int( pool.size() ) );
+			}
+		Random.popGenerator();
+		return result;
+	}
+
+	public int[] offers(){
+		boolean[] owned = new boolean[MayhemAugment.ALL.length];
+		for (int i = 0; i < owned.length; i++){
+			owned[i] = owns( i );
+		}
+		return offers( owned, picks );
+	}
+
+	public void pick( int index ){
+		if (pending <= 0 || owns( index )) return;
+
+		pending--;
+		picks++;
+		MayhemAugment augment = (MayhemAugment) Buff.affect( target, MayhemAugment.ALL[index] );
+		dirty();
+		augment.onPick( (Hero) target );
+		GLog.p( Messages.get( this, "picked", augment.name() ) );
+		BuffIndicator.refreshHero();
+	}
+
+	//called by every boss when it dies, nothing in here may touch the screen
+	public static void bossSlain(){
+		if (Dungeon.hero == null || Dungeon.branch != 0) return;
+		MayhemTracker tracker = Dungeon.hero.buff( MayhemTracker.class );
+		if (tracker == null) return;
+
+		if (Dungeon.depth == 5 && !tracker.bossPaid){
+			//no subclass in a ten floor run otherwise, the mask only comes from the last boss
+			tracker.bossPaid = true;
+			tracker.pending++;
+			Heap heap = Dungeon.level.drop( new TengusMask(), Dungeon.hero.pos );
+			if (heap.sprite != null) heap.sprite.drop();
+		} else if (Dungeon.depth == 10){
+			tracker.won = true;
+		}
+	}
+
+	// **** stat factors ****
+
+	//the current floor the numbers were worked out for. Worked out again when it changes
+	//or an augment is taken, so each call is a single compare
+	private static int factorDepth = Integer.MIN_VALUE;
+	private static float enemyFactor = 1f;
+	private static float bossFactor = 1f;
+	private static float heroFactor = 1f;
+	private static float allyFactor = 1f;
+
+	private static void dirty(){
+		factorDepth = Integer.MIN_VALUE;
+	}
+
+	private static void work(){
+		factorDepth = Dungeon.depth;
+
+		float cost = 0f;
+		heroFactor = 1f;
+		allyFactor = 1f;
+		if (Dungeon.hero != null){
+			for (MayhemAugment a : augments( Dungeon.hero )){
+				cost += a.enemyCost();
+				heroFactor *= a.heroFactor();
+				allyFactor = Math.max( allyFactor, a.allyFactor() );
+			}
+		}
+		enemyFactor = 1.10f + 0.02f * Dungeon.depth + cost;
+		bossFactor = 1.15f + cost;
+	}
+
+	public static float statModifier( Char ch ){
+		if (factorDepth != Dungeon.depth) work();
+
+		if (ch instanceof Hero) return heroFactor;
+		if (ch.alignment == Char.Alignment.ALLY) return allyFactor;
+		if (ch.alignment != Char.Alignment.ENEMY) return 1f;
+		return Char.hasProp( ch, Char.Property.BOSS ) ? bossFactor : enemyFactor;
+	}
+
+	// **** the buff itself ****
+
+	@Override
+	public int icon() {
+		return BuffIndicator.CHALLENGE;
+	}
+
+	@Override
+	public void tintIcon( Image icon ) {
+		icon.hardlight( 2f, 1.1f, 0.4f );
+	}
+
+	@Override
+	public String iconTextDisplay() {
+		return pending > 0 ? Integer.toString( pending ) : "";
+	}
+
+	@Override
+	public String desc() {
+		String list = "";
+		for (MayhemAugment a : augments( (Hero) target )){
+			list += "\n_" + a.name() + "_: " + a.desc();
+		}
+		if (list.isEmpty()) list = "\n" + Messages.get( this, "none" );
+		return Messages.get( this, "desc", list );
+	}
+
+	private static final String DEEPEST = "deepest";
+	private static final String LAST_DEPTH = "last_depth";
+	private static final String PENDING = "pending";
+	private static final String PICKS = "picks";
+	private static final String BOSS_PAID = "boss_paid";
+	private static final String WON = "won";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( DEEPEST, deepest );
+		bundle.put( LAST_DEPTH, lastDepth );
+		bundle.put( PENDING, pending );
+		bundle.put( PICKS, picks );
+		bundle.put( BOSS_PAID, bossPaid );
+		bundle.put( WON, won );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		deepest = bundle.getInt( DEEPEST );
+		lastDepth = bundle.getInt( LAST_DEPTH );
+		pending = bundle.getInt( PENDING );
+		picks = bundle.getInt( PICKS );
+		bossPaid = bundle.getBoolean( BOSS_PAID );
+		won = bundle.getBoolean( WON );
+		dirty();
+	}
+
+}
