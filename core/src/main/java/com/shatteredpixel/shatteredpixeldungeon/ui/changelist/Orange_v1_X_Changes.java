@@ -46,6 +46,10 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ToadSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BabyDragonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.AmalgamSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.BloodShrineSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RustMiteSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.SnitchSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.WardsmithSprite;
 import com.watabou.noosa.Image;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -59,6 +63,7 @@ public class Orange_v1_X_Changes {
 	private static final int ORANGE = 0xFF9933;
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add_v1_8_Changes(changeInfos);
 		add_v1_7_Changes(changeInfos);
 		add_v1_6_Changes(changeInfos);
 		add_v1_5_Changes(changeInfos);
@@ -81,6 +86,45 @@ public class Orange_v1_X_Changes {
 		changes.hardlight(color);
 		changeInfos.add(changes);
 		return changes;
+	}
+
+	public static void add_v1_8_Changes( ArrayList<ChangeInfo> changeInfos ) {
+
+		release(changeInfos, "v1.8.0");
+
+		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new RustMiteSprite(), Messages.get(Orange_v1_X_Changes.class, "v180_rustmite_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_rustmite_text")));
+
+		changes.addButton( new ChangeButton( new SnitchSprite(), Messages.get(Orange_v1_X_Changes.class, "v180_snitch_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_snitch_text")));
+
+		changes.addButton( new ChangeButton( new WardsmithSprite(), Messages.get(Orange_v1_X_Changes.class, "v180_wardsmith_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_wardsmith_text")));
+
+		changes.addButton( new ChangeButton( new BloodShrineSprite(), Messages.get(Orange_v1_X_Changes.class, "v180_bloodshrine_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_bloodshrine_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.GOLDEN_KEY), Messages.get(Orange_v1_X_Changes.class, "v180_vault_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_vault_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.CALTROPS), Messages.get(Orange_v1_X_Changes.class, "v180_caltrops_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_caltrops_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.CHARGING_HORN), Messages.get(Orange_v1_X_Changes.class, "v180_horn_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_horn_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v180_fixes_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_fixes_text")));
+
+		changes = section(changeInfos, "nerfs", CharSprite.NEGATIVE);
+
+		changes.addButton( new ChangeButton( new IjiraqSprite(), Messages.get(Orange_v1_X_Changes.class, "v180_ijiraq_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_ijiraq_text")));
+
 	}
 
 	public static void add_v1_7_Changes( ArrayList<ChangeInfo> changeInfos ) {
