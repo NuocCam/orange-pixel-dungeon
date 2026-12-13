@@ -222,6 +222,7 @@ public class MobInfo {
 		add(Rat.class, LOW, LOW, LOW, LOW);
 		add(Snake.class, LOW, LOW, VERY_HIGH, NONE).can("snake")
 				.drop(SEED, 0.25f);
+		add(Leech.class, NORMAL, LOW, NORMAL, LOW).can("leech");
 		add(Gnoll.class, NORMAL, NORMAL, NORMAL, NORMAL)
 				.drop(Gold.class, 0.5f);
 		add(Swarm.class, VERY_HIGH, LOW, NORMAL, NONE).can("swarm")

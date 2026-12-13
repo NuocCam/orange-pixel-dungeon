@@ -91,6 +91,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Skink;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Squirrel;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Toad;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Wolf;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Leech;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Necromancer;
@@ -254,7 +255,7 @@ public enum Bestiary {
 
 	static {
 
-		REGIONAL.addEntities(Rat.class, Snake.class, Gnoll.class, Swarm.class, Crab.class, Slime.class,
+		REGIONAL.addEntities(Rat.class, Snake.class, Leech.class, Gnoll.class, Swarm.class, Crab.class, Slime.class,
 				Skink.class, Deer.class, Boar.class, Toad.class, Wolf.class, Bear.class,
 				Mantis.class, Squirrel.class,
 				Skeleton.class, Thief.class, Snitch.class, DM100.class, Guard.class, Necromancer.class,
