@@ -126,6 +126,18 @@ public class BabyDragon extends DirectableAlly {
 	public int strengthFeeds = 0;
 	public int upgradeFeeds = 0;
 
+	//one pool for both kinds. older saves may hold more, they just cant eat any more
+	public static final int MAX_FEEDS = 9;
+
+	public int fed() {
+		return strengthFeeds + upgradeFeeds;
+	}
+
+	//each feed gives the flat gain or 8% of the base, whichever is more
+	protected int boost( int base, int flat, int feeds ) {
+		return base + Math.max( flat * feeds, Math.round(base * 0.08f * feeds) );
+	}
+
 	//7 to 20 as a teen
 	public int age = 7;
 	public int ageExp = 0;
@@ -150,11 +162,11 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	public int minDamage() {
-		return 2 + (age - 7)/2 + strengthFeeds; //2 at 7, 8 at 20
+		return boost( 2 + (age - 7)/2, 1, strengthFeeds ); //2 at 7, 8 at 20
 	}
 
 	public int maxDamage() {
-		return 5 + (age - 7) + strengthFeeds; //5 at 7, 18 at 20
+		return boost( 5 + (age - 7), 1, strengthFeeds ); //5 at 7, 18 at 20
 	}
 
 	public int maxBlock() {
@@ -208,11 +220,29 @@ public class BabyDragon extends DirectableAlly {
 		return text
 				+ "\n\n" + Messages.get(this, "stats", age, HP, HT, minDamage(), maxDamage(),
 						maxBlock() + Barkskin.currentLevel(this))
-				+ "\n\n" + Messages.get(this, "fed", strengthFeeds, upgradeFeeds);
+				+ "\n\n" + Messages.get(this, "fed", Math.min(fed(), MAX_FEEDS), MAX_FEEDS, strengthFeeds, upgradeFeeds)
+				+ "\n" + perks();
+	}
+
+	//what 3, 6 and 9 items unlock for its colour, the ones it has are lit
+	private String perks() {
+		String name = kind == FROST ? "frost" : kind == STORM ? "storm" : "fire";
+		String[] keys = { "perk_" + name + "_3", "perk_6", "perk_" + name + "_9" };
+		String text = Messages.get(this, "perk_title");
+		for (int i = 0; i < keys.length; i++) {
+			String line = Messages.get(this, keys[i]);
+			text += "\n" + (fed() >= 3*(i + 1) ? "_" + line + "_" : line);
+		}
+		return text;
+	}
+
+	//3, 6 and 9 items are where it gets something new
+	private void milestone() {
+		if (fed() % 3 == 0) GLog.p( Messages.get(this, "milestone", fed()) );
 	}
 
 	public int maxHp() {
-		return Math.round(Dungeon.hero.HT * 0.4f) + 3*(age - 7) + 5*upgradeFeeds;
+		return boost( Math.round(Dungeon.hero.HT * 0.4f) + 3*(age - 7), 5, upgradeFeeds );
 	}
 
 	//its stats grow with its age, some health and its aim follow the hero
@@ -301,14 +331,13 @@ public class BabyDragon extends DirectableAlly {
 				|| item instanceof ElixirOfMight;
 	}
 
-	//it takes 5 of each kind, experience it takes until its grown
+	//it takes 9 of the other kinds in all, experience it takes until its grown
 	public int feedsLeft( Item item ) {
 		if (item instanceof PotionOfExperience) {
 			if (readyToGrow()) return 0;
 			else               return 1;
 		}
-		if (givesStrength(item)) return 5 - strengthFeeds;
-		else                     return 5 - upgradeFeeds;
+		return MAX_FEEDS - fed();
 	}
 
 	public void eat( Item food, Hero hero ) {
@@ -355,9 +384,10 @@ public class BabyDragon extends DirectableAlly {
 				PotionOfHealing.cure( this );
 				PotionOfHealing.heal( this );
 			} else if (cooked instanceof PotionOfStrength) {
-				if (strengthFeeds < 5) {
+				if (fed() < MAX_FEEDS) {
 					strengthFeeds++;
 					GLog.p( Messages.get(this, "stronger") );
+					milestone();
 				}
 			} else if (cooked instanceof PotionOfExperience) {
 				earnExp( maxExp(age) );
@@ -422,6 +452,7 @@ public class BabyDragon extends DirectableAlly {
 			updateStats();
 			GLog.p( Messages.get(this, "tougher") );
 		}
+		if (!(item instanceof PotionOfExperience)) milestone();
 		if (item instanceof Potion) Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		else                        Sample.INSTANCE.play( Assets.Sounds.READ );
 		SpellSprite.show( this, SpellSprite.FOOD );

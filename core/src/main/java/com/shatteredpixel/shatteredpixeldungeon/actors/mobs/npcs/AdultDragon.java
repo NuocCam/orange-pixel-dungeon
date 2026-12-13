@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ConeAOE;
@@ -62,17 +63,17 @@ public class AdultDragon extends BabyDragon {
 	//one and a half times yours, 173 at level 20
 	@Override
 	public int maxHp() {
-		return Math.round(Dungeon.hero.HT * 1.5f) + 10*upgradeFeeds;
+		return boost( Math.round(Dungeon.hero.HT * 1.5f), 10, upgradeFeeds );
 	}
 
 	@Override
 	public int minDamage() {
-		return 15 + Dungeon.hero.lvl/2 + 2*strengthFeeds; //25 at level 20
+		return boost( 15 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //25 at level 20
 	}
 
 	@Override
 	public int maxDamage() {
-		return 25 + Dungeon.hero.lvl + 2*strengthFeeds; //45 at level 20
+		return boost( 25 + Dungeon.hero.lvl, 2, strengthFeeds ); //45 at level 20
 	}
 
 	@Override
@@ -384,9 +385,10 @@ public class AdultDragon extends BabyDragon {
 		return Dungeon.hero.lvl + 15;
 	}
 
-	//where the flames would spread to, up to 6 tiles
+	//where the flames would spread to, up to 6 tiles. 3 items widen the fire cone
 	public ConeAOE flames( int cell ) {
-		return new ConeAOE( new Ballistica( closestTile( cell ), cell, Ballistica.WONT_STOP ), 6, 60,
+		return new ConeAOE( new Ballistica( closestTile( cell ), cell, Ballistica.WONT_STOP ), 6,
+				kind == FIRE && fed() >= 3 ? 90 : 60,
 				Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID );
 	}
 
@@ -468,8 +470,8 @@ public class AdultDragon extends BabyDragon {
 		next();
 	}
 
-	//the two enemies nearest the one a storm bolt hits, within 2 tiles. closest first, and the same
-	//order for the sprite and for the damage
+	//the two enemies nearest the one a storm bolt hits, within 2 tiles, three with 3 items. closest
+	//first, and the same order for the sprite and for the damage
 	public ArrayList<Char> arcs( Char main ) {
 		ArrayList<Char> near = new ArrayList<>();
 		for (Char ch : Actor.chars()) {
@@ -479,7 +481,7 @@ public class AdultDragon extends BabyDragon {
 			}
 		}
 		ArrayList<Char> out = new ArrayList<>();
-		for (int n = 0; n < 2; n++) {
+		for (int n = 0; n < (fed() >= 3 ? 3 : 2); n++) {
 			Char best = null;
 			for (Char ch : near) {
 				if (out.contains( ch )) continue;
@@ -508,13 +510,13 @@ public class AdultDragon extends BabyDragon {
 				caught.add( enemy );
 				arced = arcs( enemy );
 				caught.addAll( arced );
-				breathWait = 4;
+				breathWait = fed() >= 6 ? 3 : 4;
 			} else {
 				for (int cell : cone.cells) {
 					Char ch = Actor.findChar( cell );
 					if (ch != null && ch.alignment == Alignment.ENEMY) caught.add( ch );
 				}
-				breathWait = 6;
+				breathWait = fed() >= 6 ? 5 : 6;
 			}
 		} else {
 			//bursts where it lands, never on your side
@@ -527,19 +529,33 @@ public class AdultDragon extends BabyDragon {
 		}
 
 		for (Char ch : caught) {
-			int low = 20 + Dungeon.hero.lvl/2; //30-55 at level 20
-			int high = 35 + Dungeon.hero.lvl;
+			int low = boost( 20 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //30-55 at level 20
+			int high = boost( 35 + Dungeon.hero.lvl, 2, strengthFeeds );
+			//the extra bolts do half, or three quarters with 9 items
 			if (fireball || arced.contains( ch )) {
-				low /= 2;
-				high /= 2;
+				if (!fireball && fed() >= 9) {
+					low = Math.round( low * 0.75f );
+					high = Math.round( high * 0.75f );
+				} else {
+					low /= 2;
+					high /= 2;
+				}
 			}
 			int dmg = Random.NormalIntRange( low, high );
+			//9 items, burning ones take a quarter more
+			if (kind == FIRE && fed() >= 9 && ch.buff( Burning.class ) != null) dmg = Math.round( dmg * 1.25f );
 			if (Char.hasProp( ch, Property.BOSS )) dmg /= 2;
 			//straight through armor, and anything that shrugs off the element shrugs this off
 			if (kind == FROST) {
+				//9 items, whats already chilled freezes, bosses just chill. checked before the hit
+				boolean chilled = ch.buff( Chill.class ) != null;
 				ch.damage( dmg, new Chill() );
 				if (ch.isAlive()) {
-					Buff.prolong( ch, Chill.class, 4f );
+					if (chilled && fed() >= 9 && !Char.hasProp( ch, Property.BOSS ) && !Char.hasProp( ch, Property.MINIBOSS )) {
+						Buff.affect( ch, Frost.class, 3f );
+					} else {
+						Buff.prolong( ch, Chill.class, fed() >= 3 ? 6f : 4f );
+					}
 				}
 			} else if (kind == STORM) {
 				ch.damage( dmg, new Shocking() );
