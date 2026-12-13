@@ -75,6 +75,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SacrificialParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.WindParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.Caltrops;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
@@ -1401,6 +1402,8 @@ public abstract class Level implements Bundlable {
 			if (map[ch.pos] == Terrain.THORNS){
 				ThornHollowRoom.prick(ch);
 			}
+
+			Caltrops.step(this, ch);
 
 			if (map[ch.pos] == Terrain.BERRY_BUSH && ch == Dungeon.hero){
 				pickBerry(ch.pos);

@@ -162,6 +162,7 @@ public class ItemSpriteSheet {
 	public static final int BLESSED_TAPER   = MISC_CONSUMABLE +25;
 	public static final int DEATH_MASK      = MISC_CONSUMABLE +26;
 	public static final int CULTIST_DEATH_MASK = MISC_CONSUMABLE +27;
+	public static final int CALTROPS        = MISC_CONSUMABLE +28;
 
 	static{
 		assignItemRect(ANKH,            10, 16);
@@ -197,6 +198,7 @@ public class ItemSpriteSheet {
 		assignItemRect(BLESSED_TAPER,   10, 15);
 		assignItemRect(DEATH_MASK,      11, 13);
 		assignItemRect(CULTIST_DEATH_MASK, 11, 13);
+		assignItemRect(CALTROPS,        12, 10);
 	}
 	
 	private static final int BOMBS          =                               xy(1, 6);   //16 slots
