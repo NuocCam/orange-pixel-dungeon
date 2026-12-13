@@ -91,6 +91,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodShrine;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
@@ -289,6 +290,7 @@ public class Hero extends Char {
 		if (buff(ElixirOfMight.HTBoost.class) != null){
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
+		if (buff(BloodShrine.Debt.class) != null) HT = Math.round(HT * 0.75f);
 		
 		if (boostHP){
 			HP += Math.max(HT - curHT, 0);
@@ -2220,6 +2222,7 @@ public class Hero extends Char {
 			this.exp += exp;
 		}
 		float percent = exp/(float)maxExp();
+		if (source != AscensionChallenge.class) BloodShrine.Debt.pay(this, percent);
 
 		EtherealChains.chainsRecharge chains = buff(EtherealChains.chainsRecharge.class);
 		if (chains != null) chains.gainExp(percent);
