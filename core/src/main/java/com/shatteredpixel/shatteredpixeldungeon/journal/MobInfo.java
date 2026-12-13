@@ -280,6 +280,7 @@ public class MobInfo {
 		//**** prison ****
 		add(Skeleton.class, NORMAL, NORMAL, NORMAL, NORMAL).can("skeleton")
 				.drop(WEAPON_ANY, 0.1667f).rarer();
+		add(Snitch.class, LOW, LOW, NORMAL, LOW).can("snitch");
 		add(Thief.class, NORMAL, NORMAL, NORMAL, LOW).can("thief")
 				.drop(RING, 0.015f).rarer()
 				.drop(ARTIFACT, 0.015f).rarer();

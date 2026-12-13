@@ -107,6 +107,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Shaman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Skeleton;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Slime;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snitch;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.SpectralNecromancer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Spinner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
@@ -254,7 +255,7 @@ public enum Bestiary {
 		REGIONAL.addEntities(Rat.class, Snake.class, Gnoll.class, Swarm.class, Crab.class, Slime.class,
 				Skink.class, Deer.class, Boar.class, Toad.class, Wolf.class, Bear.class,
 				Mantis.class, Squirrel.class,
-				Skeleton.class, Thief.class, DM100.class, Guard.class, Necromancer.class,
+				Skeleton.class, Thief.class, Snitch.class, DM100.class, Guard.class, Necromancer.class,
 				Slasher.class, CarrionRat.class, Kamikaze.class, Pallbearer.class,
 				Snuffer.class, DeadArcher.class, Mourner.class, DeadKeeper.class,
 				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, RustMite.class, DM200.class,
