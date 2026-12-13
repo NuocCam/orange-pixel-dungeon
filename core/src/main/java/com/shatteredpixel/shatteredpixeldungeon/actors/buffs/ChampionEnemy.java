@@ -102,6 +102,18 @@ public abstract class ChampionEnemy extends Buff {
 		immunities.add(AllyBuff.class);
 	}
 
+	public static boolean canBeChampion(Mob m){
+		//ijiraq never become champions, the next enemy gets it instead
+		if (m instanceof Ijiraq) return false;
+
+		//we block certain standout enemies on floor <10 from becoming champions
+		if (m instanceof Crab  && Dungeon.scalingDepth() <= 3) return false;
+		if (m instanceof Thief && Dungeon.scalingDepth() <= 4) return false;
+		if (m instanceof Guard && Dungeon.scalingDepth() <= 7) return false;
+		if (m instanceof Bat   && Dungeon.scalingDepth() <= 9) return false;
+		return true;
+	}
+
 	public static void rollForChampion(Mob m){
 		//a laurel counts every enemy for more, so the wait already running gets shorter at once
 		if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES)) Dungeon.mobsToChampion--;
@@ -128,14 +140,7 @@ public abstract class ChampionEnemy extends Buff {
 
 		if (Dungeon.mobsToChampion <= 0) {
 
-			//ijiraq never become champions, the next enemy gets it instead
-			if (m instanceof Ijiraq) return;
-
-			//we block certain standout enemies on floor <10 from becoming champions
-			if (m instanceof Crab  && Dungeon.scalingDepth() <= 3) return;
-			if (m instanceof Thief && Dungeon.scalingDepth() <= 4) return;
-			if (m instanceof Guard && Dungeon.scalingDepth() <= 7) return;
-			if (m instanceof Bat   && Dungeon.scalingDepth() <= 9) return;
+			if (!canBeChampion(m)) return;
 
 			Buff.affect(m, buffCls);
 			//numbers of mobs until a champion scales from 1/8 to 1/6 as depths increases

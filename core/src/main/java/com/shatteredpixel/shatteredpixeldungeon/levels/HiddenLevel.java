@@ -53,7 +53,8 @@ public abstract class HiddenLevel extends Level {
 		DRAGON_HOARD(DragonHoardLevel.class, 1, 10, 35),
 		WOOLGATE(WoolgateLevel.class, 1, 24, 20),
 		STILL_GALLERY(StillGalleryLevel.class, 3, 22, 20),
-		FERRYMAN(FerrymanLevel.class, 2, 23, 15);
+		FERRYMAN(FerrymanLevel.class, 2, 23, 15),
+		PROVING_PIT(ProvingPitLevel.class, 3, 21, 15);
 
 		private final Class<? extends HiddenLevel> level;
 		private final int first, last;

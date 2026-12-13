@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FerrymanLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.regions.GraveyardRegion;
+import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FerrymanSprite;
@@ -83,7 +85,7 @@ public class Ferryman extends NPC {
 	public String lore() {
 		int band = FerrymanLevel.band(Dungeon.depth);
 		//a graveyard run has no prison on floors 6 to 10
-		if (band == 2 && Dungeon.graveyard) return Messages.get(this, "lore_2_graveyard");
+		if (band == 2 && Region.secondOfRun() instanceof GraveyardRegion) return Messages.get(this, "lore_2_graveyard");
 		return Messages.get(this, "lore_" + band);
 	}
 
