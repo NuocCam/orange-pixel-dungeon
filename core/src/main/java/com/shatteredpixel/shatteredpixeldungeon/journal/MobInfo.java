@@ -394,6 +394,8 @@ public class MobInfo {
 				.drop(ScrollOfRecharging.class, 0.25f);
 		add(Warlock.class, NORMAL, NORMAL, NORMAL, HIGH).can("warlock")
 				.drop(POTION, 0.5f);
+		add(Wardsmith.class, NORMAL, LOW, NORMAL, NORMAL).can("wardsmith")
+				.drop(STONE, 0.25f);
 		add(Monk.class, NORMAL, NORMAL, HIGH, LOW).can("monk")
 				.drop(Food.class, 0.083f);
 		add(Golem.class, HIGH, HIGH, NORMAL, VERY_HIGH).can("golem")

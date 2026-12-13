@@ -335,6 +335,7 @@ public class Assets {
 		public static final String ELEMENTAL= "sprites/elemental.png";
 		public static final String MONK     = "sprites/monk.png";
 		public static final String WARLOCK  = "sprites/warlock.png";
+		public static final String WARDSMITH= "sprites/wardsmith.png";
 		public static final String IJIRAQ   = "sprites/ijiraq.png";
 		public static final String IJIRAQ_EYES = "sprites/ijiraq_eyes/"; //red eyed copies of other sheets
 		public static final String GOLEM    = "sprites/golem.png";
