@@ -89,7 +89,7 @@ public class ChampionsDraught extends Elixir {
 
 	@Override
 	public int value() {
-		return quantity * 80;
+		return quantity * 60;
 	}
 
 	@Override

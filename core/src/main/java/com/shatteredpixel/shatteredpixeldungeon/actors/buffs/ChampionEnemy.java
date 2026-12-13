@@ -233,7 +233,12 @@ public abstract class ChampionEnemy extends Buff {
 		public HashSet<Class> immunities() {
 			HashSet<Class> all = super.immunities();
 			//the chalice is the hero's own, pricking it would cost nothing and still level it
-			if (target instanceof Hero) all.remove(ChaliceOfBlood.class);
+			if (target instanceof Hero) {
+				all.remove(ChaliceOfBlood.class);
+				//the hero's own blast and weakness stay as they are
+				all.remove(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfPsionicBlast.class);
+				all.remove(Weakness.class);
+			}
 			return all;
 		}
 

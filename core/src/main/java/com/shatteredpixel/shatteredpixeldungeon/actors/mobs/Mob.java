@@ -1153,7 +1153,9 @@ public abstract class Mob extends Char {
 	public void rollToDropLoot(){
 		if (!canDropLoot()) return;
 
+		//swarm clones copy the champion form, only the first swarm drops spoils
 		for (ChampionEnemy champion : buffs(ChampionEnemy.class)){
+			if (this instanceof Swarm && ((Swarm)this).generation > 0) break;
 			//the challenge makes far more champions, so they drop spoils only 1 in 4 times
 			if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES) && Random.Int(4) != 0) continue;
 			Dungeon.level.drop(new ChampionSpoils().kind(ChampionForm.kindOf(champion)), pos).sprite.drop();

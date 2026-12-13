@@ -73,7 +73,7 @@ public class ChargingHorn extends Trinket {
 		if (trinketLevel(ChargingHorn.class) == -1) return;
 
 		Charge charge = Buff.affect(hero, Charge.class);
-		if (delta == charge.delta && Actor.now() - charge.time <= 1.01f){
+		if (delta == charge.delta && Actor.now() - charge.time >= 0 && Actor.now() - charge.time <= 1.01f){
 			charge.steps++;
 		} else {
 			charge.steps = 1;
@@ -88,7 +88,7 @@ public class ChargingHorn extends Trinket {
 
 	//a charge is ready after 2 steps in a line, with the enemy right ahead
 	public static boolean ready( int steps, int delta, int heroPos, int enemyPos, float now, float time ){
-		return steps >= 2 && enemyPos == heroPos + delta && now - time <= 1.01f;
+		return steps >= 2 && enemyPos == heroPos + delta && now - time >= 0 && now - time <= 1.01f;
 	}
 
 	//marks the enemy of the hero's next attack when the charge is ready for it
