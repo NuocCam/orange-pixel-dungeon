@@ -115,7 +115,16 @@ public class Orange_v1_X_Changes {
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.CHARGING_HORN), Messages.get(Orange_v1_X_Changes.class, "v180_horn_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v180_horn_text")));
 
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_SCALE), Messages.get(Orange_v1_X_Changes.class, "v180_scale_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_scale_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.dragonGear(ItemSpriteSheet.DRAGON_HEARTSTONE, 2)), Messages.get(Orange_v1_X_Changes.class, "v180_storm_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_storm_text")));
+
 		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_EGG), Messages.get(Orange_v1_X_Changes.class, "v180_feed_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v180_feed_text")));
 
 		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v180_fixes_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v180_fixes_text")));
