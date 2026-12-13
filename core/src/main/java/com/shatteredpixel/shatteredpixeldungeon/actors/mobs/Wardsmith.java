@@ -144,12 +144,13 @@ public class Wardsmith extends Mob {
 
 	private Char pickTarget() {
 		Char best = null;
-		for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )) {
+		for (Mob m : Dungeon.level.mobs) {
 			int d = Dungeon.level.distance( pos, m.pos );
-			if (m != this && !(m instanceof Wardsmith) && m.isAlive() && m.alignment == Alignment.ENEMY
+			if (m != this && d <= 5 && fieldOfView[m.pos]
+					&& !(m instanceof Wardsmith) && m.isAlive() && m.alignment == Alignment.ENEMY
 					&& m.state != m.SLEEPING && m.state != m.PASSIVE && m.buff( Ward.class ) == null
 					&& !hasProp( m, Property.BOSS ) && !hasProp( m, Property.MINIBOSS ) && !hasProp( m, Property.IMMOVABLE )
-					&& d <= 5 && fieldOfView[m.pos] && (best == null || d < Dungeon.level.distance( pos, best.pos ))) {
+					&& (best == null || d < Dungeon.level.distance( pos, best.pos ))) {
 				best = m;
 			}
 		}

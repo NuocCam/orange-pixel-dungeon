@@ -526,7 +526,7 @@ public class Hero extends Char {
 	
 	@Override
 	public boolean attack(Char enemy, float dmgMulti, float dmgBonus, float accMulti) {
-		if (Rusted.melee(this, enemy)) dmgMulti *= Rusted.blunt(this, 1000) / 1000f;
+		if (buff(Rusted.class) != null && Rusted.melee(this, enemy)) dmgMulti *= Rusted.blunt(this, 1000) / 1000f;
 		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
 		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
 			if (buff(Talent.PreciseAssaultTracker.class) != null){
