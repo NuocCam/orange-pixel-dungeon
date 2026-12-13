@@ -137,27 +137,27 @@ public class MobSpawner extends Actor {
 						Brute.class,
 						Shaman.random()));
 			case 12:
-				//2x bat, 2x brute, 1x shaman, 1x spinner
+				//2x bat, 1x brute, 1x rust mite, 1x shaman, 1x spinner
 				return new ArrayList<>(Arrays.asList(
 						Bat.class, Bat.class,
-						Brute.class, Brute.class,
+						Brute.class, RustMite.class,
 						Shaman.random(),
 						Spinner.class));
 			case 13:
-				//1x bat, 2x brute, 2x shaman, 2x spinner, 1x DM-200
+				//1x bat, 1x brute, 1x rust mite, 2x shaman, 2x spinner, 1x DM-200
 				return new ArrayList<>(Arrays.asList(
 						Bat.class,
-						Brute.class, Brute.class,
+						Brute.class, RustMite.class,
 						Shaman.random(), Shaman.random(),
 						Spinner.class, Spinner.class,
 						DM200.class));
 			case 14: case 15:
-				//1x bat, 1x brute, 2x shaman, 2x spinner, 2x DM-300
+				//1x bat, 1x brute, 2x shaman, 1x spinner, 1x rust mite, 2x DM-200
 				return new ArrayList<>(Arrays.asList(
 						Bat.class,
 						Brute.class,
 						Shaman.random(), Shaman.random(),
-						Spinner.class, Spinner.class,
+						Spinner.class, RustMite.class,
 						DM200.class, DM200.class));
 
 			// City

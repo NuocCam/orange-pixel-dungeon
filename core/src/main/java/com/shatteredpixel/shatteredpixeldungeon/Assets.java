@@ -312,6 +312,7 @@ public class Assets {
 		public static final String DIRE_WOLF = "sprites/dire_wolf.png";
 		public static final String BRUTE    = "sprites/brute.png";
 		public static final String SPINNER  = "sprites/spinner.png";
+		public static final String RUST_MITE = "sprites/rust_mite.png";
 		public static final String DM300    = "sprites/dm300.png";
 		public static final String WRAITH   = "sprites/wraith.png";
 		public static final String UNDEAD   = "sprites/undead.png";

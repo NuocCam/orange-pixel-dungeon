@@ -357,6 +357,7 @@ public class MobInfo {
 				.drop(WAND, 0.03f).rarer();
 		add(Spinner.class, NORMAL, NORMAL, NORMAL, NORMAL).can("spinner")
 				.drop(MysteryMeat.class, 0.125f);
+		add(RustMite.class, NORMAL, LOW, NORMAL, LOW).can("rustmite");
 		add(DM200.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("dm200")
 				.drop(WEAPON_ANY, 0.1f).rarer()
 				.drop(ARMOR, 0.1f).rarer();
