@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ToadSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BabyDragonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.AmalgamSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.AshImpSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BloodShrineSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RustMiteSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SnitchSprite;
@@ -90,9 +91,21 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_8_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v1.8.0");
+		release(changeInfos, "v1.8.1");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new AshImpSprite(), Messages.get(Orange_v1_X_Changes.class, "v181_ashimp_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v181_ashimp_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_WHISTLE), Messages.get(Orange_v1_X_Changes.class, "v181_dragon_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v181_dragon_text")));
+
+		release(changeInfos, "v1.8.0");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new RustMiteSprite(), Messages.get(Orange_v1_X_Changes.class, "v180_rustmite_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v180_rustmite_text")));
