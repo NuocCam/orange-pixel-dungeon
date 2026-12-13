@@ -574,6 +574,7 @@ public class ItemSpriteSheet {
 	public static final int SPYGLASS_REPAIRED = TRINKETS+17;
 	public static final int SKULL_CHALICE   = TRINKETS+18;
 	public static final int CHARGING_HORN    = TRINKETS+19;
+	public static final int CHAMPION_LAUREL  = TRINKETS+20;
 	static{
 		assignItemRect(RAT_SKULL,       16, 11);
 		assignItemRect(PARCHMENT_SCRAP, 10, 14);
@@ -595,6 +596,7 @@ public class ItemSpriteSheet {
 		assignItemRect(SPYGLASS_REPAIRED, 15, 15);
 		assignItemRect(SKULL_CHALICE,   12, 15);
 		assignItemRect(CHARGING_HORN,   14, 14);
+		assignItemRect(CHAMPION_LAUREL, 13, 11);
 	}
 
 	private static final int SCROLLS        =                               xy(1, 20);  //16 slots
