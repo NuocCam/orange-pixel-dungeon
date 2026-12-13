@@ -107,7 +107,8 @@ public class SkullChalice extends Trinket {
 	//before the rat skull has its say
 	public static float ijiraqChance(){
 		int level = carriedLevel();
-		if (level < 0)      return .005f;
+		//none by chance in the first chapter, only the chalice brings them that early
+		if (level < 0)      return Dungeon.depth <= 5 ? 0f : .005f;
 		else if (level < 3) return .10f;
 		else                return .20f;
 	}

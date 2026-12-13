@@ -123,13 +123,14 @@ public class CollapsingVaultRoom extends SpecialRoom {
 	}
 
 	//one floor per chapter at most, from the seed so it doesnt disturb level generation.
-	//Gives 0 for no vault in that chapter, base is 0, 5, 10 or 15. Never on the blood shrine's floor
+	//Gives 0 for no vault in that chapter, base is 0, 5, 10 or 15. Never in a chapter with a blood shrine,
+	//two free prizes that early is too much
 	//no Math.floorMod, the ios runtime doesnt have it
 	public static int floor( int base ){
 		long seed = Dungeon.seed;
 		if ((seed / (37 + base) % 2 + 2) % 2 != 0) return 0;
-		int floor = base + 2 + (int)((seed / (19 + base) % 3 + 3) % 3);
-		return floor == BloodShrine.floor(base) ? 0 : floor;
+		if (BloodShrine.floor(base) != 0) return 0;
+		return base + 2 + (int)((seed / (19 + base) % 3 + 3) % 3);
 	}
 
 	public static boolean here(){
