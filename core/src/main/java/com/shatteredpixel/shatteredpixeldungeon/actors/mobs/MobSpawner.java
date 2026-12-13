@@ -192,22 +192,28 @@ public class MobSpawner extends Actor {
 
 			// Halls
 			case 21:
-				//2x succubus, 1x evil eye
+				//1x succubus, 1x ash imp, 1x evil eye
 				return new ArrayList<>(Arrays.asList(
-						Succubus.class, Succubus.class,
+						Succubus.class, AshImp.class,
 						Eye.class));
 			case 22:
-				//1x succubus, 1x evil eye
+				//1x succubus, 1x ash imp, 1x evil eye
 				return new ArrayList<>(Arrays.asList(
-						Succubus.class,
+						Succubus.class, AshImp.class,
 						Eye.class));
 			case 23:
-				//1x succubus, 2x evil eye, 1x scorpio
+				//1x succubus, 1x ash imp, 2x evil eye, 1x scorpio
 				return new ArrayList<>(Arrays.asList(
-						Succubus.class,
+						Succubus.class, AshImp.class,
 						Eye.class, Eye.class,
 						Scorpio.class));
-			case 24: case 25: case 26:
+			case 24:
+				//1x succubus, 1x ash imp, 2x evil eye, 3x scorpio
+				return new ArrayList<>(Arrays.asList(
+						Succubus.class, AshImp.class,
+						Eye.class, Eye.class,
+						Scorpio.class, Scorpio.class, Scorpio.class));
+			case 25: case 26:
 				//1x succubus, 2x evil eye, 3x scorpio
 				return new ArrayList<>(Arrays.asList(
 						Succubus.class,

@@ -428,6 +428,8 @@ public class MobInfo {
 				.drop(PotionOfHealing.class, 1f);
 		add(Succubus.class, NORMAL, NORMAL, NORMAL, NORMAL).can("succubus")
 				.drop(SCROLL, 0.33f);
+		add(AshImp.class, LOW, NORMAL, HIGH, NORMAL).can("ashimp")
+				.drop(SCROLL, 0.33f);
 		add(Eye.class, NORMAL, NORMAL, NORMAL, NORMAL).can("eye")
 				.drop(Dewdrop.class, 0.5f)
 				.drop(SEED, 0.25f)
