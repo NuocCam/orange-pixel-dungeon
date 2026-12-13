@@ -242,7 +242,9 @@ public class DragonWhistle extends Item {
 	public void tick( boolean canHeal ) {
 		if (away == null) return;
 		away.updateStats();
-		if (canHeal && away.HP < away.HT && away.hunger < Hunger.STARVING) {
+		//it gets hungry in there the same as out on the floor, but never starves to death
+		away.hunger = Math.min( Hunger.STARVING, away.hunger + (away.gear == DragonGear.HEARTSTONE ? 4 / 3f : 1f) );
+		if (canHeal && away.HP < away.HT && away.hunger < Hunger.HUNGRY) {
 			partialHeal += away.HT / 200f; //empty to full in 200 turns
 			int whole = (int) partialHeal;
 			partialHeal -= whole;
@@ -326,20 +328,21 @@ public class DragonWhistle extends Item {
 				DragonGear old = baby.wear( (DragonGear) item, Dungeon.hero );
 				if (old == null) GLog.p( Messages.get(DragonWhistle.class, "worn", Messages.capitalize(baby.name()), item.name()) );
 				else             GLog.p( Messages.get(DragonWhistle.class, "swapped", Messages.capitalize(baby.name()), item.name(), old.name()) );
-			} else if (BabyDragon.canEat(item)) {
-				baby.eat( item, Dungeon.hero );
-			} else if (!BabyDragon.canFeedUpgrade(item)) {
+			} else if (!BabyDragon.canEat(item) && !BabyDragon.canFeedUpgrade(item)) {
 				return;
-			} else if (baby.feedsLeft(item) <= 0) {
+			} else if (BabyDragon.canEat(item) && !BabyDragon.isUpgradeFruit(item)) {
+				baby.eat( item, Dungeon.hero );
+			} else if (baby.feedsLeft(BabyDragon.upgradeKind(item)) <= 0) {
 				GLog.w( Messages.get(DragonWhistle.class, "enough") );
 			} else {
 				//these dont come back, so ask first
+				final Item kind = BabyDragon.upgradeKind(item);
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
 						String ask;
-						if (item instanceof PotionOfExperience) ask = Messages.get(DragonWhistle.class, "feed_ask_exp");
-						else ask = Messages.get(DragonWhistle.class, "feed_ask", baby.feedsLeft(item));
+						if (kind instanceof PotionOfExperience) ask = Messages.get(DragonWhistle.class, "feed_ask_exp");
+						else ask = Messages.get(DragonWhistle.class, "feed_ask", baby.feedsLeft(kind));
 						GameScene.show(new WndOptions( new ItemSprite(item),
 								Messages.titleCase(item.name()),
 								ask,
@@ -347,7 +350,10 @@ public class DragonWhistle extends Item {
 								Messages.get(DragonWhistle.class, "feed_no") ) {
 							@Override
 							protected void onSelect( int index ) {
-								if (index == 0) baby.feedUpgrade( item, Dungeon.hero );
+								if (index == 0) {
+									if (BabyDragon.isUpgradeFruit(item)) baby.eat( item, Dungeon.hero );
+									else baby.feedUpgrade( item, Dungeon.hero );
+								}
 							}
 						});
 					}

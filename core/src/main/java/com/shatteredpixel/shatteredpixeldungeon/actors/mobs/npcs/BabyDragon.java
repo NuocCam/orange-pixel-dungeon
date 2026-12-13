@@ -351,6 +351,20 @@ public class BabyDragon extends DirectableAlly {
 				|| item instanceof PotionOfExperience);
 	}
 
+	//strength and experience fruits count like the potions, the rest is just food
+	public static boolean isUpgradeFruit( Item item ) {
+		return upgradeKind( item ) != item;
+	}
+
+	//the potion a fruit stands in for, the item itself for anything else
+	public static Item upgradeKind( Item item ) {
+		if (item instanceof Blandfruit) {
+			Potion cooked = ((Blandfruit) item).potionAttrib;
+			if (cooked instanceof PotionOfStrength || cooked instanceof PotionOfExperience) return cooked;
+		}
+		return item;
+	}
+
 	private static boolean givesStrength( Item item ) {
 		return item instanceof PotionOfStrength || item instanceof PotionOfMastery
 				|| item instanceof ElixirOfMight;
