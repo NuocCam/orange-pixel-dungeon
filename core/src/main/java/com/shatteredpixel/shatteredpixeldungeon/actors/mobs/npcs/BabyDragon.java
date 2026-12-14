@@ -726,8 +726,10 @@ public class BabyDragon extends DirectableAlly {
 		float passed = cooldown() - before;
 
 		float was = hunger;
+		//same pauses as your hunger, boss fights and meat pie
+		boolean paused = Dungeon.level.locked || buff(WellFed.class) != null;
 		//4/3 as fast with the heartstone
-		hunger = Math.min( Hunger.STARVING, hunger + (gear == DragonGear.HEARTSTONE ? passed * 4 / 3f : passed) );
+		if (!paused) hunger = Math.min( Hunger.STARVING, hunger + (gear == DragonGear.HEARTSTONE ? passed * 4 / 3f : passed) );
 		if (was < Hunger.STARVING && hunger >= Hunger.STARVING) {
 			GLog.n( Messages.get(this, "starving") );
 		} else if (was < Hunger.HUNGRY && hunger >= Hunger.HUNGRY) {
@@ -739,8 +741,11 @@ public class BabyDragon extends DirectableAlly {
 		while (resting >= 10) {
 			resting -= 10;
 			//it wastes away far faster than you do, 3% of its health and never less than 2
-			if (hunger >= Hunger.STARVING) starved += Math.max(2, Math.round(HT * 0.03f));
-			else if (HP < HT)              HP++;
+			if (hunger < Hunger.STARVING) {
+				if (HP < HT) HP++;
+			} else if (!paused) {
+				starved += Math.max(2, Math.round(HT * 0.03f));
+			}
 		}
 
 		if (owed > 0) {

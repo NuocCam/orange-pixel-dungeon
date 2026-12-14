@@ -274,7 +274,8 @@ public class DragonWhistle extends Item {
 		if (away == null) return;
 		away.updateStats();
 		//it gets hungry in there the same as out on the floor, but never starves to death
-		away.hunger = Math.min( Hunger.STARVING, away.hunger + (away.gear == DragonGear.HEARTSTONE ? 4 / 3f : 1f) );
+		//its buffs dont run out in there, so a meat pie cant pause it here
+		if (!Dungeon.level.locked) away.hunger = Math.min( Hunger.STARVING, away.hunger + (away.gear == DragonGear.HEARTSTONE ? 4 / 3f : 1f) );
 		if (canHeal && away.HP < away.HT && away.hunger < Hunger.HUNGRY) {
 			partialHeal += away.HT / 200f; //empty to full in 200 turns
 			int whole = (int) partialHeal;
