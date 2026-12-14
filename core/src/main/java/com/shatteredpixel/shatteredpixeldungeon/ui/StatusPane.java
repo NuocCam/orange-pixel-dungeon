@@ -600,6 +600,10 @@ public class StatusPane extends Component {
 			if (petAge >= 21) {
 				petExp.scale.x = 1;
 				petExpText.text("MAX");
+			} else if (pet instanceof DragonEgg && petAge >= 7) {
+				//ready to hatch, this is what it has stored
+				petExp.scale.x = 1;
+				petExpText.text("+" + petAgeExp);
 			} else {
 				petExp.scale.x = Math.min(1, petAgeExp / (float)BabyDragon.maxExp(petAge));
 				petExpText.text(petAgeExp + "/" + BabyDragon.maxExp(petAge));

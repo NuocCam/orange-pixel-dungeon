@@ -1040,7 +1040,6 @@ public abstract class Mob extends Char {
 				if (exp > 0) {
 					int dragonExp = 1;
 					if (Char.hasProp(this, Property.BOSS)) dragonExp = 5;
-					//the dragon goes first so the kill that hatches it isnt counted twice
 					for (Mob mob : Dungeon.level.mobs) {
 						if (mob instanceof BabyDragon) ((BabyDragon) mob).earnExp(dragonExp);
 					}

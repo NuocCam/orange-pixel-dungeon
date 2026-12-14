@@ -65,6 +65,7 @@ public class DragonEgg extends Item {
 	}
 
 	public static final String AC_POUR = "POUR";
+	public static final String AC_HATCH = "HATCH";
 
 	//fire, frost or storm, whichever has the most points
 	public int kind = BabyDragon.FIRE;
@@ -168,7 +169,7 @@ public class DragonEgg extends Item {
 		updateQuickslot();
 	}
 
-	//it hatches at 7, xp past that is kept for the teen
+	//ready at 7, you pick when it hatches. xp past that is stored for the teen
 	public void earnExp( int exp, Hero hero ) {
 		soak( hero, exp );
 		ageExp += exp;
@@ -176,9 +177,9 @@ public class DragonEgg extends Item {
 			ageExp -= BabyDragon.maxExp(age);
 			age++;
 			GLog.p( Messages.get(this, "grown", age) );
+			if (age == 7) GLog.p( Messages.get(this, "ready") );
 		}
 		updateQuickslot();
-		if (age >= 7) hatch( hero );
 	}
 
 	//false if there's nowhere for the dragon to go yet
@@ -216,8 +217,6 @@ public class DragonEgg extends Item {
 				if (Dungeon.level.insideMap( cell ) && Blob.volumeAt( cell, Electricity.class ) > 0) shock();
 			}
 		}
-		//it was ready but had no room before
-		if (age >= 7 && hatch(hero)) return;
 		if (canHeal && wounds > 0) {
 			partialHeal += 0.1f; //1 hp every 10 turns
 			if (partialHeal >= 0.999f) {
@@ -231,6 +230,7 @@ public class DragonEgg extends Item {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = new ArrayList<>(); //no dropping or throwing it
+		if (age >= 7) actions.add( AC_HATCH );
 		PotionOfHealing potion = hero.belongings.getItem(PotionOfHealing.class);
 		if (wounds > 0 && potion != null && potion.isKnown() && !Dungeon.isChallenged(Challenges.NO_HEALING)) {
 			actions.add( AC_POUR );
@@ -243,7 +243,14 @@ public class DragonEgg extends Item {
 
 		super.execute( hero, action );
 
-		if (action.equals( AC_POUR ) && actions(hero).contains( AC_POUR )) {
+		if (action.equals( AC_HATCH ) && actions(hero).contains( AC_HATCH )) {
+			if (hatch( hero )) {
+				hero.spendAndNext( 1f );
+			} else {
+				GLog.w( Messages.get(this, "no_room") );
+			}
+
+		} else if (action.equals( AC_POUR ) && actions(hero).contains( AC_POUR )) {
 			hero.belongings.getItem(PotionOfHealing.class).detach( hero.belongings.backpack );
 			Catalog.countUse( PotionOfHealing.class );
 			wounds = 0;
@@ -255,7 +262,8 @@ public class DragonEgg extends Item {
 
 	@Override
 	public String desc() {
-		return super.desc() + "\n\n" + Messages.get(this, "kind_" + kind)
+		String stored = age >= 7 ? "\n\n" + Messages.get(this, "stored", ageExp) : "";
+		return super.desc() + stored + "\n\n" + Messages.get(this, "kind_" + kind)
 				+ "\n\n" + Messages.get(this, "points", points[0], points[1], points[2]) + "\n\n" + Messages.get(this, "health", hp(), maxHp());
 	}
 
