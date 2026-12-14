@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
@@ -42,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.watabou.noosa.Game;
+import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
@@ -123,7 +125,10 @@ public enum Rankings {
 		rec.customSeed  = Dungeon.customSeedText;
 		rec.daily       = Dungeon.daily;
 		rec.mayhem      = Dungeon.mayhem;
-		rec.oath        = Dungeon.dragonOath;
+		//only the old kind of oath run gets its own mark, the challenge counts like the rest
+		rec.oath        = Dungeon.legacyOath();
+		//not from debug runs, and a custom seed could be replayed for a fast win
+		if (rec.mayhem && !DeviceCompat.isDebug() && rec.customSeed.isEmpty()) MayhemTracker.record( win );
 
 		Badges.validateHighScore( rec.score );
 		
@@ -247,7 +252,8 @@ public enum Rankings {
 
 		}
 
-		Statistics.chalMultiplier = (float)Math.pow(1.25, Challenges.activeChallenges());
+		Statistics.chalMultiplier = (float)(Math.pow(1.25, Challenges.scoredChallenges())
+				* (Dungeon.isChallenged(Challenges.DRAGON_OATH) ? 1.10 : 1));
 		Statistics.chalMultiplier = Math.round(Statistics.chalMultiplier*20f)/20f;
 
 		Statistics.totalScore = Statistics.progressScore + Statistics.treasureScore + Statistics.exploreScore

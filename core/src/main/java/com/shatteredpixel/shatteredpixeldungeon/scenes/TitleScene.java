@@ -41,7 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndAltModes;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndSettings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndVictoryCongrats;
@@ -82,6 +82,9 @@ public class TitleScene extends PixelScene {
 	public void create() {
 		
 		super.create();
+
+		//only the alternative mode window turns this on
+		GamesInProgress.selectedMayhem = false;
 
 		Music.INSTANCE.playTracks(
 				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
@@ -171,8 +174,7 @@ public class TitleScene extends PixelScene {
 		btnAltMode = new StyledButton(GREY_TR, Messages.get(this, "alt_mode")){
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.scene().add(new WndTitledMessage(Icons.get(Icons.SHUFFLE),
-						Messages.get(TitleScene.class, "alt_mode"), Messages.get(TitleScene.class, "alt_mode_soon")));
+				ShatteredPixelDungeon.scene().addToFront(new WndAltModes());
 			}
 		};
 		btnAltMode.icon(Icons.get(Icons.SHUFFLE));

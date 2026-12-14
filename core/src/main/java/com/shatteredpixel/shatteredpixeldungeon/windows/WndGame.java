@@ -80,6 +80,7 @@ public class WndGame extends Window {
 				@Override
 				protected void onClick() {
 					GamesInProgress.selectedClass = Dungeon.hero.heroClass;
+					GamesInProgress.selectedMayhem = Dungeon.mayhem;
 					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
 					ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
 				}

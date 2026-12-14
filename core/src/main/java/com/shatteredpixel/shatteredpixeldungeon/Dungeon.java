@@ -312,9 +312,13 @@ public class Dungeon {
 	public static void init() {
 
 		initialVersion = version = Game.versionCode;
-		mayhem = false;
+		//daily runs have to stay the same for everyone
+		mayhem = !daily && GamesInProgress.selectedMayhem;
 		dragonOath = false;
-		challenges = SPDSettings.challenges();
+		//mayhem has its own scaling
+		challenges = mayhem ? 0 : SPDSettings.challenges();
+		//and no oath in a daily either
+		if (daily) challenges &= ~Challenges.DRAGON_OATH;
 		mobsToChampion = 1;
 
 		Actor.clear();
@@ -362,8 +366,8 @@ public class Dungeon {
 		Vesk.Quest.reset();
 		WardenGhost.Quest.reset();
 
-		//daily runs have to stay the same for everyone, and the floors are rolled right after
-		dragonOath = !daily && SPDSettings.dragonOath();
+		//the floors are rolled right after, so this has to be set first
+		dragonOath = isChallenged(Challenges.DRAGON_OATH);
 		HiddenLevel.initForRun();
 
 		hero = new Hero();
@@ -372,10 +376,15 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+		//the oath takes its share of the starting health too
+		if (dragonOath) hero.updateHT( false );
 
-		//daily runs have to stay the same for everyone
-		mayhem = !daily && SPDSettings.mayhem();
 		if (mayhem) Buff.affect( hero, MayhemTracker.class );
+	}
+
+	//a run sworn before the oath was a challenge. No debuff, but no badges either
+	public static boolean legacyOath() {
+		return dragonOath && !isChallenged(Challenges.DRAGON_OATH);
 	}
 
 	public static boolean isChallenged( int mask ) {

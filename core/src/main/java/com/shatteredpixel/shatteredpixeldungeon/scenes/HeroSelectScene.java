@@ -142,8 +142,8 @@ public class HeroSelectScene extends PixelScene {
 		fadeRight.angle = 180;
 		add(fadeRight);
 
-		title = PixelScene.renderTextBlock(Messages.get(this, "title"), 12);
-		title.hardlight(Window.TITLE_COLOR);
+		title = PixelScene.renderTextBlock(Messages.get(this, GamesInProgress.selectedMayhem ? "mayhem_title" : "title"), 12);
+		title.hardlight(GamesInProgress.selectedMayhem ? 0xFF9933 : Window.TITLE_COLOR);
 		PixelScene.align(title);
 		add(title);
 
@@ -404,12 +404,10 @@ public class HeroSelectScene extends PixelScene {
 	private void updateOptionsColor(){
 		if (!SPDSettings.customSeed().isEmpty()){
 			btnOptions.icon().hardlight(1f, 1.5f, 0.67f);
+		} else if (GamesInProgress.selectedMayhem){
+			btnOptions.icon().hardlight(2f, 1.1f, 0.4f);
 		} else if (SPDSettings.challenges() != 0){
 			btnOptions.icon().hardlight(2f, 1.33f, 0.5f);
-		} else if (SPDSettings.mayhem()){
-			btnOptions.icon().hardlight(2f, 1.1f, 0.4f);
-		} else if (SPDSettings.dragonOath()){
-			btnOptions.icon().hardlight(2f, 0.7f, 0.5f);
 		} else {
 			btnOptions.icon().resetColor();
 		}
@@ -631,8 +629,6 @@ public class HeroSelectScene extends PixelScene {
 		private ArrayList<ColorBlock> spacers;
 
 		protected StyledButton challengeButton;
-		protected StyledButton mayhemButton;
-		protected StyledButton oathButton;
 
 		@Override
 		protected void createChildren() {
@@ -695,193 +691,139 @@ public class HeroSelectScene extends PixelScene {
 			buttons.add(seedButton);
 			add(seedButton);
 
-			StyledButton dailyButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "daily"), 6){
+			if (!GamesInProgress.selectedMayhem) {
+				StyledButton dailyButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "daily"), 6){
 
-				private static final long SECOND = 1000;
-				private static final long MINUTE = 60 * SECOND;
-				private static final long HOUR = 60 * MINUTE;
-				private static final long DAY = 24 * HOUR;
+					private static final long SECOND = 1000;
+					private static final long MINUTE = 60 * SECOND;
+					private static final long HOUR = 60 * MINUTE;
+					private static final long DAY = 24 * HOUR;
 
-				@Override
-				protected void onClick() {
-					super.onClick();
+					@Override
+					protected void onClick() {
+						super.onClick();
 
-					if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
-						ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage(
-								Icons.get(Icons.CALENDAR),
-								Messages.get(HeroSelectScene.class, "daily"),
-								Messages.get(HeroSelectScene.class, "daily_nowin"))
-						);
-						return;
-					}
-
-					long diff = (SPDSettings.lastDaily() + DAY) - Game.realTime;
-					if (diff > 24*HOUR){
-						ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_unavailable_long", (diff / DAY)+1)));
-						return;
-					}
-
-					for (GamesInProgress.Info game : GamesInProgress.checkAll()){
-						if (game.daily){
-							ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_existing")));
+						if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
+							ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage(
+									Icons.get(Icons.CALENDAR),
+									Messages.get(HeroSelectScene.class, "daily"),
+									Messages.get(HeroSelectScene.class, "daily_nowin"))
+							);
 							return;
 						}
-					}
 
-					Image icon = Icons.get(Icons.CALENDAR);
-					if (diff <= 0)  icon.hardlight(0.5f, 1f, 2f);
-					else            icon.hardlight(1f, 0.5f, 2f);
-					ShatteredPixelDungeon.scene().addToFront(new WndOptions(
-							icon,
-							Messages.get(HeroSelectScene.class, "daily"),
-							diff > 0 ?
-								Messages.get(HeroSelectScene.class, "daily_repeat") :
-								Messages.get(HeroSelectScene.class, "daily_desc"),
-							Messages.get(HeroSelectScene.class, "daily_yes"),
-							Messages.get(HeroSelectScene.class, "daily_no")){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-								if (diff <= 0) {
-									long time = Game.realTime - (Game.realTime % DAY);
-
-									//earliest possible daily for v4.0 is Apr 01 2026
-									//which is 20,544 days after Jan 1 1970
-									time = Math.max(time, 20_544 * DAY);
-
-									SPDSettings.lastDaily(time);
-									Dungeon.dailyReplay = false;
-								} else {
-									Dungeon.dailyReplay = true;
-								}
-
-								Dungeon.hero = null;
-								Dungeon.daily = true;
-								Dungeon.initSeed();
-								ActionIndicator.clearAction();
-								InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
-
-								Game.switchScene( InterlevelScene.class );
-							}
-						}
-					});
-				}
-
-				private long timeToUpdate = 0;
-
-				private final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
-				{
-					dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-				}
-
-				@Override
-				public void update() {
-					super.update();
-
-					if (Game.realTime > timeToUpdate && visible){
 						long diff = (SPDSettings.lastDaily() + DAY) - Game.realTime;
+						if (diff > 24*HOUR){
+							ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_unavailable_long", (diff / DAY)+1)));
+							return;
+						}
 
-						if (diff > 0){
-							if (diff > 30*HOUR){
-								text("30:00:00+");
+						for (GamesInProgress.Info game : GamesInProgress.checkAll()){
+							if (game.daily){
+								ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_existing")));
+								return;
+							}
+						}
+
+						Image icon = Icons.get(Icons.CALENDAR);
+						if (diff <= 0)  icon.hardlight(0.5f, 1f, 2f);
+						else            icon.hardlight(1f, 0.5f, 2f);
+						ShatteredPixelDungeon.scene().addToFront(new WndOptions(
+								icon,
+								Messages.get(HeroSelectScene.class, "daily"),
+								diff > 0 ?
+									Messages.get(HeroSelectScene.class, "daily_repeat") :
+									Messages.get(HeroSelectScene.class, "daily_desc"),
+								Messages.get(HeroSelectScene.class, "daily_yes"),
+								Messages.get(HeroSelectScene.class, "daily_no")){
+							@Override
+							protected void onSelect(int index) {
+								if (index == 0){
+									if (diff <= 0) {
+										long time = Game.realTime - (Game.realTime % DAY);
+
+										//earliest possible daily for v4.0 is Apr 01 2026
+										//which is 20,544 days after Jan 1 1970
+										time = Math.max(time, 20_544 * DAY);
+
+										SPDSettings.lastDaily(time);
+										Dungeon.dailyReplay = false;
+									} else {
+										Dungeon.dailyReplay = true;
+									}
+
+									Dungeon.hero = null;
+									Dungeon.daily = true;
+									Dungeon.initSeed();
+									ActionIndicator.clearAction();
+									InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+
+									Game.switchScene( InterlevelScene.class );
+								}
+							}
+						});
+					}
+
+					private long timeToUpdate = 0;
+
+					private final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
+					{
+						dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+					}
+
+					@Override
+					public void update() {
+						super.update();
+
+						if (Game.realTime > timeToUpdate && visible){
+							long diff = (SPDSettings.lastDaily() + DAY) - Game.realTime;
+
+							if (diff > 0){
+								if (diff > 30*HOUR){
+									text("30:00:00+");
+								} else {
+									text(dateFormat.format(new Date(diff)));
+								}
+								timeToUpdate = Game.realTime + SECOND;
 							} else {
-								text(dateFormat.format(new Date(diff)));
+								text(Messages.get(HeroSelectScene.class, "daily"));
+								timeToUpdate = Long.MAX_VALUE;
 							}
-							timeToUpdate = Game.realTime + SECOND;
-						} else {
-							text(Messages.get(HeroSelectScene.class, "daily"));
-							timeToUpdate = Long.MAX_VALUE;
 						}
+
 					}
+				};
+				dailyButton.leftJustify = true;
+				dailyButton.icon(Icons.get(Icons.CALENDAR));
+				add(dailyButton);
+				buttons.add(dailyButton);
 
-				}
-			};
-			dailyButton.leftJustify = true;
-			dailyButton.icon(Icons.get(Icons.CALENDAR));
-			add(dailyButton);
-			buttons.add(dailyButton);
-
-			challengeButton = new StyledButton(Chrome.Type.BLANK, Messages.get(WndChallenges.class, "title"), 6){
-				@Override
-				protected void onClick() {
-					if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
-						ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage(
-								Icons.get(Icons.CHALLENGE_GREY),
-								Messages.get(WndChallenges.class, "title"),
-								Messages.get(HeroSelectScene.class, "challenges_nowin")
-						));
-						return;
-					}
-
-					ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.challenges(), true) {
-						public void onBackPressed() {
-							super.onBackPressed();
-							icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
-							updateOptionsColor();
+				challengeButton = new StyledButton(Chrome.Type.BLANK, Messages.get(WndChallenges.class, "title"), 6){
+					@Override
+					protected void onClick() {
+						if (!Badges.isUnlocked(Badges.Badge.VICTORY) && !DeviceCompat.isDebug()){
+							ShatteredPixelDungeon.scene().addToFront( new WndTitledMessage(
+									Icons.get(Icons.CHALLENGE_GREY),
+									Messages.get(WndChallenges.class, "title"),
+									Messages.get(HeroSelectScene.class, "challenges_nowin")
+							));
+							return;
 						}
-					} );
-				}
-			};
-			challengeButton.leftJustify = true;
-			challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
-			add(challengeButton);
-			buttons.add(challengeButton);
 
-			//not behind the first win, the on or off state shows in the icon and the text colour
-			mayhemButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "mayhem"), 6){
-				@Override
-				protected void onClick() {
-					final boolean on = SPDSettings.mayhem();
-					ShatteredPixelDungeon.scene().addToFront(new WndOptions(
-							Icons.get(on ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY),
-							Messages.get(HeroSelectScene.class, "mayhem"),
-							Messages.get(HeroSelectScene.class, "mayhem_desc") + "\n\n"
-									+ Messages.get(HeroSelectScene.class, on ? "mayhem_is_on" : "mayhem_is_off"),
-							Messages.get(HeroSelectScene.class, on ? "mayhem_turn_off" : "mayhem_turn_on"),
-							Messages.get(HeroSelectScene.class, "mayhem_close")){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-								SPDSettings.mayhem(!on);
-								updateMayhemButton();
+						ShatteredPixelDungeon.scene().addToFront(new WndChallenges(SPDSettings.challenges(), true) {
+							public void onBackPressed() {
+								super.onBackPressed();
+								icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
 								updateOptionsColor();
 							}
-						}
-					});
-				}
-			};
-			mayhemButton.leftJustify = true;
-			updateMayhemButton();
-			add(mayhemButton);
-			buttons.add(mayhemButton);
-
-			//same as mayhem, a dragon egg is always on the first hidden floor
-			oathButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "oath"), 6){
-				@Override
-				protected void onClick() {
-					final boolean on = SPDSettings.dragonOath();
-					ShatteredPixelDungeon.scene().addToFront(new WndOptions(
-							Icons.get(on ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY),
-							Messages.get(HeroSelectScene.class, "oath"),
-							Messages.get(HeroSelectScene.class, "oath_desc") + "\n\n"
-									+ Messages.get(HeroSelectScene.class, on ? "oath_is_on" : "oath_is_off"),
-							Messages.get(HeroSelectScene.class, on ? "oath_turn_off" : "oath_turn_on"),
-							Messages.get(HeroSelectScene.class, "mayhem_close")){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
-								SPDSettings.dragonOath(!on);
-								updateOathButton();
-								updateOptionsColor();
-							}
-						}
-					});
-				}
-			};
-			oathButton.leftJustify = true;
-			updateOathButton();
-			add(oathButton);
-			buttons.add(oathButton);
+						} );
+					}
+				};
+				challengeButton.leftJustify = true;
+				challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+				add(challengeButton);
+				buttons.add(challengeButton);
+			}
 
 			int unlockedCount = 0;
 			for (HeroClass cls : HeroClass.values()){
@@ -893,7 +835,9 @@ public class HeroSelectScene extends PixelScene {
 					@Override
 					protected void onClick() {
 
-						if (Badges.isUnlocked(Badges.Badge.VICTORY) || DeviceCompat.isDebug()){
+						//no challenges to randomize in mayhem
+						if (!GamesInProgress.selectedMayhem
+								&& (Badges.isUnlocked(Badges.Badge.VICTORY) || DeviceCompat.isDebug())){
 							ShatteredPixelDungeon.scene().addToFront(new WndRandomize());
 						} else {
 
@@ -916,28 +860,6 @@ public class HeroSelectScene extends PixelScene {
 				ColorBlock spc = new ColorBlock(1, 1, 0xFF000000);
 				add(spc);
 				spacers.add(spc);
-			}
-		}
-
-		private void updateMayhemButton(){
-			if (SPDSettings.mayhem()){
-				mayhemButton.icon(Icons.get(Icons.CHALLENGE_COLOR));
-				mayhemButton.icon().hardlight(2f, 1.1f, 0.4f);
-				mayhemButton.textColor(0xFF9933);
-			} else {
-				mayhemButton.icon(Icons.get(Icons.CHALLENGE_GREY));
-				mayhemButton.textColor(Window.WHITE);
-			}
-		}
-
-		private void updateOathButton(){
-			if (SPDSettings.dragonOath()){
-				oathButton.icon(Icons.get(Icons.CHALLENGE_COLOR));
-				oathButton.icon().hardlight(2f, 0.7f, 0.5f);
-				oathButton.textColor(0xFF6644);
-			} else {
-				oathButton.icon(Icons.get(Icons.CHALLENGE_GREY));
-				oathButton.textColor(Window.WHITE);
 			}
 		}
 

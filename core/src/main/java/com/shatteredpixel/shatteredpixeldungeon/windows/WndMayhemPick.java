@@ -26,6 +26,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
+import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Reflection;
 
@@ -43,6 +45,15 @@ public class WndMayhemPick extends WndOptions {
 		super( icon(), Messages.get( WndMayhemPick.class, "title" ), body( offers ), names( offers ) );
 		this.tracker = tracker;
 		this.offers = offers;
+
+		//the option buttons are in the same order as the offers
+		int i = 0;
+		for (Gizmo g : members){
+			if (g instanceof RedButton){
+				if (MayhemAugment.isRare( offers[i] )) ((RedButton) g).textColor( 0xFF9933 );
+				i++;
+			}
+		}
 	}
 
 	private static Image icon(){

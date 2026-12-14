@@ -43,6 +43,8 @@ public class GamesInProgress {
 	
 	public static HeroClass selectedClass;
 	public static boolean randomizedClass = false;
+	//picked from the title screen, read by Dungeon.init, never saved
+	public static boolean selectedMayhem;
 	
 	private static final String GAME_FOLDER = "game%d";
 	private static final String GAME_FILE	= "game.dat";

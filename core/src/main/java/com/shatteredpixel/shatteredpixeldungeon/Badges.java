@@ -1265,7 +1265,7 @@ public class Badges {
 	
 	private static void displayBadge( Badge badge ) {
 
-		if (badge == null || (badge.type != BadgeType.JOURNAL && (!Dungeon.customSeedText.isEmpty() || Dungeon.mayhem || Dungeon.dragonOath))) {
+		if (badge == null || (badge.type != BadgeType.JOURNAL && (!Dungeon.customSeedText.isEmpty() || Dungeon.mayhem || Dungeon.legacyOath()))) {
 			return;
 		}
 		
@@ -1302,7 +1302,7 @@ public class Badges {
 	}
 	
 	public static void unlock( Badge badge ){
-		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || (Dungeon.customSeedText.isEmpty() && !Dungeon.mayhem && !Dungeon.dragonOath))){
+		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || (Dungeon.customSeedText.isEmpty() && !Dungeon.mayhem && !Dungeon.legacyOath()))){
 			global.add( badge );
 			saveNeeded = true;
 		}

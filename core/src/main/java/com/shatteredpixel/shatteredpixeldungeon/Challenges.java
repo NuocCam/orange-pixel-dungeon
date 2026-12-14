@@ -36,9 +36,10 @@ public class Challenges {
 	public static final int NO_SCROLLS		    = 64;
 	public static final int CHAMPION_ENEMIES	= 128;
 	public static final int STRONGER_BOSSES 	= 256;
+	public static final int DRAGON_OATH			= 512;
 
-	public static final int MAX_VALUE           = 511;
-	public static final int MAX_CHALS           = 9;
+	public static final int MAX_VALUE           = 1023;
+	public static final int MAX_CHALS           = 10;
 
 	public static final String[] NAME_IDS = {
 			"champion_enemies",
@@ -49,11 +50,12 @@ public class Challenges {
 			"no_herbalism",
 			"swarm_intelligence",
 			"darkness",
-			"no_scrolls"
+			"no_scrolls",
+			"dragon_oath"
 	};
 
 	public static final int[] MASKS = {
-			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS
+			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS, DRAGON_OATH
 	};
 
 	public static int activeChallenges(){
@@ -66,6 +68,12 @@ public class Challenges {
 			if ((mask & ch) != 0) chCount++;
 		}
 		return chCount;
+	}
+
+	//the ones that count towards champion badges and the usual score bonus
+	public static int scoredChallenges(){
+		//the oath pays less than the others, it has its own multiplier
+		return activeChallenges() - (Dungeon.isChallenged(DRAGON_OATH) ? 1 : 0);
 	}
 
 	public static boolean isItemBlocked( Item item ){

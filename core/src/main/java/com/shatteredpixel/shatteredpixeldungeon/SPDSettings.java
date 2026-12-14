@@ -219,8 +219,8 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_LAST_CLASS	= "last_class";
 	public static final String KEY_CHALLENGES	= "challenges";
 	public static final String KEY_CUSTOM_SEED	= "custom_seed";
-	public static final String KEY_MAYHEM		= "mayhem";
-	public static final String KEY_DRAGON_OATH	= "dragon_oath";
+	public static final String KEY_MAYHEM_BEST	= "mayhem_best";
+	public static final String KEY_MAYHEM_BEST_TURNS = "mayhem_best_turns";
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_INTRO		= "intro";
 
@@ -259,20 +259,21 @@ public class SPDSettings extends GameSettings {
 		return getString( KEY_CUSTOM_SEED, "", 20);
 	}
 
-	public static void mayhem( boolean value ){
-		put( KEY_MAYHEM, value );
+	//deepest floor reached in mayhem, 11 once it was won
+	public static void mayhemBest( int value ){
+		put( KEY_MAYHEM_BEST, value );
 	}
 
-	public static boolean mayhem() {
-		return getBoolean( KEY_MAYHEM, false );
+	public static int mayhemBest() {
+		return getInt( KEY_MAYHEM_BEST, 0, 0, 11 );
 	}
 
-	public static void dragonOath( boolean value ){
-		put( KEY_DRAGON_OATH, value );
+	public static void mayhemBestTurns( int value ){
+		put( KEY_MAYHEM_BEST_TURNS, value );
 	}
 
-	public static boolean dragonOath() {
-		return getBoolean( KEY_DRAGON_OATH, false );
+	public static int mayhemBestTurns() {
+		return getInt( KEY_MAYHEM_BEST_TURNS, 0 );
 	}
 
 	public static void lastDaily( long value ){

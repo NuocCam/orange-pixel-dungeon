@@ -109,7 +109,7 @@ public class Amulet extends Item {
 			@Override
 			public void afterCreate() {
 				Badges.validateVictory();
-				Badges.validateChampion(Challenges.activeChallenges());
+				Badges.validateChampion(Challenges.scoredChallenges());
 				try {
 					Dungeon.saveAll();
 					Badges.saveGlobal();

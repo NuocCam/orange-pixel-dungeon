@@ -61,6 +61,10 @@ public class WndChallenges extends Window {
 
 		boxes = new ArrayList<>();
 
+		//ten rows at full size run off a short landscape screen
+		//12 is the window border, 9 the gaps
+		int btnHeight = (int) Math.min( BTN_HEIGHT, (PixelScene.uiCamera.height - 12 - TTL_HEIGHT - 9) / 10 );
+
 		float pos = TTL_HEIGHT;
 		for (int i=0; i < Challenges.NAME_IDS.length; i++) {
 
@@ -73,7 +77,7 @@ public class WndChallenges extends Window {
 			if (i > 0) {
 				pos += GAP;
 			}
-			cb.setRect( 0, pos, WIDTH-16, BTN_HEIGHT );
+			cb.setRect( 0, pos, WIDTH-16, btnHeight );
 
 			add( cb );
 			boxes.add( cb );
@@ -87,7 +91,7 @@ public class WndChallenges extends Window {
 					);
 				}
 			};
-			info.setRect(cb.right(), pos, 16, BTN_HEIGHT);
+			info.setRect(cb.right(), pos, 16, btnHeight);
 			add(info);
 			
 			pos = cb.bottom();

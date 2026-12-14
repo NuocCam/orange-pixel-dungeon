@@ -22,11 +22,15 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -35,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndMayhemPick;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMayhemWin;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
+import com.watabou.utils.Reflection;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Bundle;
 
@@ -58,6 +63,8 @@ public class MayhemTracker extends Buff {
 	//the boss of floor 5 has been paid for, and the boss of floor 10 is dead
 	private boolean bossPaid = false;
 	public boolean won = false;
+	//hidden floors already entered, one bit for each depth
+	private int hiddenSeen = 0;
 
 	//floors where you get a pick on arriving
 	private static boolean pickFloor( int depth ){
@@ -89,6 +96,11 @@ public class MayhemTracker extends Buff {
 					a.onArrive( hero );
 				}
 			}
+		}
+
+		if (Dungeon.branch == HiddenLevel.BRANCH && (hiddenSeen & 1 << depth) == 0){
+			hiddenSeen |= 1 << depth;
+			if (hero.buff( MayhemAugment.WanderersToll.class ) != null) pending++;
 		}
 
 		//one window at a time, the others wait until it is gone
@@ -123,12 +135,13 @@ public class MayhemTracker extends Buff {
 		return target.buff( MayhemAugment.ALL[index] ) != null;
 	}
 
-	//three different augments, none taken yet. The same seed and number of picks always
+	//three different augments, none taken yet, the third is sometimes a rare one. The same seed and number of picks always
 	//gives the same three, so saving and loading can't be used to reroll
 	public static int[] offers( boolean[] owned, int picks ){
 		ArrayList<Integer> pool = new ArrayList<>();
+		ArrayList<Integer> rares = new ArrayList<>();
 		for (int i = 0; i < owned.length; i++){
-			if (!owned[i]) pool.add( i );
+			if (!owned[i]) (MayhemAugment.isRare( i ) ? rares : pool).add( i );
 		}
 
 		int[] result = new int[Math.min( 3, pool.size() )];
@@ -142,7 +155,9 @@ public class MayhemTracker extends Buff {
 				state ^= state >>> 7;
 				state ^= state << 17;
 			}
-			result[i] = pool.remove( (int) ((state >>> 33) % pool.size()) );
+			//1 in 5 for the last slot
+			ArrayList<Integer> from = i == 2 && !rares.isEmpty() && (state >>> 20) % 5 == 0 ? rares : pool;
+			result[i] = from.remove( (int) ((state >>> 33) % from.size()) );
 		}
 		return result;
 	}
@@ -150,7 +165,9 @@ public class MayhemTracker extends Buff {
 	public int[] offers(){
 		boolean[] owned = new boolean[MayhemAugment.ALL.length];
 		for (int i = 0; i < owned.length; i++){
-			owned[i] = owns( i );
+			//one you cant pay for is left out, the floor of 10 would make it nearly free
+			MayhemAugment augment = (MayhemAugment) Reflection.newInstance( MayhemAugment.ALL[i] );
+			owned[i] = owns( i ) || (augment.hpCost() > 0 && ((Hero) target).HT - augment.hpCost() < 10);
 		}
 		return offers( owned, picks );
 	}
@@ -181,6 +198,18 @@ public class MayhemTracker extends Buff {
 			if (heap.sprite != null) heap.sprite.drop();
 		} else if (Dungeon.depth == 10){
 			tracker.won = true;
+		}
+	}
+
+	//the best run so far, shown in the mode list. 11 means it was won
+	public static void record( boolean win ){
+		int floor = win ? 11 : Math.min( Statistics.deepestFloor, 10 );
+		if (floor > SPDSettings.mayhemBest()) SPDSettings.mayhemBest( floor );
+
+		if (win){
+			int turns = (int) (Statistics.duration + Actor.now());
+			int best = SPDSettings.mayhemBestTurns();
+			if (best == 0 || turns < best) SPDSettings.mayhemBestTurns( turns );
 		}
 	}
 
@@ -257,6 +286,7 @@ public class MayhemTracker extends Buff {
 	private static final String PICKS = "picks";
 	private static final String BOSS_PAID = "boss_paid";
 	private static final String WON = "won";
+	private static final String HIDDEN_SEEN = "hidden_seen";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -267,6 +297,7 @@ public class MayhemTracker extends Buff {
 		bundle.put( PICKS, picks );
 		bundle.put( BOSS_PAID, bossPaid );
 		bundle.put( WON, won );
+		bundle.put( HIDDEN_SEEN, hiddenSeen );
 	}
 
 	@Override
@@ -278,6 +309,7 @@ public class MayhemTracker extends Buff {
 		picks = bundle.getInt( PICKS );
 		bossPaid = bundle.getBoolean( BOSS_PAID );
 		won = bundle.getBoolean( WON );
+		hiddenSeen = bundle.getInt( HIDDEN_SEEN );
 		dirty();
 	}
 

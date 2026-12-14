@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalCombo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Resurrection;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
@@ -294,6 +295,7 @@ public class Hero extends Char {
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
 		if (buff(BloodShrine.Debt.class) != null) HT = Math.round(HT * 0.75f);
+		if (Dungeon.isChallenged(Challenges.DRAGON_OATH)) HT = Math.round(HT * 0.85f);
 		if (buff(OathBroken.class) != null) HT = Math.round(HT * 0.75f);
 		
 		if (boostHP){

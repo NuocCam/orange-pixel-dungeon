@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -57,6 +58,9 @@ public class StartScene extends PixelScene {
 	@Override
 	public void create() {
 		super.create();
+		
+		//mayhem only starts from the title screen list, never from an empty slot here
+		GamesInProgress.selectedMayhem = false;
 		
 		Badges.loadGlobal();
 		Journal.loadGlobal();
@@ -284,7 +288,7 @@ public class StartScene extends PixelScene {
 					steps.hardlight(1f, 1.5f, 0.67f);
 				} else if (info.mayhem){
 					steps.hardlight(2f, 1.1f, 0.4f);
-				} else if (info.dragonOath){
+				} else if (info.dragonOath && (info.challenges & Challenges.DRAGON_OATH) == 0){
 					steps.hardlight(2f, 0.7f, 0.5f);
 				}
 				
