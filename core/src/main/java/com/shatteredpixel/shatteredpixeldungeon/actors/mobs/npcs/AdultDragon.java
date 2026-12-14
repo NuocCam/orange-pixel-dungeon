@@ -407,6 +407,17 @@ public class AdultDragon extends BabyDragon {
 		}
 	}
 
+	//its done aging, so a level is its next talent point
+	@Override
+	protected void levelUp() {
+		for (int at : SUB_POINTS_AT) {
+			if (adultExp < at) {
+				earnExp( at - adultExp );
+				return;
+			}
+		}
+	}
+
 	//saved through being sent away, or calling it back would reset the roar
 	public static class RallyCooldown extends FlavourBuff {
 		{

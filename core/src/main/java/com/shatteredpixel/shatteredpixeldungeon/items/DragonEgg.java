@@ -47,6 +47,13 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfShi
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlame;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfDragonsBreath;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfSnapFreeze;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMysticalEnergy;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfShock;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CollapsingVaultRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.RockfallTrap;
@@ -194,9 +201,20 @@ public class DragonEgg extends Item {
 		}
 	}
 
-	//healing potions and whats brewed from them
+	//the colour an item gives points to, -1 if none
+	private static int element( Item item ) {
+		if (item instanceof PotionOfLiquidFlame || item instanceof PotionOfDragonsBreath) return BabyDragon.FIRE;
+		if (item instanceof PotionOfFrost || item instanceof PotionOfSnapFreeze) return BabyDragon.FROST;
+		if (item instanceof StoneOfShock || item instanceof ScrollOfRecharging
+				|| item instanceof ScrollOfMysticalEnergy) return BabyDragon.STORM;
+		return -1;
+	}
+
+	//element items, healing potions and whats brewed from them
 	private boolean pourable( Item item ) {
-		if (Dungeon.isChallenged(Challenges.NO_HEALING) || !item.isIdentified()) return false;
+		if (!item.isIdentified()) return false;
+		if (element( item ) >= 0) return true;
+		if (Dungeon.isChallenged(Challenges.NO_HEALING)) return false;
 		if (item instanceof PotionOfShielding) return shield < maxShield();
 		return wounds > 0 && (item instanceof PotionOfHealing || item instanceof ElixirOfHoneyedHealing
 				|| item instanceof ElixirOfAquaticRejuvenation || item instanceof ElixirOfVerdantRenewal);
@@ -314,7 +332,12 @@ public class DragonEgg extends Item {
 			if (item == null || !pourable(item)) return;
 			item.detach( curUser.belongings.backpack );
 			Catalog.countUse( item.getClass() );
-			if (item instanceof PotionOfShielding) {
+			if (element( item ) >= 0) {
+				//same as a shock, so one is enough to chase a colour
+				points[element( item )] += 15;
+				GLog.p( Messages.get(DragonEgg.class, "soaked") );
+				lead();
+			} else if (item instanceof PotionOfShielding) {
 				shield = maxShield();
 				GLog.p( Messages.get(DragonEgg.class, "shielded", shield) );
 				updateQuickslot();

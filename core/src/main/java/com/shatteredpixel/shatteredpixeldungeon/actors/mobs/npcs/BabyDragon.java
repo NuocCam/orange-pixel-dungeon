@@ -69,12 +69,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Chilli
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonBone;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonFeed;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -184,9 +186,11 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	//subclass points come at 20, 50, 90 and 140 adult xp
+	protected static final int[] SUB_POINTS_AT = { 20, 50, 90, 140 };
+
 	protected int earnedSubPoints() {
 		int earned = 0;
-		for (int at : new int[]{ 20, 50, 90, 140 }) {
+		for (int at : SUB_POINTS_AT) {
 			if (adultExp >= at) earned++;
 		}
 		return earned;
@@ -407,6 +411,10 @@ public class BabyDragon extends DirectableAlly {
 		}
 	}
 
+	protected void levelUp() {
+		earnExp( maxExp(age) );
+	}
+
 	public boolean readyToGrow() {
 		return age >= 21;
 	}
@@ -471,7 +479,7 @@ public class BabyDragon extends DirectableAlly {
 	public static boolean canFeedUpgrade( Item item ) {
 		return item.isIdentified() && (givesStrength(item) || item instanceof ScrollOfUpgrade
 				|| item instanceof ScrollOfEnchantment || item instanceof MagicalInfusion
-				|| item instanceof PotionOfExperience);
+				|| item instanceof PotionOfExperience || item instanceof DragonBone);
 	}
 
 	//strength and experience fruits count like the potions, the rest is just food
@@ -495,6 +503,7 @@ public class BabyDragon extends DirectableAlly {
 
 	//it takes 9 of the other kinds in all, experience it takes until its grown
 	public int feedsLeft( Item item ) {
+		if (item instanceof DragonBone) return 1; //only one a run, so it goes past the limit
 		if (item instanceof PotionOfExperience) {
 			if (readyToGrow()) return 0;
 			else               return 1;
@@ -607,6 +616,11 @@ public class BabyDragon extends DirectableAlly {
 		if (item instanceof PotionOfExperience) {
 			//a whole year, the way it gives you a whole level
 			earnExp( maxExp(age) );
+		} else if (item instanceof DragonBone) {
+			//a level and a strength potion in one, but no food in it
+			levelUp();
+			strengthFeeds++;
+			GLog.p( Messages.get(this, "stronger") );
 		} else if (givesStrength(item)) {
 			strengthFeeds++;
 			GLog.p( Messages.get(this, "stronger") );
@@ -616,8 +630,9 @@ public class BabyDragon extends DirectableAlly {
 			GLog.p( Messages.get(this, "tougher") );
 		}
 		if (!(item instanceof PotionOfExperience)) milestone();
-		if (item instanceof Potion) Sample.INSTANCE.play( Assets.Sounds.DRINK );
-		else                        Sample.INSTANCE.play( Assets.Sounds.READ );
+		if (item instanceof Potion)          Sample.INSTANCE.play( Assets.Sounds.DRINK );
+		else if (item instanceof DragonBone) Sample.INSTANCE.play( Assets.Sounds.EAT );
+		else                                 Sample.INSTANCE.play( Assets.Sounds.READ );
 		SpellSprite.show( this, SpellSprite.FOOD );
 		hero.spendAndNext( 1f );
 	}
@@ -827,6 +842,14 @@ public class BabyDragon extends DirectableAlly {
 		if (whistle != null) whistle.detachAll( Dungeon.hero.belongings.backpack );
 		GLog.n( Messages.get(this, "gone") );
 		OathBroken.breakOath( "dragon_died" );
+
+		//only ever one of these a run
+		if (!Statistics.dragonBone) {
+			Statistics.dragonBone = true;
+			DragonBone bone = new DragonBone();
+			bone.cursed = bone.cursedKnown = true;
+			Dungeon.level.drop( bone, pos );
+		}
 	}
 
 	private static final String STRENGTH_FEEDS	= "strength_feeds";

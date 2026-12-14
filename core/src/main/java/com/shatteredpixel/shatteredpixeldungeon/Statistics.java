@@ -76,6 +76,8 @@ public class Statistics {
 	public static boolean vaultInjureWarned = false;
 	
 	public static boolean amuletObtained = false;
+	//one dragon bone a run at most
+	public static boolean dragonBone = false;
 	public static boolean gameWon = false;
 	public static boolean ascended = false;
 	
@@ -122,6 +124,7 @@ public class Statistics {
 		vaultInjureWarned = false;
 		
 		amuletObtained = false;
+		dragonBone = false;
 		gameWon = false;
 		ascended = false;
 		
@@ -167,6 +170,7 @@ public class Statistics {
 	private static final String RANDOM_VICTORY_QUALIFIED= "qualifiedForRandomVictory";
 	
 	private static final String AMULET          = "amuletObtained";
+	private static final String DRAGON_BONE     = "dragonBone";
 	private static final String WON		        = "won";
 	private static final String ASCENDED		= "ascended";
 	
@@ -214,6 +218,7 @@ public class Statistics {
 		bundle.put(RANDOM_VICTORY_QUALIFIED, qualifiedForRandomVictoryBadge);
 		
 		bundle.put( AMULET,		amuletObtained );
+		bundle.put( DRAGON_BONE,	dragonBone );
 		bundle.put( WON,        gameWon );
 		bundle.put( ASCENDED,   ascended );
 	}
@@ -270,6 +275,7 @@ public class Statistics {
 		qualifiedForRandomVictoryBadge = bundle.getBoolean( RANDOM_VICTORY_QUALIFIED );
 		
 		amuletObtained	= bundle.getBoolean( AMULET );
+		dragonBone		= bundle.getBoolean( DRAGON_BONE );
 		gameWon         = bundle.getBoolean( WON );
 		ascended        = bundle.getBoolean( ASCENDED );
 	}

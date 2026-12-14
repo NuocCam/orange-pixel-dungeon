@@ -1877,7 +1877,7 @@ public class Hero extends Char {
 
 		dmg = DragonGear.guard( this, dmg, src );
 
-		boolean shielded = shielding() > 0;
+		int wasHP = HP;
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
 		super.damage( dmg, src );
@@ -1887,10 +1887,10 @@ public class Hero extends Char {
 
 		if (effectiveDamage <= 0) return;
 
-		//an egg in your bag gets hit just as hard, unless you had a shield up
+		//an egg in your bag gets hit just as hard, by whatever got past your shield
 		DragonEgg egg = belongings.getItem(DragonEgg.class);
-		if (egg != null && !shielded && DragonEgg.jolts(src)){
-			egg.hurt(effectiveDamage, this);
+		if (egg != null && DragonEgg.jolts(src)){
+			if (HP < wasHP) egg.hurt(wasHP - HP, this);
 		} else if (egg != null && DragonEgg.shocks(src)){
 			egg.shock();
 		}

@@ -838,6 +838,7 @@ public class ItemSpriteSheet {
 	public static final int CANDY_CANE      = HOLIDAY_FOOD+8;
 	public static final int SPARKLING_POTION= HOLIDAY_FOOD+9;
 	//not for holidays, the food row just ran out of room
+	public static final int DRAGON_BONE     = HOLIDAY_FOOD+13;
 	public static final int DRAGON_FEED     = HOLIDAY_FOOD+14;
 	public static final int JUNGLE_PIE_SLICE= HOLIDAY_FOOD+15;
 	static{
@@ -851,6 +852,7 @@ public class ItemSpriteSheet {
 		assignItemRect(VANILLA_CAKE,    14, 13);
 		assignItemRect(CANDY_CANE,      13, 16);
 		assignItemRect(SPARKLING_POTION, 7, 16);
+		assignItemRect(DRAGON_BONE,     15, 15);
 		assignItemRect(DRAGON_FEED,     15, 16);
 		assignItemRect(JUNGLE_PIE_SLICE, 16, 12);
 	}

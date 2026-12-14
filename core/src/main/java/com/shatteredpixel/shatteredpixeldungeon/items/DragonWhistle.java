@@ -374,6 +374,7 @@ public class DragonWhistle extends Item {
 					public void call() {
 						String ask;
 						if (kind instanceof PotionOfExperience) ask = Messages.get(DragonWhistle.class, "feed_ask_exp");
+						else if (kind instanceof DragonBone) ask = Messages.get(DragonWhistle.class, "feed_ask_bone");
 						else ask = Messages.get(DragonWhistle.class, "feed_ask", baby.feedsLeft(kind));
 						GameScene.show(new WndOptions( new ItemSprite(item),
 								Messages.titleCase(item.name()),

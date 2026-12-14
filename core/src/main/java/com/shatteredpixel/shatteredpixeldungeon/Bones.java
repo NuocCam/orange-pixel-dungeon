@@ -23,6 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonBone;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -47,12 +49,14 @@ public class Bones {
 	private static final String BRANCH	= "branch";
 	private static final String ITEM	= "item";
 	private static final String HERO_CLASS	= "hero_class";
+	private static final String DRAGON		= "dragon_bone";
 
 	private static int depth = -1;
 	private static int branch = -1;
 
 	private static Item item;
 	private static HeroClass heroClass;
+	private static boolean dragonBone;
 
 	public static void leave() {
 
@@ -72,12 +76,16 @@ public class Bones {
 
 		item = pickItem(Dungeon.hero);
 		heroClass = Dungeon.hero.heroClass;
+		//you had a bone, or your dragon outlived you. the whistle is gone once it dies
+		dragonBone = Dungeon.customSeedText.isEmpty() && (Dungeon.hero.belongings.getItem(DragonBone.class) != null
+				|| Dungeon.hero.belongings.getItem(DragonWhistle.class) != null);
 
 		Bundle bundle = new Bundle();
 		bundle.put( LEVEL, depth );
 		bundle.put( BRANCH, branch );
 		bundle.put( ITEM, item );
 		bundle.put( HERO_CLASS, heroClass );
+		bundle.put( DRAGON, dragonBone );
 
 		try {
 			FileUtils.bundleToFile( BONES_FILE, bundle );
@@ -167,6 +175,7 @@ public class Bones {
 
 				depth = bundle.getInt( LEVEL );
 				branch = bundle.getInt( BRANCH );
+				dragonBone = bundle.getBoolean( DRAGON );
 				if (depth > 0) {
 					if (bundle.contains(ITEM)) {
 						item = (Item) bundle.get(ITEM);
@@ -251,6 +260,12 @@ public class Bones {
 
 				if (item != null) {
 					result.add(item);
+				}
+
+				//one to a run, so they never pile up
+				if (dragonBone && !Statistics.dragonBone && Dungeon.challenges == 0 && Dungeon.customSeedText.isEmpty()) {
+					Statistics.dragonBone = true;
+					result.add(new DragonBone());
 				}
 
 				return result.isEmpty() ? null : result;
