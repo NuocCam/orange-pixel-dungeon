@@ -609,6 +609,25 @@ public class BabyDragon extends DirectableAlly {
 			if (hunger >= Hunger.STARVING) starved += Math.max(2, Math.round(HT * 0.03f));
 			else if (HP < HT)              HP++;
 		}
+
+		if (owed > 0) {
+			postpone( cooldown() + owed );
+			owed = 0;
+		}
+	}
+
+	//time it still owes for answering an order early
+	protected float owed = 0;
+
+	//an order is answered before anything else goes off, or it never gets out of the way of a charge.
+	//never more than one turn ahead, orders are free
+	@Override
+	public void directTocell( int cell ) {
+		super.directTocell( cell );
+		if (cooldown() > 0 && cooldown() <= TICK) {
+			owed += cooldown();
+			timeToNow();
+		}
 	}
 
 	//the storm dragon bites faster
@@ -658,6 +677,7 @@ public class BabyDragon extends DirectableAlly {
 	private static final String STARVED			= "starved";
 	private static final String FLY_MODE		= "fly_mode";
 	private static final String QUARRY			= "quarry";
+	private static final String OWED			= "owed";
 	private static final String KIND			= "kind";
 	private static final String GEAR			= "gear";
 	private static final String SCALES_SHED		= "scales_shed";
@@ -672,6 +692,7 @@ public class BabyDragon extends DirectableAlly {
 		bundle.put( HUNGER, hunger );
 		bundle.put( RESTING, resting );
 		bundle.put( STARVED, starved );
+		bundle.put( OWED, owed );
 		bundle.put( FLY_MODE, flyMode );
 		bundle.put( QUARRY, quarry );
 		bundle.put( KIND, kind );
@@ -689,6 +710,7 @@ public class BabyDragon extends DirectableAlly {
 		hunger = bundle.getFloat( HUNGER );
 		resting = bundle.getFloat( RESTING );
 		starved = bundle.getInt( STARVED );
+		owed = bundle.getFloat( OWED );
 		flyMode = bundle.getBoolean( FLY_MODE );
 		if (bundle.contains( QUARRY )) quarry = bundle.getInt( QUARRY );
 		//old saves wear nothing and have shed nothing yet

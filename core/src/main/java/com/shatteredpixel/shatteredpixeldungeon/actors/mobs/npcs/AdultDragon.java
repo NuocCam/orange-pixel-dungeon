@@ -586,8 +586,10 @@ public class AdultDragon extends BabyDragon {
 	@Override
 	protected void spend( float time ) {
 		float before = cooldown();
+		//paying back an early order doesnt count towards the breath
+		float back = owed;
 		super.spend( time );
-		breathWait = Math.max( 0, breathWait - (cooldown() - before) );
+		breathWait = Math.max( 0, breathWait - (cooldown() - before - back) );
 	}
 
 	private static final String BREATH_WAIT = "breath_wait";
