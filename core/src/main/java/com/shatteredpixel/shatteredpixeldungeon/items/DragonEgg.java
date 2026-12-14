@@ -263,8 +263,7 @@ public class DragonEgg extends Item {
 	@Override
 	public String desc() {
 		String stored = age >= 7 ? "\n\n" + Messages.get(this, "stored", ageExp) : "";
-		return super.desc() + stored + "\n\n" + Messages.get(this, "kind_" + kind)
-				+ "\n\n" + Messages.get(this, "points", points[0], points[1], points[2]) + "\n\n" + Messages.get(this, "health", hp(), maxHp());
+		return super.desc() + "\n\n" + Messages.get(this, "kind_" + kind) + stored;
 	}
 
 	private static final String AGE		= "age";
