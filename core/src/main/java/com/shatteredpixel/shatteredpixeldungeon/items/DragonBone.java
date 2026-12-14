@@ -39,7 +39,7 @@ public class DragonBone extends Item {
 	//your own is cursed and stays with you, one from a grave can be sold or energized
 	@Override
 	public int value() {
-		return cursed ? 0 : 100;
+		return cursed ? 0 : 400;
 	}
 
 	@Override
