@@ -61,32 +61,32 @@ public class AdultDragon extends BabyDragon {
 		baseSpeed = 1f;
 	}
 
-	//one and a half times yours, 173 at level 20
+	//a fifth more than yours, 138 at level 20
 	@Override
 	public int maxHp() {
-		return boost( Math.round(Dungeon.hero.HT * 1.5f), 10, upgradeFeeds );
+		return boost( Math.round(Dungeon.hero.HT * 1.2f), 10, upgradeFeeds );
 	}
 
 	@Override
 	public int minDamage() {
-		return boost( 15 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //25 at level 20
+		return boost( 10 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //20 at level 20
 	}
 
 	@Override
 	public int maxDamage() {
-		return boost( 25 + Dungeon.hero.lvl, 2, strengthFeeds ); //45 at level 20
+		return boost( 16 + Dungeon.hero.lvl, 2, strengthFeeds ); //36 at level 20
 	}
 
 	@Override
 	public int maxBlock() {
-		return 6 + Dungeon.hero.lvl/2 + upgradeFeeds;
+		return 4 + Dungeon.hero.lvl/2 + upgradeFeeds;
 	}
 
 	@Override
 	public void updateStats() {
 		super.updateStats();
 		//big and easy to hit
-		defenseSkill = Dungeon.hero.lvl;
+		defenseSkill = Dungeon.hero.lvl + dodgeBonus();
 	}
 
 	//its position is the bottom left of the four tiles it fills
@@ -538,9 +538,10 @@ public class AdultDragon extends BabyDragon {
 		//5/6 as long with the heartstone, never under 3
 		if (gear == DragonGear.HEARTSTONE) breathWait = Math.max( 3, Math.round( breathWait * 5 / 6f ) );
 
+		boolean feast = false;
 		for (Char ch : caught) {
-			int low = boost( 20 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //30-55 at level 20
-			int high = boost( 35 + Dungeon.hero.lvl, 2, strengthFeeds );
+			int low = boost( 14 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //24-46 at level 20
+			int high = boost( 26 + Dungeon.hero.lvl, 2, strengthFeeds );
 			//the bolt at its target hits a quarter harder, until 6 items
 			if (kind == STORM && ch == enemy && fed() < 6) {
 				low = Math.round( low * 1.25f );
@@ -558,7 +559,9 @@ public class AdultDragon extends BabyDragon {
 			}
 			int dmg = Math.round( Random.NormalIntRange( low, high ) * DragonGear.breathDealt( gear ) );
 			//9 items, burning ones take a quarter more
-			if (kind == FIRE && fed() >= 9 && ch.buff( Burning.class ) != null) dmg = Math.round( dmg * 1.25f );
+			boolean burning = ch.buff( Burning.class ) != null;
+			if (kind == FIRE && fed() >= 9 && burning) dmg = Math.round( dmg * 1.25f );
+			if (burning) dmg = Math.round( dmg * smoulder() );
 			if (Char.hasProp( ch, Property.BOSS )) dmg /= 2;
 			//straight through armor, and anything that shrugs off the element shrugs this off
 			if (kind == FROST) {
@@ -580,7 +583,10 @@ public class AdultDragon extends BabyDragon {
 					Buff.affect( ch, Burning.class ).reignite( ch );
 				}
 			}
+			if (burning && !ch.isAlive()) feast = true;
 		}
+		//once for the whole breath, however many it killed
+		if (feast) ashFeast();
 	}
 
 	@Override

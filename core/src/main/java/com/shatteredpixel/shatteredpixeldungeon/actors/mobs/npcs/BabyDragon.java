@@ -73,6 +73,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonScale;
@@ -146,6 +147,62 @@ public class BabyDragon extends DirectableAlly {
 		return base + Math.max( flat * feeds, Math.round(base * 0.08f * feeds) );
 	}
 
+	//tier 1 talents, three for each colour in the same order as the colours.
+	//their ranks sit in the first three slots, the rest are for later
+	public static final int SMOULDER = 0, SPARK_BITE = 1, ASH_FEAST = 2,
+			COLD_BITE = 3, BITTER_COLD = 4, SHATTER = 5,
+			QUICK_JAWS = 6, STATIC_BITE = 7, LIGHTNING_REFLEX = 8;
+	public static final int MAX_RANK = 2;
+	public int[] talentRanks = new int[6];
+
+	//0 for a talent of another colour
+	public int rank( int talent ) {
+		return talent / 3 == kind ? talentRanks[talent % 3] : 0;
+	}
+
+	//one point at ages 8, 11, 14, 17 and 20. never saved, so older dragons are owed theirs
+	public int points() {
+		return earnedPoints() - talentRanks[0] - talentRanks[1] - talentRanks[2];
+	}
+
+	private int earnedPoints() {
+		return Math.min( 5, (age - 5) / 3 );
+	}
+
+	public boolean learn( int slot ) {
+		if (points() <= 0 || talentRanks[slot] >= MAX_RANK) return false;
+		talentRanks[slot]++;
+		updateStats();
+		Item.updateQuickslot();
+		return true;
+	}
+
+	//bitter cold, chilled enemies hit softer while the dragon that knows it is on the floor
+	public static float coldFactor( Char attacker ) {
+		if (attacker.alignment != Char.Alignment.ENEMY || attacker.buff( Chill.class ) == null) return 1f;
+		for (Mob mob : Dungeon.level.mobs) {
+			if (mob instanceof BabyDragon) return 1f - 0.1f * ((BabyDragon) mob).rank( BITTER_COLD );
+		}
+		return 1f;
+	}
+
+	//smoulder, more against whats already burning
+	protected float smoulder() {
+		return new float[]{ 1f, 1.08f, 1.15f }[rank( SMOULDER )];
+	}
+
+	//ash feast
+	protected void ashFeast() {
+		if (rank( ASH_FEAST ) > 0 && isAlive()) {
+			heal( Math.max( 1, Math.round(HT * 0.03f * rank( ASH_FEAST )) ) );
+		}
+	}
+
+	//lightning reflex
+	protected int dodgeBonus() {
+		return 3 * rank( LIGHTNING_REFLEX );
+	}
+
 	//7 to 20 as a teen
 	public int age = 7;
 	public int ageExp = 0;
@@ -170,15 +227,15 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	public int minDamage() {
-		return boost( 2 + (age - 7)/2, 1, strengthFeeds ); //2 at 7, 8 at 20
+		return boost( 2 + (age - 7)/3, 1, strengthFeeds ); //2 at 7, 6 at 20
 	}
 
 	public int maxDamage() {
-		return boost( 5 + (age - 7), 1, strengthFeeds ); //5 at 7, 18 at 20
+		return boost( 4 + (age - 7)*4/5, 1, strengthFeeds ); //4 at 7, 14 at 20
 	}
 
 	public int maxBlock() {
-		return 1 + (age - 7)/2 + upgradeFeeds;
+		return 1 + (age - 7)/3 + upgradeFeeds;
 	}
 
 	//a tile less than you see as a teen, a tile more as an adult
@@ -239,17 +296,26 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	public int maxHp() {
-		return boost( Math.round(Dungeon.hero.HT * 0.4f) + 3*(age - 7), 5, upgradeFeeds );
+		return boost( Math.round(Dungeon.hero.HT * 0.3f) + 3*(age - 7), 5, upgradeFeeds );
 	}
+
+	//health share of a dragon saved before the stat cut, until its new max is known
+	private float hpRatio = -1;
 
 	//its stats grow with its age, some health and its aim follow the hero
 	public void updateStats() {
 		//same dodge as the hero
-		defenseSkill = Dungeon.hero.lvl + 4;
+		defenseSkill = Dungeon.hero.lvl + 4 + dodgeBonus();
 		//from the floor's own sight, so dark floors dim it too
 		viewDistance = Math.max( 1, Dungeon.level.viewDistance + sightChange() );
 
 		int max = maxHp();
+		if (hpRatio >= 0) {
+			HT = max;
+			HP = Math.max(1, Math.round(max * hpRatio));
+			hpRatio = -1;
+			return;
+		}
 		//missing hp stays the same both ways, so swapping a ring of might cant heal it
 		HP = Math.max(1, Math.min(max, HP + max - HT));
 		HT = max;
@@ -261,9 +327,14 @@ public class BabyDragon extends DirectableAlly {
 		ageExp += exp;
 		while (age < 21 && ageExp >= maxExp(age)) {
 			ageExp -= maxExp(age);
+			int before = earnedPoints();
 			age++;
 			updateStats();
 			GLog.p( Messages.get(this, "grown", age) );
+			if (earnedPoints() > before) {
+				GLog.p( Messages.get(this, "talent_point") );
+				Item.updateQuickslot();
+			}
 		}
 
 		//the adult itself isnt in the game yet
@@ -630,10 +701,10 @@ public class BabyDragon extends DirectableAlly {
 		}
 	}
 
-	//the storm dragon bites faster
+	//the storm dragon bites faster, faster still with quick jaws
 	@Override
 	public float attackDelay() {
-		return kind == STORM ? super.attackDelay() * 0.85f : super.attackDelay();
+		return kind == STORM ? super.attackDelay() * 0.85f * (1f - 0.05f * rank( QUICK_JAWS )) : super.attackDelay();
 	}
 
 	@Override
@@ -648,7 +719,27 @@ public class BabyDragon extends DirectableAlly {
 
 	@Override
 	public int attackProc( Char enemy, int damage ) {
-		return DragonGear.proc( this, enemy, super.attackProc( enemy, damage ) );
+		damage = super.attackProc( enemy, damage );
+		//checked before the gear or a talent puts anything new on the enemy
+		if (enemy.buff( Burning.class ) != null) damage = Math.round( damage * smoulder() );
+		if (rank( SHATTER ) > 0) {
+			if (enemy.buff( Frost.class ) != null)      damage = Math.round( damage * 1.25f );
+			else if (enemy.buff( Chill.class ) != null) damage = Math.round( damage * (1f + 0.1f * rank( SHATTER )) );
+		}
+		damage = DragonGear.proc( this, enemy, damage );
+
+		if (rank( SPARK_BITE ) > 0 && Random.Float() < 0.1f * rank( SPARK_BITE )) Buff.affect( enemy, Burning.class ).reignite( enemy );
+		if (rank( COLD_BITE ) > 0) Buff.prolong( enemy, Chill.class, 2f * rank( COLD_BITE ) );
+		if (rank( STATIC_BITE ) > 0) DragonGear.arc( enemy, Math.round( damage * new float[]{ 0f, 0.2f, 0.35f }[rank( STATIC_BITE )] ) );
+		return damage;
+	}
+
+	@Override
+	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
+		boolean burning = enemy.buff( Burning.class ) != null;
+		boolean hit = super.attack( enemy, dmgMulti, dmgBonus, accMulti );
+		if (burning && !enemy.isAlive()) ashFeast();
+		return hit;
 	}
 
 	@Override
@@ -681,6 +772,8 @@ public class BabyDragon extends DirectableAlly {
 	private static final String KIND			= "kind";
 	private static final String GEAR			= "gear";
 	private static final String SCALES_SHED		= "scales_shed";
+	private static final String TALENTS			= "talents";
+	private static final String HP_RATIO		= "hp_ratio";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -698,6 +791,8 @@ public class BabyDragon extends DirectableAlly {
 		bundle.put( KIND, kind );
 		bundle.put( GEAR, gear );
 		bundle.put( SCALES_SHED, scalesShed );
+		bundle.put( TALENTS, talentRanks );
+		if (hpRatio >= 0) bundle.put( HP_RATIO, hpRatio );
 	}
 
 	@Override
@@ -716,6 +811,9 @@ public class BabyDragon extends DirectableAlly {
 		//old saves wear nothing and have shed nothing yet
 		gear = bundle.contains( GEAR ) ? bundle.getInt( GEAR ) : -1;
 		scalesShed = bundle.getInt( SCALES_SHED );
+		if (bundle.contains( TALENTS )) talentRanks = bundle.getIntArray( TALENTS );
+		if (bundle.contains( HP_RATIO ))      hpRatio = bundle.getFloat( HP_RATIO );
+		else if (!bundle.contains( TALENTS )) hpRatio = HP / (float) HT;
 		//dragons from before the colours are fire
 		setKind( bundle.getInt( KIND ) );
 		if (flyMode) flying = true;

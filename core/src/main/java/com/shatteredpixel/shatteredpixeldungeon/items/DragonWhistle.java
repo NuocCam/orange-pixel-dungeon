@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndDragonTalents;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
@@ -67,6 +68,7 @@ public class DragonWhistle extends Item {
 	public static final String AC_EVOLVE = "EVOLVE";
 	public static final String AC_CALL = "CALL";
 	public static final String AC_SEND_AWAY = "SEND_AWAY";
+	public static final String AC_TALENTS = "TALENTS";
 
 	{
 		image = ItemSpriteSheet.DRAGON_WHISTLE;
@@ -91,6 +93,7 @@ public class DragonWhistle extends Item {
 		ArrayList<String> actions = new ArrayList<>(); //no dropping or throwing it
 		if (away != null) {
 			actions.add( AC_CALL );
+			actions.add( AC_TALENTS );
 			return actions;
 		}
 		BabyDragon dragon = dragon();
@@ -103,7 +106,20 @@ public class DragonWhistle extends Item {
 		} else if (dragon != null && dragon.readyToGrow()) {
 			actions.add( AC_EVOLVE );
 		}
+		if (dragon != null) actions.add( AC_TALENTS );
 		return actions;
+	}
+
+	//talent points still to spend. a copy of the chars, this is read while drawing
+	@Override
+	public String status() {
+		BabyDragon dragon = away;
+		if (dragon == null) {
+			for (Char ch : Actor.chars()) {
+				if (ch instanceof BabyDragon) dragon = (BabyDragon) ch;
+			}
+		}
+		return dragon != null && dragon.points() > 0 ? Integer.toString( dragon.points() ) : null;
 	}
 
 	@Override
@@ -119,6 +135,12 @@ public class DragonWhistle extends Item {
 
 		if (action.equals( AC_CALL )) {
 			if (away != null) call( hero );
+
+		} else if (action.equals( AC_TALENTS )) {
+			//its talents can be picked while it rests too
+			BabyDragon dragon = away != null ? away : dragon();
+			if (dragon == null) GLog.i( Messages.get(this, "cant_hear") );
+			else                GameScene.show( new WndDragonTalents( dragon ) );
 
 		} else if (action.equals( AC_COMMAND ) || action.equals( AC_FEED )
 				|| action.equals( AC_FLY ) || action.equals( AC_LAND )
@@ -188,6 +210,7 @@ public class DragonWhistle extends Item {
 		grown.hunger = teen.hunger;
 		grown.gear = teen.gear;
 		grown.scalesShed = teen.scalesShed;
+		grown.talentRanks = teen.talentRanks.clone();
 		grown.setKind( teen.kind );
 		grown.updateStats();
 		grown.HP = grown.HT;

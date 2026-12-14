@@ -208,19 +208,23 @@ public abstract class DragonGear extends Item {
 			if (dragon.kind == BabyDragon.FROST) {
 				Buff.prolong( enemy, Chill.class, 3f );
 			} else if (dragon.kind == BabyDragon.STORM) {
-				for (Char ch : Dungeon.level.mobs.toArray( new Mob[0] )) {
-					if (ch != enemy && ch.alignment == Char.Alignment.ENEMY && ch.isAlive()
-							&& Dungeon.level.adjacent( enemy.pos, ch.pos )) {
-						int splash = Math.round( dmg * 2 / 3f );
-						if (splash > 0) ch.damage( splash, new Shocking() );
-						break;
-					}
-				}
+				arc( enemy, Math.round( dmg * 2 / 3f ) );
 			} else {
 				Buff.affect( enemy, Burning.class ).reignite( enemy );
 			}
 		}
 		return dmg;
+	}
+
+	//jumps from the bitten one to one enemy next to it
+	public static void arc( Char from, int dmg ) {
+		for (Char ch : Dungeon.level.mobs.toArray( new Mob[0] )) {
+			if (ch != from && ch.alignment == Char.Alignment.ENEMY && ch.isAlive()
+					&& Dungeon.level.adjacent( from.pos, ch.pos )) {
+				if (dmg > 0) ch.damage( dmg, new Shocking() );
+				break;
+			}
+		}
 	}
 
 	public static class Bulwark extends DragonGear {
