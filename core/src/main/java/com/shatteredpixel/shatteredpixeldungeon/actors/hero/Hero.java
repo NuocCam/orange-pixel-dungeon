@@ -72,7 +72,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Momentum;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PhysicalEmpower;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Rusted;
@@ -1887,9 +1886,9 @@ public class Hero extends Char {
 
 		if (effectiveDamage <= 0) return;
 
-		//an egg in your bag gets hit just as hard, only poison cant reach it
+		//an egg in your bag gets hit just as hard
 		DragonEgg egg = belongings.getItem(DragonEgg.class);
-		if (egg != null && !(src instanceof Poison)){
+		if (egg != null && DragonEgg.jolts(src)){
 			egg.hurt(effectiveDamage, this);
 		}
 

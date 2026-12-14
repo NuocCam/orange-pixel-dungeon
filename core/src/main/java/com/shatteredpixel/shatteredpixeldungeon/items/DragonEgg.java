@@ -25,15 +25,24 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.OathBroken;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalSpire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DelayedRockFall;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Kamikaze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CollapsingVaultRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.RockfallTrap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -102,6 +111,25 @@ public class DragonEgg extends Item {
 
 	public int hp() {
 		return maxHp() - wounds;
+	}
+
+	//the egg rides in your backpack, so only real blows reach it
+	public static boolean jolts( Object src ) {
+		return src instanceof Char || src instanceof Bomb || src == Bomb.class || src instanceof Kamikaze.Blast
+				|| src instanceof WandOfBlastWave.Knockback || src instanceof CrystalSpire.SpireSpike
+				|| src instanceof RockfallTrap || src instanceof DelayedRockFall
+				|| src instanceof GnollGeomancer.Boulder || src instanceof CollapsingVaultRoom.Rubble;
+	}
+
+	//a fall down a chasm cracks it 9 times in 10, else its left on its last hp
+	public void fall( Hero hero ) {
+		if (Random.Int(10) == 0) {
+			wounds = maxHp() - 1;
+			GLog.w( Messages.get(this, "fell") );
+			updateQuickslot();
+		} else {
+			hurt( hp(), hero );
+		}
 	}
 
 	public void hurt( int dmg, Hero hero ) {
