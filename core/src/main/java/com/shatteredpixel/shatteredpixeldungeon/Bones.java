@@ -263,7 +263,9 @@ public class Bones {
 				}
 
 				//one to a run, so they never pile up
-				if (dragonBone && !Statistics.dragonBone && Dungeon.challenges == 0 && Dungeon.customSeedText.isEmpty()) {
+				//dragon oath runs get it too, unlike the rest of the grave
+				if (dragonBone && !Statistics.dragonBone && Dungeon.customSeedText.isEmpty()
+						&& (Dungeon.challenges == 0 || Dungeon.isChallenged(Challenges.DRAGON_OATH))) {
 					Statistics.dragonBone = true;
 					result.add(new DragonBone());
 				}

@@ -36,6 +36,17 @@ public class DragonBone extends Item {
 		bones = false; //graves handle it on their own
 	}
 
+	//your own is cursed and stays with you, one from a grave can be sold or energized
+	@Override
+	public int value() {
+		return cursed ? 0 : 100;
+	}
+
+	@Override
+	public int energyVal() {
+		return cursed ? 0 : 20;
+	}
+
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		return new ArrayList<>(); //no dropping or throwing it
