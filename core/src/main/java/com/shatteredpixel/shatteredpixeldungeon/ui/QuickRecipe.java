@@ -24,8 +24,11 @@ package com.shatteredpixel.shatteredpixeldungeon.ui;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.items.ArcaneResin;
 import com.shatteredpixel.shatteredpixeldungeon.items.ChampionSpoils;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonScale;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Caltrops;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -380,6 +383,18 @@ public class QuickRecipe extends Component {
 				result.add(new QuickRecipe( new ArcaneResin.Recipe(),
 						new ArrayList<Item>(Arrays.asList(new Wand.PlaceHolder())),
 						new ArcaneResin()));
+				result.add(null);
+				int colour = BabyDragon.FIRE;
+				if (Dungeon.hero != null && Dungeon.hero.belongings.getItem(DragonScale.class) != null){
+					//match the scale you hold, or these stay greyed out
+					colour = Dungeon.hero.belongings.getItem(DragonScale.class).colour;
+				}
+				for (Recipe.SimpleRecipe gear : new Recipe.SimpleRecipe[]{ new DragonGear.Bulwark.Recipe(),
+						new DragonGear.Collar.Recipe(), new DragonGear.Heartstone.Recipe() }){
+					ArrayList<Item> in = gear.getIngredients();
+					((DragonScale) in.get(0)).colour = colour;
+					result.add(new QuickRecipe( gear, in, gear.sampleOutput(in)));
+				}
 				return result;
 			case 7:
 				result.add(new QuickRecipe(new UnstableBrew.Recipe(), new ArrayList<>(Arrays.asList(new Potion.PlaceHolder(), new  Plant.Seed.PlaceHolder())), new UnstableBrew()));
