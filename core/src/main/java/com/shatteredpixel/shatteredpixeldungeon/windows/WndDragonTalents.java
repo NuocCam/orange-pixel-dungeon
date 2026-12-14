@@ -1,5 +1,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -9,71 +11,130 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.Image;
 
 //the dragon's talents, opened from the whistle
 public class WndDragonTalents extends Window {
 
 	private static final int WIDTH = 135;
-	private static final int BTN_HEIGHT = 18;
-	private static final int GAP = 2;
+	private static final int BTN_HEIGHT = 17;
+	private static final int GAP = 1;
 
 	private final BabyDragon dragon;
-	private final RenderedTextBlock header;
-	private final RedButton[] names = new RedButton[3];
-	private final RedButton[] plus = new RedButton[3];
+	//the three class talents, then the three subclass ones once it has one
+	private final RenderedTextBlock[] headers = new RenderedTextBlock[2];
+	private final RedButton[] names = new RedButton[6];
+	private final RedButton[] plus = new RedButton[6];
 
 	public WndDragonTalents( BabyDragon dragon ) {
 		super();
 		this.dragon = dragon;
 
-		IconTitle title = new IconTitle( new ItemSprite( ItemSpriteSheet.DRAGON_WHISTLE ),
-				Messages.get(this, "class_" + dragon.kind) );
+		String called = Messages.get(this, "class_" + dragon.kind);
+		if (dragon.subclass >= 0) called += " - " + Messages.get(this, "sub_" + dragon.subclass);
+		IconTitle title = new IconTitle( dragon.subclass >= 0 ? art( dragon.subclass, 2 )
+				: new ItemSprite( ItemSpriteSheet.DRAGON_WHISTLE ), called );
 		title.setRect( 0, 0, WIDTH, 0 );
 		add( title );
 
-		header = PixelScene.renderTextBlock( 7 );
-		add( header );
-		header.text( Messages.get(this, "tier_1", dragon.points()) );
-		header.setPos( 0, title.bottom() + 2*GAP );
+		float y = tier( 0, title.bottom() + 3*GAP );
+		if (dragon instanceof AdultDragon) {
+			if (dragon.subclass >= 0) y = tier( 1, y + 2*GAP );
+			else                      y = picks( y + 2*GAP );
+		}
 
-		float y = header.bottom() + 2*GAP;
-		for (int i = 0; i < names.length; i++) {
-			final int slot = i;
-			final int talent = dragon.kind * 3 + i;
-			names[i] = new RedButton( "", 6 ) {
+		refresh();
+		resize( WIDTH, (int)Math.ceil( y - GAP ) );
+	}
+
+	//column and row on the talent sheet
+	private static Image art( int x, int y ) {
+		return new Image( Assets.Interfaces.DRAGON_TALENTS, 16*x, 16*y, 16, 16 );
+	}
+
+	private float tier( int tier, float y ) {
+		headers[tier] = PixelScene.renderTextBlock( 7 );
+		add( headers[tier] );
+		headers[tier].text( Messages.get(this, "tier_" + (tier+1), 0) );
+		headers[tier].setPos( 0, y );
+		y = headers[tier].bottom() + 2*GAP;
+
+		for (int i = 0; i < 3; i++) {
+			final int slot = 3*tier + i;
+			final int talent = tier == 0 ? dragon.kind*3 + i : 9 + dragon.subclass*3 + i;
+			final int column = tier == 0 ? talent : talent - 9;
+			final int row = tier;
+			names[slot] = new RedButton( "", 6 ) {
 				@Override
 				protected void onClick() {
-					GameScene.show( new WndTitledMessage( new ItemSprite( ItemSpriteSheet.DRAGON_WHISTLE ),
+					GameScene.show( new WndTitledMessage( art( column, row ),
 							Messages.get(WndDragonTalents.class, "name_" + talent),
 							Messages.get(WndDragonTalents.class, "desc_" + talent) ) );
 				}
 			};
-			names[i].setRect( 0, y, WIDTH - BTN_HEIGHT - GAP, BTN_HEIGHT );
-			add( names[i] );
+			names[slot].icon( art( column, row ) );
+			names[slot].setRect( 0, y, WIDTH - BTN_HEIGHT - GAP, BTN_HEIGHT );
+			add( names[slot] );
 
-			plus[i] = new RedButton( "+" ) {
+			plus[slot] = new RedButton( "+" ) {
 				@Override
 				protected void onClick() {
 					WndDragonTalents.this.dragon.learn( slot );
 					refresh();
 				}
 			};
-			plus[i].setRect( WIDTH - BTN_HEIGHT, y, BTN_HEIGHT, BTN_HEIGHT );
-			add( plus[i] );
+			plus[slot].setRect( WIDTH - BTN_HEIGHT, y, BTN_HEIGHT, BTN_HEIGHT );
+			add( plus[slot] );
 
 			y += BTN_HEIGHT + GAP;
 		}
+		return y;
+	}
 
-		refresh();
-		resize( WIDTH, (int)y - GAP );
+	//a grown dragon without one picks here
+	private float picks( float y ) {
+		RenderedTextBlock ask = PixelScene.renderTextBlock( Messages.get(this, "pick"), 7 );
+		ask.setPos( 0, y );
+		add( ask );
+		y = ask.bottom() + 2*GAP;
+
+		for (int i = 0; i < 4; i++) {
+			final int sub = i;
+			RedButton btn = new RedButton( Messages.get(this, "sub_" + sub), 6 ) {
+				@Override
+				protected void onClick() {
+					GameScene.show( new WndOptions( art( sub, 2 ),
+							Messages.get(WndDragonTalents.class, "sub_" + sub),
+							Messages.get(WndDragonTalents.class, "subdesc_" + sub),
+							Messages.get(WndDragonTalents.class, "choose"),
+							Messages.get(WndDragonTalents.class, "cancel") ) {
+						@Override
+						protected void onSelect( int index ) {
+							if (index == 0) {
+								((AdultDragon) WndDragonTalents.this.dragon).choose( sub );
+								WndDragonTalents.this.hide();
+								GameScene.show( new WndDragonTalents( WndDragonTalents.this.dragon ) );
+							}
+						}
+					} );
+				}
+			};
+			btn.icon( art( sub, 2 ) );
+			btn.setRect( (i % 2)*(WIDTH + GAP)/2f, y + (i / 2)*(BTN_HEIGHT + 3), (WIDTH - GAP)/2f, BTN_HEIGHT + 2 );
+			add( btn );
+		}
+		return y + 2*(BTN_HEIGHT + 3);
 	}
 
 	private void refresh() {
-		header.text( Messages.get(this, "tier_1", dragon.points()) );
-		for (int i = 0; i < names.length; i++) {
-			names[i].text( Messages.get(this, "name_" + (dragon.kind * 3 + i))
-					+ " " + dragon.talentRanks[i] + "/" + BabyDragon.MAX_RANK );
-			plus[i].visible = plus[i].active = dragon.points() > 0 && dragon.talentRanks[i] < BabyDragon.MAX_RANK;
+		for (int slot = 0; slot < names.length; slot++) {
+			if (names[slot] == null) continue;
+			int talent = slot < 3 ? dragon.kind*3 + slot : 9 + dragon.subclass*3 + slot - 3;
+			int left = slot < 3 ? dragon.points() : dragon.subPoints();
+			headers[slot/3].text( Messages.get(this, "tier_" + (slot/3 + 1), left) );
+			names[slot].text( Messages.get(this, "name_" + talent)
+					+ " " + dragon.talentRanks[slot] + "/" + BabyDragon.MAX_RANK );
+			plus[slot].visible = plus[slot].active = left > 0 && dragon.talentRanks[slot] < BabyDragon.MAX_RANK;
 		}
 	}
 

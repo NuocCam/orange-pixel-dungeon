@@ -34,8 +34,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ConeAOE;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
@@ -64,7 +69,7 @@ public class AdultDragon extends BabyDragon {
 	//a fifth more than yours, 138 at level 20
 	@Override
 	public int maxHp() {
-		return boost( Math.round(Dungeon.hero.HT * 1.2f), 10, upgradeFeeds );
+		return Math.round( boost( Math.round(Dungeon.hero.HT * 1.2f), 10, upgradeFeeds ) * (1f + 0.1f * rank( THICK_HIDE )) );
 	}
 
 	@Override
@@ -79,7 +84,7 @@ public class AdultDragon extends BabyDragon {
 
 	@Override
 	public int maxBlock() {
-		return 4 + Dungeon.hero.lvl/2 + upgradeFeeds;
+		return 4 + Dungeon.hero.lvl/2 + upgradeFeeds + 3 * rank( IRON_SCALES );
 	}
 
 	@Override
@@ -380,16 +385,44 @@ public class AdultDragon extends BabyDragon {
 
 	//turns until it can breathe again
 	private float breathWait = 0;
+	//hot blood at one rank only counts every other breath
+	private boolean cooled = false;
+
+	//once its chosen it stays chosen
+	public void choose( int pick ) {
+		if (subclass >= 0) return;
+		subclass = pick;
+		updateStats();
+		if (sprite instanceof AdultDragonSprite) ((AdultDragonSprite) sprite).paint( kind, subclass );
+		Item.updateQuickslot();
+	}
+
+	@Override
+	public void earnExp( int exp ) {
+		int before = earnedSubPoints();
+		adultExp += exp;
+		if (earnedSubPoints() > before) {
+			GLog.p( Messages.get(this, "talent_point") );
+			Item.updateQuickslot();
+		}
+	}
+
+	//saved through being sent away, or calling it back would reset the roar
+	public static class RallyCooldown extends FlavourBuff {
+		{
+			revivePersists = true;
+		}
+	}
 
 	@Override
 	public int attackSkill( Char target ) {
-		return Dungeon.hero.lvl + 15;
+		return Dungeon.hero.lvl + 15 + 5 * rank( KEEN_EYES );
 	}
 
 	//where the flames would spread to, up to 6 tiles. 3 items widen the fire cone
 	public ConeAOE flames( int cell ) {
 		return new ConeAOE( new Ballistica( closestTile( cell ), cell, Ballistica.WONT_STOP ), 6,
-				kind == FIRE && fed() >= 3 ? 90 : 60,
+				(kind == FIRE && fed() >= 3 ? 90 : 60) + 10 * rank( WIDE_BREATH ),
 				Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID );
 	}
 
@@ -488,7 +521,7 @@ public class AdultDragon extends BabyDragon {
 			}
 		}
 		ArrayList<Char> out = new ArrayList<>();
-		for (int n = 0; n < (fed() >= 3 ? 3 : 2); n++) {
+		for (int n = 0; n < (fed() >= 3 ? 3 : 2) + rank( WIDE_BREATH ) / 2; n++) {
 			Char best = null;
 			for (Char ch : near) {
 				if (out.contains( ch )) continue;
@@ -537,6 +570,11 @@ public class AdultDragon extends BabyDragon {
 		}
 		//5/6 as long with the heartstone, never under 3
 		if (gear == DragonGear.HEARTSTONE) breathWait = Math.max( 3, Math.round( breathWait * 5 / 6f ) );
+		//hot blood, a turn sooner every other breath, then every breath
+		//a breath already at 3 doesnt use up the one rank turn
+		if (breathWait > 3 && (rank( HOT_BLOOD ) == 2 || (rank( HOT_BLOOD ) == 1 && (cooled = !cooled)))) {
+			breathWait--;
+		}
 
 		boolean feast = false;
 		for (Char ch : caught) {
@@ -562,7 +600,12 @@ public class AdultDragon extends BabyDragon {
 			boolean burning = ch.buff( Burning.class ) != null;
 			if (kind == FIRE && fed() >= 9 && burning) dmg = Math.round( dmg * 1.25f );
 			if (burning) dmg = Math.round( dmg * smoulder() );
-			if (Char.hasProp( ch, Property.BOSS )) dmg /= 2;
+			dmg = Math.round( dmg * preyBonus( ch ) * (subclass == TYRANT ? 1.1f : 1f) );
+			if (Char.hasProp( ch, Property.BOSS )) {
+				dmg /= 2;
+				//a stalker does 5/8 to bosses, but never past x1.3 together with marked prey
+				if (subclass == STALKER) dmg = Math.round( dmg * Math.max( 1f, Math.min( 1.25f, 1.3f / preyMark( ch ) ) ) );
+			}
 			//straight through armor, and anything that shrugs off the element shrugs this off
 			if (kind == FROST) {
 				//9 items, whats already chilled freezes, bosses just chill. checked before the hit
@@ -584,6 +627,8 @@ public class AdultDragon extends BabyDragon {
 				}
 			}
 			if (burning && !ch.isAlive()) feast = true;
+			//dread
+			if (rank( DREAD ) > 0 && ch.isAlive() && Random.Int( 3 ) < rank( DREAD )) Buff.prolong( ch, Weakness.class, 3f );
 		}
 		//once for the whole breath, however many it killed
 		if (feast) ashFeast();
@@ -599,17 +644,20 @@ public class AdultDragon extends BabyDragon {
 	}
 
 	private static final String BREATH_WAIT = "breath_wait";
+	private static final String COOLED = "cooled";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( BREATH_WAIT, breathWait );
+		bundle.put( COOLED, cooled );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		breathWait = bundle.getFloat( BREATH_WAIT );
+		cooled = bundle.getBoolean( COOLED );
 	}
 
 }

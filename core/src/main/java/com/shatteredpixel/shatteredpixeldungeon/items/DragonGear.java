@@ -25,6 +25,8 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
@@ -171,10 +173,31 @@ public abstract class DragonGear extends Item {
 		for (Mob mob : Dungeon.level.mobs) {
 			if (!(mob instanceof BabyDragon)) continue;
 			BabyDragon dragon = (BabyDragon) mob;
-			if (dragon.gear != BULWARK || !dragon.isAlive() || dragon.alignment != Char.Alignment.ALLY
-					|| dragon.HP * 3 <= dragon.HT || !touches( dragon, hero )) {
-				continue;
+			if (!dragon.isAlive() || dragon.alignment != Char.Alignment.ALLY) continue;
+
+			//rally roar, a hit that leaves you under 30% sends the ones close by running
+			if (dragon.rank( BabyDragon.RALLY_ROAR ) > 0 && dragon.buff( AdultDragon.RallyCooldown.class ) == null
+					&& hero.HP - Math.max( 0, dmg - hero.shielding() ) < hero.HT * 0.3f) {
+				boolean scared = false;
+				for (Mob other : Dungeon.level.mobs) {
+					if (other.alignment == Char.Alignment.ENEMY && Dungeon.level.distance( other.pos, hero.pos ) <= 3) {
+						Buff.affect( other, Terror.class, 2f * dragon.rank( BabyDragon.RALLY_ROAR ) ).object = hero.id();
+						scared = true;
+					}
+				}
+				//not used up if nobody was close enough to hear it
+				if (scared) {
+					Buff.affect( dragon, AdultDragon.RallyCooldown.class, 150f );
+					GLog.p( Messages.get(DragonGear.class, "roar") );
+				}
 			}
+
+			if (!touches( dragon, hero )) continue;
+			//a warden beside you takes a tenth off
+			if (dragon.subclass == BabyDragon.WARDEN) {
+				dmg -= dmg / 10 + (Random.Int( 10 ) < dmg % 10 ? 1 : 0);
+			}
+			if (dragon.gear != BULWARK || dragon.HP * 3 <= dragon.HT) continue;
 			//a quarter of what gets past your shield, and a small remainder is a chance
 			int open = Math.max( 0, dmg - hero.shielding() );
 			int share = open / 4 + (Random.Int( 4 ) < open % 4 ? 1 : 0);

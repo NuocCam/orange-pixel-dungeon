@@ -71,6 +71,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -148,16 +149,28 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	//tier 1 talents, three for each colour in the same order as the colours.
-	//their ranks sit in the first three slots, the rest are for later
+	//their ranks sit in the first three slots, the subclass ones in the other three
 	public static final int SMOULDER = 0, SPARK_BITE = 1, ASH_FEAST = 2,
 			COLD_BITE = 3, BITTER_COLD = 4, SHATTER = 5,
 			QUICK_JAWS = 6, STATIC_BITE = 7, LIGHTNING_REFLEX = 8;
+	//tier 2, three for each subclass in order
+	public static final int THICK_HIDE = 9, IRON_SCALES = 10, RALLY_ROAR = 11,
+			HOT_BLOOD = 12, WIDE_BREATH = 13, DREAD = 14,
+			MARKED_PREY = 15, BANE = 16, KEEN_EYES = 17,
+			HOARD_MIGHT = 18, GLEAMING_EYE = 19, DEEP_HOARD = 20;
 	public static final int MAX_RANK = 2;
+
+	//picked once its grown, -1 until then
+	public static final int WARDEN = 0, TYRANT = 1, STALKER = 2, HOARDER = 3;
+	public int subclass = -1;
+	//kills since it grew up, the subclass points come from these
+	public int adultExp = 0;
 	public int[] talentRanks = new int[6];
 
-	//0 for a talent of another colour
+	//0 for a talent of another colour or subclass
 	public int rank( int talent ) {
-		return talent / 3 == kind ? talentRanks[talent % 3] : 0;
+		if (talent < 9) return talent / 3 == kind ? talentRanks[talent % 3] : 0;
+		return (talent - 9) / 3 == subclass ? talentRanks[3 + talent % 3] : 0;
 	}
 
 	//one point at ages 8, 11, 14, 17 and 20. never saved, so older dragons are owed theirs
@@ -169,8 +182,23 @@ public class BabyDragon extends DirectableAlly {
 		return Math.min( 5, (age - 5) / 3 );
 	}
 
+	//subclass points come at 20, 50, 90 and 140 adult xp
+	protected int earnedSubPoints() {
+		int earned = 0;
+		for (int at : new int[]{ 20, 50, 90, 140 }) {
+			if (adultExp >= at) earned++;
+		}
+		return earned;
+	}
+
+	public int subPoints() {
+		if (subclass < 0) return 0;
+		return earnedSubPoints() - talentRanks[3] - talentRanks[4] - talentRanks[5];
+	}
+
+	//slots 0 to 2 are the class talents, 3 to 5 the subclass ones
 	public boolean learn( int slot ) {
-		if (points() <= 0 || talentRanks[slot] >= MAX_RANK) return false;
+		if ((slot < 3 ? points() : subPoints()) <= 0 || talentRanks[slot] >= MAX_RANK) return false;
 		talentRanks[slot]++;
 		updateStats();
 		Item.updateQuickslot();
@@ -184,6 +212,34 @@ public class BabyDragon extends DirectableAlly {
 			if (mob instanceof BabyDragon) return 1f - 0.1f * ((BabyDragon) mob).rank( BITTER_COLD );
 		}
 		return 1f;
+	}
+
+	//marked prey, for whatever it was sent after
+	protected float preyMark( Char target ) {
+		return target.id() == quarry ? 1f + 0.15f * rank( MARKED_PREY ) : 1f;
+	}
+
+	//marked prey, bane and hoard might, on the bite and the breath alike
+	public float preyBonus( Char target ) {
+		float bonus = preyMark( target );
+		if (Char.hasProp( target, Property.MINIBOSS ) || !target.buffs( ChampionEnemy.class ).isEmpty()) {
+			bonus *= 1f + 0.15f * rank( BANE );
+		}
+		//the two together never pass x1.3
+		bonus = Math.min( bonus, 1.3f );
+		//1% for every 300 gold up to 10%, or every 200 up to 15%
+		if (rank( HOARD_MIGHT ) == 1)      bonus *= 1f + Math.min( 10, Dungeon.gold / 300 ) / 100f;
+		else if (rank( HOARD_MIGHT ) == 2) bonus *= 1f + Math.min( 15, Dungeon.gold / 200 ) / 100f;
+		return bonus;
+	}
+
+	//gleaming eye, while the dragon is out on the floor
+	public static float gleam() {
+		if (Dungeon.level == null) return 0f;
+		for (Mob mob : Dungeon.level.mobs) {
+			if (mob instanceof BabyDragon) return 0.15f * ((BabyDragon) mob).rank( GLEAMING_EYE );
+		}
+		return 0f;
 	}
 
 	//smoulder, more against whats already burning
@@ -240,7 +296,7 @@ public class BabyDragon extends DirectableAlly {
 
 	//a tile less than you see as a teen, a tile more as an adult
 	public int sightChange() {
-		if (readyToGrow()) return 1;
+		if (readyToGrow()) return 1 + rank( KEEN_EYES );
 		else               return -1;
 	}
 
@@ -248,7 +304,7 @@ public class BabyDragon extends DirectableAlly {
 	public CharSprite sprite() {
 		CharSprite sprite = super.sprite();
 		if (sprite instanceof BabyDragonSprite) ((BabyDragonSprite) sprite).paint( kind );
-		if (sprite instanceof AdultDragonSprite) ((AdultDragonSprite) sprite).paint( kind );
+		if (sprite instanceof AdultDragonSprite) ((AdultDragonSprite) sprite).paint( kind, subclass );
 		return sprite;
 	}
 
@@ -268,6 +324,12 @@ public class BabyDragon extends DirectableAlly {
 		if (kind == FROST) return adult ? Assets.Sprites.ADULT_DRAGON_FROST : Assets.Sprites.BABY_DRAGON_FROST;
 		if (kind == STORM) return adult ? Assets.Sprites.ADULT_DRAGON_STORM : Assets.Sprites.BABY_DRAGON_STORM;
 		return adult ? Assets.Sprites.ADULT_DRAGON : Assets.Sprites.BABY_DRAGON;
+	}
+
+	//the grown one wears something for its subclass
+	public static String sheetFor( int kind, int subclass ) {
+		if (subclass < 0) return sheet( kind, true );
+		return sheet( kind, true ).replace( ".png", "_" + new String[]{ "warden", "tyrant", "stalker", "hoarder" }[subclass] + ".png" );
 	}
 
 	@Override
@@ -726,6 +788,7 @@ public class BabyDragon extends DirectableAlly {
 			if (enemy.buff( Frost.class ) != null)      damage = Math.round( damage * 1.25f );
 			else if (enemy.buff( Chill.class ) != null) damage = Math.round( damage * (1f + 0.1f * rank( SHATTER )) );
 		}
+		damage = Math.round( damage * preyBonus( enemy ) );
 		damage = DragonGear.proc( this, enemy, damage );
 
 		if (rank( SPARK_BITE ) > 0 && Random.Float() < 0.1f * rank( SPARK_BITE )) Buff.affect( enemy, Burning.class ).reignite( enemy );
@@ -774,6 +837,8 @@ public class BabyDragon extends DirectableAlly {
 	private static final String SCALES_SHED		= "scales_shed";
 	private static final String TALENTS			= "talents";
 	private static final String HP_RATIO		= "hp_ratio";
+	private static final String SUBCLASS		= "subclass";
+	private static final String ADULT_EXP		= "adult_exp";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -792,6 +857,8 @@ public class BabyDragon extends DirectableAlly {
 		bundle.put( GEAR, gear );
 		bundle.put( SCALES_SHED, scalesShed );
 		bundle.put( TALENTS, talentRanks );
+		bundle.put( SUBCLASS, subclass );
+		bundle.put( ADULT_EXP, adultExp );
 		if (hpRatio >= 0) bundle.put( HP_RATIO, hpRatio );
 	}
 
@@ -812,6 +879,9 @@ public class BabyDragon extends DirectableAlly {
 		gear = bundle.contains( GEAR ) ? bundle.getInt( GEAR ) : -1;
 		scalesShed = bundle.getInt( SCALES_SHED );
 		if (bundle.contains( TALENTS )) talentRanks = bundle.getIntArray( TALENTS );
+		subclass = bundle.contains( SUBCLASS ) ? bundle.getInt( SUBCLASS ) : -1;
+		//grown ones from before subclasses start with two points, the stat cut hit them at once
+		adultExp = bundle.contains( SUBCLASS ) ? bundle.getInt( ADULT_EXP ) : age >= 21 && bundle.contains( "breath_wait" ) ? 50 : 0;
 		if (bundle.contains( HP_RATIO ))      hpRatio = bundle.getFloat( HP_RATIO );
 		else if (!bundle.contains( TALENTS )) hpRatio = HP / (float) HT;
 		//dragons from before the colours are fire

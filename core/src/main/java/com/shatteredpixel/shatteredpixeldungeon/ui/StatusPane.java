@@ -77,6 +77,7 @@ public class StatusPane extends Component {
 	//the dragon gets a smaller pane of its own, like a second party member
 	private NinePatch petBg;
 	private Image petAvatar;
+	private int petSub = -1;
 	private Button petInfo;
 	private Image petHP;
 	private BitmapText petHPText;
@@ -540,8 +541,11 @@ public class StatusPane extends Component {
 			}
 		}
 
-		if (found != pet) {
+		//the grown dragon changes its looks once it has a subclass
+		int sub = found instanceof BabyDragon ? ((BabyDragon) found).subclass : -1;
+		if (found != pet || sub != petSub) {
 			pet = found;
+			petSub = sub;
 
 			if (petAvatar != null) {
 				remove(petAvatar);
@@ -559,7 +563,7 @@ public class StatusPane extends Component {
 				add(petAvatar);
 			} else if (pet instanceof BabyDragon) {
 				//the grown one is too big for the box, so just its head
-				if (pet instanceof AdultDragon) petAvatar = new Image( BabyDragon.sheet( ((BabyDragon) pet).kind, true ), 19, 0, 15, 16 );
+				if (pet instanceof AdultDragon) petAvatar = new Image( BabyDragon.sheetFor( ((BabyDragon) pet).kind, sub ), 19, 0, 15, 16 );
 				else                            petAvatar = ((BabyDragon) pet).sprite();
 				add(petAvatar);
 				petBuffs = new BuffIndicator( (BabyDragon) pet, large );

@@ -119,7 +119,11 @@ public class DragonWhistle extends Item {
 				if (ch instanceof BabyDragon) dragon = (BabyDragon) ch;
 			}
 		}
-		return dragon != null && dragon.points() > 0 ? Integer.toString( dragon.points() ) : null;
+		if (dragon == null) return null;
+		//a grown one still waiting to pick its subclass
+		if (dragon instanceof AdultDragon && dragon.subclass < 0) return "!";
+		int points = dragon.points() + dragon.subPoints();
+		return points > 0 ? Integer.toString( points ) : null;
 	}
 
 	@Override
@@ -231,6 +235,10 @@ public class DragonWhistle extends Item {
 		Dungeon.observe();
 		updateQuickslot();
 		Dungeon.hero.spendAndNext( 1f );
+		//asks for its subclass right away
+		if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+			GameScene.show( new WndDragonTalents( grown ) );
+		}
 	}
 
 	//out of the level and into the whistle, kept the way the stasis spell keeps an ally.

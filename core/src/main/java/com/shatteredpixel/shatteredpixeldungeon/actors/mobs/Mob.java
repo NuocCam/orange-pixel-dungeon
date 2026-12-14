@@ -1140,6 +1140,7 @@ public abstract class Mob extends Char {
 		}
 
 		dropBonus += ShardOfOblivion.lootChanceMultiplier()-1f;
+		dropBonus += BabyDragon.gleam();
 
 		return lootChance * dropBonus;
 	}
