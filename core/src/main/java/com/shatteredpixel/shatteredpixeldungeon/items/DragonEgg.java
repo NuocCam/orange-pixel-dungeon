@@ -28,10 +28,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
-import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.OathBroken;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalSpire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DelayedRockFall;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Kamikaze;
@@ -39,8 +39,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
-import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CollapsingVaultRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.RockfallTrap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -65,8 +66,10 @@ public class DragonEgg extends Item {
 
 	public static final String AC_POUR = "POUR";
 
-	//fire, frost or storm. it is picked when you find it, and what is close by can change it
-	public int kind = Random.chances( new float[]{ 4, 3, 3 } );
+	//fire, frost or storm, whichever has the most points
+	public int kind = BabyDragon.FIRE;
+	public int[] points = new int[3];
+	private int shockDepth = 0;
 
 	//0 to 6 as an egg, its xp is what ages it
 	public int age = 0;
@@ -83,25 +86,47 @@ public class DragonEgg extends Item {
 		return ItemSpriteSheet.DRAGON_EGG;
 	}
 
-	//water within 2 tiles makes it frost, flames or embers fire, and lightning storm. with several
-	//it stays as it is if that is one of them, and with none it keeps what it was
-	public void watch( Hero hero ) {
-		ArrayList<Integer> near = new ArrayList<>();
+	//checked every time it gets xp. water within 2 tiles is frost +2, dry floor is fire +1
+	private void soak( Hero hero, int exp ) {
+		boolean wet = false, dry = false;
 		int w = Dungeon.level.width();
 		for (int dy = -2; dy <= 2; dy++) {
 			for (int dx = -2; dx <= 2; dx++) {
 				int cell = hero.pos + dx + dy * w;
-				if (!Dungeon.level.insideMap( cell )) continue;
-				if (Dungeon.level.water[cell] && !near.contains( BabyDragon.FROST )) near.add( BabyDragon.FROST );
-				if ((Dungeon.level.map[cell] == Terrain.EMBERS || Blob.volumeAt( cell, Fire.class ) > 0)
-						&& !near.contains( BabyDragon.FIRE )) near.add( BabyDragon.FIRE );
-				if (Blob.volumeAt( cell, Electricity.class ) > 0 && !near.contains( BabyDragon.STORM )) near.add( BabyDragon.STORM );
+				if (!Dungeon.level.insideMap( cell ) || !Dungeon.level.passable[cell]) continue;
+				if (Dungeon.level.water[cell]) wet = true;
+				else dry = true;
 			}
 		}
-		if (!near.isEmpty() && !near.contains( kind )) {
-			kind = Random.element( near );
-			updateQuickslot();
+		if (dry) points[BabyDragon.FIRE] += exp;
+		if (wet) points[BabyDragon.FROST] += 2*exp;
+		lead();
+	}
+
+	//once a floor, or storm eggs would be free around DM-100s
+	public void shock() {
+		if (shockDepth == Dungeon.depth) return;
+		shockDepth = Dungeon.depth;
+		//more than a whole egg of dry floor, so one shock is worth chasing
+		points[BabyDragon.STORM] += 15;
+		GLog.p( Messages.get(this, "shocked") );
+		lead();
+	}
+
+	//a tie keeps the colour it already is
+	private void lead() {
+		int old = kind;
+		for (int i = 0; i < points.length; i++) {
+			if (points[i] > points[kind]) kind = i;
 		}
+		if (kind != old) GLog.p( Messages.get(this, "turn_" + kind) );
+		updateQuickslot();
+	}
+
+	//lightning through you counts as much as lightning next to you
+	public static boolean shocks( Object src ) {
+		return src instanceof Electricity || src instanceof Shocking || src instanceof DM100.LightningBolt
+				|| src instanceof WandOfLightning;
 	}
 
 	public int maxHp() {
@@ -145,6 +170,7 @@ public class DragonEgg extends Item {
 
 	//it hatches at 7, xp past that is kept for the teen
 	public void earnExp( int exp, Hero hero ) {
+		soak( hero, exp );
 		ageExp += exp;
 		while (age < 7 && ageExp >= BabyDragon.maxExp(age)) {
 			ageExp -= BabyDragon.maxExp(age);
@@ -165,7 +191,6 @@ public class DragonEgg extends Item {
 		if (spots.isEmpty()) return false;
 
 		BabyDragon baby = new BabyDragon();
-		watch( hero );
 		baby.setKind( kind );
 		baby.pos = Random.element(spots);
 		baby.age = age;
@@ -184,7 +209,13 @@ public class DragonEgg extends Item {
 
 	//once every turn the hero's healing runs
 	public void tick( Hero hero, boolean canHeal ) {
-		watch( hero );
+		int w = Dungeon.level.width();
+		for (int dy = -2; dy <= 2; dy++) {
+			for (int dx = -2; dx <= 2; dx++) {
+				int cell = hero.pos + dx + dy * w;
+				if (Dungeon.level.insideMap( cell ) && Blob.volumeAt( cell, Electricity.class ) > 0) shock();
+			}
+		}
 		//it was ready but had no room before
 		if (age >= 7 && hatch(hero)) return;
 		if (canHeal && wounds > 0) {
@@ -224,7 +255,8 @@ public class DragonEgg extends Item {
 
 	@Override
 	public String desc() {
-		return super.desc() + "\n\n" + Messages.get(this, "kind_" + kind) + "\n\n" + Messages.get(this, "health", hp(), maxHp());
+		return super.desc() + "\n\n" + Messages.get(this, "kind_" + kind)
+				+ "\n\n" + Messages.get(this, "points", points[0], points[1], points[2]) + "\n\n" + Messages.get(this, "health", hp(), maxHp());
 	}
 
 	private static final String AGE		= "age";
@@ -232,6 +264,8 @@ public class DragonEgg extends Item {
 	private static final String WOUNDS	= "wounds";
 	private static final String PARTIAL	= "partial_heal";
 	private static final String KIND	= "kind";
+	private static final String POINTS	= "points";
+	private static final String SHOCK	= "shock_depth";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -241,6 +275,8 @@ public class DragonEgg extends Item {
 		bundle.put( WOUNDS, wounds );
 		bundle.put( PARTIAL, partialHeal );
 		bundle.put( KIND, kind );
+		bundle.put( POINTS, points );
+		bundle.put( SHOCK, shockDepth );
 	}
 
 	@Override
@@ -252,6 +288,8 @@ public class DragonEgg extends Item {
 		partialHeal = bundle.getFloat( PARTIAL );
 		//eggs from before the colours keep the one they were given
 		if (bundle.contains( KIND )) kind = bundle.getInt( KIND );
+		if (bundle.contains( POINTS )) points = bundle.getIntArray( POINTS );
+		shockDepth = bundle.getInt( SHOCK );
 	}
 
 	@Override

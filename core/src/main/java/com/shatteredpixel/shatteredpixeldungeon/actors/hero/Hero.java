@@ -1890,6 +1890,8 @@ public class Hero extends Char {
 		DragonEgg egg = belongings.getItem(DragonEgg.class);
 		if (egg != null && DragonEgg.jolts(src)){
 			egg.hurt(effectiveDamage, this);
+		} else if (egg != null && DragonEgg.shocks(src)){
+			egg.shock();
 		}
 
 		if (buff(Challenge.DuelParticipant.class) != null){

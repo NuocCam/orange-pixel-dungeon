@@ -39,7 +39,6 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
@@ -541,8 +540,9 @@ public class StatusPane extends Component {
 			}
 		}
 
-		//the grown dragon changes its looks once it has a subclass
+		//the grown dragon changes its looks once it has a subclass, the egg with its colour
 		int sub = found instanceof BabyDragon ? ((BabyDragon) found).subclass : -1;
+		if (found instanceof DragonEgg) sub = ((DragonEgg) found).kind;
 		if (found != pet || sub != petSub) {
 			pet = found;
 			petSub = sub;
@@ -559,7 +559,7 @@ public class StatusPane extends Component {
 				petBuffs = null;
 			}
 			if (pet instanceof DragonEgg) {
-				petAvatar = new ItemSprite( ItemSpriteSheet.DRAGON_EGG );
+				petAvatar = new ItemSprite( ((DragonEgg) pet).image() );
 				add(petAvatar);
 			} else if (pet instanceof BabyDragon) {
 				//the grown one is too big for the box, so just its head
