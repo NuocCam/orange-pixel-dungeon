@@ -75,6 +75,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonFeed;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonScale;
@@ -463,7 +464,7 @@ public class BabyDragon extends DirectableAlly {
 
 	//anything the hero can eat, raw blandfruit isnt
 	public static boolean canEat( Item item ) {
-		return item instanceof Food
+		return item instanceof DragonFeed || item instanceof Food
 				&& !(item instanceof Blandfruit && ((Blandfruit) item).potionAttrib == null);
 	}
 
@@ -504,7 +505,8 @@ public class BabyDragon extends DirectableAlly {
 	public void eat( Item food, Hero hero ) {
 		food.detach( hero.belongings.backpack );
 
-		float filling = ((Food) food).energy;
+		//dragon feed isnt food to you, it fills the dragon right up
+		float filling = food instanceof Food ? ((Food) food).energy : 2*Hunger.STARVING;
 		//the new year fish fills less, but leaves a bit for later
 		if (food instanceof Pasty && Holiday.getCurrentHoliday() == Holiday.LUNAR_NEW_YEAR) {
 			filling = Hunger.HUNGRY;

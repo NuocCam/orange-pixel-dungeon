@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.bags;
 
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonFeed;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.JungleBerryPie;
@@ -37,7 +38,7 @@ public class FoodPouch extends Bag {
 	@Override
 	public boolean canHold( Item item ) {
 		if (item instanceof Food || item instanceof Honeypot || item instanceof Honeypot.ShatteredPot
-				|| item instanceof JungleBerryPie){
+				|| item instanceof JungleBerryPie || item instanceof DragonFeed){
 			return super.canHold(item);
 		} else {
 			return false;

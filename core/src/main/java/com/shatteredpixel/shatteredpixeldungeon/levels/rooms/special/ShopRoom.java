@@ -27,6 +27,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonFeed;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
@@ -86,13 +89,14 @@ public class ShopRoom extends SpecialRoom {
 		//sandbags spawn based on current level of an hourglass the player may be holding
 		// so, to avoid rare cases of min sizes differing based on that, we ignore all sandbags
 		// and then add 4 items in all cases, which is max number of sandbags that can be in the shop
+		//dragon feed is the same, 3 more spaces whether you have a dragon or not
 		int spacesNeeded = itemsToSpawn.size();
 		for (Item i : itemsToSpawn){
-			if (i instanceof TimekeepersHourglass.sandBag){
+			if (i instanceof TimekeepersHourglass.sandBag || i instanceof DragonFeed){
 				spacesNeeded--;
 			}
 		}
-		spacesNeeded += 4;
+		spacesNeeded += 7;
 
 		//we also add 1 more space, for the shopkeeper
 		spacesNeeded++;
@@ -358,6 +362,12 @@ public class ShopRoom extends SpecialRoom {
 		itemsToSpawn.add( rare );
 
 		Region.at(Dungeon.depth).shopExtras( itemsToSpawn );
+
+		//only sold to someone with a dragon to feed
+		if (Dungeon.hero.belongings.getItem(DragonEgg.class) != null
+				|| Dungeon.hero.belongings.getItem(DragonWhistle.class) != null) {
+			for (int i = 0; i < 3; i++) itemsToSpawn.add( new DragonFeed() );
+		}
 
 		//use a new generator here to prevent items in shop stock affecting levelgen RNG (e.g. sandbags)
 		//we can use a random long for the seed as it will be the same long every time
