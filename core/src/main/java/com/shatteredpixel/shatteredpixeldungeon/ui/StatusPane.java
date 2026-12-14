@@ -582,6 +582,7 @@ public class StatusPane extends Component {
 			int petHealth, petShield = 0, petMax, petAge, petAgeExp;
 			if (pet instanceof DragonEgg) {
 				petHealth = ((DragonEgg) pet).hp();
+				petShield = ((DragonEgg) pet).shield;
 				petMax = ((DragonEgg) pet).maxHp();
 				petAge = ((DragonEgg) pet).age;
 				petAgeExp = ((DragonEgg) pet).ageExp;

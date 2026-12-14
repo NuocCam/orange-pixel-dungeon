@@ -36,8 +36,14 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DelayedRockFall;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Kamikaze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfAquaticRejuvenation;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfHoneyedHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfVerdantRenewal;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfShielding;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
@@ -48,6 +54,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -79,6 +86,8 @@ public class DragonEgg extends Item {
 	//damage taken. kept this way round so a saved egg doesnt need the hero to know its max
 	private int wounds = 0;
 	private float partialHeal = 0;
+	//from a potion of shielding
+	public int shield = 0;
 
 	@Override
 	public int image() {
@@ -131,8 +140,13 @@ public class DragonEgg extends Item {
 	}
 
 	public int maxHp() {
-		//10 to 20 from your level, and 2 more for each year of its own
-		return Math.min(20, 10 + (Dungeon.hero.lvl - 1)/2) + 2*age;
+		//8 to 16 from your level, and 2 more for each year of its own
+		return Math.min(16, 8 + (Dungeon.hero.lvl - 1)/2) + 2*age;
+	}
+
+	//its own hp is low, so shielding goes by its age
+	private int maxShield() {
+		return 6 + 2*age;
 	}
 
 	public int hp() {
@@ -149,6 +163,7 @@ public class DragonEgg extends Item {
 
 	//a fall down a chasm cracks it 9 times in 10, else its left on its last hp
 	public void fall( Hero hero ) {
+		shield = 0; //no shield saves it from this
 		if (Random.Int(10) == 0) {
 			wounds = maxHp() - 1;
 			GLog.w( Messages.get(this, "fell") );
@@ -159,7 +174,9 @@ public class DragonEgg extends Item {
 	}
 
 	public void hurt( int dmg, Hero hero ) {
-		wounds += dmg;
+		int blocked = Math.min(shield, dmg);
+		shield -= blocked;
+		wounds += dmg - blocked;
 		if (hp() <= 0) {
 			detachAll( hero.belongings.backpack );
 			GLog.n( Messages.get(this, "broke") );
@@ -167,6 +184,22 @@ public class DragonEgg extends Item {
 			OathBroken.breakOath( "egg_broke" );
 		}
 		updateQuickslot();
+	}
+
+	public void mend() {
+		if (wounds > 0) {
+			wounds = 0;
+			GLog.p( Messages.get(this, "mended") );
+			updateQuickslot();
+		}
+	}
+
+	//healing potions and whats brewed from them
+	private boolean pourable( Item item ) {
+		if (Dungeon.isChallenged(Challenges.NO_HEALING) || !item.isIdentified()) return false;
+		if (item instanceof PotionOfShielding) return shield < maxShield();
+		return wounds > 0 && (item instanceof PotionOfHealing || item instanceof ElixirOfHoneyedHealing
+				|| item instanceof ElixirOfAquaticRejuvenation || item instanceof ElixirOfVerdantRenewal);
 	}
 
 	//ready at 7, you pick when it hatches. xp past that is stored for the teen
@@ -217,6 +250,8 @@ public class DragonEgg extends Item {
 				if (Dungeon.level.insideMap( cell ) && Blob.volumeAt( cell, Electricity.class ) > 0) shock();
 			}
 		}
+		//for eggs that were hurt before they got frailer
+		wounds = Math.min(wounds, maxHp() - 1);
 		if (canHeal && wounds > 0) {
 			partialHeal += 0.1f; //1 hp every 10 turns
 			if (partialHeal >= 0.999f) {
@@ -231,9 +266,11 @@ public class DragonEgg extends Item {
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = new ArrayList<>(); //no dropping or throwing it
 		if (age >= 7) actions.add( AC_HATCH );
-		PotionOfHealing potion = hero.belongings.getItem(PotionOfHealing.class);
-		if (wounds > 0 && potion != null && potion.isKnown() && !Dungeon.isChallenged(Challenges.NO_HEALING)) {
-			actions.add( AC_POUR );
+		for (Item item : hero.belongings) {
+			if (pourable(item)) {
+				actions.add( AC_POUR );
+				break;
+			}
 		}
 		return actions;
 	}
@@ -251,14 +288,43 @@ public class DragonEgg extends Item {
 			}
 
 		} else if (action.equals( AC_POUR ) && actions(hero).contains( AC_POUR )) {
-			hero.belongings.getItem(PotionOfHealing.class).detach( hero.belongings.backpack );
-			Catalog.countUse( PotionOfHealing.class );
-			wounds = 0;
-			GLog.p( Messages.get(this, "poured") );
-			Sample.INSTANCE.play( Assets.Sounds.DRINK );
-			hero.spendAndNext( 1f );
+			GameScene.selectItem( itemSelector );
 		}
 	}
+
+	private final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
+
+		@Override
+		public String textPrompt() {
+			return Messages.get(DragonEgg.class, "pour_prompt");
+		}
+
+		@Override
+		public Class<?extends Bag> preferredBag(){
+			return PotionBandolier.class;
+		}
+
+		@Override
+		public boolean itemSelectable(Item item) {
+			return pourable(item);
+		}
+
+		@Override
+		public void onSelect( Item item ) {
+			if (item == null || !pourable(item)) return;
+			item.detach( curUser.belongings.backpack );
+			Catalog.countUse( item.getClass() );
+			if (item instanceof PotionOfShielding) {
+				shield = maxShield();
+				GLog.p( Messages.get(DragonEgg.class, "shielded", shield) );
+				updateQuickslot();
+			} else {
+				mend();
+			}
+			Sample.INSTANCE.play( Assets.Sounds.DRINK );
+			curUser.spendAndNext( 1f );
+		}
+	};
 
 	@Override
 	public String desc() {
@@ -273,6 +339,7 @@ public class DragonEgg extends Item {
 	private static final String KIND	= "kind";
 	private static final String POINTS	= "points";
 	private static final String SHOCK	= "shock_depth";
+	private static final String SHIELD	= "shield";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -284,6 +351,7 @@ public class DragonEgg extends Item {
 		bundle.put( KIND, kind );
 		bundle.put( POINTS, points );
 		bundle.put( SHOCK, shockDepth );
+		bundle.put( SHIELD, shield );
 	}
 
 	@Override
@@ -297,6 +365,7 @@ public class DragonEgg extends Item {
 		if (bundle.contains( KIND )) kind = bundle.getInt( KIND );
 		if (bundle.contains( POINTS )) points = bundle.getIntArray( POINTS );
 		shockDepth = bundle.getInt( SHOCK );
+		shield = bundle.getInt( SHIELD );
 	}
 
 	@Override
