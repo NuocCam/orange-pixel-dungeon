@@ -229,25 +229,13 @@ public class BabyDragon extends DirectableAlly {
 		return text
 				+ "\n\n" + Messages.get(this, "stats", age, HP, HT, minDamage(), maxDamage(),
 						maxBlock() + Barkskin.currentLevel(this))
-				+ "\n\n" + Messages.get(this, "fed", Math.min(fed(), MAX_FEEDS), MAX_FEEDS, strengthFeeds, upgradeFeeds)
-				+ "\n" + perks();
+				+ "\n\n" + Messages.get(this, "fed", Math.min(fed(), MAX_FEEDS), MAX_FEEDS, strengthFeeds, upgradeFeeds);
 	}
 
-	//what 3, 6 and 9 items unlock for its colour, the ones it has are lit
-	private String perks() {
-		String name = kind == FROST ? "frost" : kind == STORM ? "storm" : "fire";
-		String[] keys = { "perk_" + name + "_3", "perk_6", "perk_" + name + "_9" };
-		String text = Messages.get(this, "perk_title");
-		for (int i = 0; i < keys.length; i++) {
-			String line = Messages.get(this, keys[i]);
-			text += "\n" + (fed() >= 3*(i + 1) ? "_" + line + "_" : line);
-		}
-		return text;
-	}
 
 	//3, 6 and 9 items are where it gets something new
 	private void milestone() {
-		if (fed() % 3 == 0) GLog.p( Messages.get(this, "milestone", fed()) );
+		if (fed() % 3 == 0) GLog.p( Messages.get(this, "milestone") );
 	}
 
 	public int maxHp() {
