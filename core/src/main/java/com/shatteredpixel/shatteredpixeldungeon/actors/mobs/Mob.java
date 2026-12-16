@@ -980,7 +980,7 @@ public abstract class Mob extends Char {
 			if (state == SLEEPING) {
 				state = WANDERING;
 			}
-			if (!(src instanceof Corruption) && state != FLEEING) {
+			if (!(src instanceof Corruption) && !(src instanceof SoulJar.SoulBound) && state != FLEEING) {
 				if (state != HUNTING) {
 					alerted = true;
 					//assume the hero is hitting us in these common cases
@@ -1241,6 +1241,14 @@ public abstract class Mob extends Char {
 		return false;
 	}
 	
+	//like beckon, without the alert
+	public void follow( int cell ) {
+		if (state != HUNTING && state != FLEEING) {
+			state = WANDERING;
+			target = cell;
+		}
+	}
+
 	public void beckon( int cell ) {
 		
 		notice();

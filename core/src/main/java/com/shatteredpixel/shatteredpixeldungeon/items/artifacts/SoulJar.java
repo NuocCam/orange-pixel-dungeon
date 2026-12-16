@@ -63,7 +63,6 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndSoulJar;
 import com.watabou.noosa.Game;
-import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
@@ -260,6 +259,12 @@ public class SoulJar extends Artifact {
 		}
 	}
 
+	public static void recallAll() {
+		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+			if (mob.buff( SoulBound.class ) != null) recall( mob );
+		}
+	}
+
 	private static boolean swapping = false;
 
 	//true if the hero is being asked what to do with a called soul
@@ -349,6 +354,22 @@ public class SoulJar extends Artifact {
 		}
 		if (cell == -1) return;
 
+		//only five lie around at once, the oldest goes
+		ArrayList<SoulDrop> lying = new ArrayList<>();
+		for (Heap heap : Dungeon.level.heaps.valueList()) {
+			for (Item item : heap.items) {
+				if (item instanceof SoulDrop) lying.add( (SoulDrop) item );
+			}
+		}
+		while (lying.size() >= 5) {
+			SoulDrop oldest = lying.get( 0 );
+			for (SoulDrop soul : lying) {
+				if (soul.left < oldest.left) oldest = soul;
+			}
+			oldest.gone();
+			lying.remove( oldest );
+		}
+
 		SoulDrop drop = new SoulDrop();
 		drop.kind = mob.getClass();
 		drop.champion = champion;
@@ -433,6 +454,7 @@ public class SoulJar extends Artifact {
 		}
 
 		private int left = 40;
+		private float partialDamage = 0f;
 
 		@Override
 		public boolean attachTo( Char target ) {
@@ -448,8 +470,27 @@ public class SoulJar extends Artifact {
 				recall( mob );
 				return true;
 			}
-			if (mob.state != mob.HUNTING && Dungeon.level.distance( mob.pos, Dungeon.hero.pos ) > 2) {
-				mob.beckon( Dungeon.hero.pos );
+
+			//same rate as corruption
+			partialDamage += mob.HT/100f;
+			int damage = (int)partialDamage;
+			partialDamage -= damage;
+			if (damage > 0) mob.damage( damage, this );
+
+			//fight what it can see, otherwise stick with the hero
+			if (mob.isAlive() && mob.state != mob.HUNTING) {
+				Mob prey = null;
+				if (mob.fieldOfView != null && mob.fieldOfView.length == Dungeon.level.length()) {
+					for (Mob other : Dungeon.level.mobs) {
+						if (other.alignment == Char.Alignment.ENEMY && other.state != other.PASSIVE && other.state != other.SLEEPING
+								&& other.invisible <= 0 && mob.fieldOfView[other.pos] && !other.isInvulnerable( mob.getClass() )
+								&& (prey == null || Dungeon.level.distance( mob.pos, other.pos ) < Dungeon.level.distance( mob.pos, prey.pos ))) {
+							prey = other;
+						}
+					}
+				}
+				if (prey != null) mob.aggro( prey );
+				else              mob.follow( Dungeon.hero.pos );
 			}
 			spend( TICK );
 			return true;
@@ -467,27 +508,25 @@ public class SoulJar extends Artifact {
 		}
 
 		@Override
-		public void tintIcon( Image icon ) {
-			icon.hardlight( 0.75f, 0.55f, 1f );
-		}
-
-		@Override
 		public String desc() {
 			return Messages.get(this, "desc", left);
 		}
 
 		private static final String LEFT = "left";
+		private static final String PARTIAL_DAMAGE = "partial_damage";
 
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 			super.storeInBundle( bundle );
 			bundle.put( LEFT, left );
+			bundle.put( PARTIAL_DAMAGE, partialDamage );
 		}
 
 		@Override
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
 			left = bundle.getInt( LEFT );
+			partialDamage = bundle.getFloat( PARTIAL_DAMAGE );
 		}
 	}
 

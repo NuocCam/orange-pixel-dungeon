@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -680,6 +681,7 @@ public class InterlevelScene extends PixelScene {
 					&& (Dungeon.branch == 1 || curTransition.destBranch == 1)) {
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 				// perhaps holding allies could be a property of the transition?
+				SoulJar.recallAll();
 			} else {
 				Mob.holdAllies(Dungeon.level);
 			}
@@ -732,6 +734,7 @@ public class InterlevelScene extends PixelScene {
 				&& (Dungeon.branch == 1 || curTransition.destBranch == 1)) {
 			//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 			// perhaps holding allies could be a property of the transition?
+			SoulJar.recallAll();
 		} else {
 			Mob.holdAllies(Dungeon.level);
 		}
