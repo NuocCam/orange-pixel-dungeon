@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfVoid;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSeer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyMantle;
@@ -263,6 +264,8 @@ public abstract class Char extends Actor {
 	
 	//swaps places by default
 	public boolean interact(Char c){
+
+		if (SoulJar.ask( this, c )) return true;
 
 		//don't allow char to swap onto hazard unless they're flying
 		//you can swap onto a hazard though, as you're not the one instigating the swap
@@ -918,6 +921,7 @@ public abstract class Char extends Actor {
 	}
 	
 	public void damage( int dmg, Object src ) {
+		dmg = SoulJar.dealt( this, dmg, src );
 		
 		if (!isAlive() || dmg < 0) {
 			return;

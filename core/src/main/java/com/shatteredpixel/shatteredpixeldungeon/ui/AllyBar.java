@@ -20,6 +20,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -73,9 +74,15 @@ public class AllyBar extends Component {
 			}
 		}
 		ArrayList<Object> rest = new ArrayList<>();
+		boolean souls = false;
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (mob instanceof BabyDragon) found.add( mob );
 			else if (real( mob ))          rest.add( mob );
+			//everyone from the jar shares one portrait
+			else if (!souls && mob.buff( SoulJar.SoulBound.class ) != null) {
+				rest.add( mob );
+				souls = true;
+			}
 		}
 		found.addAll( rest );
 		return found;
@@ -93,7 +100,7 @@ public class AllyBar extends Component {
 	public static int extras() {
 		int n = 0;
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-			if (mob.alignment == Char.Alignment.ALLY && !real( mob )
+			if (mob.alignment == Char.Alignment.ALLY && !real( mob ) && mob.buff( SoulJar.SoulBound.class ) == null
 					&& !(mob instanceof BabyDragon) && !(mob instanceof DragonPart)
 					&& !(mob instanceof DragonCorpse) && !(mob instanceof DragonCorpse.Part)) {
 				n++;
@@ -245,6 +252,18 @@ public class AllyBar extends Component {
 				frame.resetColor();
 			}
 			if (face != null) face.alpha( resting() ? 0.5f : 1f );
+
+			if (ally instanceof Mob && ((Mob) ally).buff( SoulJar.SoulBound.class ) != null) {
+				int souls = 0;
+				for (Mob mob : Dungeon.level.mobs) {
+					if (mob.buff( SoulJar.SoulBound.class ) != null) souls++;
+				}
+				text.visible = souls > 1;
+				text.text( "x" + souls );
+				text.measure();
+				text.x = x + width - text.width() - 2;
+				text.y = y + 2;
+			}
 		}
 
 		private boolean resting() {

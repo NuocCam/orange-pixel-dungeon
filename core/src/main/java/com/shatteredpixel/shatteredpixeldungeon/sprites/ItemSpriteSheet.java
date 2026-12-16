@@ -522,6 +522,7 @@ public class ItemSpriteSheet {
 	public static final int ARTIFACT_CITRINE2   = ARTIFACTS+27;
 	public static final int ARTIFACT_CITRINE3   = ARTIFACTS+28;
 	public static final int ARTIFACT_TOME_DARK  = ARTIFACTS+29;
+	public static final int ARTIFACT_SOUL_JAR   = ARTIFACTS+30;
 	static{
 		assignItemRect(ARTIFACT_CLOAK,      9,  15);
 		assignItemRect(ARTIFACT_ARMBAND,    16, 13);
@@ -909,6 +910,13 @@ public class ItemSpriteSheet {
 		assignItemRect(HOLSTER,     15, 16);
 		assignItemRect(VIAL,        12, 12);
 		assignItemRect(FOOD_POUCH,  14, 15);
+	}
+
+	//a dropped soul: eyes off, then one frame per eye colour
+	public static final int SOUL            = xy(8, 32);
+	static{
+		assignItemRect(ARTIFACT_SOUL_JAR, 12, 15);
+		for (int i = 0; i < 9; i++) assignItemRect(SOUL+i, 12, 16);
 	}
 
 	//the last three of the bag row

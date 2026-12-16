@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfBones;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
@@ -1082,6 +1083,7 @@ public abstract class Mob extends Char {
 			}
 
 			rollToDropLoot();
+			SoulJar.onKill( this, cause );
 
 			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
 				if (Dungeon.hero.subClass == HeroSubClass.BERSERKER && Dungeon.hero.hasTalent(Talent.LETHAL_RAGE)){
@@ -1803,6 +1805,11 @@ public abstract class Mob extends Char {
 	public static void holdAllies( Level level, int holdFromPos ){
 		heldAllies.clear();
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
+			//called souls go back in the jar
+			if (mob.buff( SoulJar.SoulBound.class ) != null) {
+				SoulJar.recall( mob );
+				continue;
+			}
 			//a dead dragon doesnt wait for you
 			if (mob instanceof DragonCorpse) {
 				((DragonCorpse) mob).fade();

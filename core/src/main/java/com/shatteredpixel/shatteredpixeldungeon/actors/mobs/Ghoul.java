@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -104,7 +105,7 @@ public class Ghoul extends Mob {
 	@Override
 	protected boolean act() {
 		//create a child
-		if (partnerID == -1){
+		if (partnerID == -1 && buff( SoulJar.SoulBound.class ) == null){
 			
 			ArrayList<Integer> candidates = new ArrayList<>();
 			

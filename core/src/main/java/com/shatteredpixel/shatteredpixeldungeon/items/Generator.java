@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfBones;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfVoid;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSeer;
@@ -590,10 +591,11 @@ public class Generator {
 					CapeOfThorns.class,
 					LloydsBeacon.class,
 					MedicKit.class,
-					AscendantCitrine.class
+					AscendantCitrine.class,
+					SoulJar.class
 			};
 			//lloyd's beacon is out of the game for now, it keeps its slot so saved odds still line up
-			ARTIFACT.defaultProbs = new float[]{ 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1 };
+			ARTIFACT.defaultProbs = new float[]{ 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1 };
 			ARTIFACT.probs = ARTIFACT.defaultProbs.clone();
 
 			//Trinkets are unique like artifacts, but unlike them you can only have one at once

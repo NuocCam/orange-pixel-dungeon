@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulDrop;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -360,6 +361,13 @@ public class ItemSprite extends MovieClip {
 					}
 				}
 			}
+		}
+
+		//a dropped soul floats and blinks
+		if (heap != null && dropInterval <= 0 && !heap.items.isEmpty() && heap.peek() instanceof SoulDrop) {
+			frame( ItemSpriteSheet.film.get( heap.peek().image() ) );
+			place( heap.pos );
+			y -= SoulDrop.bob();
 		}
 
 		if (visible && glowing != null) {
