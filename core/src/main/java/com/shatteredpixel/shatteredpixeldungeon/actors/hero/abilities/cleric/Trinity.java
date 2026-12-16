@@ -21,6 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CapeOfThorns;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MedicKit;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AscendantCitrine;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -359,8 +364,13 @@ public class Trinity extends ArmorAbility {
 					if (Statistics.itemTypesDiscovered.contains(cls)) {
 						discoveredClasses.add(cls);
 					}
-					//no tome specifically
+					//no tome, and none of the ones spirit form cant do anything with
 					discoveredClasses.remove(HolyTome.class);
+					discoveredClasses.remove(CloakOfShadows.class);
+					discoveredClasses.remove(CapeOfThorns.class);
+					discoveredClasses.remove(MedicKit.class);
+					discoveredClasses.remove(AscendantCitrine.class);
+					discoveredClasses.remove(SoulJar.class);
 				}
 			}
 
