@@ -116,7 +116,7 @@ public class Ankh extends Item {
 		PotionOfHealing.cure( ch );
 		Buff.prolong( ch, Invulnerability.class, Invulnerability.DURATION + 1 );
 
-		SpellSprite.show( ch, SpellSprite.ANKH );
+		if (ch.sprite != null) SpellSprite.show( ch, SpellSprite.ANKH );
 		GameScene.flash( 0x80FFFF40 );
 		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
 	}

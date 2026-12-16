@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfBones;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
@@ -1802,6 +1803,11 @@ public abstract class Mob extends Char {
 	public static void holdAllies( Level level, int holdFromPos ){
 		heldAllies.clear();
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
+			//a dead dragon doesnt wait for you
+			if (mob instanceof DragonCorpse) {
+				((DragonCorpse) mob).fade();
+				continue;
+			}
 			//the grown dragon doesnt take the stairs, it goes back to its whistle
 			if (mob instanceof AdultDragon) {
 				DragonWhistle whistle = Dungeon.hero.belongings.getItem( DragonWhistle.class );

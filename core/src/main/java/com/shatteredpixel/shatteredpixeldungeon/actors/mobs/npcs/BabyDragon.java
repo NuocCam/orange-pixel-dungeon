@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfPurity;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation;
@@ -832,15 +833,33 @@ public class BabyDragon extends DirectableAlly {
 		return super.drRoll() + Random.NormalIntRange( 0, maxBlock() );
 	}
 
+	private boolean fell = false;
+
+	@Override
+	public void die( Object cause ) {
+		if (cause == Chasm.class) fell = true;
+		super.die( cause );
+	}
+
 	@Override
 	public void destroy() {
 		super.destroy();
 		Dungeon.observe();
 
-		//gone for good, so the whistle is too
+		int[] under = new int[]{ pos };
+		if (this instanceof AdultDragon) under = ((AdultDragon) this).tiles( pos );
+		for (int cell : under) {
+			if (Dungeon.level.pit[cell]) fell = true;
+		}
+		if (fell) lost( this, pos );
+		else      DragonCorpse.leave( this );
+	}
+
+	//gone for good, so the whistle is too
+	public static void lost( BabyDragon dragon, int pos ) {
 		DragonWhistle whistle = Dungeon.hero.belongings.getItem(DragonWhistle.class);
 		if (whistle != null) whistle.detachAll( Dungeon.hero.belongings.backpack );
-		GLog.n( Messages.get(this, "gone") );
+		GLog.n( Messages.get(dragon, "gone") );
 		OathBroken.breakOath( "dragon_died" );
 
 		//only ever one of these a run
