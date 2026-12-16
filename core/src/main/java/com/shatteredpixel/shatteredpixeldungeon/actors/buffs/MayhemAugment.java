@@ -21,6 +21,31 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import java.util.ArrayList;
+import com.watabou.utils.Random;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Bundle;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.Image;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
+import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
@@ -47,11 +72,28 @@ public abstract class MayhemAugment extends Buff {
 			CrownOfThorns.class, BloodPrice.class, SecondWind.class, Warband.class,
 			GlassFang.class, DragonsTithe.class, Unbowed.class, SeersEye.class,
 			WanderersToll.class, Gladiator.class, Scavenger.class, WyrmPact.class,
-			Dragonheart.class, DoomPact.class};
+			Dragonheart.class, DoomPact.class,
+			EmberTrail.class, ChainReaction.class, LastStand.class, Bloodthirst.class,
+			ShadowTwin.class, Bounty.class, AllIn.class, GravityWell.class};
 
-	//the last two in the list are rare
 	public static boolean isRare( int index ){
-		return index >= 16;
+		Class c = ALL[index];
+		return c == Dragonheart.class || c == DoomPact.class || c == AllIn.class || c == GravityWell.class;
+	}
+
+	//plain stat ones, not offered any more. old runs keep theirs
+	public static boolean retired( int index ){
+		Class c = ALL[index];
+		return c == BattleTrance.class || c == IronHide.class || c == WyrmBlood.class
+				|| c == BloodPrice.class || c == SecondWind.class || c == Warband.class;
+	}
+
+	//how much of your natural regen you keep
+	public static float regenFactor( Char ch ){
+		if (!Dungeon.mayhem) return 1f;
+		if (ch.buff( Bloodthirst.class ) != null) return 0f;
+		if (ch.buff( ShadowTwin.class ) != null) return 0.5f;
+		return 1f;
 	}
 
 	//how much stronger every enemy gets, on top of the floor
@@ -398,6 +440,348 @@ public abstract class MayhemAugment extends Buff {
 		@Override
 		public int hpCost() {
 			return 30;
+		}
+	}
+
+	public static class EmberTrail extends MayhemAugment {
+
+		{
+			immunities.add( Burning.class );
+		}
+
+		public static void step( Hero hero, int from ){
+			if (hero.buff( EmberTrail.class ) == null || Dungeon.branch == HiddenLevel.BRANCH
+					|| Dungeon.level.water[from] || Dungeon.level.solid[from]) return;
+			//a shopkeeper would run off with the stock
+			for (Mob mob : Dungeon.level.mobs){
+				if (mob instanceof Shopkeeper && Dungeon.level.distance( mob.pos, from ) <= 4) return;
+			}
+			GameScene.add( Blob.seed( from, 4, Fire.class ) );
+		}
+	}
+
+	public static class ChainReaction extends MayhemAugment {
+
+		private float last = -1;
+		private int blasts = 0;
+
+		public static void blast( Mob dead ){
+			ChainReaction a = Dungeon.hero.buff( ChainReaction.class );
+			if (a == null || dead.EXP <= 0 || Char.hasProp( dead, Char.Property.BOSS )) return;
+			//a blast that kills explodes again, all at the same moment
+			if (a.last != Actor.now()){
+				a.last = Actor.now();
+				a.blasts = 0;
+			}
+			if (a.blasts >= 6) return;
+			a.blasts++;
+
+			int centre = dead.pos;
+			int dmg = Math.round( dead.HT * 0.3f );
+			if (Dungeon.level.heroFOV[centre]){
+				CellEmitter.center( centre ).burst( BlastParticle.FACTORY, 12 );
+				Sample.INSTANCE.play( Assets.Sounds.BLAST );
+			}
+			for (int ofs : PathFinder.NEIGHBOURS8){
+				Char ch = Actor.findChar( centre + ofs );
+				if (ch == null || ch == dead || !ch.isAlive()) continue;
+				ch.damage( dmg, a );
+				if (ch == Dungeon.hero && !ch.isAlive()){
+					Dungeon.fail( ChainReaction.class );
+					GLog.n( Messages.get(ChainReaction.class, "ondeath") );
+				}
+			}
+		}
+	}
+
+	public static class LastStand extends MayhemAugment {
+
+		//one bit for each floor its gone off on
+		private int used = 0;
+		private boolean slowNext = false;
+
+		public static void check( Hero hero ){
+			LastStand a = hero.buff( LastStand.class );
+			if (a == null || !hero.isAlive() || hero.HP >= hero.HT * 0.3f || (a.used & 1 << Dungeon.depth) != 0) return;
+			a.used |= 1 << Dungeon.depth;
+			a.slowNext = true;
+			Buff.affect( hero, Swiftthistle.TimeBubble.class ).reset( 3 );
+		}
+
+		@Override
+		public boolean act() {
+			if (slowNext && target.buff( Swiftthistle.TimeBubble.class ) == null){
+				slowNext = false;
+				Buff.prolong( target, Slow.class, 6f );
+			}
+			spend( TICK );
+			return true;
+		}
+
+		private static final String USED = "used";
+		private static final String SLOW_NEXT = "slow_next";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( USED, used );
+			bundle.put( SLOW_NEXT, slowNext );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			used = bundle.getInt( USED );
+			slowNext = bundle.getBoolean( SLOW_NEXT );
+		}
+	}
+
+	public static class Bloodthirst extends MayhemAugment {
+
+		public static void drink( Hero hero, Char enemy, int damage ){
+			if (hero.buff( Bloodthirst.class ) == null || !(enemy instanceof Mob) || ((Mob) enemy).EXP <= 0
+					|| hero.belongings.attackingWeapon() instanceof MissileWeapon) return;
+			int heal = Math.round( 0.2f * Math.min( damage, enemy.HP ) );
+			if (heal <= 0 || hero.HP >= hero.HT) return;
+			hero.HP = Math.min( hero.HT, hero.HP + heal );
+			if (hero.sprite != null) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
+		}
+	}
+
+	public static class ShadowTwin extends MayhemAugment {
+
+		public int counter = 0;
+
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (hero.visibleEnemies() > 0 && ++counter >= 20){
+				int out = 0;
+				for (Mob mob : Dungeon.level.mobs){
+					if (mob instanceof MirrorImage) out++;
+				}
+				if (out < 2) ScrollOfMirrorImage.spawnImages( hero, 1 );
+				counter = 0;
+			}
+			spend( TICK );
+			return true;
+		}
+
+		private static final String COUNTER = "counter";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( COUNTER, counter );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			counter = bundle.getInt( COUNTER );
+		}
+	}
+
+	public static class Bounty extends MayhemAugment {
+
+		//also right away, so the floor you pick it on counts
+		@Override
+		public void onPick( Hero hero ) {
+			onArrive( hero );
+		}
+
+		@Override
+		public void onArrive( Hero hero ) {
+			if (Dungeon.level == null) return;
+			ArrayList<Mob> pool = new ArrayList<>();
+			for (Mob mob : Dungeon.level.mobs){
+				if (mob.alignment == Char.Alignment.ENEMY && mob.EXP > 0 && mob.buffs( ChampionEnemy.class ).isEmpty()
+						&& !Char.hasProp( mob, Char.Property.BOSS ) && !Char.hasProp( mob, Char.Property.MINIBOSS )){
+					pool.add( mob );
+				}
+			}
+			if (pool.isEmpty()) return;
+			Buff.affect( Random.element( pool ), BountyMark.class );
+			GLog.p( Messages.get(Bounty.class, "marked") );
+		}
+	}
+
+	public static class BountyMark extends Buff {
+
+		public int left = 150;
+
+		@Override
+		public boolean act() {
+			if (--left <= 0){
+				Mob mob = (Mob) target;
+				detach();
+				if (mob.isAlive()){
+					Buff.affect( mob, ChampionForm.KINDS[Random.Int( ChampionForm.KINDS.length )] );
+					mob.beckon( Dungeon.hero.pos );
+					GLog.w( Messages.get(BountyMark.class, "escaped") );
+				}
+				return true;
+			}
+			spend( TICK );
+			return true;
+		}
+
+		public static void claim( Mob mob ){
+			if (mob.buff( BountyMark.class ) == null) return;
+			Item[] pay = { Generator.random( Generator.Category.POTION ), Generator.random( Generator.Category.SCROLL ) };
+			for (Item item : pay){
+				Heap heap = Dungeon.level.drop( item, mob.pos );
+				if (heap.sprite != null) heap.sprite.drop();
+			}
+			GLog.p( Messages.get(BountyMark.class, "claimed") );
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.CHALLENGE;
+		}
+
+		@Override
+		public void tintIcon( Image icon ) {
+			icon.hardlight( 2f, 1.7f, 0.2f );
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( left );
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", left);
+		}
+
+		private static final String LEFT = "left";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( LEFT, left );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			left = bundle.getInt( LEFT );
+		}
+	}
+
+	public static class AllIn extends MayhemAugment {
+
+		@Override
+		public void onPick( Hero hero ) {
+			onArrive( hero );
+		}
+
+		@Override
+		public void onArrive( Hero hero ) {
+			int shield = Math.min( hero.HT, Dungeon.gold / 10 );
+			if (shield > 0) Buff.affect( hero, GoldShield.class ).setShield( shield );
+		}
+
+		//spent gold is spent shield
+		@Override
+		public boolean act() {
+			GoldShield shield = target.buff( GoldShield.class );
+			if (shield != null && shield.shielding() > Dungeon.gold / 10){
+				shield.decShield( shield.shielding() - Dungeon.gold / 10 );
+			}
+			spend( TICK );
+			return true;
+		}
+	}
+
+	public static class GoldShield extends ShieldBuff {
+
+		{
+			type = buffType.POSITIVE;
+			detachesAtZero = false;
+			revivePersists = true;
+		}
+
+		@Override
+		public int absorbDamage( int dmg ) {
+			int before = shielding();
+			int left = super.absorbDamage( dmg );
+			Dungeon.gold = Math.max( 0, Dungeon.gold - 10 * (before - shielding()) );
+			return left;
+		}
+
+		@Override
+		public int icon() {
+			return shielding() > 0 ? BuffIndicator.ARMOR : BuffIndicator.NONE;
+		}
+
+		@Override
+		public void tintIcon( Image icon ) {
+			icon.hardlight( 2f, 1.6f, 0.3f );
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString( shielding() );
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", shielding());
+		}
+	}
+
+	public static class GravityWell extends MayhemAugment {
+
+		private int counter = 0;
+
+		public void pull( Hero hero ){
+			for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )){
+				if (mob.alignment != Char.Alignment.ENEMY || mob.state == mob.PASSIVE || !Dungeon.level.heroFOV[mob.pos]
+						|| Char.hasProp( mob, Char.Property.BOSS ) || Char.hasProp( mob, Char.Property.IMMOVABLE )) continue;
+				int dist = Dungeon.level.distance( hero.pos, mob.pos );
+				if (dist < 2 || dist > 4) continue;
+				int spot = -1;
+				for (int ofs : PathFinder.NEIGHBOURS8){
+					int cell = hero.pos + ofs;
+					if (Dungeon.level.passable[cell] && Actor.findChar( cell ) == null
+							&& (!Char.hasProp( mob, Char.Property.LARGE ) || Dungeon.level.openSpace[cell])
+							&& (spot == -1 || Dungeon.level.trueDistance( cell, mob.pos ) < Dungeon.level.trueDistance( spot, mob.pos ))){
+						spot = cell;
+					}
+				}
+				if (spot == -1) continue;
+				if (mob.sprite != null) Actor.add( new Pushing( mob, mob.pos, spot ) );
+				mob.pos = spot;
+				Dungeon.level.occupyCell( mob );
+			}
+		}
+
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (hero.visibleEnemies() > 0 && ++counter >= 12){
+				pull( hero );
+				counter = 0;
+			}
+			spend( TICK );
+			return true;
+		}
+
+		private static final String COUNTER = "counter";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( COUNTER, counter );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			counter = bundle.getInt( COUNTER );
 		}
 	}
 

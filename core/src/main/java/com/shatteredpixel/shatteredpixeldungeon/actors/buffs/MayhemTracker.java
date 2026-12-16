@@ -167,7 +167,7 @@ public class MayhemTracker extends Buff {
 		for (int i = 0; i < owned.length; i++){
 			//one you cant pay for is left out, the floor of 10 would make it nearly free
 			MayhemAugment augment = (MayhemAugment) Reflection.newInstance( MayhemAugment.ALL[i] );
-			owned[i] = owns( i ) || (augment.hpCost() > 0 && ((Hero) target).HT - augment.hpCost() < 10);
+			owned[i] = owns( i ) || MayhemAugment.retired( i ) || (augment.hpCost() > 0 && ((Hero) target).HT - augment.hpCost() < 10);
 		}
 		return offers( owned, picks );
 	}

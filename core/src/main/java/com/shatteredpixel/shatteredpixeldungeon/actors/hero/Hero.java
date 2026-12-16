@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulDrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AscendantCitrine;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MedicKit;
@@ -1654,6 +1655,7 @@ public class Hero extends Char {
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
+		if (Dungeon.mayhem) MayhemAugment.Bloodthirst.drink( this, enemy, damage );
 		damage = ChargingHorn.gore(this, enemy, damage);
 
 		KindOfWeapon wep;
@@ -1889,6 +1891,8 @@ public class Hero extends Char {
 		int effectiveDamage = preHP - postHP;
 
 		if (effectiveDamage <= 0) return;
+
+		if (Dungeon.mayhem) MayhemAugment.LastStand.check(this);
 
 		//an egg in your bag gets hit just as hard, by whatever got past your shield
 		DragonEgg egg = belongings.getItem(DragonEgg.class);
@@ -2577,6 +2581,7 @@ public class Hero extends Char {
 		super.move( step, travelling);
 
 		if (travelling && pos != from) ChargingHorn.onStep(this, pos - from);
+		if (Dungeon.mayhem && travelling && pos != from) MayhemAugment.EmberTrail.step(this, from);
 		
 		if (!flying && travelling) {
 			if (Dungeon.level.water[pos]) {

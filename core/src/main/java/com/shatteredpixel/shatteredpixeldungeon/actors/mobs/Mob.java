@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfBones;
@@ -1084,6 +1085,10 @@ public abstract class Mob extends Char {
 
 			rollToDropLoot();
 			SoulJar.onKill( this, cause );
+			if (Dungeon.mayhem) {
+				MayhemAugment.BountyMark.claim( this );
+				MayhemAugment.ChainReaction.blast( this );
+			}
 
 			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
 				if (Dungeon.hero.subClass == HeroSubClass.BERSERKER && Dungeon.hero.hasTalent(Talent.LETHAL_RAGE)){
