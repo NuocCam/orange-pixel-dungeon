@@ -93,9 +93,35 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_9_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v1.9.2");
+		release(changeInfos, "v1.9.3");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.ARTIFACT_SOUL_JAR), Messages.get(Orange_v1_X_Changes.class, "v193_jar_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v193_jar_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.REVIVE_POTION), Messages.get(Orange_v1_X_Changes.class, "v193_revive_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v193_revive_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_BONE), Messages.get(Orange_v1_X_Changes.class, "v193_body_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v193_body_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v193_allies_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v193_allies_text")));
+
+		changes = section(changeInfos, "nerfs", CharSprite.NEGATIVE);
+
+		changes.addButton( new ChangeButton( new BabyDragonSprite(), Messages.get(Orange_v1_X_Changes.class, "v193_nerfs_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v193_nerfs_text")));
+
+		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v193_fixes_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v193_fixes_text")));
+
+		release(changeInfos, "v1.9.2");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new BabyDragonSprite(), Messages.get(Orange_v1_X_Changes.class, "v192_talents_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v192_talents_text")));
