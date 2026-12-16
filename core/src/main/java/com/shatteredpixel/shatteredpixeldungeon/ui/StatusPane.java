@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import java.util.ArrayList;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
@@ -86,6 +88,8 @@ public class StatusPane extends Component {
 	private BuffIndicator petBuffs;
 	private Object pet; //the egg or the baby shown, null hides the pane
 	private float petWarning;
+	//takes over from the pane once there are two or more
+	private AllyBar allies;
 
 	private Image exp;
 	private BitmapText expText;
@@ -211,6 +215,9 @@ public class StatusPane extends Component {
 		};
 		add(heroInfoOnBar);
 
+		allies = new AllyBar();
+		add( allies );
+
 		if (large)  petBg = new NinePatch( asset, 0, 64, 41, 39, 33, 0, 4, 0 );
 		else        petBg = new NinePatch( asset, 0,  0, 82, 38, 32, 0, 5, 0 );
 		add( petBg );
@@ -239,12 +246,15 @@ public class StatusPane extends Component {
 				} else if (pet instanceof DragonEgg) {
 					//its item window, so healing potions can be poured from here
 					GameScene.show( new WndUseItem( null, (DragonEgg) pet ) );
+				} else if (pet instanceof Mob) {
+					Camera.main.panTo( ((Mob) pet).sprite.center(), 5f );
+					GameScene.show( new WndInfoMob( (Mob) pet ) );
 				}
 			}
 
 			@Override
 			protected String hoverText() {
-				if (pet instanceof BabyDragon)    return Messages.titleCase(((BabyDragon) pet).name());
+				if (pet instanceof Mob)    return Messages.titleCase(((Mob) pet).name());
 				else if (pet instanceof DragonEgg) return Messages.titleCase(((DragonEgg) pet).name());
 				else                               return null;
 			}
@@ -409,6 +419,7 @@ public class StatusPane extends Component {
 			petBg.size( 68, petBg.height );
 		}
 		petInfo.setRect( petBg.x, petBg.y, 30, large ? 39 : 36 );
+		allies.setPos( bg.x + 1, large ? y - 27 : y + 39 );
 
 		if (petAvatar != null) {
 			petAvatar.x = petBg.x + 15 - petAvatar.width / 2f;
@@ -452,16 +463,19 @@ public class StatusPane extends Component {
 	//how far the panes reach above this one's top
 	public float extraHeight(){
 		if (large && pet != null) return 39;
+		if (large && allies.visible) return 27;
 		return 0;
 	}
 
 	//where the dragon's pane ends, 0 if its not in the way up top
 	public float petBottom(){
 		if (!large && pet != null) return petBg.y + petBg.height;
+		if (!large && allies.visible) return allies.bottom();
 		return 0;
 	}
 
 	public float petRight(){
+		if (allies.visible) return allies.right();
 		return petBg.x + petBg.width();
 	}
 
@@ -520,24 +534,17 @@ public class StatusPane extends Component {
 			oldMax = max;
 		}
 
-		//the egg you carry, or the dragon if its on this floor or resting in the whistle
+		//one ally gets the pane, two or more get a row of portraits
+		ArrayList<Object> party = AllyBar.find();
 		Object found = null;
 		boolean resting = false;
-		//copies, since the game thread changes these while we draw
-		for (Item item : Dungeon.hero.belongings.backpack.items.toArray( new Item[0] )) {
-			if (item instanceof DragonEgg) {
-				found = item;
-			} else if (item instanceof DragonWhistle) {
-				AdultDragon away = ((DragonWhistle) item).away;
-				if (away != null) {
-					found = away;
-					resting = true;
-				} else {
-					for (Char ch : Actor.chars()) {
-						if (ch instanceof BabyDragon) found = ch;
-					}
-				}
-			}
+		if (party.size() == 1) {
+			found = party.get(0);
+			resting = found instanceof AdultDragon && !Dungeon.level.mobs.contains(found);
+		}
+		if (allies.show( party.size() >= 2 ? party : null )) {
+			layout();
+			GameScene.layoutTags();
 		}
 
 		//the grown dragon changes its looks once it has a subclass, the egg with its colour
@@ -569,10 +576,16 @@ public class StatusPane extends Component {
 				petBuffs = new BuffIndicator( (BabyDragon) pet, large );
 				BuffIndicator.setPetInstance(petBuffs);
 				add(petBuffs);
+			} else if (pet instanceof Mob) {
+				petAvatar = ((Mob) pet).sprite();
+				petAvatar.scale.set( Math.min( 1f, 24f / Math.max( petAvatar.width, petAvatar.height ) ) );
+				add(petAvatar);
 			}
 
 			petBg.visible = petInfo.visible = petInfo.active = pet != null;
-			petHP.visible = petHPText.visible = petExp.visible = petExpText.visible = petLevel.visible = pet != null;
+			petHP.visible = petHPText.visible = pet != null;
+			//only the egg and the dragon have an age to show
+			petExp.visible = petExpText.visible = petLevel.visible = pet instanceof DragonEgg || pet instanceof BabyDragon;
 			layout();
 			//the game log and boss bar may need to move
 			GameScene.layoutTags();
@@ -586,12 +599,18 @@ public class StatusPane extends Component {
 				petMax = ((DragonEgg) pet).maxHp();
 				petAge = ((DragonEgg) pet).age;
 				petAgeExp = ((DragonEgg) pet).ageExp;
-			} else {
+			} else if (pet instanceof BabyDragon) {
 				petHealth = ((BabyDragon) pet).HP;
 				petShield = ((BabyDragon) pet).shielding();
 				petMax = ((BabyDragon) pet).HT;
 				petAge = ((BabyDragon) pet).age;
 				petAgeExp = ((BabyDragon) pet).ageExp;
+			} else {
+				petHealth = ((Mob) pet).HP;
+				petShield = ((Mob) pet).shielding();
+				petMax = ((Mob) pet).HT;
+				petAge = 0;
+				petAgeExp = 0;
 			}
 
 			float petPercent = Math.max(0, petHealth / (float)petMax);
