@@ -93,9 +93,27 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_9_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v1.9.3");
+		release(changeInfos, "v1.9.4");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_EGG_SHADOW), Messages.get(Orange_v1_X_Changes.class, "v194_shadow_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v194_shadow_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.MERC_CONTRACT), Messages.get(Orange_v1_X_Changes.class, "v194_merc_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v194_merc_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v194_mayhem_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v194_mayhem_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v194_retired_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v194_retired_text")));
+
+		release(changeInfos, "v1.9.3");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.ARTIFACT_SOUL_JAR), Messages.get(Orange_v1_X_Changes.class, "v193_jar_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v193_jar_text")));
