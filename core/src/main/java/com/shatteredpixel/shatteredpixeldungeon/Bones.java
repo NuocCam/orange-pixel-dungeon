@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonBone;
@@ -77,8 +80,13 @@ public class Bones {
 		item = pickItem(Dungeon.hero);
 		heroClass = Dungeon.hero.heroClass;
 		//you had a bone, or your dragon outlived you. the whistle is gone once it dies
-		dragonBone = Dungeon.customSeedText.isEmpty() && (Dungeon.hero.belongings.getItem(DragonBone.class) != null
-				|| Dungeon.hero.belongings.getItem(DragonWhistle.class) != null);
+		boolean outlived = Dungeon.hero.belongings.getItem(DragonWhistle.class) != null;
+		//the whistle waits for the body to be gone, but the dragon is already dead
+		for (Mob mob : Dungeon.level.mobs){
+			if (mob instanceof DragonCorpse && ((DragonCorpse) mob).dead instanceof AdultDragon) outlived = false;
+		}
+		dragonBone = Dungeon.customSeedText.isEmpty()
+				&& (Dungeon.hero.belongings.getItem(DragonBone.class) != null || outlived);
 
 		Bundle bundle = new Bundle();
 		bundle.put( LEVEL, depth );

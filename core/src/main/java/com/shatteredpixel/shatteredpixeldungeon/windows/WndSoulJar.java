@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.watabou.utils.Random;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -90,11 +91,14 @@ public class WndSoulJar extends Window {
 
 			//a few rolls are enough to show roughly how hard it hits
 			int low = Integer.MAX_VALUE, high = 0;
+			//opening a window shouldnt change what the run rolls next
+			Random.pushGenerator( 0L );
 			for (int r = 0; r < 200; r++) {
 				int hit = body.damageRoll();
 				low = Math.min( low, hit );
 				high = Math.max( high, hit );
 			}
+			Random.popGenerator();
 			RenderedTextBlock info = PixelScene.renderTextBlock(
 					Messages.titleCase( body.name() ) + "\n" + Messages.get(this, "stats", body.HT, low, high, jar.cost( soul )), 6 );
 			info.maxWidth( 78 );

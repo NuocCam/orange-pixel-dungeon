@@ -1812,6 +1812,7 @@ public abstract class Mob extends Char {
 
 	public static void holdAllies( Level level, int holdFromPos ){
 		heldAllies.clear();
+		SoulJar.clearSouls( level );
 		for (Mob mob : level.mobs.toArray( new Mob[0] )) {
 			//called souls go back in the jar
 			if (mob.buff( SoulJar.SoulBound.class ) != null) {

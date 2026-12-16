@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Kamikaze;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Squirrel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -254,7 +257,8 @@ public class SoulJar extends Artifact {
 		Actor.remove( mob );
 		Dungeon.level.mobs.remove( mob );
 		if (mob.sprite != null) {
-			mob.sprite.emitter().burst( Speck.factory(Speck.LIGHT), 6 );
+			//no scene between floors, and no emitters without one
+			if (mob.sprite.emitter() != null) mob.sprite.emitter().burst( Speck.factory(Speck.LIGHT), 6 );
 			mob.sprite.killAndErase();
 		}
 	}
@@ -263,6 +267,23 @@ public class SoulJar extends Artifact {
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (mob.buff( SoulBound.class ) != null) recall( mob );
 		}
+		clearSouls( Dungeon.level );
+	}
+
+	public static void clearSouls( Level level ) {
+		for (Heap heap : new ArrayList<>( level.heaps.valueList() )) {
+			for (Item item : new ArrayList<>( heap.items )) {
+				if (item instanceof SoulDrop) ((SoulDrop) item).gone();
+			}
+		}
+	}
+
+	@Override
+	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
+		if (!super.doUnequip( hero, collect, single )) return false;
+		//nothing fades them without the jar on
+		clearSouls( Dungeon.level );
+		return true;
 	}
 
 	private static boolean swapping = false;
@@ -309,7 +330,8 @@ public class SoulJar extends Artifact {
 	//things that cant walk, need something set up for them, or make more enemies
 	private static final Class<?>[] NO_SOUL = { DemonSpawner.class, Pylon.class, RotHeart.class, RotLasher.class,
 			FungalSentry.class, FungalCore.class, CrystalSpire.class, DM201.class, GnollGeomancer.class, GnollSapper.class,
-			Necromancer.class, Wardsmith.class, Mimic.class, Statue.class, Piranha.class, Wraith.class, Bee.class };
+			Necromancer.class, Wardsmith.class, Mimic.class, Statue.class, Piranha.class, Wraith.class, Bee.class,
+			Squirrel.class, Kamikaze.class };
 
 	public static boolean catchable( Mob mob ) {
 		if (Char.hasProp( mob, Char.Property.BOSS ) || Char.hasProp( mob, Char.Property.BOSS_MINION )) return false;

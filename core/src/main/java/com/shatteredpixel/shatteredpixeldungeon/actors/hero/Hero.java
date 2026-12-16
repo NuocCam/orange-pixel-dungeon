@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulDrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AscendantCitrine;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MedicKit;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
@@ -1289,6 +1290,7 @@ public class Hero extends Char {
 					if (item instanceof Dewdrop
 							|| item instanceof TimekeepersHourglass.sandBag
 							|| item instanceof DriedRose.Petal
+							|| item instanceof SoulDrop
 							|| item instanceof Key) {
 						//Do Nothing
 					} else {
@@ -2415,6 +2417,7 @@ public class Hero extends Char {
 
 		if (buff(RevivePotion.Revival.class) != null) {
 			interrupt();
+			Statistics.ankhsUsed++;
 			Ankh.revive( this );
 			GLog.w(Messages.get(this, "revive"));
 			buff(RevivePotion.Revival.class).detach();

@@ -20,6 +20,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -106,12 +107,34 @@ public class DragonCorpse extends Mob {
 
 	private void end() {
 		destroy();
-		if (sprite != null) sprite.die();
+		if (sprite != null) {
+			//leaving the floor ends it too, with no scene to play it in
+			if (ShatteredPixelDungeon.scene() instanceof GameScene) sprite.die();
+			else                                                    sprite.killAndErase();
+		}
 	}
 
 	//leaving the floor, or anything else that wont wait for it
 	public void fade() {
 		if (!over) meat();
+	}
+
+	//one attack covering a few of its tiles only hurts it once
+	private Actor hitBy;
+	private float hitAt = -1;
+	private int hitTile;
+
+	@Override
+	public void damage( int dmg, Object src ) {
+		hurt( pos, dmg, src );
+	}
+
+	public void hurt( int tile, int dmg, Object src ) {
+		if (hitAt == Actor.now() && hitBy == Actor.acting() && hitTile != tile) return;
+		hitBy = Actor.acting();
+		hitAt = Actor.now();
+		hitTile = tile;
+		super.damage( dmg, src );
 	}
 
 	@Override
@@ -298,7 +321,7 @@ public class DragonCorpse extends Mob {
 
 		@Override
 		public void damage( int dmg, Object src ) {
-			if (corpse() != null) corpse().damage( dmg, src );
+			if (corpse() != null) corpse().hurt( pos, dmg, src );
 		}
 
 		@Override

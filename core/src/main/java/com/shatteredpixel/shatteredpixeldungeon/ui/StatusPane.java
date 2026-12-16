@@ -90,6 +90,8 @@ public class StatusPane extends Component {
 	private float petWarning;
 	//takes over from the pane once there are two or more
 	private AllyBar allies;
+	private ArrayList<Object> party = new ArrayList<>();
+	private float partyWait = 0;
 
 	private Image exp;
 	private BitmapText expText;
@@ -535,14 +537,18 @@ public class StatusPane extends Component {
 		}
 
 		//one ally gets the pane, two or more get a row of portraits
-		ArrayList<Object> party = AllyBar.find();
+		//four times a second is plenty, this walks every creature on the floor
+		if ((partyWait -= Game.elapsed) <= 0) {
+			party = AllyBar.find();
+			partyWait = 0.25f;
+		}
 		Object found = null;
 		boolean resting = false;
 		if (party.size() == 1) {
 			found = party.get(0);
 			resting = found instanceof AdultDragon && !Dungeon.level.mobs.contains(found);
 		}
-		if (allies.show( party.size() >= 2 ? party : null )) {
+		if (partyWait == 0.25f && allies.show( party.size() >= 2 ? party : null )) {
 			layout();
 			GameScene.layoutTags();
 		}

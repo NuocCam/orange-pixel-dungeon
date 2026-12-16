@@ -20,6 +20,9 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import java.util.Comparator;
+import java.util.Collections;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
@@ -75,7 +78,18 @@ public class AllyBar extends Component {
 		}
 		ArrayList<Object> rest = new ArrayList<>();
 		boolean souls = false;
-		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+		ArrayList<Mob> mobs = new ArrayList<>();
+		for (Char ch : Actor.chars()) {
+			if (ch instanceof Mob) mobs.add( (Mob) ch );
+		}
+		//oldest first, or the portraits would swap places
+		Collections.sort( mobs, new Comparator<Mob>() {
+			@Override
+			public int compare( Mob a, Mob b ) {
+				return a.id() - b.id();
+			}
+		} );
+		for (Mob mob : mobs) {
 			if (mob instanceof BabyDragon) found.add( mob );
 			else if (real( mob ))          rest.add( mob );
 			//everyone from the jar shares one portrait
@@ -99,7 +113,9 @@ public class AllyBar extends Component {
 
 	public static int extras() {
 		int n = 0;
-		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+		for (Char ch : Actor.chars()) {
+			if (!(ch instanceof Mob)) continue;
+			Mob mob = (Mob) ch;
 			if (mob.alignment == Char.Alignment.ALLY && !real( mob ) && mob.buff( SoulJar.SoulBound.class ) == null
 					&& !(mob instanceof BabyDragon) && !(mob instanceof DragonPart)
 					&& !(mob instanceof DragonCorpse) && !(mob instanceof DragonCorpse.Part)) {
@@ -255,8 +271,8 @@ public class AllyBar extends Component {
 
 			if (ally instanceof Mob && ((Mob) ally).buff( SoulJar.SoulBound.class ) != null) {
 				int souls = 0;
-				for (Mob mob : Dungeon.level.mobs) {
-					if (mob.buff( SoulJar.SoulBound.class ) != null) souls++;
+				for (Char ch : Actor.chars()) {
+					if (ch.buff( SoulJar.SoulBound.class ) != null) souls++;
 				}
 				text.visible = souls > 1;
 				text.text( "x" + souls );
