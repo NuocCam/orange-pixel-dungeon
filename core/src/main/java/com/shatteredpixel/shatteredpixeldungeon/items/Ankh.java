@@ -21,6 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invulnerability;
+import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -100,6 +107,18 @@ public class Ankh extends Item {
 
 	public boolean isBlessed(){
 		return blessed;
+	}
+
+	//what a blessed one does, to you or your dragon
+	public static void revive( Char ch ) {
+		ch.HP = ch.HT / 4;
+		Buff.affect( ch, Barrier.class ).setShield( ch.HT / 2 );
+		PotionOfHealing.cure( ch );
+		Buff.prolong( ch, Invulnerability.class, Invulnerability.DURATION + 1 );
+
+		SpellSprite.show( ch, SpellSprite.ANKH );
+		GameScene.flash( 0x80FFFF40 );
+		Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
 	}
 
 	public void bless(){

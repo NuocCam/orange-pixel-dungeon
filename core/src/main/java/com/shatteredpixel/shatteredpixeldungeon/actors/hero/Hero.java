@@ -101,6 +101,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.RevivePotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
@@ -2412,6 +2413,14 @@ public class Hero extends Char {
 			return;
 		}
 
+		if (buff(RevivePotion.Revival.class) != null) {
+			interrupt();
+			Ankh.revive( this );
+			GLog.w(Messages.get(this, "revive"));
+			buff(RevivePotion.Revival.class).detach();
+			return;
+		}
+
 		Ankh ankh = null;
 
 		//look for ankhs in player inventory, prioritize ones which are blessed.
@@ -2425,20 +2434,13 @@ public class Hero extends Char {
 			interrupt();
 
 			if (ankh.isBlessed()) {
-				this.HP = HT / 4;
-				Buff.affect(this, Barrier.class).setShield(HT / 2);
+				Ankh.revive( this );
 
 				MedicKit medicKit = belongings.getItem(MedicKit.class);
 				if (medicKit != null) {
 					medicKit.ankhLevelUp();
 				}
 
-				PotionOfHealing.cure(this);
-				Buff.prolong(this, Invulnerability.class, Invulnerability.DURATION + 1);
-
-				SpellSprite.show(this, SpellSprite.ANKH);
-				GameScene.flash(0x80FFFF40);
-				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				GLog.w(Messages.get(this, "revive"));
 				Statistics.ankhsUsed++;
 				Catalog.countUse(Ankh.class);

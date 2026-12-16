@@ -911,6 +911,12 @@ public class ItemSpriteSheet {
 		assignItemRect(FOOD_POUCH,  14, 15);
 	}
 
+	//the last three of the bag row
+	public static final int REVIVE_POTION   = xy(14, 31);
+	static{
+		assignItemRect(REVIVE_POTION,   12, 14);
+	}
+
 	private static final int DRAGON =                                       xy(1, 13);  //16 slots
 	public static final int DRAGON_EGG      = DRAGON+0;
 	public static final int DRAGON_WHISTLE  = DRAGON+1;
