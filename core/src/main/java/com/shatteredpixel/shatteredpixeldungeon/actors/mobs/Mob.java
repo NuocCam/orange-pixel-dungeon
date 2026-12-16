@@ -1164,6 +1164,8 @@ public abstract class Mob extends Char {
 		//swarm clones copy the champion form, only the first swarm drops spoils
 		for (ChampionEnemy champion : buffs(ChampionEnemy.class)){
 			if (this instanceof Swarm && ((Swarm)this).generation > 0) break;
+			//a bounty that got away, or letting it go would pay better
+			if (buff( MayhemAugment.BountyMark.class ) != null) break;
 			//the challenge makes far more champions, so they drop spoils only 1 in 4 times
 			if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES) && Random.Int(4) != 0) continue;
 			Dungeon.level.drop(new ChampionSpoils().kind(ChampionForm.kindOf(champion)), pos).sprite.drop();

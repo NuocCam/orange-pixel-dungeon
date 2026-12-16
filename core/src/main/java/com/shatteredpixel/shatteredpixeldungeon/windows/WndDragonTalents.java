@@ -62,7 +62,7 @@ public class WndDragonTalents extends Window {
 		for (int i = 0; i < 3; i++) {
 			final int slot = 3*tier + i;
 			final int talent = tier == 0 ? colourTalent( dragon.kind, i ) : 9 + dragon.subclass*3 + i;
-			final int column = tier == 0 ? talent : talent - 9;
+			final int column = tier == 1 ? talent - 9 : talent >= BabyDragon.HEX_BITE ? talent - 12 : talent;
 			final int row = tier;
 			names[slot] = new RedButton( "", 6 ) {
 				@Override

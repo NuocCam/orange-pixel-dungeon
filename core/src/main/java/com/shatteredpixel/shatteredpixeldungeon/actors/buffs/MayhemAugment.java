@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import java.util.ArrayList;
 import com.watabou.utils.Random;
 import com.watabou.utils.PathFinder;
@@ -485,6 +486,8 @@ public abstract class MayhemAugment extends Buff {
 			for (int ofs : PathFinder.NEIGHBOURS8){
 				Char ch = Actor.findChar( centre + ofs );
 				if (ch == null || ch == dead || !ch.isAlive()) continue;
+				//a shopkeeper would pack up and leave
+				if (ch instanceof NPC && ch.alignment == Char.Alignment.NEUTRAL) continue;
 				ch.damage( dmg, a );
 				if (ch == Dungeon.hero && !ch.isAlive()){
 					Dungeon.fail( ChainReaction.class );
@@ -612,9 +615,13 @@ public abstract class MayhemAugment extends Buff {
 
 		@Override
 		public boolean act() {
+			if (left <= 0){
+				diactivate();
+				return true;
+			}
 			if (--left <= 0){
 				Mob mob = (Mob) target;
-				detach();
+				diactivate();
 				if (mob.isAlive()){
 					Buff.affect( mob, ChampionForm.KINDS[Random.Int( ChampionForm.KINDS.length )] );
 					mob.beckon( Dungeon.hero.pos );
@@ -627,7 +634,8 @@ public abstract class MayhemAugment extends Buff {
 		}
 
 		public static void claim( Mob mob ){
-			if (mob.buff( BountyMark.class ) == null) return;
+			BountyMark mark = mob.buff( BountyMark.class );
+			if (mark == null || mark.left <= 0) return;
 			Item[] pay = { Generator.random( Generator.Category.POTION ), Generator.random( Generator.Category.SCROLL ) };
 			for (Item item : pay){
 				Heap heap = Dungeon.level.drop( item, mob.pos );
@@ -638,7 +646,7 @@ public abstract class MayhemAugment extends Buff {
 
 		@Override
 		public int icon() {
-			return BuffIndicator.CHALLENGE;
+			return left > 0 ? BuffIndicator.CHALLENGE : BuffIndicator.NONE;
 		}
 
 		@Override

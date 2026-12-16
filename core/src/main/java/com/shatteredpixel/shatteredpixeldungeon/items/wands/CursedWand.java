@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Mercenary;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
@@ -702,7 +703,7 @@ public class CursedWand {
 					&& !ch.properties().contains(Char.Property.MINIBOSS)
 					&& !(ch instanceof NPC && ch.alignment == Char.Alignment.NEUTRAL)
 					//theres no turning a sheep back, so the baby dragon is safe
-					&& !(ch instanceof BabyDragon) && !(ch instanceof DragonPart)
+					&& !(ch instanceof BabyDragon) && !(ch instanceof DragonPart) && !(ch instanceof Mercenary)
 					&& !(ch instanceof DragonCorpse) && !(ch instanceof DragonCorpse.Part)){
 				return true;
 			} else {

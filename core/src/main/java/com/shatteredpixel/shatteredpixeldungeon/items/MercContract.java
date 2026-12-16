@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -46,6 +48,8 @@ public class MercContract extends Item {
 	public static final String AC_DIRECT = "DIRECT";
 
 	private int mercID = 0;
+	//the floor it was sold on, or you could buy cheap and sign deep
+	private int floor = Dungeon.depth;
 
 	{
 		image = ItemSpriteSheet.MERC_CONTRACT;
@@ -83,6 +87,11 @@ public class MercContract extends Item {
 		super.execute( hero, action );
 
 		if (action.equals( AC_HIRE ) && mercID == 0){
+			//they leave after two new floors, and down here there arent two left
+			if (Statistics.deepestFloor >= 25 || hero.buff( AscensionChallenge.class ) != null){
+				GLog.w( Messages.get(this, "too_deep") );
+				return;
+			}
 			for (MercContract paper : hero.belongings.getAllItems( MercContract.class )){
 				if (paper.mercID != 0){
 					GLog.w( Messages.get(this, "one") );
@@ -100,7 +109,7 @@ public class MercContract extends Item {
 			}
 
 			Mercenary merc = new Mercenary();
-			merc.setLevel( Dungeon.depth );
+			merc.setLevel( floor );
 			merc.pos = Random.element( spots );
 			GameScene.add( merc );
 			if (merc.sprite != null) ScrollOfTeleportation.appear( merc, merc.pos );
@@ -131,7 +140,8 @@ public class MercContract extends Item {
 
 	@Override
 	public boolean isSimilar( Item item ) {
-		return super.isSimilar( item ) && mercID == ((MercContract) item).mercID;
+		return super.isSimilar( item ) && mercID == ((MercContract) item).mercID
+				&& floor == ((MercContract) item).floor;
 	}
 
 	@Override
@@ -155,16 +165,19 @@ public class MercContract extends Item {
 	}
 
 	private static final String MERC_ID = "merc_id";
+	private static final String FLOOR = "floor";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( MERC_ID, mercID );
+		bundle.put( FLOOR, floor );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		mercID = bundle.getInt( MERC_ID );
+		floor = bundle.getInt( FLOOR );
 	}
 }

@@ -623,7 +623,10 @@ public class StatusPane extends Component {
 			petHP.scale.x = Math.min(1, petPercent);
 
 			//the xp bar and level box are its age
-			if (petAge >= 21) {
+			if (!(pet instanceof DragonEgg || pet instanceof BabyDragon)) {
+				petExp.scale.x = 0;
+				petExpText.text("");
+			} else if (petAge >= 21) {
 				petExp.scale.x = 1;
 				petExpText.text("MAX");
 			} else if (pet instanceof DragonEgg && petAge >= 7) {

@@ -80,7 +80,6 @@ public class Mercenary extends DirectableAlly {
 
 	public void leave(){
 		GLog.i( Messages.get(this, "leave") );
-		MercContract.tearUp();
 		destroy();
 		if (sprite != null) sprite.die();
 	}
@@ -97,9 +96,14 @@ public class Mercenary extends DirectableAlly {
 
 	@Override
 	public void die( Object cause ) {
-		MercContract.tearUp();
 		GLog.n( Messages.get(this, "died") );
 		super.die( cause );
+	}
+
+	@Override
+	public void destroy() {
+		MercContract.tearUp();
+		super.destroy();
 	}
 
 	@Override
