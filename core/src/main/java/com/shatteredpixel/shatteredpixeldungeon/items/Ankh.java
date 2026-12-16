@@ -111,8 +111,12 @@ public class Ankh extends Item {
 
 	//what a blessed one does, to you or your dragon
 	public static void revive( Char ch ) {
-		ch.HP = ch.HT / 4;
-		Buff.affect( ch, Barrier.class ).setShield( ch.HT / 2 );
+		revive( ch, 1f );
+	}
+
+	public static void revive( Char ch, float power ) {
+		ch.HP = Math.max( 1, (int)(ch.HT * power / 4) );
+		Buff.affect( ch, Barrier.class ).setShield( (int)(ch.HT * power / 2) );
 		PotionOfHealing.cure( ch );
 		Buff.prolong( ch, Invulnerability.class, Invulnerability.DURATION + 1 );
 

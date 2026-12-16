@@ -2398,14 +2398,7 @@ public class Hero extends Char {
 
 		if (buff(Resurrection.ResurrectionBuff.class) != null) {
 			interrupt();
-			this.HP = Math.max(1, HT / 10);
-
-			PotionOfHealing.cure(this);
-			Buff.prolong(this, Invulnerability.class, Invulnerability.DURATION);
-
-			SpellSprite.show(this, SpellSprite.ANKH);
-			GameScene.flash(0x80FFFF40);
-			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+			Ankh.revive( this, 0.4f );
 			GLog.w(Messages.get(this, "revive"));
 			Catalog.countUse(Ankh.class);
 
