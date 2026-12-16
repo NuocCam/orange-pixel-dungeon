@@ -90,7 +90,7 @@ public class DragonVaultRoom extends SpecialRoom {
 		}
 	}
 
-	//while a hoarder has its dragon, on half of the floors, or 2 in 3 with deep hoard
+	//while a hoarder has its dragon, on 1 floor in 3, or half with deep hoard
 	public static void spawn( ArrayList<Room> initRooms ){
 		if (Dungeon.branch != 0 || Dungeon.depth < 2 || Dungeon.depth > 24 || Dungeon.depth % 5 == 0) return;
 		DragonWhistle whistle = Dungeon.hero.belongings.getItem( DragonWhistle.class );
@@ -98,7 +98,7 @@ public class DragonVaultRoom extends SpecialRoom {
 		if (whistle == null || whistle.away == null || whistle.away.subclass != BabyDragon.HOARDER) return;
 
 		Random.pushGenerator( Dungeon.seedCurDepth() + 5717 );
-		boolean vault = whistle.away.rank( BabyDragon.DEEP_HOARD ) > 0 ? Random.Int( 3 ) < 2 : Random.Int( 2 ) == 0;
+		boolean vault = whistle.away.rank( BabyDragon.DEEP_HOARD ) > 0 ? Random.Int( 2 ) == 0 : Random.Int( 3 ) == 0;
 		Random.popGenerator();
 		if (vault) initRooms.add( new DragonVaultRoom() );
 	}
