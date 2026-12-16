@@ -308,6 +308,8 @@ public class Assets {
 		public static final String ADULT_DRAGON = "sprites/adult_dragon.png";
 		public static final String BABY_DRAGON_FROST  = "sprites/baby_dragon_frost.png";
 		public static final String BABY_DRAGON_STORM  = "sprites/baby_dragon_storm.png";
+		public static final String BABY_DRAGON_SHADOW = "sprites/baby_dragon_shadow.png";
+		public static final String ADULT_DRAGON_SHADOW = "sprites/adult_dragon_shadow.png";
 		public static final String ADULT_DRAGON_FROST = "sprites/adult_dragon_frost.png";
 		public static final String ADULT_DRAGON_STORM = "sprites/adult_dragon_storm.png";
 		public static final String HOARD_CHEST = "sprites/hoard_chest.png";

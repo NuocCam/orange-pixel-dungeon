@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -430,6 +431,8 @@ public class AdultDragon extends BabyDragon {
 		return Dungeon.hero.lvl + 15 + 5 * rank( KEEN_EYES );
 	}
 
+	public static class DarkBolt {}
+
 	//where the flames would spread to, up to 6 tiles. 3 items widen the fire cone
 	public ConeAOE flames( int cell ) {
 		return new ConeAOE( new Ballistica( closestTile( cell ), cell, Ballistica.WONT_STOP ), 6,
@@ -439,7 +442,7 @@ public class AdultDragon extends BabyDragon {
 
 	//true if you or anyone else who isnt an enemy would get caught. a storm bolt flies past friends
 	public boolean friendIn( ConeAOE cone ) {
-		if (kind == STORM) return false;
+		if (kind == STORM || kind == SHADOW) return false;
 		for (int cell : cone.cells) {
 			Char ch = Actor.findChar( cell );
 			if (ch != null && !mine( ch ) && ch.alignment != Alignment.ENEMY) {
@@ -488,7 +491,7 @@ public class AdultDragon extends BabyDragon {
 	//true if flames or a fireball from where it stands would get it, and none of your side
 	private boolean clearShot( Char enemy ) {
 		if (Dungeon.level.distance( closestTile( enemy.pos ), enemy.pos ) > 6) return false;
-		if (kind == STORM) {
+		if (kind == STORM || kind == SHADOW) {
 			//the bolt only needs a straight line
 			return new Ballistica( closestTile( enemy.pos ), enemy.pos,
 					Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID ).collisionPos == enemy.pos;
@@ -554,7 +557,7 @@ public class AdultDragon extends BabyDragon {
 		ArrayList<Char> caught = new ArrayList<>();
 		ArrayList<Char> arced = new ArrayList<>();
 		//a storm bolt needs no cone
-		ConeAOE cone = kind == STORM ? null : flames( enemy.pos );
+		ConeAOE cone = kind == STORM || kind == SHADOW ? null : flames( enemy.pos );
 		boolean fireball = cone != null && friendIn( cone );
 		if (!fireball) {
 			if (kind == STORM) {
@@ -563,6 +566,9 @@ public class AdultDragon extends BabyDragon {
 				arced = arcs( enemy );
 				caught.addAll( arced );
 				breathWait = fed() >= 6 ? 3 : 4;
+			} else if (kind == SHADOW) {
+				caught.add( enemy );
+				breathWait = fed() >= 6 ? 5 : 6;
 			} else {
 				for (int cell : cone.cells) {
 					Char ch = Actor.findChar( cell );
@@ -595,6 +601,13 @@ public class AdultDragon extends BabyDragon {
 			if (kind == STORM && ch == enemy && fed() < 6) {
 				low = Math.round( low * 1.25f );
 				high = Math.round( high * 1.25f );
+			}
+			//all of it goes into the one target
+			if (kind == SHADOW) {
+				float dark = 1.5f * (1f + 0.1f * rank( WIDE_BREATH ));
+				if (ch.HP == ch.HT) dark *= 1f + 0.25f * rank( AMBUSH );
+				low = Math.round( low * dark );
+				high = Math.round( high * dark );
 			}
 			//the extra bolts do half, or three quarters with 9 items
 			if (fireball || arced.contains( ch )) {
@@ -631,6 +644,15 @@ public class AdultDragon extends BabyDragon {
 				}
 			} else if (kind == STORM) {
 				ch.damage( dmg, new Shocking() );
+			} else if (kind == SHADOW) {
+				ch.damage( dmg, new DarkBolt() );
+				if (ch.isAlive() && !Char.hasProp( ch, Property.BOSS )) {
+					if (fed() >= 3) Buff.prolong( ch, Blindness.class, 2f );
+					//9 items, under 15% and its over
+					if (fed() >= 9 && !Char.hasProp( ch, Property.MINIBOSS ) && ch.HP < ch.HT * 0.15f) {
+						ch.damage( ch.HP + ch.shielding(), new DarkBolt() );
+					}
+				}
 			} else {
 				ch.damage( dmg, new Burning() );
 				if (ch.isAlive()) {

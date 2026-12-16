@@ -291,6 +291,16 @@ public class AdultDragonSprite extends MobSprite {
 						dragon.onZapComplete();
 					}
 				} ) );
+			} else if (kind == BabyDragon.SHADOW) {
+				//one bolt of shadow, to the one it's fighting
+				((MagicMissile) parent.recycle( MagicMissile.class )).reset( MagicMissile.SHADOW,
+						new PointF( mouth ), DungeonTilemap.raisedTileCenterToWorld( breathCell ),
+						new Callback() {
+							@Override
+							public void call() {
+								dragon.onZapComplete();
+							}
+						} );
 			} else {
 				//the same flames as a wand of fireblast, or its frost
 				int type = MagicMissile.FIRE_CONE;
@@ -365,6 +375,7 @@ public class AdultDragonSprite extends MobSprite {
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
 		if (kind == BabyDragon.FIRE) Sample.INSTANCE.play( Assets.Sounds.BURNING );
 		if (kind == BabyDragon.STORM) Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
+		if (kind == BabyDragon.SHADOW) Sample.INSTANCE.play( Assets.Sounds.CURSED );
 	}
 
 	@Override

@@ -61,7 +61,7 @@ public class WndDragonTalents extends Window {
 
 		for (int i = 0; i < 3; i++) {
 			final int slot = 3*tier + i;
-			final int talent = tier == 0 ? dragon.kind*3 + i : 9 + dragon.subclass*3 + i;
+			final int talent = tier == 0 ? colourTalent( dragon.kind, i ) : 9 + dragon.subclass*3 + i;
 			final int column = tier == 0 ? talent : talent - 9;
 			final int row = tier;
 			names[slot] = new RedButton( "", 6 ) {
@@ -129,7 +129,7 @@ public class WndDragonTalents extends Window {
 	private void refresh() {
 		for (int slot = 0; slot < names.length; slot++) {
 			if (names[slot] == null) continue;
-			int talent = slot < 3 ? dragon.kind*3 + slot : 9 + dragon.subclass*3 + slot - 3;
+			int talent = slot < 3 ? colourTalent( dragon.kind, slot ) : 9 + dragon.subclass*3 + slot - 3;
 			int left = slot < 3 ? dragon.points() : dragon.subPoints();
 			headers[slot/3].text( Messages.get(this, "tier_" + (slot/3 + 1), left) );
 			names[slot].text( Messages.get(this, "name_" + talent)
@@ -138,4 +138,8 @@ public class WndDragonTalents extends Window {
 		}
 	}
 
+	private static int colourTalent( int kind, int i ){
+		if (kind == BabyDragon.SHADOW) return BabyDragon.HEX_BITE + i;
+		return kind*3 + i;
+	}
 }

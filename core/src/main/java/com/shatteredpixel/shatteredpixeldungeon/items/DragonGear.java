@@ -22,6 +22,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -232,6 +233,8 @@ public abstract class DragonGear extends Item {
 				Buff.prolong( enemy, Chill.class, 3f );
 			} else if (dragon.kind == BabyDragon.STORM) {
 				arc( enemy, Math.round( dmg * 2 / 3f ) );
+			} else if (dragon.kind == BabyDragon.SHADOW) {
+				if (!Char.hasProp( enemy, Char.Property.BOSS )) Buff.prolong( enemy, Blindness.class, 2f );
 			} else {
 				Buff.affect( enemy, Burning.class ).reignite( enemy );
 			}

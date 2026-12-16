@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -194,7 +195,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		
 		boolean procced = false;
 		for (Item item : items) {
-			if (item instanceof DragonBone) continue; //no scroll lifts a dragons curse
+			if (item instanceof DragonBone || item instanceof DragonEgg) continue; //no scroll lifts a dragons curse
 			if (item != null) {
 				item.cursedKnown = true;
 				if (item.cursed) {

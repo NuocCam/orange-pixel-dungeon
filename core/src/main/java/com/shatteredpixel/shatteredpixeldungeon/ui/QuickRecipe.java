@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -396,6 +397,7 @@ public class QuickRecipe extends Component {
 					((DragonScale) in.get(0)).colour = colour;
 					result.add(new QuickRecipe( gear, in, gear.sampleOutput(in)));
 				}
+				result.add(new QuickRecipe( new DragonEgg.ShadowRecipe() ));
 				return result;
 			case 7:
 				result.add(new QuickRecipe(new UnstableBrew.Recipe(), new ArrayList<>(Arrays.asList(new Potion.PlaceHolder(), new  Plant.Seed.PlaceHolder())), new UnstableBrew()));

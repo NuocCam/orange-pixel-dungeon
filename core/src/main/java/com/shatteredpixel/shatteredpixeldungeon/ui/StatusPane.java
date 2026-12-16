@@ -631,8 +631,8 @@ public class StatusPane extends Component {
 				petExp.scale.x = 1;
 				petExpText.text("+" + petAgeExp);
 			} else {
-				petExp.scale.x = Math.min(1, petAgeExp / (float)BabyDragon.maxExp(petAge));
-				petExpText.text(petAgeExp + "/" + BabyDragon.maxExp(petAge));
+				petExp.scale.x = Math.min(1, petAgeExp / (float)BabyDragon.maxExp(petAge, pet instanceof DragonEgg ? ((DragonEgg) pet).kind : ((BabyDragon) pet).kind));
+				petExpText.text(petAgeExp + "/" + BabyDragon.maxExp(petAge, pet instanceof DragonEgg ? ((DragonEgg) pet).kind : ((BabyDragon) pet).kind));
 			}
 
 			if (petShield <= 0) petHPText.text(petHealth + "/" + petMax);

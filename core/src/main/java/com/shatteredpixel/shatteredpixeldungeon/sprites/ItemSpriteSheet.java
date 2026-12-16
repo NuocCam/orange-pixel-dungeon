@@ -350,6 +350,7 @@ public class ItemSpriteSheet {
 	public static int dragonGear( int fireIcon, int colour ) {
 		if (colour == 1) return fireIcon + DRAGON_GEAR_FROST - DRAGON_GEAR;
 		if (colour == 2) return fireIcon + DRAGON_GEAR_STORM - DRAGON_GEAR;
+		if (colour == 3) return fireIcon + DRAGON_GEAR_SHADOW - DRAGON_GEAR;
 		return fireIcon;
 	}
 
@@ -923,6 +924,14 @@ public class ItemSpriteSheet {
 	public static final int REVIVE_POTION   = xy(14, 31);
 	static{
 		assignItemRect(REVIVE_POTION,   12, 14);
+	}
+
+	public static final int DRAGON_EGG_SHADOW = xy(6, 19);
+	private static final int DRAGON_GEAR_SHADOW = xy(7, 19);   //4 slots
+
+	static{
+		assignItemRect(DRAGON_EGG_SHADOW, 10, 13);
+		for (int i = 0; i < 4; i++) assignItemRect(DRAGON_GEAR_SHADOW+i, 16, 16);
 	}
 
 	private static final int DRAGON =                                       xy(1, 13);  //16 slots

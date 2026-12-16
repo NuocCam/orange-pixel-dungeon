@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Gloom;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfPurity;
@@ -129,7 +132,9 @@ public class BabyDragon extends DirectableAlly {
 			Elemental.ShockElemental.class };
 
 	//fire, frost or storm. set once when the egg hatches, and it grows up the same
-	public static final int FIRE = 0, FROST = 1, STORM = 2;
+	private static final Class[] SHADOW_PROOF = { Blindness.class, Gloom.DarkMagic.class, AdultDragon.DarkBolt.class };
+
+	public static final int FIRE = 0, FROST = 1, STORM = 2, SHADOW = 3;
 	public int kind = FIRE;
 
 	//upgrade items it has eaten, these carry over when it grows up
@@ -162,6 +167,8 @@ public class BabyDragon extends DirectableAlly {
 			HOT_BLOOD = 12, WIDE_BREATH = 13, DREAD = 14,
 			MARKED_PREY = 15, BANE = 16, KEEN_EYES = 17,
 			HOARD_MIGHT = 18, GLEAMING_EYE = 19, DEEP_HOARD = 20;
+	//the shadow dragon came last, so its class talents are after the rest
+	public static final int HEX_BITE = 21, SIPHON = 22, AMBUSH = 23;
 	public static final int MAX_RANK = 2;
 
 	//picked once its grown, -1 until then
@@ -173,6 +180,7 @@ public class BabyDragon extends DirectableAlly {
 
 	//0 for a talent of another colour or subclass
 	public int rank( int talent ) {
+		if (talent >= 21) return kind == SHADOW ? talentRanks[talent - 21] : 0;
 		if (talent < 9) return talent / 3 == kind ? talentRanks[talent % 3] : 0;
 		return (talent - 9) / 3 == subclass ? talentRanks[3 + talent % 3] : 0;
 	}
@@ -288,6 +296,12 @@ public class BabyDragon extends DirectableAlly {
 		else         return age;
 	}
 
+	//a shadow dragon is found late, so it grows up in less
+	public static int maxExp( int age, int kind ) {
+		if (kind == SHADOW) return Math.max( 1, Math.round( maxExp(age) * 0.6f ) );
+		return maxExp(age);
+	}
+
 	public int minDamage() {
 		return boost( 2 + (age - 7)/3, 1, strengthFeeds ); //2 at 7, 6 at 20
 	}
@@ -320,15 +334,18 @@ public class BabyDragon extends DirectableAlly {
 		immunities.removeAll( Arrays.asList( FIRE_PROOF ) );
 		immunities.removeAll( Arrays.asList( FROST_PROOF ) );
 		immunities.removeAll( Arrays.asList( STORM_PROOF ) );
-		if (kind == FROST)      immunities.addAll( Arrays.asList( FROST_PROOF ) );
-		else if (kind == STORM) immunities.addAll( Arrays.asList( STORM_PROOF ) );
-		else                    immunities.addAll( Arrays.asList( FIRE_PROOF ) );
+		immunities.removeAll( Arrays.asList( SHADOW_PROOF ) );
+		if (kind == FROST)       immunities.addAll( Arrays.asList( FROST_PROOF ) );
+		else if (kind == STORM)  immunities.addAll( Arrays.asList( STORM_PROOF ) );
+		else if (kind == SHADOW) immunities.addAll( Arrays.asList( SHADOW_PROOF ) );
+		else                     immunities.addAll( Arrays.asList( FIRE_PROOF ) );
 	}
 
 	//the sprite sheet for a colour
 	public static String sheet( int kind, boolean adult ) {
 		if (kind == FROST) return adult ? Assets.Sprites.ADULT_DRAGON_FROST : Assets.Sprites.BABY_DRAGON_FROST;
 		if (kind == STORM) return adult ? Assets.Sprites.ADULT_DRAGON_STORM : Assets.Sprites.BABY_DRAGON_STORM;
+		if (kind == SHADOW) return adult ? Assets.Sprites.ADULT_DRAGON_SHADOW : Assets.Sprites.BABY_DRAGON_SHADOW;
 		return adult ? Assets.Sprites.ADULT_DRAGON : Assets.Sprites.BABY_DRAGON;
 	}
 
@@ -393,8 +410,8 @@ public class BabyDragon extends DirectableAlly {
 		if (readyToGrow()) return;
 
 		ageExp += exp;
-		while (age < 21 && ageExp >= maxExp(age)) {
-			ageExp -= maxExp(age);
+		while (age < 21 && ageExp >= maxExp(age, kind)) {
+			ageExp -= maxExp(age, kind);
 			int before = earnedPoints();
 			age++;
 			updateStats();
@@ -413,7 +430,7 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	protected void levelUp() {
-		earnExp( maxExp(age) );
+		earnExp( maxExp(age, kind) );
 	}
 
 	public boolean readyToGrow() {
@@ -563,7 +580,7 @@ public class BabyDragon extends DirectableAlly {
 					milestone();
 				}
 			} else if (cooked instanceof PotionOfExperience) {
-				earnExp( maxExp(age) );
+				earnExp( maxExp(age, kind) );
 			} else if (cooked instanceof PotionOfInvisibility) {
 				Buff.prolong( this, Invisibility.class, Invisibility.DURATION );
 			} else if (cooked instanceof PotionOfLevitation) {
@@ -596,7 +613,7 @@ public class BabyDragon extends DirectableAlly {
 					break;
 				case SHATTEREDPD_BIRTHDAY:
 				case PD_BIRTHDAY:
-					earnExp( Math.max(2, maxExp(age)/10) );
+					earnExp( Math.max(2, maxExp(age, kind)/10) );
 					break;
 				case HALLOWEEN:
 					heal( Math.max(3, HT/20) );
@@ -616,7 +633,7 @@ public class BabyDragon extends DirectableAlly {
 		item.detach( hero.belongings.backpack );
 		if (item instanceof PotionOfExperience) {
 			//a whole year, the way it gives you a whole level
-			earnExp( maxExp(age) );
+			earnExp( maxExp(age, kind) );
 		} else if (item instanceof DragonBone) {
 			//a level and a strength potion in one, but no food in it
 			levelUp();
@@ -812,7 +829,10 @@ public class BabyDragon extends DirectableAlly {
 			else if (enemy.buff( Chill.class ) != null) damage = Math.round( damage * (1f + 0.1f * rank( SHATTER )) );
 		}
 		damage = Math.round( damage * preyBonus( enemy ) );
+		if (enemy.HP == enemy.HT) damage = Math.round( damage * (1f + 0.25f * rank( AMBUSH )) );
 		damage = DragonGear.proc( this, enemy, damage );
+		if (rank( HEX_BITE ) > 0) Buff.prolong( enemy, Hex.class, 2f * rank( HEX_BITE ) );
+		if (rank( SIPHON ) > 0) HP = Math.min( HT, HP + Math.max( 1, Math.round( Math.min( damage, enemy.HP ) * 0.1f * rank( SIPHON ) ) ) );
 
 		if (rank( SPARK_BITE ) > 0 && Random.Float() < 0.1f * rank( SPARK_BITE )) Buff.affect( enemy, Burning.class ).reignite( enemy );
 		if (rank( COLD_BITE ) > 0) Buff.prolong( enemy, Chill.class, 2f * rank( COLD_BITE ) );

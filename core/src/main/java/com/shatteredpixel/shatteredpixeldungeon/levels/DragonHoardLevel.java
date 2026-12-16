@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.watabou.utils.PointF;
 import com.watabou.noosa.tweeners.AlphaTweener;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
@@ -268,6 +269,11 @@ public class DragonHoardLevel extends HiddenLevel {
 			GLog.w( Messages.get(this, "backpack") );
 			return;
 		}
+		//a shadow egg or dragon from earlier in the run
+		if (hero.belongings.getItem(DragonEgg.class) != null || hero.belongings.getItem(DragonWhistle.class) != null) {
+			GLog.w( Messages.get(DragonHoardLevel.class, "egg_have_one") );
+			return;
+		}
 		ArrayList<SealedTreasure> gone = hero.belongings.getAllItems(SealedTreasure.class);
 		if (gone.isEmpty() && hero.belongings.backpack.items.size() >= hero.belongings.backpack.capacity()) {
 			GLog.w( Messages.get(DragonHoardLevel.class, "egg_no_room") );
@@ -370,7 +376,8 @@ public class DragonHoardLevel extends HiddenLevel {
 
 	@Override
 	protected void onLeave() {
-		if (egg != EGG_TAKEN) OathBroken.breakOath( "left_without" );
+		if (egg != EGG_TAKEN && Dungeon.hero.belongings.getItem(DragonEgg.class) == null
+				&& Dungeon.hero.belongings.getItem(DragonWhistle.class) == null) OathBroken.breakOath( "left_without" );
 		leaveTreasure();
 	}
 

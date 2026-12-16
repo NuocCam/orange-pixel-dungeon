@@ -21,6 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -100,6 +104,7 @@ public class DragonEgg extends Item {
 	public int image() {
 		if (kind == BabyDragon.FROST) return ItemSpriteSheet.DRAGON_EGG_FROST;
 		if (kind == BabyDragon.STORM) return ItemSpriteSheet.DRAGON_EGG_STORM;
+		if (kind == BabyDragon.SHADOW) return ItemSpriteSheet.DRAGON_EGG_SHADOW;
 		return ItemSpriteSheet.DRAGON_EGG;
 	}
 
@@ -122,7 +127,7 @@ public class DragonEgg extends Item {
 
 	//once a floor, or storm eggs would be free around DM-100s
 	public void shock() {
-		if (shockDepth == Dungeon.depth) return;
+		if (kind == BabyDragon.SHADOW || shockDepth == Dungeon.depth) return;
 		shockDepth = Dungeon.depth;
 		//more than a whole egg of dry floor, so one shock is worth chasing
 		points[BabyDragon.STORM] += 15;
@@ -132,6 +137,7 @@ public class DragonEgg extends Item {
 
 	//a tie keeps the colour it already is
 	private void lead() {
+		if (kind == BabyDragon.SHADOW) return; //it was made, not raised
 		int old = kind;
 		for (int i = 0; i < points.length; i++) {
 			if (points[i] > points[kind]) kind = i;
@@ -213,7 +219,7 @@ public class DragonEgg extends Item {
 	//element items, healing potions and whats brewed from them
 	private boolean pourable( Item item ) {
 		if (!item.isIdentified()) return false;
-		if (element( item ) >= 0) return true;
+		if (element( item ) >= 0) return kind != BabyDragon.SHADOW;
 		if (Dungeon.isChallenged(Challenges.NO_HEALING)) return false;
 		if (item instanceof PotionOfShielding) return shield < maxShield();
 		return wounds > 0 && (item instanceof PotionOfHealing || item instanceof ElixirOfHoneyedHealing
@@ -224,8 +230,8 @@ public class DragonEgg extends Item {
 	public void earnExp( int exp, Hero hero ) {
 		soak( hero, exp );
 		ageExp += exp;
-		while (age < 7 && ageExp >= BabyDragon.maxExp(age)) {
-			ageExp -= BabyDragon.maxExp(age);
+		while (age < 7 && ageExp >= BabyDragon.maxExp(age, kind)) {
+			ageExp -= BabyDragon.maxExp(age, kind);
 			age++;
 			GLog.p( Messages.get(this, "grown", age) );
 			if (age == 7) GLog.p( Messages.get(this, "ready") );
@@ -359,6 +365,48 @@ public class DragonEgg extends Item {
 	private static final String AGE_EXP	= "age_exp";
 	private static final String WOUNDS	= "wounds";
 	private static final String PARTIAL	= "partial_heal";
+	public static class ShadowRecipe extends Recipe.SimpleRecipe {
+
+		{
+			inputs =  new Class[]{DragonBone.class, PotionOfExperience.class, ScrollOfTransmutation.class};
+			inQuantity = new int[]{1, 1, 1};
+
+			cost = 36;
+
+			output = DragonEgg.class;
+			outQuantity = 1;
+		}
+
+		//one dragon at a time
+		@Override
+		public boolean testIngredients( ArrayList<Item> ingredients ) {
+			if (Dungeon.hero.belongings.getItem( DragonEgg.class ) != null
+					|| Dungeon.hero.belongings.getItem( DragonWhistle.class ) != null) return false;
+			for (Mob mob : Dungeon.level.mobs) {
+				if (mob instanceof BabyDragon || mob instanceof DragonCorpse) return false;
+			}
+			return super.testIngredients( ingredients );
+		}
+
+		@Override
+		public Item brew( ArrayList<Item> ingredients ) {
+			return cursedEgg( super.brew( ingredients ) );
+		}
+
+		@Override
+		public Item sampleOutput( ArrayList<Item> ingredients ) {
+			return cursedEgg( super.sampleOutput( ingredients ) );
+		}
+
+		private Item cursedEgg( Item item ) {
+			if (item != null) {
+				((DragonEgg) item).kind = BabyDragon.SHADOW;
+				item.cursed = item.cursedKnown = true;
+			}
+			return item;
+		}
+	}
+
 	private static final String KIND	= "kind";
 	private static final String POINTS	= "points";
 	private static final String SHOCK	= "shock_depth";

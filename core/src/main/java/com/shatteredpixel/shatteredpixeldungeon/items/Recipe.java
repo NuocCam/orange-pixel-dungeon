@@ -230,7 +230,8 @@ public abstract class Recipe {
 		new Potion.SeedToPotion(),
 		new StewedMeat.threeMeat(),
 		new MeatPie.Recipe(),
-		new JungleBerryPie.Recipe()
+		new JungleBerryPie.Recipe(),
+		new DragonEgg.ShadowRecipe()
 	};
 	
 	public static ArrayList<Recipe> findRecipes(ArrayList<Item> ingredients){
@@ -269,8 +270,8 @@ public abstract class Recipe {
 	}
 	
 	public static boolean usableInRecipe(Item item){
-		if (item instanceof SealedTreasure || item instanceof DragonEgg || item instanceof DragonWhistle
-				|| item instanceof DragonBone) return false;
+		//a bone from a grave isnt cursed, that one makes a shadow egg
+		if (item instanceof SealedTreasure || item instanceof DragonEgg || item instanceof DragonWhistle) return false;
 
 		//only upgradeable thrown weapons and wands allowed among equipment items
 		if (item instanceof EquipableItem){
