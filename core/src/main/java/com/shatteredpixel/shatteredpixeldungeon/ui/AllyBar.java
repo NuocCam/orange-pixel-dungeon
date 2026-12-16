@@ -20,6 +20,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Mercenary;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import java.util.Comparator;
 import java.util.Collections;
@@ -105,6 +106,7 @@ public class AllyBar extends Component {
 	//images, wards and the like come and go too often for a portrait of their own
 	private static boolean real( Mob mob ) {
 		return mob instanceof DriedRose.GhostHero
+				|| mob instanceof Mercenary
 				|| mob instanceof SpiritHawk.HawkAlly
 				|| mob instanceof ShadowClone.ShadowAlly
 				|| mob instanceof WandOfLivingEarth.EarthGuardian

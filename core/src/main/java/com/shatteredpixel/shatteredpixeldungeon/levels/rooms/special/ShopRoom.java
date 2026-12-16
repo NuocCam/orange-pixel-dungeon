@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.MercContract;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
@@ -362,6 +363,8 @@ public class ShopRoom extends SpecialRoom {
 		itemsToSpawn.add( rare );
 
 		Region.at(Dungeon.depth).shopExtras( itemsToSpawn );
+
+		if (Dungeon.depth >= 6) itemsToSpawn.add( new MercContract() );
 
 		//only sold to someone with a dragon to feed
 		if (Dungeon.hero.belongings.getItem(DragonEgg.class) != null

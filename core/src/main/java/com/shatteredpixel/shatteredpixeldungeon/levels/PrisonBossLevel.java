@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Mercenary;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -362,7 +364,7 @@ public class PrisonBossLevel extends Level {
 					}
 				}
 				//destroying the baby dragon would lose it for good, it hops over to the hero instead
-				if (mob instanceof BabyDragon && safeArea != null) {
+				if ((mob instanceof BabyDragon || mob instanceof Mercenary) && safeArea != null) {
 					int best = -1;
 					for (int i = 0; i < length(); i++) {
 						if (safeArea.inside(cellToPoint(i)) && passable[i] && Actor.findChar(i) == null
@@ -370,7 +372,7 @@ public class PrisonBossLevel extends Level {
 							best = i;
 						}
 					}
-					((BabyDragon) mob).followHero();
+					((DirectableAlly) mob).followHero();
 					if (best != -1) mob.pos = best;
 					if (mob.sprite != null) mob.sprite.place(mob.pos);
 					continue;

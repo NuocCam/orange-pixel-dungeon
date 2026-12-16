@@ -1,0 +1,131 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.items.MercContract;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.MercenarySprite;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
+
+public class Mercenary extends DirectableAlly {
+
+	{
+		spriteClass = MercenarySprite.class;
+	}
+
+	private int level = 6;
+	private int hiredAt = 6;
+	private float partialHeal = 0;
+
+	public void setLevel( int depth ){
+		level = depth;
+		hiredAt = Statistics.deepestFloor;
+		HP = HT = 15 + 6*level;
+		defenseSkill = 4 + level;
+	}
+
+	@Override
+	public int attackSkill( Char target ) {
+		return 12 + level;
+	}
+
+	@Override
+	public int damageRoll() {
+		return Random.NormalIntRange( 2 + level/2, 5 + level );
+	}
+
+	@Override
+	public int drRoll() {
+		return super.drRoll() + Random.NormalIntRange( 0, level/2 );
+	}
+
+	//paid for two new floors
+	public boolean done(){
+		return Statistics.deepestFloor >= hiredAt + 2;
+	}
+
+	public void rest(){
+		if (HP >= HT) return;
+		partialHeal += HT * 0.002f; //2% every 10 turns
+		if (partialHeal >= 1){
+			HP = Math.min( HT, HP + (int)partialHeal );
+			partialHeal -= (int)partialHeal;
+		}
+	}
+
+	public void leave(){
+		GLog.i( Messages.get(this, "leave") );
+		MercContract.tearUp();
+		destroy();
+		if (sprite != null) sprite.die();
+	}
+
+	@Override
+	protected boolean act() {
+		if (done()){
+			leave();
+			return true;
+		}
+		if (state != HUNTING) rest();
+		return super.act();
+	}
+
+	@Override
+	public void die( Object cause ) {
+		MercContract.tearUp();
+		GLog.n( Messages.get(this, "died") );
+		super.die( cause );
+	}
+
+	@Override
+	public String description() {
+		return Messages.get(this, "desc");
+	}
+
+	private static final String LEVEL = "merc_level";
+	private static final String HIRED_AT = "hired_at";
+	private static final String PARTIAL_HEAL = "partial_heal";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( LEVEL, level );
+		bundle.put( HIRED_AT, hiredAt );
+		bundle.put( PARTIAL_HEAL, partialHeal );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		level = bundle.getInt( LEVEL );
+		hiredAt = bundle.getInt( HIRED_AT );
+		partialHeal = bundle.getFloat( PARTIAL_HEAL );
+		HT = 15 + 6*level;
+		defenseSkill = 4 + level;
+		super.restoreFromBundle( bundle );
+	}
+}

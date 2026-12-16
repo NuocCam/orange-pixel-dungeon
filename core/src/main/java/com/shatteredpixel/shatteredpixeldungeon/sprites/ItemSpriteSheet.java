@@ -927,10 +927,12 @@ public class ItemSpriteSheet {
 	}
 
 	public static final int DRAGON_EGG_SHADOW = xy(6, 19);
+	public static final int MERC_CONTRACT = xy(11, 19);
 	private static final int DRAGON_GEAR_SHADOW = xy(7, 19);   //4 slots
 
 	static{
 		assignItemRect(DRAGON_EGG_SHADOW, 10, 13);
+		assignItemRect(MERC_CONTRACT, 13, 14);
 		for (int i = 0; i < 4; i++) assignItemRect(DRAGON_GEAR_SHADOW+i, 16, 16);
 	}
 
