@@ -93,9 +93,22 @@ public class Orange_v1_X_Changes {
 
 	public static void add_v1_9_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
+		release(changeInfos, "v1.9.5");
+
+		ChangeInfo changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new BabyDragonSprite(), Messages.get(Orange_v1_X_Changes.class, "v195_dragon_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v195_dragon_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v195_mayhem_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v195_mayhem_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v195_fixes_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v195_fixes_text")));
+
 		release(changeInfos, "v1.9.4");
 
-		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_EGG_SHADOW), Messages.get(Orange_v1_X_Changes.class, "v194_shadow_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v194_shadow_text")));

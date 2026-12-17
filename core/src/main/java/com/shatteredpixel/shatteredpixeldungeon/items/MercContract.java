@@ -92,12 +92,12 @@ public class MercContract extends Item {
 				GLog.w( Messages.get(this, "too_deep") );
 				return;
 			}
-			for (MercContract paper : hero.belongings.getAllItems( MercContract.class )){
-				if (paper.mercID != 0){
-					GLog.w( Messages.get(this, "one") );
-					return;
-				}
+			if (hired() != null){
+				GLog.w( Messages.get(this, "one") );
+				return;
 			}
+			//a sellsword left behind on another floor isnt coming back
+			tearUp();
 			ArrayList<Integer> spots = new ArrayList<>();
 			for (int ofs : PathFinder.NEIGHBOURS8){
 				int cell = hero.pos + ofs;

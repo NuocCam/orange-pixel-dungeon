@@ -27,11 +27,15 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -83,7 +87,8 @@ public class Kamikaze extends GraveMob {
 				hideIcons();
 				if (--charge == 0) {
 					int centre = pos;
-					Alignment side = alignment;
+					//an amok one hurts everyone
+					Alignment side = buff(Amok.class) != null ? null : alignment;
 					float scale = AscensionChallenge.statModifier(this);
 
 					Sample.INSTANCE.play( Assets.Sounds.BLAST );
@@ -182,7 +187,8 @@ public class Kamikaze extends GraveMob {
 	public boolean add( Buff buff ) {
 		boolean added = super.add(buff);
 		if (added && (buff instanceof Paralysis || buff instanceof Frost
-				|| buff instanceof MagicalSleep || buff instanceof AllyBuff)){
+				|| buff instanceof MagicalSleep || buff instanceof AllyBuff
+				|| buff instanceof Terror || buff instanceof Dread || buff instanceof Charm)){
 			cancel();
 		}
 		return added;

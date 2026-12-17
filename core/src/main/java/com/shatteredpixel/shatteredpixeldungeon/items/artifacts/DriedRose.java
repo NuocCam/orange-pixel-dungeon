@@ -958,6 +958,9 @@ public class DriedRose extends Artifact {
 								} else if (((MeleeWeapon)item).STRReq() > rose.ghostStrength()) {
 									GLog.w( Messages.get(WndGhostHero.class, "cant_strength"));
 									hide();
+								} else if (item.isEquipped(Dungeon.hero) && item.cursed) {
+									GLog.w( Messages.get(WndGhostHero.class, "cant_cursed_worn"));
+									hide();
 								} else {
 									if (item.isEquipped(Dungeon.hero)){
 										unequipEvenIfCursed((MeleeWeapon) item);
@@ -1029,6 +1032,9 @@ public class DriedRose extends Artifact {
 									hide();
 								} else if (((Armor)item).STRReq() > rose.ghostStrength()) {
 									GLog.w( Messages.get(WndGhostHero.class, "cant_strength"));
+									hide();
+								} else if (item.isEquipped(Dungeon.hero) && item.cursed) {
+									GLog.w( Messages.get(WndGhostHero.class, "cant_cursed_worn"));
 									hide();
 								} else {
 									if (item.isEquipped(Dungeon.hero)){

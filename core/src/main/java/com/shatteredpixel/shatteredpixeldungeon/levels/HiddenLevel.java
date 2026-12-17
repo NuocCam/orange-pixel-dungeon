@@ -81,6 +81,8 @@ public abstract class HiddenLevel extends Level {
 	//dragon is the oath: the first floor is always the hoard, everything after is rolled as usual
 	public static SparseArray<Kind> roll( long seed, boolean dragon ) {
 		SparseArray<Kind> result = new SparseArray<>();
+		//mayhem ends on floor 10, so its floors have to come before the last boss
+		int lastDepth = Dungeon.mayhem ? 8 : 23;
 		//its own generator so nothing else in the run shifts around
 		Random.pushGenerator( seed ^ 0x48494444454EL );
 			//every run gets one, only the other floor is a long shot
@@ -89,12 +91,12 @@ public abstract class HiddenLevel extends Level {
 			Kind first = Kind.values()[Random.chances( weights )];
 			if (dragon) first = Kind.DRAGON_HOARD;
 			ArrayList<Integer> spots = new ArrayList<>();
-			for (int depth = 1; depth <= 23; depth++) {
+			for (int depth = 1; depth <= lastDepth; depth++) {
 				if (first.canFollow(depth)) spots.add(depth);
 			}
 			result.put( Random.element(spots), first );
 
-			for (int depth = 1; depth <= 23 && result.size < MAX_PER_RUN; depth++) {
+			for (int depth = 1; depth <= lastDepth && result.size < MAX_PER_RUN; depth++) {
 				ArrayList<Kind> eligible = new ArrayList<>();
 				for (Kind kind : Kind.values()) {
 					if (kind.canFollow(depth) && !result.containsValue(kind, true)) eligible.add(kind);
@@ -143,6 +145,14 @@ public abstract class HiddenLevel extends Level {
 		for (int i = 0; i < depths.length; i++) {
 			schedule.put(depths[i], Kind.valueOf(kinds[i]));
 		}
+	}
+
+	//a hidden floor you can still walk into from here, mayhem's toll is worthless without one
+	public static boolean anyAhead( int depth ) {
+		for (int d : schedule.keyArray()) {
+			if (d >= depth && !Dungeon.levelHasBeenGenerated(d, BRANCH) && !Dungeon.levelHasBeenGenerated(d+1, 0)) return true;
+		}
+		return false;
 	}
 
 	public static HiddenLevel create( int depth ) {

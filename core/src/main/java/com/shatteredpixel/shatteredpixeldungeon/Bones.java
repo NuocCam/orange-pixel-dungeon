@@ -83,7 +83,7 @@ public class Bones {
 		boolean outlived = Dungeon.hero.belongings.getItem(DragonWhistle.class) != null;
 		//the whistle waits for the body to be gone, but the dragon is already dead
 		for (Mob mob : Dungeon.level.mobs){
-			if (mob instanceof DragonCorpse && ((DragonCorpse) mob).dead instanceof AdultDragon) outlived = false;
+			if (mob instanceof DragonCorpse) outlived = false;
 		}
 		dragonBone = Dungeon.customSeedText.isEmpty()
 				&& (Dungeon.hero.belongings.getItem(DragonBone.class) != null || outlived);

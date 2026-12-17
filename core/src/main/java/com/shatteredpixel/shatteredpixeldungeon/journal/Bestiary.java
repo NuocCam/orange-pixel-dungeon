@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodShrine;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Mercenary;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
@@ -140,6 +141,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.StrayLamb;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultLaser;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultSentry;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Vesk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.WardenGhost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultBossElemental;
@@ -291,7 +293,7 @@ public enum Bestiary {
 				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
 				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
 
-		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class, Ferryman.class);
+		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class, Ferryman.class, Vesk.class, BloodShrine.class);
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class, BabyDragon.class, AdultDragon.class, Mercenary.class,
 				DriedRose.GhostHero.class,

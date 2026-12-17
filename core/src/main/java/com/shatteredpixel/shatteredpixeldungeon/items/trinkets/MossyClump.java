@@ -223,6 +223,8 @@ public class MossyClump extends Trinket {
 		if (cells.isEmpty()) return;
 
 		Plant.Seed seed = randomSeed(Random.Float() < helpfulChance());
+		//the one starflower a floor was placed with the rest
+		if (seed instanceof Starflower.Seed) seed = new Sungrass.Seed();
 		if (seed != null){
 			level.plant(seed, Random.element(cells));
 		}

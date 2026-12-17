@@ -146,7 +146,8 @@ public class MayhemTracker extends Buff {
 
 		int[] result = new int[Math.min( 3, pool.size() )];
 		//its own little generator, so this can run on any thread without touching the shared one
-		long state = Dungeon.seedForDepth( Dungeon.depth, 0 ) + 7919L * picks;
+		//seedForDepth pushes onto the shared generator stack, which the game thread could be drawing from
+		long state = Dungeon.seed * 31L + Dungeon.depth * 1000003L + 7919L * picks;
 		for (int i = 0; i < result.length; i++){
 			//a few xorshift rounds from a mixed start, a zero start would never move
 			state = state * 6364136223846793005L + 1442695040888963407L;
@@ -167,7 +168,8 @@ public class MayhemTracker extends Buff {
 		for (int i = 0; i < owned.length; i++){
 			//one you cant pay for is left out, the floor of 10 would make it nearly free
 			MayhemAugment augment = (MayhemAugment) Reflection.newInstance( MayhemAugment.ALL[i] );
-			owned[i] = owns( i ) || MayhemAugment.retired( i ) || (augment.hpCost() > 0 && ((Hero) target).HT - augment.hpCost() < 10);
+			owned[i] = owns( i ) || MayhemAugment.retired( i ) || (augment.hpCost() > 0 && ((Hero) target).HT - augment.hpCost() < 10)
+					|| (augment instanceof MayhemAugment.WanderersToll && !HiddenLevel.anyAhead( Dungeon.depth ));
 		}
 		return offers( owned, picks );
 	}

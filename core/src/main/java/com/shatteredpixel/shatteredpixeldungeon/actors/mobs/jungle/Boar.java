@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
@@ -100,7 +101,7 @@ public class Boar extends JungleAnimal {
 		}
 
 		if (chargePath != null){
-			if (paralysed > 0 || buff(Terror.class) != null || buff(Dread.class) != null){
+			if (paralysed > 0 || buff(Terror.class) != null || buff(Dread.class) != null || buff(Charm.class) != null){
 				cancelCharge();
 			} else {
 				charge();

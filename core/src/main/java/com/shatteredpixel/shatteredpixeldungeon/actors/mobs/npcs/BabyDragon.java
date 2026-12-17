@@ -366,7 +366,7 @@ public class BabyDragon extends DirectableAlly {
 		String text = super.description();
 		if (kind != FIRE) text = Messages.get(this, "desc_" + kind);
 		//the journal describes one that was never on a floor, so it has no age or health to show
-		if (Dungeon.level != null && !Dungeon.level.mobs.contains( this )) return text;
+		if (Dungeon.level == null || Dungeon.hero == null || !Dungeon.level.mobs.contains( this )) return text;
 		if (gear >= 0) text += "\n\n" + Messages.get(this, "gear", DragonGear.of( gear, kind ).name());
 		return text
 				+ "\n\n" + Messages.get(this, "stats", age, HP, HT, minDamage(), maxDamage(),
@@ -887,7 +887,8 @@ public class BabyDragon extends DirectableAlly {
 			Statistics.dragonBone = true;
 			DragonBone bone = new DragonBone();
 			bone.cursed = bone.cursedKnown = true;
-			Dungeon.level.drop( bone, pos );
+			//straight to you, the floor it fell on may be one you never see again
+			if (!bone.collect()) Dungeon.level.drop( bone, Dungeon.hero.pos );
 		}
 	}
 
@@ -933,6 +934,8 @@ public class BabyDragon extends DirectableAlly {
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
+		//its colour first, or a burn it was saved with bounces off the default fire immunity
+		setKind( bundle.getInt( KIND ) );
 		super.restoreFromBundle( bundle );
 		strengthFeeds = bundle.getInt( STRENGTH_FEEDS );
 		upgradeFeeds = bundle.getInt( UPGRADE_FEEDS );

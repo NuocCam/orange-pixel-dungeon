@@ -93,7 +93,7 @@ public class BloodShrine extends NPC {
 			return super.interact(c);
 		}
 
-		if (used){
+		if (used || offer == null){
 			GLog.i( Messages.get(this, "spent") );
 		} else if (c.buff(Debt.class) != null){
 			GLog.w( Messages.get(this, "refuse") );

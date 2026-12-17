@@ -94,6 +94,12 @@ public class TwinGravedigger extends Slasher {
 		return super.act();
 	}
 
+	//the pair takes one slot on the floor
+	@Override
+	public float spawningWeight() {
+		return 0.5f;
+	}
+
 	private TwinGravedigger other(){
 		if (twin == 0) return null;
 		for (Mob m : Dungeon.level.mobs){

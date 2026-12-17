@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
+import com.shatteredpixel.shatteredpixeldungeon.levels.GraveyardLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
@@ -177,7 +178,12 @@ public class WardenGhost extends NPC {
 		}
 
 		public static boolean ready(){
-			return wand1 != null && litCount() >= CANDLES;
+			//a cramped floor can have room for fewer than four
+			int needed = CANDLES;
+			if (Dungeon.level instanceof GraveyardLevel && ((GraveyardLevel) Dungeon.level).candles() != null){
+				needed = Math.min( needed, Math.max( 1, ((GraveyardLevel) Dungeon.level).candles().vigilCount() ) );
+			}
+			return wand1 != null && litCount() >= needed;
 		}
 
 		public static void reset() {

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
@@ -205,7 +206,7 @@ public class Amalgam extends Mob {
 		}
 
 		if (chargePath != null || slamCell != -1){
-			if (paralysed > 0 || buff(Terror.class) != null || buff(Dread.class) != null){
+			if (paralysed > 0 || buff(Terror.class) != null || buff(Dread.class) != null || buff(Charm.class) != null){
 				cancelAttack();
 			} else {
 				if (chargePath != null) charge();

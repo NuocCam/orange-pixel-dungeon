@@ -95,6 +95,12 @@ public class Candlelight implements Bundlable {
 		return i != -1 && lit[i];
 	}
 
+	public int vigilCount(){
+		int count = 0;
+		for (boolean vigil : vigils) if (vigil) count++;
+		return count;
+	}
+
 	public boolean isVigil( int cell ){
 		int i = indexOf(cell);
 		return i != -1 && vigils[i];

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import java.util.ArrayList;
 import com.watabou.utils.Random;
@@ -505,8 +506,10 @@ public abstract class MayhemAugment extends Buff {
 
 		public static void check( Hero hero ){
 			LastStand a = hero.buff( LastStand.class );
-			if (a == null || !hero.isAlive() || hero.HP >= hero.HT * 0.3f || (a.used & 1 << Dungeon.depth) != 0) return;
-			a.used |= 1 << Dungeon.depth;
+			//a hidden floor gets its own bit, its depth is the floor above
+			int bit = 1 << (Dungeon.depth + (Dungeon.branch == HiddenLevel.BRANCH ? 12 : 0));
+			if (a == null || !hero.isAlive() || hero.HP >= hero.HT * 0.3f || (a.used & bit) != 0) return;
+			a.used |= bit;
 			a.slowNext = true;
 			Buff.affect( hero, Swiftthistle.TimeBubble.class ).reset( 3 );
 		}
@@ -748,7 +751,8 @@ public abstract class MayhemAugment extends Buff {
 		public void pull( Hero hero ){
 			for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )){
 				if (mob.alignment != Char.Alignment.ENEMY || mob.state == mob.PASSIVE || !Dungeon.level.heroFOV[mob.pos]
-						|| Char.hasProp( mob, Char.Property.BOSS ) || Char.hasProp( mob, Char.Property.IMMOVABLE )) continue;
+						|| Char.hasProp( mob, Char.Property.BOSS ) || Char.hasProp( mob, Char.Property.IMMOVABLE )
+						|| mob instanceof Piranha) continue;
 				int dist = Dungeon.level.distance( hero.pos, mob.pos );
 				if (dist < 2 || dist > 4) continue;
 				int spot = -1;
