@@ -30,13 +30,16 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.badlogic.gdx.Gdx;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.Callback;
 import com.watabou.utils.RectF;
 
 public class AboutScene extends PixelScene {
@@ -70,13 +73,17 @@ public class AboutScene extends PixelScene {
 		CreditsBlock orange = new CreditsBlock(true, ORANGE_COLOR,
 				"Orange Pixel Dungeon",
 				new Image(Assets.Interfaces.ORANGE_AVATAR),
-				"Developed by: _NuocCam_\nA fork based on Shattered Pixel Dungeon's open source",
-				"github.com/NuocCam",
-				"https://github.com/NuocCam");
+				"Developed by: _NuocCam_\nA fork of Shattered Pixel Dungeon",
+				null,
+				null);
 		orange.setRect((w - colWidth)/2f, insets.top + 6, colWidth, 0);
 		content.add(orange);
 
-		final float top0 = orange.bottom() + 12;
+		ContactsBlock contacts = new ContactsBlock(ORANGE_COLOR);
+		contacts.setRect(orange.left(), orange.bottom() + 2, colWidth, 0);
+		content.add(contacts);
+
+		final float top0 = contacts.bottom() + 12;
 		addLine(top0 - 6, content);
 
 		//*** Shattered Pixel Dungeon Credits ***
@@ -301,9 +308,7 @@ public class AboutScene extends PixelScene {
 		Flare flare;
 		RenderedTextBlock body;
 
-		RenderedTextBlock link;
-		ColorBlock linkUnderline;
-		PointerArea linkButton;
+		Link link;
 
 		//many elements can be null, but body is assumed to have content.
 		private CreditsBlock(boolean large, int highlight, String title, Image avatar, String body, String linkText, String linkUrl){
@@ -333,23 +338,13 @@ public class AboutScene extends PixelScene {
 			add(this.body);
 
 			if (linkText != null && linkUrl != null){
-
-				int color = 0xFFFFFFFF;
-				if (highlight != -1) color = 0xFF000000 | highlight;
-				this.linkUnderline = new ColorBlock(1, 1, color);
-				add(this.linkUnderline);
-
-				this.link = PixelScene.renderTextBlock(linkText, 6);
-				if (highlight != -1) this.link.hardlight(highlight);
-				add(this.link);
-
-				linkButton = new PointerArea(0, 0, 0, 0){
+				this.link = new Link(linkText, highlight, new Callback() {
 					@Override
-					protected void onClick( PointerEvent event ) {
+					public void call() {
 						ShatteredPixelDungeon.platform.openURI( linkUrl );
 					}
-				};
-				add(linkButton);
+				});
+				add(this.link);
 			}
 
 		}
@@ -412,24 +407,150 @@ public class AboutScene extends PixelScene {
 
 			if (link != null){
 				if (large) topY += 1;
-				link.maxWidth((int)width());
 				link.setPos( x + (width() - link.width())/2f, topY);
-				topY += link.height() + 2;
-
-				linkButton.x = link.left()-1;
-				linkButton.y = link.top()-1;
-				linkButton.width = link.width()+2;
-				linkButton.height = link.height()+2;
-
-				linkUnderline.size(link.width(), PixelScene.align(0.49f));
-				linkUnderline.x = link.left();
-				linkUnderline.y = link.bottom()+1;
-
+				topY += link.height();
 			}
 
 			topY -= 2;
 
 			height = Math.max(height, topY - top());
+		}
+	}
+
+	//underlined text that does something when tapped
+	private static class Link extends Component {
+
+		private RenderedTextBlock text;
+		private ColorBlock underline;
+		private PointerArea hotArea;
+
+		private Link( String label, int highlight, Callback action ){
+			super();
+
+			int color = 0xFFFFFFFF;
+			if (highlight != -1) color = 0xFF000000 | highlight;
+			underline = new ColorBlock(1, 1, color);
+			add(underline);
+
+			text = PixelScene.renderTextBlock(label, 6);
+			//or the _ in the discord name gets eaten as highlighting
+			text.setHightlighting(false);
+			if (highlight != -1) text.hardlight(highlight);
+			add(text);
+
+			hotArea = new PointerArea(0, 0, 0, 0){
+				@Override
+				protected void onClick( PointerEvent event ) {
+					action.call();
+				}
+			};
+			add(hotArea);
+
+			label(label);
+		}
+
+		private void label( String label ){
+			text.text(label);
+			width = text.width();
+			height = text.height() + 2;
+			layout();
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+
+			text.setPos(x, y);
+
+			underline.size(text.width(), PixelScene.align(0.49f));
+			underline.x = text.left();
+			underline.y = text.bottom() + 1;
+
+			hotArea.x = text.left() - 1;
+			hotArea.y = text.top() - 1;
+			hotArea.width = text.width() + 2;
+			hotArea.height = text.height() + 2;
+		}
+	}
+
+	//Orange's own links, in two short rows so they fit a phone as well as a PC
+	private static class ContactsBlock extends Component {
+
+		private static final String GITHUB_URL = "https://github.com/NuocCam/orange-pixel-dungeon";
+		private static final String FACEBOOK_URL = "https://www.facebook.com/nguyentrungdung11346/";
+		private static final String DISCORD_NAME = "_nuoccam";
+
+		private static final float COPIED_TIME = 2f;
+
+		private Link github;
+		private Link facebook;
+		private RenderedTextBlock discordLabel;
+		private Link discord;
+
+		private float copiedLeft = 0;
+
+		private ContactsBlock( int highlight ){
+			super();
+
+			github = new Link("GitHub", highlight, new Callback() {
+				@Override
+				public void call() {
+					ShatteredPixelDungeon.platform.openURI( GITHUB_URL );
+				}
+			});
+			add(github);
+
+			facebook = new Link("Facebook", highlight, new Callback() {
+				@Override
+				public void call() {
+					ShatteredPixelDungeon.platform.openURI( FACEBOOK_URL );
+				}
+			});
+			add(facebook);
+
+			discordLabel = PixelScene.renderTextBlock("Discord:", 6);
+			add(discordLabel);
+
+			//Discord can't open a profile from a username, so tapping copies the name instead
+			discord = new Link(DISCORD_NAME, highlight, new Callback() {
+				@Override
+				public void call() {
+					Gdx.app.getClipboard().setContents( DISCORD_NAME );
+					discord.label("copied!");
+					copiedLeft = COPIED_TIME;
+					layout();
+				}
+			});
+			add(discord);
+		}
+
+		@Override
+		public void update() {
+			super.update();
+
+			if (copiedLeft > 0){
+				copiedLeft -= Game.elapsed;
+				if (copiedLeft <= 0){
+					discord.label(DISCORD_NAME);
+					layout();
+				}
+			}
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+
+			float rowWidth = github.width() + 8 + facebook.width();
+			github.setPos( PixelScene.align(x + (width() - rowWidth)/2f), y);
+			facebook.setPos( github.right() + 8, y);
+
+			float topY = github.bottom() + 2;
+			rowWidth = discordLabel.width() + 2 + discord.width();
+			discordLabel.setPos( PixelScene.align(x + (width() - rowWidth)/2f), topY);
+			discord.setPos( discordLabel.right() + 2, topY);
+
+			height = discord.bottom() - y;
 		}
 	}
 }
