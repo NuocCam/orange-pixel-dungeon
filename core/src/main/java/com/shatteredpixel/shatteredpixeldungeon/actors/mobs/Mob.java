@@ -401,15 +401,19 @@ public abstract class Mob extends Char {
 		}
 
 		//monsters go for the grown dragon first, as long as they can get at it
+		//and it isn't farther off than the hero they can see
 		if (alignment == Alignment.ENEMY && state != PASSIVE && state != SLEEPING
 				&& buff( Amok.class ) == null) {
+			Hero hero = Dungeon.hero;
+			int heroDist = fieldOfView[hero.pos] && hero.invisible <= 0
+					? Dungeon.level.distance( pos, hero.pos ) : Integer.MAX_VALUE;
 			Char reachable = null;
 			for (Mob mob : Dungeon.level.mobs) {
 				//any of its four tiles will do
 				Mob dragon = mob;
 				if (mob instanceof DragonPart) dragon = ((DragonPart) mob).dragon;
 				if (dragon instanceof AdultDragon && fieldOfView[mob.pos] && dragon.invisible <= 0
-						&& !isCharmedBy( mob )) {
+						&& !isCharmedBy( mob ) && Dungeon.level.distance( pos, mob.pos ) <= heroDist) {
 					if (canAttack( mob )) return mob;
 					if (reachable == null && Dungeon.findStep( this, mob.pos,
 							Dungeon.level.passable, fieldOfView, true ) != -1) {
@@ -1153,9 +1157,9 @@ public abstract class Mob extends Char {
 	}
 	
 	public boolean canDropLoot(){
-		//stops on the same level as xp, so nothing can be farmed forever
+		//like Shattered, loot keeps coming for 2 levels after xp stops
 		//enemies without their own cap still drop for a maxed hero
-		return Dungeon.hero.lvl <= maxLvl || maxLvl >= Hero.MAX_LEVEL-1;
+		return Dungeon.hero.lvl <= maxLvl + 2 || maxLvl >= Hero.MAX_LEVEL-1;
 	}
 
 	public void rollToDropLoot(){

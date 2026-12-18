@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.PaleWatcher;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -149,10 +148,7 @@ public class StillGalleryLevel extends HiddenLevel {
 	protected void createItems() {
 		for (int cell = 0; cell < length(); cell++) {
 			if (at(cell) == 'g') {
-				//half of a normal pile
-				Item gold = new Gold().random();
-				gold.quantity( Math.max(1, gold.quantity() / 2) );
-				drop( gold, cell );
+				drop( new Gold().random(), cell );
 			} else if (at(cell) == 'r') {
 				drop( Generator.random(Generator.Category.STONE), cell );
 			}

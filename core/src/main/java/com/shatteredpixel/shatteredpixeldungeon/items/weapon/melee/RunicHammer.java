@@ -47,12 +47,12 @@ public class RunicHammer extends MeleeWeapon {
 	}
 
 	//like the runic blade, a weak start but better scaling
-	//equal to a normal tier 5 weapon between +3 and +4
+	//equal to a normal tier 5 weapon at +7
 
 	@Override
 	public int max(int lvl) {
 		return  5*(tier) - 2 +          //23 base, down from 30
-				lvl*(tier+3);           //+8 per level, up from +6
+				lvl*(tier+2);           //+7 per level, up from +6
 	}
 
 	@Override

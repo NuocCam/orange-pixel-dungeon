@@ -112,7 +112,7 @@ public class Amalgam extends Mob {
 	private static final int PREY_FAR = 8;
 	//how long it waits for them before going to get one
 	private static final int PATIENCE = 10;
-	private static final int MEAL_HEALING = 20;
+	private static final int MEAL_HEALING = 15;
 
 	private static final float MOVE_COOLDOWN = 4;
 	private static final int SPIT_RANGE = 6;

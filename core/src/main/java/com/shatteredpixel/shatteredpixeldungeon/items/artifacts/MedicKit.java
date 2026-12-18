@@ -210,11 +210,7 @@ public class MedicKit extends Artifact {
 		hero.sprite.operate(hero.pos);
 		updateQuickslot();
 
-		if (level() >= 10) {
-			hero.next();
-		} else {
-			hero.spendAndNext(Actor.TICK);
-		}
+		hero.spendAndNext(Actor.TICK);
 	}
 
 	@Override

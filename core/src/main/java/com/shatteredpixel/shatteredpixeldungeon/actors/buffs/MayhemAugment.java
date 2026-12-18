@@ -312,7 +312,7 @@ public abstract class MayhemAugment extends Buff {
 
 		@Override
 		public float enemyCost() {
-			return 0.05f;
+			return 0.08f;
 		}
 
 		@Override

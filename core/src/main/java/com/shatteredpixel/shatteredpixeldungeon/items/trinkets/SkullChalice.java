@@ -132,8 +132,8 @@ public class SkullChalice extends Trinket {
 		if (chalice < 1 || Dungeon.depth > 24) return;
 
 		Random.pushGenerator( Dungeon.seedCurDepth() + SEED_OFFSET );
-			if (chalice >= 2) upgradeGear(level);
-			addExtraScroll(level);
+			upgradeGear(level);
+			if (chalice >= 2) addExtraScroll(level);
 		Random.popGenerator();
 	}
 

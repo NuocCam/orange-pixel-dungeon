@@ -59,9 +59,9 @@ public class Sanguine extends Glyph {
 		public void heal( int dmg ) {
 			int level = Math.max( 0, this.level );
 
-			// lvl 0 - 20%
-			// lvl 5 - 30%
-			int amount = Math.round( dmg * (0.2f + 0.02f * level) * genericProcChanceMultiplier( target ) );
+			// lvl 0 - 15%
+			// lvl 5 - 22.5%
+			int amount = Math.round( dmg * (0.15f + 0.015f * level) * genericProcChanceMultiplier( target ) );
 			amount = Math.min( amount, target.HT - target.HP );
 
 			if (amount > 0 && target.isAlive()) {

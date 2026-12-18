@@ -40,7 +40,8 @@ public class RingOfVoid extends Ring {
 
 	//foes below this share of their health get swallowed
 	private static float threshold( float bonus ){
-		return Math.min( 0.40f, (3f + bonus)/40f );
+		//capped, so with the seer's ring and surprise attacks it can't erase everything late
+		return Math.min( 0.30f, (3f + bonus)/40f );
 	}
 
 	//cursed only, the chance a hit feeds the foe instead

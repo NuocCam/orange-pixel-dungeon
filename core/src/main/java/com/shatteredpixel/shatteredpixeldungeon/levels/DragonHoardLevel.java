@@ -153,10 +153,14 @@ public class DragonHoardLevel extends HiddenLevel {
 			hoard.add(Reflection.newInstance(Random.element(ExoticScroll.regToExo.values())));
 		}
 
+		//the hoard can be on floor 1 for the egg, but its best prizes would decide a run that early
+		boolean deep = Dungeon.depth >= 6;
+
 		ArrayList<Item> gear = new ArrayList<>();
 		//two weapons of every tier from 2 up, and an armor of each
 		for (Generator.Category tier : new Generator.Category[]{Generator.Category.WEP_T2,
 				Generator.Category.WEP_T3, Generator.Category.WEP_T4, Generator.Category.WEP_T5}) {
+			if (tier == Generator.Category.WEP_T5 && !deep) continue;
 			gear.add(Generator.randomUsingDefaults(tier));
 			gear.add(Generator.randomUsingDefaults(tier));
 		}
@@ -183,8 +187,8 @@ public class DragonHoardLevel extends HiddenLevel {
 			else                      hoard.add(item.identify(false));
 		}
 
-		//always one relic
-		hoard.add(WoolgateLevel.relic(Random.Int(WoolgateLevel.RELICS)));
+		//one relic, from floor 6
+		if (deep) hoard.add(WoolgateLevel.relic(Random.Int(WoolgateLevel.RELICS)));
 
 		hoard.add(new Ankh());
 		hoard.add(new Stylus());

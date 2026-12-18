@@ -47,6 +47,7 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.ConeAOE;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.AdultDragonSprite;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -67,20 +68,23 @@ public class AdultDragon extends BabyDragon {
 		baseSpeed = 1f;
 	}
 
-	//a fifth more than yours, 138 at level 20
+	//0.9x your base health up to level 12, rising to 1.4x at level 30. 129 at level 20
 	@Override
 	public int maxHp() {
-		return Math.round( boost( Math.round(Dungeon.hero.HT * 1.2f), 10, upgradeFeeds ) * (1f + 0.1f * rank( THICK_HIDE )) );
+		float share = GameMath.gate( 0.9f, 0.9f + 0.028f * (Dungeon.hero.lvl - 12), 1.4f );
+		int base = Math.round( heroBaseHP() * share );
+		return Math.round( boost( base, 10, upgradeFeeds ) * (1f + 0.1f * rank( THICK_HIDE )) );
 	}
 
+	//grows with you, lower before level 20 and higher after
 	@Override
 	public int minDamage() {
-		return boost( 10 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //20 at level 20
+		return boost( 4 + 3*Dungeon.hero.lvl/4, 2, strengthFeeds ); //19 at level 20
 	}
 
 	@Override
 	public int maxDamage() {
-		return boost( 16 + Dungeon.hero.lvl, 2, strengthFeeds ); //36 at level 20
+		return boost( 6 + 3*Dungeon.hero.lvl/2, 2, strengthFeeds ); //36 at level 20
 	}
 
 	@Override
@@ -592,11 +596,13 @@ public class AdultDragon extends BabyDragon {
 		if (breathWait > 3 && (rank( HOT_BLOOD ) == 2 || (rank( HOT_BLOOD ) == 1 && (cooled = !cooled)))) {
 			breathWait--;
 		}
+		//still finding its fire while you are young
+		if (Dungeon.hero.lvl < 18) breathWait++;
 
 		boolean feast = false;
 		for (Char ch : caught) {
-			int low = boost( 14 + Dungeon.hero.lvl/2, 2, strengthFeeds ); //24-46 at level 20
-			int high = boost( 26 + Dungeon.hero.lvl, 2, strengthFeeds );
+			int low = boost( 8 + 4*Dungeon.hero.lvl/5, 2, strengthFeeds ); //24-46 at level 20
+			int high = boost( 14 + 8*Dungeon.hero.lvl/5, 2, strengthFeeds );
 			//the bolt at its target hits a quarter harder, until 6 items
 			if (kind == STORM && ch == enemy && fed() < 6) {
 				low = Math.round( low * 1.25f );

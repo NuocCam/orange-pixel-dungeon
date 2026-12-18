@@ -33,8 +33,8 @@ public class Savage extends Weapon.Enchantment {
 	@Override
 	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
 
-		//30% harder, and 5% of what it deals comes back on you
-		damage = Math.round( damage * (1f + 0.3f * procChanceMultiplier( attacker )) );
+		//20% harder, and 5% of what it deals comes back on you
+		damage = Math.round( damage * (1f + 0.2f * procChanceMultiplier( attacker )) );
 
 		//never takes the last hp, so it cant kill you
 		int cost = Math.min( Math.round( damage * 0.05f ), attacker.HP - 1 );

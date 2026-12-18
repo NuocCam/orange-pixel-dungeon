@@ -221,7 +221,6 @@ public class MayhemTracker extends Buff {
 	//or an augment is taken, so each call is a single compare
 	private static int factorDepth = Integer.MIN_VALUE;
 	private static float enemyFactor = 1f;
-	private static float bossFactor = 1f;
 	private static float heroFactor = 1f;
 	private static float allyFactor = 1f;
 
@@ -242,8 +241,8 @@ public class MayhemTracker extends Buff {
 				allyFactor = Math.max( allyFactor, a.allyFactor() );
 			}
 		}
+		//bosses too, 1.20 on floor 5 and 1.30 on floor 10
 		enemyFactor = 1.10f + 0.02f * Dungeon.depth + cost;
-		bossFactor = 1.15f + cost;
 	}
 
 	public static float statModifier( Char ch ){
@@ -252,7 +251,7 @@ public class MayhemTracker extends Buff {
 		if (ch instanceof Hero) return heroFactor;
 		if (ch.alignment == Char.Alignment.ALLY) return allyFactor;
 		if (ch.alignment != Char.Alignment.ENEMY) return 1f;
-		return Char.hasProp( ch, Char.Property.BOSS ) ? bossFactor : enemyFactor;
+		return enemyFactor;
 	}
 
 	// **** the buff itself ****

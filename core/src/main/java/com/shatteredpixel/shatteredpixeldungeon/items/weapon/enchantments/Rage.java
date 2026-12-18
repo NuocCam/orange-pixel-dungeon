@@ -34,14 +34,16 @@ public class Rage extends Weapon.Enchantment {
 
 	private static ItemSprite.Glowing ORANGE = new ItemSprite.Glowing( 0xFF6600 );
 
+	private static final float PER_STACK = 0.06f;
+
 	@Override
 	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
 
 		int level = Math.max( 0, weapon.buffedLvl() );
 		Stacks stacks = Buff.affect( attacker, Stacks.class );
 
-		//8% a stack, up to 4 stacks and one more every 5 levels
-		damage = Math.round( damage * (1f + 0.08f * stacks.count * procChanceMultiplier( attacker )) );
+		//6% a stack, up to 4 stacks and one more every 5 levels
+		damage = Math.round( damage * (1f + PER_STACK * stacks.count * procChanceMultiplier( attacker )) );
 		stacks.add( 4 + level / 5 );
 
 		return damage;
@@ -88,7 +90,7 @@ public class Rage extends Weapon.Enchantment {
 
 		@Override
 		public String desc() {
-			return Messages.get( this, "desc", count * 8, (int)Math.ceil( left ) );
+			return Messages.get( this, "desc", Math.round( count * PER_STACK * 100 ), (int)Math.ceil( left ) );
 		}
 
 		private static final String COUNT	= "count";

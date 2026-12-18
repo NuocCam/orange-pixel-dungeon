@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ferryman;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -40,11 +41,11 @@ public class FerrymanLevel extends HiddenLevel {
 		color2 = 0x7a7aa0;
 	}
 
-	//# wall, ~ chasm, = bridge, c the gate, F the ferryman, < in, > out
+	//# wall, ~ chasm, = bridge, c the gate, F the ferryman, h the potion, < in, > out
 	public static final String[] MAP = {
 		"#########",
 		"#   >   #",
-		"#       #",
+		"#   h   #",
 		"####c####",
 		"#~~~=~~~#",
 		"#~~~=~~~#",
@@ -139,8 +140,12 @@ public class FerrymanLevel extends HiddenLevel {
 		}
 	}
 
+	//what the toll buys besides a safe crossing
 	@Override
 	protected void createItems() {
+		for (int cell = 0; cell < length(); cell++) {
+			if (at(cell) == 'h') drop( new PotionOfHealing(), cell );
+		}
 	}
 
 	//the gate can also be opened by a key, not just the toll

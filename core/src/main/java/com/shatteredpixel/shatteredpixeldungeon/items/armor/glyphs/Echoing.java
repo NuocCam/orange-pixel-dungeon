@@ -41,10 +41,10 @@ public class Echoing extends Glyph {
 
 		int level = Math.max( 0, armor.buffedLvl() );
 
-		// lvl 0 - 33%
-		// lvl 3 - 50%
-		// lvl 10 - 68%
-		float procChance = (level+3f)/(level+9f) * procChanceMultiplier(defender);
+		// lvl 0 - 20%
+		// lvl 3 - 38%
+		// lvl 10 - 60%
+		float procChance = (level+2f)/(level+10f) * procChanceMultiplier(defender);
 		if (defender instanceof Hero && attacker.alignment != defender.alignment
 				&& Random.Float() < procChance) {
 

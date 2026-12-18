@@ -381,7 +381,12 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	public int maxHp() {
-		return boost( Math.round(Dungeon.hero.HT * 0.3f) + 3*(age - 7), 5, upgradeFeeds );
+		return boost( Math.round(heroBaseHP() * 0.25f) + 3*(age - 7), 5, upgradeFeeds );
+	}
+
+	//the hero's health from levels alone, so rings, elixirs and talents don't feed it
+	protected static int heroBaseHP() {
+		return 20 + 5*(Dungeon.hero.lvl - 1);
 	}
 
 	//health share of a dragon saved before the stat cut, until its new max is known

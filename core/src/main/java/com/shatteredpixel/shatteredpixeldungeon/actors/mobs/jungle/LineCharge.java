@@ -41,7 +41,7 @@ import java.util.ArrayList;
 public class LineCharge {
 
 	private static final float HIT_DAMAGE = 1.75f;
-	private static final int KNOCKBACK = 10;
+	private static final int KNOCKBACK = 6;
 
 	public static class Result {
 		public Char hit;

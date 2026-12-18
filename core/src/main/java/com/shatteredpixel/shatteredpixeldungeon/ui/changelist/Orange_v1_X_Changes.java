@@ -65,6 +65,7 @@ public class Orange_v1_X_Changes {
 	private static final int ORANGE = 0xFF9933;
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add_v1_10_Changes(changeInfos);
 		add_v1_9_Changes(changeInfos);
 		add_v1_8_Changes(changeInfos);
 		add_v1_7_Changes(changeInfos);
@@ -89,6 +90,38 @@ public class Orange_v1_X_Changes {
 		changes.hardlight(color);
 		changeInfos.add(changes);
 		return changes;
+	}
+
+	public static void add_v1_10_Changes( ArrayList<ChangeInfo> changeInfos ) {
+
+		release(changeInfos, "v1.10.0");
+
+		ChangeInfo changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new BabyDragonSprite(), Messages.get(Orange_v1_X_Changes.class, "v1100_dragon_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v1100_dragon_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v1_X_Changes.class, "v1100_hidden_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v1100_hidden_text")));
+
+		changes = section(changeInfos, "buffs", CharSprite.POSITIVE);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.GOLD), Messages.get(Orange_v1_X_Changes.class, "v1100_loot_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v1100_loot_text")));
+
+		changes.addButton( new ChangeButton( new BoarSprite(), Messages.get(Orange_v1_X_Changes.class, "v1100_jungle_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v1100_jungle_text")));
+
+		changes = section(changeInfos, "nerfs", CharSprite.NEGATIVE);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.SKULL_CHALICE), Messages.get(Orange_v1_X_Changes.class, "v1100_items_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v1100_items_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.STONE_ENCHANT), Messages.get(Orange_v1_X_Changes.class, "v1100_enchants_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v1100_enchants_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v1100_mayhem_title"),
+				Messages.get(Orange_v1_X_Changes.class, "v1100_mayhem_text")));
 	}
 
 	public static void add_v1_9_Changes( ArrayList<ChangeInfo> changeInfos ) {
