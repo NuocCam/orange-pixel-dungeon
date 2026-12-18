@@ -222,7 +222,9 @@ public class UnstableSpellbook extends Artifact {
 
 	//one added scroll for every 2 levels, for artifact transmutation and trinity
 	private void trimScrolls(){
-		while (!scrolls.isEmpty() && scrolls.size() > (levelCap - level() + 1)/2) {
+		//nothing left to add at +10, so the book has them all
+		if (level() >= levelCap) scrolls.clear();
+		while (scrolls.size() > levelCap - level()/2) {
 			scrolls.remove(0);
 		}
 	}
