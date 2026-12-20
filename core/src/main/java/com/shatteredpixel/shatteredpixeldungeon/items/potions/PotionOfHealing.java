@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MedicKit;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
@@ -55,6 +56,21 @@ public class PotionOfHealing extends Potion {
 		identify();
 		cure( hero );
 		heal( hero );
+	}
+
+	//a thrown potion still heals an ally it lands on, but is wasted on anything else
+	@Override
+	public void shatter( int cell ) {
+		super.shatter( cell );
+
+		Char ch = Actor.findChar( cell );
+		if (ch != null && ch != Dungeon.hero && ch.alignment == Char.Alignment.ALLY) {
+			cure( ch );
+			heal( ch );
+			if (Dungeon.level.heroFOV[cell]) {
+				setKnown();
+			}
+		}
 	}
 
 	public static void heal( Char ch ){

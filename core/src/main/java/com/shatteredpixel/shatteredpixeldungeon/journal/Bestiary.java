@@ -21,7 +21,19 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Collector;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.OldWyrm;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.BellRinger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Mummy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.MireLurker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BlackMarketDealer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodObelisk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodShrine;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Captive;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Cartographer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.FreedCaptive;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.GasCanister;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.IceBlock;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Mercenary;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
@@ -132,10 +144,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PactShade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PrismaticImage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.RatKing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ShadowSlab;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Sheep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.StrayLamb;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
@@ -262,16 +276,16 @@ public enum Bestiary {
 
 		REGIONAL.addEntities(Rat.class, Snake.class, Leech.class, Gnoll.class, Swarm.class, Crab.class, Slime.class,
 				Skink.class, Deer.class, Boar.class, Toad.class, Wolf.class, Bear.class,
-				Mantis.class, Squirrel.class,
+				Mantis.class, Squirrel.class, MireLurker.class,
 				Skeleton.class, Thief.class, Snitch.class, DM100.class, Guard.class, Necromancer.class,
 				Slasher.class, CarrionRat.class, Kamikaze.class, Pallbearer.class,
-				Snuffer.class, DeadArcher.class, Mourner.class, DeadKeeper.class,
+				Snuffer.class, DeadArcher.class, Mourner.class, DeadKeeper.class, BellRinger.class, Mummy.class,
 				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, RustMite.class, DM200.class,
 				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Wardsmith.class, Monk.class, Golem.class,
 				RipperDemon.class, DemonSpawner.class, Succubus.class, AshImp.class, Eye.class, Scorpio.class);
 
 		BOSSES.addEntities(Goo.class, Amalgam.class,
-				Tengu.class, Gravekeeper.class, Gravekeeper.RisenDead.class,
+				Tengu.class, Gravekeeper.class,
 				Pylon.class, DM300.class,
 				DwarfKing.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
@@ -286,16 +300,18 @@ public enum Bestiary {
 				TormentedSpirit.class, PhantomPiranha.class, CrystalMimic.class, ArmoredStatue.class,
 				Ijiraq.class, Gecko.class, DireWolf.class,
 				GoldThief.class, FakePasty.class,
-				Gloom.class, StoneAngel.class, WaxEater.class, TwinGravedigger.class);
+				Gloom.class, StoneAngel.class, WaxEater.class, TwinGravedigger.class,
+				OldWyrm.class, Collector.class);
 
 		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
 				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
 				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
 				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
 
-		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class, Ferryman.class, Vesk.class, BloodShrine.class);
+		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class, Ferryman.class, Vesk.class, BloodShrine.class, Cartographer.class, Captive.class,
+				BlackMarketDealer.class, BloodObelisk.class, ShadowSlab.class, IceBlock.class, GasCanister.class);
 
-		ALLY.addEntities(MirrorImage.class, PrismaticImage.class, BabyDragon.class, AdultDragon.class, Mercenary.class,
+		ALLY.addEntities(MirrorImage.class, PrismaticImage.class, BabyDragon.class, AdultDragon.class, Mercenary.class, FreedCaptive.class, PactShade.class,
 				DriedRose.GhostHero.class,
 				WandOfWarding.Ward.class, WandOfWarding.Ward.WardSentry.class, WandOfLivingEarth.EarthGuardian.class,
 				ShadowClone.ShadowAlly.class, SmokeBomb.NinjaLog.class, SpiritHawk.HawkAlly.class, PowerOfMany.LightAlly.class);
@@ -331,6 +347,11 @@ public enum Bestiary {
 		classConversions.put(VaultElemental.Frost.class,        Elemental.FrostElemental.class);
 		classConversions.put(VaultElemental.Shock.class,        Elemental.ShockElemental.class);
 		classConversions.put(VaultGolem.class,                  Golem.class);
+
+		//the Gravekeeper's dead are filed with the graveyard enemies they came from
+		classConversions.put(Gravekeeper.RisenDead.class,       Slasher.class);
+		classConversions.put(Gravekeeper.RisenArcher.class,     DeadArcher.class);
+		classConversions.put(Gravekeeper.RisenMourner.class,    Mourner.class);
 
 		classConversions.put(DwarfKing.DKGhoul.class,           Ghoul.class);
 		classConversions.put(DwarfKing.DKWarlock.class,         Warlock.class);

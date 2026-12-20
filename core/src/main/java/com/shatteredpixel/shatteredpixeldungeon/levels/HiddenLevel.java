@@ -68,6 +68,10 @@ public abstract class HiddenLevel extends Level {
 			this.weight = weight;
 		}
 
+		public Class<? extends HiddenLevel> levelClass() {
+			return level;
+		}
+
 		public boolean canFollow( int depth ) {
 			//first to last are the floors whose stairs can lead here, never next to a boss
 			return depth >= first && depth <= last
@@ -116,8 +120,9 @@ public abstract class HiddenLevel extends Level {
 		schedule.put( depth, kind );
 	}
 
+	//the oath now hands out its egg at the start, so the run's floors are rolled as usual
 	public static void initForRun() {
-		schedule = roll( Dungeon.seed, Dungeon.dragonOath );
+		schedule = roll( Dungeon.seed, false );
 	}
 
 	private static final String DEPTHS	= "hidden_depths";
@@ -153,6 +158,25 @@ public abstract class HiddenLevel extends Level {
 			if (d >= depth && !Dungeon.levelHasBeenGenerated(d, BRANCH) && !Dungeon.levelHasBeenGenerated(d+1, 0)) return true;
 		}
 		return false;
+	}
+
+	//the hidden floors this run has actually been to, by the depth of the floor above
+	public static SparseArray<Kind> visited() {
+		SparseArray<Kind> result = new SparseArray<>();
+		for (int depth : schedule.keyArray()) {
+			if (Dungeon.levelHasBeenGenerated(depth, BRANCH)) result.put(depth, schedule.get(depth));
+		}
+		return result;
+	}
+
+	public static Kind kindAt( int depth ) {
+		return schedule.get( depth );
+	}
+
+	//every hidden floor has a name, as the journal and run summary show it
+	public static String floorName( int depth ) {
+		Kind kind = schedule.get( depth );
+		return kind == null ? Messages.get(HiddenLevel.class, "name") : Messages.get(kind.levelClass(), "name");
 	}
 
 	public static HiddenLevel create( int depth ) {

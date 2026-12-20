@@ -45,6 +45,7 @@ public class GamesInProgress {
 	public static boolean randomizedClass = false;
 	//picked from the title screen, read by Dungeon.init, never saved
 	public static boolean selectedMayhem;
+	public static boolean selectedOmenRoad;
 	
 	private static final String GAME_FOLDER = "game%d";
 	private static final String GAME_FILE	= "game.dat";
@@ -153,6 +154,7 @@ public class GamesInProgress {
 		info.jungle = Dungeon.jungle;
 		info.graveyard = Dungeon.graveyard;
 		info.mayhem = Dungeon.mayhem;
+		info.omenRoad = Dungeon.omenRoad;
 		info.dragonOath = Dungeon.dragonOath;
 
 		info.level = Dungeon.hero.lvl;
@@ -194,6 +196,7 @@ public class GamesInProgress {
 		public boolean jungle;
 		public boolean graveyard;
 		public boolean mayhem;
+		public boolean omenRoad;
 		public boolean dragonOath;
 		public long lastPlayed;
 

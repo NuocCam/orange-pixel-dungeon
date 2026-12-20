@@ -78,6 +78,9 @@ public class Statistics {
 	public static boolean amuletObtained = false;
 	//one dragon bone a run at most
 	public static boolean dragonBone = false;
+	//the floor 10 boss is down, which teaches the dragon whistle its colour's move
+	public static boolean whistleUnlocked = false;
+	public static boolean oldWyrmSpawned = false;
 	public static boolean gameWon = false;
 	public static boolean ascended = false;
 	
@@ -125,6 +128,8 @@ public class Statistics {
 		
 		amuletObtained = false;
 		dragonBone = false;
+		whistleUnlocked = false;
+		oldWyrmSpawned = false;
 		gameWon = false;
 		ascended = false;
 		
@@ -171,6 +176,8 @@ public class Statistics {
 	
 	private static final String AMULET          = "amuletObtained";
 	private static final String DRAGON_BONE     = "dragonBone";
+	private static final String WHISTLE_UNLOCKED = "whistle_unlocked";
+	private static final String OLD_WYRM = "old_wyrm";
 	private static final String WON		        = "won";
 	private static final String ASCENDED		= "ascended";
 	
@@ -219,6 +226,8 @@ public class Statistics {
 		
 		bundle.put( AMULET,		amuletObtained );
 		bundle.put( DRAGON_BONE,	dragonBone );
+		bundle.put( WHISTLE_UNLOCKED, whistleUnlocked );
+		bundle.put( OLD_WYRM, oldWyrmSpawned );
 		bundle.put( WON,        gameWon );
 		bundle.put( ASCENDED,   ascended );
 	}
@@ -276,6 +285,10 @@ public class Statistics {
 		
 		amuletObtained	= bundle.getBoolean( AMULET );
 		dragonBone		= bundle.getBoolean( DRAGON_BONE );
+		//saves from before v2.0 that are already past floor 10
+		if (bundle.contains( WHISTLE_UNLOCKED )) whistleUnlocked = bundle.getBoolean( WHISTLE_UNLOCKED );
+		else                                     whistleUnlocked = deepestFloor > 10;
+		oldWyrmSpawned = bundle.getBoolean( OLD_WYRM );
 		gameWon         = bundle.getBoolean( WON );
 		ascended        = bundle.getBoolean( ASCENDED );
 	}

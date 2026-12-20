@@ -37,12 +37,16 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GoldenMimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ijiraq;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.OldWyrm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodShrine;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Captive;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Cartographer;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SupplyRation;
@@ -58,6 +62,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ExoticCrystals;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Spyglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.MimicTooth;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Wishbone;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
@@ -70,6 +76,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CollapsingVaultRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.DragonVaultRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.OrangeRooms;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.PitRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SacrificeRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.ShopRoom;
@@ -88,6 +95,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.PitfallTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.WornDartTrap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -173,6 +181,7 @@ public abstract class RegularLevel extends Level {
 		BloodShrine.spawnRoom(initRooms);
 		CollapsingVaultRoom.spawn(initRooms);
 		DragonVaultRoom.spawn(initRooms);
+		OrangeRooms.spawn(initRooms, feeling);
 		return initRooms;
 	}
 	
@@ -270,6 +279,12 @@ public abstract class RegularLevel extends Level {
 			spawning.add(mob);
 		}
 
+		//on top of the usual count, never a champion
+		if (OldWyrm.spawnsAt( Dungeon.depth )) {
+			Statistics.oldWyrmSpawned = true;
+			spawning.add( 0, new OldWyrm() );
+		}
+
 		while (!spawning.isEmpty()) {
 			Mob mob = spawning.get(0);
 			Room roomToSpawn;
@@ -333,6 +348,14 @@ public abstract class RegularLevel extends Level {
 				losBlocking[m.pos] = false;
 			}
 
+		}
+
+		//the region's captive and the cartographer, each on their own generator so the floor stays the same
+		if (Captive.spawnsAt( Dungeon.depth ) || Cartographer.spawnsAt( Dungeon.depth )) {
+			Random.pushGenerator( Dungeon.seedCurDepth() + 0x4E5043L );
+				if (Captive.spawnsAt( Dungeon.depth ))      Captive.place( this );
+				if (Cartographer.spawnsAt( Dungeon.depth )) Cartographer.place( this );
+			Random.popGenerator();
 		}
 
 	}
@@ -753,6 +776,36 @@ public abstract class RegularLevel extends Level {
 			Random.popGenerator();
 		}
 
+		//now and then a cursed chest, from its own generator so the floor's loot stays the same
+		if (Dungeon.depth >= 4 && Dungeon.branch == 0 && !Dungeon.bossLevel()) {
+			Random.pushGenerator( Dungeon.seedCurDepth() + 0x43555253L );
+				if (Random.Int( 12 ) == 0) placeCursedChest();
+			Random.popGenerator();
+		}
+
+		//a wishbone's gift and its keeper, near the stairs
+		if (Dungeon.depth > 1 && Dungeon.branch == 0 && !Dungeon.bossLevel()) {
+			Wishbone.grant( this );
+		}
+
+	}
+
+	//something worth the trouble: never cursed, and one level better than it would be
+	private void placeCursedChest(){
+		Generator.Category cat = Random.oneOf( Generator.Category.WEAPON, Generator.Category.ARMOR,
+				Generator.Category.WAND, Generator.Category.RING, Generator.Category.ARTIFACT );
+		Item prize = Generator.randomUsingDefaults( cat );
+		prize.cursed = false;
+		if (prize instanceof Weapon && ((Weapon) prize).hasCurseEnchant()) ((Weapon) prize).enchant( null );
+		if (prize instanceof Armor && ((Armor) prize).hasCurseGlyph()) ((Armor) prize).inscribe( null );
+		if (prize.isUpgradable()) prize.upgrade();
+		int cell = randomDropCell();
+		if (cell == -1) return;
+		if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
+			map[cell] = Terrain.GRASS;
+			losBlocking[cell] = false;
+		}
+		drop( prize, cell ).type = Heap.Type.CURSED_CHEST;
 	}
 
 	//false where real ones never lie around, it would be a giveaway
@@ -764,6 +817,10 @@ public abstract class RegularLevel extends Level {
 	private void spawnFakePasty(){
 		if (Dungeon.branch != 0 || Dungeon.bossLevel() || Dungeon.depth < 2 || Dungeon.depth > 24
 				|| Random.Int(20) != 0){
+			return;
+		}
+		//on holidays pasties turn into holiday food, and there is no holiday look for the mimic underneath
+		if (Holiday.getCurrentHoliday() != Holiday.NONE){
 			return;
 		}
 		int cell = randomDropCell();

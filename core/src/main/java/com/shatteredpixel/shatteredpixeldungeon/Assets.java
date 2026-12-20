@@ -29,6 +29,7 @@ public class Assets {
 		public static final String SPECKS       = "effects/specks.png";
 		public static final String SPELL_ICONS  = "effects/spell_icons.png";
 		public static final String TEXT_ICONS   = "effects/text_icons.png";
+		public static final String STAR_LANTERN = "effects/star_lantern.png";
 	}
 
 	public static class Environment {
@@ -114,6 +115,22 @@ public class Assets {
 		public static final String RADIAL_MENU      = "interfaces/radial_menu.png";
 
 		public static final String CHANGE_ICONS    = "interfaces/change_icons.png";
+
+		//sheets the orange interface draws its own version of
+		public static String chrome()       { return styled( CHROME ); }
+		public static String status()       { return styled( STATUS ); }
+		public static String menu()         { return styled( MENU ); }
+		public static String menuBtn()      { return styled( MENU_BTN ); }
+		public static String toolbar()      { return styled( TOOLBAR ); }
+		public static String bossHP()       { return styled( BOSSHP ); }
+		public static String talentButton() { return styled( TALENT_BUTTON ); }
+
+		private static String styled( String asset ){
+			if (SPDSettings.orangeInterface()){
+				return asset.replace("interfaces/", "interfaces/orange/");
+			}
+			return asset;
+		}
 	}
 
 	//these points to resource bundles, not raw asset files
@@ -340,9 +357,22 @@ public class Assets {
 		public static final String MONK     = "sprites/monk.png";
 		public static final String WARLOCK  = "sprites/warlock.png";
 		public static final String WARDSMITH= "sprites/wardsmith.png";
+		public static final String FERRYMAN = "sprites/ferryman.png";
+		public static final String GOLD_THIEF   = "sprites/gold_thief.png";
+		public static final String PALE_WATCHER = "sprites/pale_watcher.png";
 		public static final String IJIRAQ   = "sprites/ijiraq.png";
 		public static final String IJIRAQ_EYES = "sprites/ijiraq_eyes/"; //red eyed copies of other sheets
 		public static final String GOLEM    = "sprites/golem.png";
+		public static final String OLD_WYRM = "sprites/old_wyrm.png";
+		public static final String MIRE_LURKER  = "sprites/mire_lurker.png";
+		public static final String CARTOGRAPHER = "sprites/cartographer.png";
+		public static final String BLOOD_OBELISK = "sprites/blood_obelisk.png";
+		public static final String SHADOW_SLAB  = "sprites/shadow_slab.png";
+		public static final String PACT_SHADE   = "sprites/pact_shade.png";
+		public static final String BLACK_MARKET = "sprites/black_market.png";
+		public static final String COLLECTOR    = "sprites/collector.png";
+		public static final String ICE_BLOCK    = "sprites/ice_block.png";
+		public static final String GAS_CANISTER = "sprites/gas_canister.png";
 		public static final String STATUE   = "sprites/statue.png";
 		public static final String BLOOD_SHRINE = "sprites/bloodshrine.png";
 		public static final String SUCCUBUS = "sprites/succubus.png";
@@ -394,6 +424,9 @@ public class Assets {
 
 		//underground graveyard
 		public static final String GRAVE_SLASHER    = "sprites/graveyard/slasher.png";
+		public static final String RISEN_DEAD       = "sprites/graveyard/risen_dead.png";
+		public static final String GRAVE_MUMMY      = "sprites/graveyard/mummy.png";
+		public static final String GRAVE_BELL_RINGER = "sprites/graveyard/bell_ringer.png";
 		public static final String GRAVE_TWINS      = "sprites/graveyard/twins.png";
 		public static final String DEAD_ARCHER      = "sprites/graveyard/dead_archer.png";
 		public static final String DEAD_KEEPER      = "sprites/graveyard/dead_keeper.png";

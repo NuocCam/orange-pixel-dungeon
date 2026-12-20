@@ -35,7 +35,7 @@ public enum Holiday {
 	PRIDE,                  //Jun 24th to Jun 30th                                  (7 days)
 	//Nothing in Jul
 	SHATTEREDPD_BIRTHDAY,   //Aug 1st to Aug 7th                                    (7 days)
-	//Nothing in Sept
+	MID_AUTUMN,             //Varies, sometime in early Sep to early Oct            (7 days)
 	HALLOWEEN,              //Oct 24th to Oct 31st                                  (7 days)
 	//Nothing in Nov
 	PD_BIRTHDAY,            //Dec 1st to Dec 7th                                    (7 days)
@@ -90,6 +90,13 @@ public enum Holiday {
 		if (cal.get(Calendar.MONTH) == Calendar.AUGUST
 				&& cal.get(Calendar.DAY_OF_MONTH) <= 7){
 			return SHATTEREDPD_BIRTHDAY;
+		}
+
+		//Mid-Autumn Festival
+		if (isMidAutumn(cal.get(Calendar.YEAR),
+				cal.get(Calendar.MONTH),
+				cal.get(Calendar.DAY_OF_MONTH))){
+			return MID_AUTUMN;
 		}
 
 		//Halloween
@@ -211,6 +218,36 @@ public enum Holiday {
 
 		//celebrate for 7 days total, with Lunar New Year on the 5th day
 		return dayOfYear >= lunarNewYearDayOfYear-4 && dayOfYear <= lunarNewYearDayOfYear+2;
+	}
+
+	//15th day of the 8th lunar month, also hard-coded per year
+	public static boolean isMidAutumn(int year, int month, int day){
+		int festMonth, festDay;
+		switch (year){
+			default:   return false;
+			case 2025: festMonth = Calendar.OCTOBER;   festDay = 6;  break;
+			case 2026: festMonth = Calendar.SEPTEMBER; festDay = 25; break;
+			case 2027: festMonth = Calendar.SEPTEMBER; festDay = 15; break;
+			case 2028: festMonth = Calendar.OCTOBER;   festDay = 3;  break;
+			case 2029: festMonth = Calendar.SEPTEMBER; festDay = 22; break;
+			case 2030: festMonth = Calendar.SEPTEMBER; festDay = 12; break;
+			case 2031: festMonth = Calendar.OCTOBER;   festDay = 1;  break;
+			case 2032: festMonth = Calendar.SEPTEMBER; festDay = 19; break;
+			case 2033: festMonth = Calendar.SEPTEMBER; festDay = 8;  break;
+			case 2034: festMonth = Calendar.SEPTEMBER; festDay = 27; break;
+			case 2035: festMonth = Calendar.SEPTEMBER; festDay = 16; break;
+			case 2036: festMonth = Calendar.OCTOBER;   festDay = 4;  break;
+			case 2037: festMonth = Calendar.SEPTEMBER; festDay = 24; break;
+			case 2038: festMonth = Calendar.SEPTEMBER; festDay = 13; break;
+			case 2039: festMonth = Calendar.OCTOBER;   festDay = 2;  break;
+			case 2040: festMonth = Calendar.SEPTEMBER; festDay = 20; break;
+		}
+
+		//celebrate for 7 days total, with the full moon in the middle
+		GregorianCalendar fest = new GregorianCalendar(year, festMonth, festDay);
+		GregorianCalendar today = new GregorianCalendar(year, month, day);
+		long days = (today.getTimeInMillis() - fest.getTimeInMillis()) / (24L*60*60*1000);
+		return days >= -3 && days <= 3;
 	}
 
 	//has to be algorithmically computed =S

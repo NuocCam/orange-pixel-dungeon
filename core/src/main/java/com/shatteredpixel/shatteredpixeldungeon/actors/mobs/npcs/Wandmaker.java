@@ -350,9 +350,13 @@ public class Wandmaker extends NPC {
 			}
 		}
 		
+		private static final int LAST_DEPTH = 8;
+
 		public static ArrayList<Room> spawnRoom( ArrayList<Room> rooms) {
 			questRoomSpawned = false;
-			if (!spawned && (type != 0 || (Dungeon.depth > 6 && Random.Int( 10 - Dungeon.depth ) == 0))) {
+			//only on floors 7 and 8, the 2nd and 3rd floors of the prison
+			if (!spawned && (type != 0 || (Dungeon.depth > 6 && Dungeon.depth <= LAST_DEPTH
+					&& Random.Int( LAST_DEPTH+1 - Dungeon.depth ) == 0))) {
 
 				// decide between 1,2, or 3 for quest type.
 				if (type == 0) type = Random.Int(3)+1;

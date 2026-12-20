@@ -32,6 +32,9 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
 
 public class SecretChestChasmRoom extends SecretRoom {
+
+	//sewers and prison
+	private static final int EARLY_DEPTH = 10;
 	
 	//width and height are controlled here so that this room always requires 2 levitation potions
 	
@@ -111,6 +114,11 @@ public class SecretChestChasmRoom extends SecretRoom {
 		}
 		
 		level.addItemToSpawn(new PotionOfLevitation());
+		//one flight is rarely enough for all four keys and chests, and early on
+		// there's little else that can cross a chasm, so a second potion comes along
+		if (Dungeon.depth < EARLY_DEPTH){
+			level.addItemToSpawn(new PotionOfLevitation());
+		}
 		
 		entrance().set(Door.Type.HIDDEN);
 	}

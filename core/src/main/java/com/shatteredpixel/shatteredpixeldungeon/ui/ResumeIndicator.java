@@ -34,7 +34,7 @@ public class ResumeIndicator extends Tag {
 	private Image icon;
 
 	public ResumeIndicator() {
-		super(0xA3A695);
+		super(Window.TAG_COLOR);
 
 		setSize( SIZE, SIZE );
 

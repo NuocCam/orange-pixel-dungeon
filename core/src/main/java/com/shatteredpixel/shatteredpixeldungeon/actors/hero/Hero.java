@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulDrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AscendantCitrine;
@@ -165,12 +166,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crossbow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Flail;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Lance;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Quarterstaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sai;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Machete;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarFan;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WornShortsword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -297,7 +300,7 @@ public class Hero extends Char {
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
 		if (buff(BloodShrine.Debt.class) != null) HT = Math.round(HT * 0.75f);
-		if (Dungeon.isChallenged(Challenges.DRAGON_OATH)) HT = Math.round(HT * 0.85f);
+		if (Dungeon.isChallenged(Challenges.DRAGON_OATH)) HT = Math.round(HT * 0.75f);
 		if (buff(OathBroken.class) != null) HT = Math.round(HT * 0.75f);
 		
 		if (boostHP){
@@ -633,6 +636,11 @@ public class Hero extends Char {
 
 		if (hasTalent(Talent.EVA_ENHANCE)) {
 			evasion *= 1 + 0.05f * pointsInTalent(Talent.EVA_ENHANCE);
+		}
+
+		WarFan.Flutter flutter = buff(WarFan.Flutter.class);
+		if (flutter != null) {
+			evasion *= flutter.evasionBoost();
 		}
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
@@ -1763,6 +1771,11 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseProc( Char enemy, int damage ) {
+
+		//a war fan's footwork is gone the moment something lands
+		if (damage > 0 && buff(WarFan.Flutter.class) != null) {
+			buff(WarFan.Flutter.class).detach();
+		}
 		
 		if (damage > 0 && subClass == HeroSubClass.BERSERKER){
 			Berserk berserk = Buff.affect(this, Berserk.class);
@@ -1842,6 +1855,9 @@ public class Hero extends Char {
 			Buff.detach(this, Drowsy.class);
 			GLog.w( Messages.get(this, "pain_resist") );
 		}
+
+		//hunger and the like stay as they are, it's the hits that hurt more
+		if (!(src instanceof Hunger)) dmg = Math.round( dmg * ChestCurse.damageFactor( this ) );
 
 		//temporarily assign to a float to avoid rounding a bunch
 		float damage = dmg;
@@ -2385,9 +2401,9 @@ public class Hero extends Char {
 	
 	@Override
 	protected synchronized void onRemove() {
-		//same as super, except we retain charger for rankings purposes
+		//same as super, except we retain charger and mayhem augments for rankings purposes
 		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger){
+			if (buff instanceof MeleeWeapon.Charger || buff instanceof MayhemAugment){
 				Actor.remove(buff);
 			} else {
 				buff.detach();
@@ -2581,6 +2597,7 @@ public class Hero extends Char {
 		super.move( step, travelling);
 
 		if (travelling && pos != from) ChargingHorn.onStep(this, pos - from);
+		if (travelling && pos != from) Lance.onStep(this);
 		if (Dungeon.mayhem && travelling && pos != from) MayhemAugment.EmberTrail.step(this, from);
 		
 		if (!flying && travelling) {

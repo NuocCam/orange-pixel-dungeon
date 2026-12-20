@@ -81,10 +81,10 @@ public class TalentButton extends Button {
 	protected void createChildren() {
 		super.createChildren();
 
-		fill = new ColorBlock(0, 4, 0xFFFFFF44);
+		fill = new ColorBlock(0, 4, 0xFF000000 | Window.HIGHLIGHT_COLOR);
 		add(fill);
 
-		bg = new Image(Assets.Interfaces.TALENT_BUTTON);
+		bg = new Image(Assets.Interfaces.talentButton());
 		add(bg);
 	}
 

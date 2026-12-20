@@ -27,6 +27,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GoldThiefSprite;
@@ -60,6 +63,42 @@ public class GoldThief extends Mob {
 		return carried;
 	}
 
+	//somewhere away from the stairs and out in the open, false if no spot turned up
+	public boolean placeOn( Level level ){
+		for (int tries = 0; tries < 50; tries++){
+			int cell = level.randomRespawnCell(this);
+			if (cell != -1 && level.findMob(cell) == null && level.distance(cell, level.entrance()) > 8
+					&& level.traps.get(cell) == null && level.plants.get(cell) == null){
+				pos = cell;
+				level.mobs.add(this);
+				if (level.map[cell] == Terrain.HIGH_GRASS || level.map[cell] == Terrain.FURROWED_GRASS){
+					level.map[cell] = Terrain.GRASS;
+					level.losBlocking[cell] = false;
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	//gold rush floors bring these anywhere from floor 3, so they're matched to the floor.
+	// The numbers meet the prison one's on floor 8
+	private boolean rush = false;
+
+	public GoldThief forGoldRush(){
+		rush = true;
+		HP = HT = Math.max(12, 20 + 5*(Dungeon.depth-8));
+		scale();
+		return this;
+	}
+
+	private void scale(){
+		int d = Dungeon.depth;
+		defenseSkill = Math.max(6, Math.min(36, 12 + Math.round(1.5f*(d-8))));
+		EXP = Math.max(2, d/2 + 1);
+		maxLvl = d + 3;
+	}
+
 	@Override
 	public float speed() {
 		if (carried > 0) return (5*super.speed())/6;
@@ -68,6 +107,10 @@ public class GoldThief extends Mob {
 
 	@Override
 	public int damageRoll() {
+		if (rush){
+			int d = Dungeon.depth;
+			return Random.NormalIntRange( Math.max(1, 1 + (d-8)/3), Math.max(5, 10 + d-8) );
+		}
 		return Random.NormalIntRange( 1, 10 );
 	}
 
@@ -78,6 +121,7 @@ public class GoldThief extends Mob {
 
 	@Override
 	public int attackSkill( Char target ) {
+		if (rush) return Math.max(8, 12 + 2*(Dungeon.depth-8));
 		return 12;
 	}
 
@@ -95,6 +139,7 @@ public class GoldThief extends Mob {
 			stolen = Math.min( Dungeon.gold, new Gold().random().quantity() );
 			carried = stolen;
 			Dungeon.gold -= stolen;
+			Item.updateQuickslot();
 
 			enemy.sprite.showStatusWithIcon( CharSprite.NEGATIVE, Integer.toString(stolen), FloatingText.GOLD );
 			GLog.w( Messages.get(this, "stole", stolen) );
@@ -141,12 +186,14 @@ public class GoldThief extends Mob {
 
 	private static final String CARRIED = "carried";
 	private static final String STOLEN = "stolen";
+	private static final String RUSH = "rush";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( CARRIED, carried );
 		bundle.put( STOLEN, stolen );
+		bundle.put( RUSH, rush );
 	}
 
 	@Override
@@ -154,6 +201,8 @@ public class GoldThief extends Mob {
 		super.restoreFromBundle( bundle );
 		carried = bundle.getInt( CARRIED );
 		stolen = bundle.getInt( STOLEN );
+		rush = bundle.getBoolean( RUSH );
+		if (rush) scale();
 	}
 
 	private class Wandering extends Mob.Wandering {

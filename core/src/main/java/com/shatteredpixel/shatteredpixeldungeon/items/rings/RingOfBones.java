@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ShieldBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.BoneHalberd;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -50,22 +51,32 @@ public class RingOfBones extends Ring {
 		return Math.round(2 + bonus);
 	}
 
-	public static void onEnemySlain( Hero hero, Mob mob ){
+	public static void onEnemySlain( Hero hero, Mob mob, Object cause ){
 		//a deathless berserker lives only while shielded, kills must not stretch that out
 		if (hero.HP <= 0) return;
 
 		float bonus = getBuffedBonusF(hero, Harvest.class);
-		if (bonus > 0){
-			int per = shieldPerKill(bonus);
+		int ringPer = bonus > 0 ? shieldPerKill(bonus) : 0;
+		//the bone halberd feeds this same shield, but only from its own kills
+		int halberdPer = 0;
+		boolean halberdKill = false;
+		if (hero.belongings.weapon() instanceof BoneHalberd){
+			halberdPer = ((BoneHalberd) hero.belongings.weapon()).shieldPerKill();
+			halberdKill = cause == hero && hero.belongings.attackingWeapon() == hero.belongings.weapon();
+		}
+
+		int gain = ringPer + (halberdKill ? halberdPer : 0);
+		if (gain > 0){
 			BoneShield shield = Buff.affect(hero, BoneShield.class);
 			int before = shield.shielding();
 			//setShield never lowers, so a weaker ring leaves a bigger shield alone
-			shield.setShield(Math.min(KILLS_TO_CAP*per, before + per));
+			shield.setShield(Math.min(KILLS_TO_CAP*(ringPer + halberdPer), before + gain));
 			if (shield.shielding() > before){
 				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE,
 						Integer.toString(shield.shielding() - before), FloatingText.SHIELDING);
 			}
-		} else if (bonus < 0){
+		}
+		if (bonus < 0){
 			//stops at 1 HP. A deathless berserker may already be at 0, and mustnt be raised
 			int loss = Math.min(Math.round(-bonus), hero.HP - 1);
 			if (loss > 0){

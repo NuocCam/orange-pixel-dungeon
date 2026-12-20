@@ -52,11 +52,12 @@ import com.watabou.noosa.audio.Music;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.RectF;
 
+import java.util.ArrayList;
 import java.util.Collections;
 
 public class WelcomeScene extends PixelScene {
 
-	private static final int LATEST_UPDATE = ShatteredPixelDungeon.v4_0_0;
+	private static final int LATEST_UPDATE = ShatteredPixelDungeon.orange_v2_0_0;
 
 	//used so that the game does not keep showing the window forever if cleaning fails
 	private static boolean triedCleaningTemp = false;
@@ -206,12 +207,8 @@ public class WelcomeScene extends PixelScene {
 				message = Messages.get(this, "update_intro");
 				message += "\n\n" + Messages.get(this, "update_msg");
 			} else {
-				//TODO: change the messages here in accordance with the type of patch.
 				message = Messages.get(this, "patch_intro");
-				message += "\n";
-				message += "\n" + Messages.get(this, "patch_balance");
-				message += "\n" + Messages.get(this, "patch_bugfixes");
-				message += "\n" + Messages.get(this, "patch_translations");
+				message += "\n\n" + Messages.get(this, "patch_msg");
 			}
 		} else {
 			message = Messages.get(this, "what_msg");
@@ -256,7 +253,9 @@ public class WelcomeScene extends PixelScene {
 
 			try {
 				Rankings.INSTANCE.load();
-				for (Rankings.Record rec : Rankings.INSTANCE.records.toArray(new Rankings.Record[0])){
+				ArrayList<Rankings.Record> all = new ArrayList<>( Rankings.INSTANCE.records );
+				all.addAll( Rankings.INSTANCE.mayhemRecords );
+				for (Rankings.Record rec : all){
 					try {
 						Rankings.INSTANCE.loadGameData(rec);
 						Rankings.INSTANCE.saveGameData(rec);
@@ -277,6 +276,7 @@ public class WelcomeScene extends PixelScene {
 					}
 				}
 				Collections.sort(Rankings.INSTANCE.records, Rankings.scoreComparator);
+				Collections.sort(Rankings.INSTANCE.mayhemRecords, Rankings.scoreComparator);
 				Rankings.INSTANCE.save();
 			} catch (Exception e) {
 				//if we encounter a fatal error, then just clear the rankings

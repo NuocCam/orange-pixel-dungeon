@@ -62,6 +62,10 @@ public class CellSelector extends ScrollArea {
 	}
 	
 	private float mouseZoom;
+
+	public boolean isHovered() {
+		return hovered;
+	}
 	
 	@Override
 	protected void onScroll( ScrollEvent event ) {

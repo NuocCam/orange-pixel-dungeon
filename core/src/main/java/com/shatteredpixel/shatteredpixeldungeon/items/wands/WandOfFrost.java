@@ -87,9 +87,9 @@ public class WandOfFrost extends DamageWand {
 				return; //do nothing, can't affect a frozen target
 			}
 			if (ch.buff(Chill.class) != null){
-				//6.67% less damage per turn of chill remaining, to a max of 10 turns (50% dmg)
+				//5% less damage per turn of chill remaining, to a max of 10 turns (60% dmg)
 				float chillturns = Math.min(10, ch.buff(Chill.class).cooldown());
-				damage = (int)Math.round(damage * Math.pow(0.9333f, chillturns));
+				damage = (int)Math.round(damage * Math.pow(0.95f, chillturns));
 			} else {
 				ch.sprite.burst( 0xFF99CCFF, buffedLvl() / 2 + 2 );
 			}
@@ -100,9 +100,9 @@ public class WandOfFrost extends DamageWand {
 
 			if (ch.isAlive()){
 				if (Dungeon.level.water[ch.pos])
-					Buff.affect(ch, Chill.class, 4+buffedLvl());
+					Buff.affect(ch, Chill.class, 5+buffedLvl());
 				else
-					Buff.affect(ch, Chill.class, 2+buffedLvl());
+					Buff.affect(ch, Chill.class, 3+buffedLvl());
 			}
 		} else {
 			Dungeon.level.pressCell(bolt.collisionPos);
@@ -111,7 +111,7 @@ public class WandOfFrost extends DamageWand {
 
 	@Override
 	public String upgradeStat2(int level) {
-		return Integer.toString(2 + level);
+		return Integer.toString(3 + level);
 	}
 
 	@Override

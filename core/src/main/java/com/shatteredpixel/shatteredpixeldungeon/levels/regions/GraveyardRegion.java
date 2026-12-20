@@ -23,12 +23,14 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.regions;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.BellRinger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.CarrionRat;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadArcher;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Gloom;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Kamikaze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Mourner;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Mummy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Pallbearer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Slasher;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Snuffer;
@@ -99,6 +101,7 @@ public class GraveyardRegion extends Region {
 				add(mobs, 1, Snuffer.class);
 				add(mobs, 1, DeadArcher.class);
 				add(mobs, 1, Kamikaze.class);
+				add(mobs, 1, BellRinger.class);
 				break;
 			case 8:
 				add(mobs, 1, Slasher.class);
@@ -108,6 +111,8 @@ public class GraveyardRegion extends Region {
 				add(mobs, 1, Kamikaze.class);
 				add(mobs, 1, Pallbearer.class);
 				add(mobs, 1, Mourner.class);
+				add(mobs, 1, BellRinger.class);
+				add(mobs, 1, Mummy.class);
 				break;
 			default:
 				add(mobs, 1, Slasher.class);
@@ -117,6 +122,8 @@ public class GraveyardRegion extends Region {
 				add(mobs, 1, Kamikaze.class);
 				add(mobs, 1, Pallbearer.class);
 				add(mobs, 2, Mourner.class);
+				add(mobs, 1, BellRinger.class);
+				add(mobs, 2, Mummy.class);
 				break;
 		}
 		return mobs;

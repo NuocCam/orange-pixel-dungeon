@@ -27,25 +27,24 @@ import com.watabou.noosa.TextureFilm;
 public class GoldThiefSprite extends MobSprite {
 
 	//the third row of the sheet, the crazy thief recolored gold
-	private static final int ROW = 42;
 
 	public GoldThiefSprite() {
 		super();
 
-		texture( Assets.Sprites.THIEF );
+		texture( Assets.Sprites.GOLD_THIEF );
 		TextureFilm film = new TextureFilm( texture, 12, 13 );
 
 		idle = new Animation( 1, true );
-		idle.frames( film, ROW, ROW, ROW, ROW+1, ROW, ROW, ROW, ROW, ROW+1 );
+		idle.frames( film, 0, 0, 0, 1, 0, 0, 0, 0, 1 );
 
 		run = new Animation( 15, true );
-		run.frames( film, ROW, ROW, ROW+2, ROW+3, ROW+3, ROW+4 );
+		run.frames( film, 0, 0, 2, 3, 3, 4 );
 
 		die = new Animation( 10, false );
-		die.frames( film, ROW+5, ROW+6, ROW+7, ROW+8, ROW+9 );
+		die.frames( film, 5, 6, 7, 8, 9 );
 
 		attack = new Animation( 12, false );
-		attack.frames( film, ROW+10, ROW+11, ROW+12, ROW );
+		attack.frames( film, 10, 11, 12, 0 );
 
 		idle();
 	}

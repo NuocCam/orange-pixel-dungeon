@@ -48,12 +48,33 @@ public class WndAltModes extends Window {
 		PixelScene.align( title );
 		add( title );
 
-		RedButton mayhem = new RedButton( Messages.get(this, "mayhem") ){
+		int floor = SPDSettings.mayhemBest();
+		String record;
+		if (floor == 0)         record = Messages.get(this, "best_none");
+		else if (floor > 10)    record = Messages.get(this, "best_won", SPDSettings.mayhemBestTurns());
+		else                    record = Messages.get(this, "best", floor);
+
+		float bottom = addMode( title.bottom() + 4, Messages.get(this, "mayhem"), mayhemIcon(),
+				Messages.get(HeroSelectScene.class, "mayhem_desc"), record, true );
+
+		floor = SPDSettings.omenRoadBest();
+		if (floor == 0)         record = Messages.get(this, "best_none");
+		else if (floor > 26)    record = Messages.get(this, "best_road_won");
+		else                    record = Messages.get(this, "best", floor);
+
+		bottom = addMode( bottom + 4, Messages.get(this, "omen_road"), omenRoadIcon(),
+				Messages.get(HeroSelectScene.class, "omen_road_desc"), record, false );
+
+		resize( WIDTH, (int)bottom );
+	}
+
+	//a mode's button and its record line under it, returns where the line ends
+	private float addMode( float top, String name, Image icon, String desc, String record, boolean mayhem ){
+		RedButton btn = new RedButton( name ){
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.scene().addToFront( new WndOptions( mayhemIcon(),
-						Messages.get(WndAltModes.class, "mayhem"),
-						Messages.get(HeroSelectScene.class, "mayhem_desc"),
+				ShatteredPixelDungeon.scene().addToFront( new WndOptions( mayhem ? mayhemIcon() : omenRoadIcon(),
+						name, desc,
 						Messages.get(WndAltModes.class, "choose_hero"),
 						Messages.get(WndAltModes.class, "back") ){
 					@Override
@@ -67,34 +88,28 @@ public class WndAltModes extends Window {
 						}
 						GamesInProgress.selectedClass = null;
 						GamesInProgress.curSlot = slot;
-						GamesInProgress.selectedMayhem = true;
+						GamesInProgress.selectedMayhem = mayhem;
+						GamesInProgress.selectedOmenRoad = !mayhem;
 						ShatteredPixelDungeon.switchScene( HeroSelectScene.class );
 					}
 				} );
 			}
 		};
-		mayhem.icon( mayhemIcon() );
-		mayhem.setRect( 0, title.bottom() + 4, WIDTH, 18 );
-		add( mayhem );
-
-		int floor = SPDSettings.mayhemBest();
-		String record;
-		if (floor == 0)         record = Messages.get(this, "best_none");
-		else if (floor > 10)    record = Messages.get(this, "best_won", SPDSettings.mayhemBestTurns());
-		else                    record = Messages.get(this, "best", floor);
+		btn.icon( icon );
+		btn.setRect( 0, top, WIDTH, 18 );
+		add( btn );
 
 		RenderedTextBlock best = PixelScene.renderTextBlock( record, 6 );
 		best.maxWidth( WIDTH );
-		best.setPos( (WIDTH - best.width())/2f, mayhem.bottom() + 2 );
+		best.setPos( (WIDTH - best.width())/2f, btn.bottom() + 2 );
 		PixelScene.align( best );
 		add( best );
 
-		RedButton soon = new RedButton( Messages.get(TitleScene.class, "alt_mode_soon"), 6 );
-		soon.enable( false );
-		soon.setRect( 0, best.bottom() + 4, WIDTH, 18 );
-		add( soon );
+		return best.bottom();
+	}
 
-		resize( WIDTH, (int)soon.bottom() );
+	private static Image omenRoadIcon(){
+		return Icons.get( Icons.STAIRS_BLOOD_MOON );
 	}
 
 	private static Image mayhemIcon(){

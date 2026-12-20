@@ -1,0 +1,65 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+package com.shatteredpixel.shatteredpixeldungeon.sprites;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ShadowSlab;
+import com.watabou.noosa.TextureFilm;
+
+//violet runes crawl over the slab until it is paid
+public class ShadowSlabSprite extends MobSprite {
+
+	private Animation spent;
+
+	public ShadowSlabSprite() {
+		super();
+
+		texture( Assets.Sprites.SHADOW_SLAB );
+		TextureFilm frames = new TextureFilm( texture, 16, 12 );
+
+		idle = new Animation( 6, true );
+		idle.frames( frames, 0, 1, 2, 3, 2, 1 );
+
+		spent = new Animation( 1, true );
+		spent.frames( frames, 4 );
+
+		run = idle.clone();
+		attack = idle.clone();
+		die = spent.clone();
+
+		play( idle );
+	}
+
+	@Override
+	public void link( Char ch ) {
+		super.link( ch );
+		if (ch instanceof ShadowSlab
+				&& ((ShadowSlab) ch).spent()){
+			spend();
+		}
+	}
+
+	public void spend(){
+		idle = spent;
+		play( spent );
+	}
+}

@@ -226,9 +226,10 @@ public class DragonEgg extends Item {
 				|| item instanceof ElixirOfAquaticRejuvenation || item instanceof ElixirOfVerdantRenewal);
 	}
 
-	//ready at 7, you pick when it hatches. xp past that is stored for the teen
+	//ready at 7, you pick when it hatches. Until then fights still sway its colour, but no xp is kept
 	public void earnExp( int exp, Hero hero ) {
 		soak( hero, exp );
+		if (age >= 7) return;
 		ageExp += exp;
 		while (age < 7 && ageExp >= BabyDragon.maxExp(age, kind)) {
 			ageExp -= BabyDragon.maxExp(age, kind);
@@ -252,7 +253,6 @@ public class DragonEgg extends Item {
 		baby.setKind( kind );
 		baby.pos = Random.element(spots);
 		baby.age = age;
-		baby.ageExp = ageExp;
 		baby.updateStats();
 		GameScene.add( baby, 1f );
 		Dungeon.level.occupyCell( baby );
@@ -357,8 +357,8 @@ public class DragonEgg extends Item {
 
 	@Override
 	public String desc() {
-		String stored = age >= 7 ? "\n\n" + Messages.get(this, "stored", ageExp) : "";
-		return super.desc() + "\n\n" + Messages.get(this, "kind_" + kind) + stored;
+		String ready = age >= 7 ? "\n\n" + Messages.get(this, "waiting") : "";
+		return super.desc() + "\n\n" + Messages.get(this, "kind_" + kind) + ready;
 	}
 
 	private static final String AGE		= "age";

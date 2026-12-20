@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -33,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArmband;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.GamblersDie;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -44,6 +46,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CurrencyIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
 
 public class WndTradeItem extends WndInfoItem {
 
@@ -157,6 +161,26 @@ public class WndTradeItem extends WndInfoItem {
 		add( btnBuy );
 
 		pos = btnBuy.bottom();
+
+		//a gambler's die sends it back for another of its kind
+		final GamblersDie die = GamblersDie.held();
+		if (die != null && GamblersDie.canReroll( item )) {
+			RedButton btnReroll = new RedButton( Messages.get(this, "reroll", die.rerollsLeft()), 7 ) {
+				@Override
+				protected void onClick() {
+					hide();
+					if (die.reroll( heap )) {
+						Sample.INSTANCE.play( Assets.Sounds.EVOKE );
+						GLog.i( Messages.get(WndTradeItem.class, "rerolled", heap.peek().title()) );
+					}
+				}
+			};
+			btnReroll.setRect( 0, pos + 1, width, BTN_HEIGHT );
+			btnReroll.icon( new ItemSprite(ItemSpriteSheet.GAMBLERS_DIE) );
+			btnReroll.enable( die.rerollsLeft() > 0 );
+			add( btnReroll );
+			pos = btnReroll.bottom();
+		}
 
 		final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
 		if (thievery != null && !thievery.isCursed() && thievery.chargesToUse(item) > 0) {

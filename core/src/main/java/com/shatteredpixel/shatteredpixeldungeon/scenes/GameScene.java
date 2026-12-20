@@ -47,11 +47,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CheckedCell;
+import com.shatteredpixel.shatteredpixeldungeon.effects.HoverCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.EmoIcon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Ripple;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.effects.StarLanterns;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -115,12 +117,15 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Toast;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGame;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndDragon;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoCell;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoPlant;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoTrap;
@@ -344,11 +349,17 @@ public class GameScene extends PixelScene {
 		walls = new DungeonWallsTilemap();
 		add(walls);
 
+		tintForFeeling();
+
 		customWalls = new Group();
 		add(customWalls);
 
 		levelWallVisuals = Dungeon.level.addWallVisuals();
 		add( levelWallVisuals );
+
+		if (Holiday.getCurrentHoliday() == Holiday.MID_AUTUMN){
+			add( new StarLanterns( Dungeon.level ) );
+		}
 
 		wallBlocking = new WallBlockingTilemap();
 		add (wallBlocking);
@@ -382,6 +393,8 @@ public class GameScene extends PixelScene {
 			cell.reset(cell.pos, cell.time);
 			targetedCells.add(cell);
 		}
+
+		add(new HoverCell());
 
 		//set these up later so that they can influence previous tilemaps if needed
 		for( CustomTilemap visual : Dungeon.level.customTiles){
@@ -744,6 +757,30 @@ public class GameScene extends PixelScene {
 					GLog.w(Dungeon.level.feeling.desc());
 					Notes.add(Notes.Landmark.SECRETS_FLOOR);
 					break;
+				case BLOOD_MOON:
+					GLog.n(Dungeon.level.feeling.desc());
+					Notes.add(Notes.Landmark.BLOOD_MOON_FLOOR);
+					break;
+				case GOLD_RUSH:
+					GLog.w(Dungeon.level.feeling.desc());
+					Notes.add(Notes.Landmark.GOLD_RUSH_FLOOR);
+					break;
+				case DROUGHT:
+					GLog.w(Dungeon.level.feeling.desc());
+					Notes.add(Notes.Landmark.DROUGHT_FLOOR);
+					break;
+				case ELITE:
+					GLog.n(Dungeon.level.feeling.desc());
+					Notes.add(Notes.Landmark.ELITE_FLOOR);
+					break;
+				case HOLLOW:
+					GLog.w(Dungeon.level.feeling.desc());
+					Notes.add(Notes.Landmark.HOLLOW_FLOOR);
+					break;
+			}
+
+			if (Dungeon.level instanceof HiddenLevel) {
+				Notes.add(Notes.Landmark.HIDDEN_FLOOR);
 			}
 
 			for (Mob mob : Dungeon.level.mobs) {
@@ -1420,6 +1457,25 @@ public class GameScene extends PixelScene {
 	}
 
 	//updates the whole map
+	//a light wash of colour so orange's floors read at a glance
+	private void tintForFeeling(){
+		for (Visual v : new Visual[]{tiles, terrainFeatures, raisedTerrain, walls}){
+			v.resetColor();
+			switch (Dungeon.level.feeling){
+				case BLOOD_MOON:    v.rm = 1.12f; v.gm = 0.80f; v.bm = 0.80f; break;
+				case DROUGHT:       v.rm = 1.08f; v.gm = 0.98f; v.bm = 0.78f; break;
+				default:            break;
+			}
+		}
+	}
+
+	//for a floor whose feeling changes while you're on it, like at a blood obelisk
+	public static void feelingChanged(){
+		if (scene == null) return;
+		scene.tintForFeeling();
+		scene.menu.updateDepthIcon();
+	}
+
 	public static void updateMap() {
 		if (scene != null) {
 			scene.tiles.updateMap();
@@ -1606,6 +1662,7 @@ public class GameScene extends PixelScene {
 			protected void onClick() {
 				GamesInProgress.selectedClass = Dungeon.hero.heroClass;
 				GamesInProgress.selectedMayhem = Dungeon.mayhem;
+				GamesInProgress.selectedOmenRoad = Dungeon.omenRoad;
 				GamesInProgress.curSlot = GamesInProgress.firstEmpty();
 				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
 			}
@@ -1677,6 +1734,15 @@ public class GameScene extends PixelScene {
 	
 	public static boolean selecting( CellSelector.Listener listener ) {
 		return cellSelector != null && cellSelector.listener == listener;
+	}
+
+	//true while an item or ability is waiting for the player to pick a cell
+	public static boolean isCellSelecting() {
+		return cellSelector != null && cellSelector.listener != null && cellSelector.listener != defaultCellListener;
+	}
+
+	public static boolean cellSelectorHovered() {
+		return cellSelector != null && cellSelector.isHovered();
 	}
 
 	public static boolean cancelCellSelector() {
@@ -1862,7 +1928,8 @@ public class GameScene extends PixelScene {
 		} else if ( o instanceof Mob && ((Mob) o).isActive() ){
 			//looking at any of its tiles shows the grown dragon
 			if (o instanceof DragonPart) o = ((DragonPart) o).dragon;
-			GameScene.show(new WndInfoMob((Mob) o));
+			if (o instanceof BabyDragon) GameScene.show(new WndDragon((BabyDragon) o, WndDragon.INFO));
+			else                         GameScene.show(new WndInfoMob((Mob) o));
 			if (o instanceof Snake && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_SURPRISE_ATKS)){
 				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_SURPRISE_ATKS);
 			}

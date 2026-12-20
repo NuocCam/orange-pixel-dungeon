@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.ChangeInfo;
 import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.Orange_v1_X_Changes;
+import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.Orange_v2_X_Changes;
 import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.Pixel_Dungeon_Changes;
 import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.WndChanges;
 import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.WndChangesTabbed;
@@ -161,6 +162,7 @@ public class ChangesScene extends PixelScene {
 		
 		switch (changesSelected){
 			case 0: default:
+				Orange_v2_X_Changes.addAllChanges(changeInfos);
 				Orange_v1_X_Changes.addAllChanges(changeInfos);
 				break;
 			case 1:
@@ -253,7 +255,7 @@ public class ChangesScene extends PixelScene {
 
 		if (changesSelected == 0){
 
-			left = setupChangesSelectionButton(0, "Orange v1.X", left, list.bottom(), 56);
+			left = setupChangesSelectionButton(0, "Orange", left, list.bottom(), 56);
 			left = setupChangesSelectionButton(1, "Shattered->", left, list.bottom(), 50);
 
 		} else if (changesSelected <= 4){

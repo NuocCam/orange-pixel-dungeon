@@ -24,17 +24,17 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.watabou.noosa.TextureFilm;
 
-//the ghost frames, drawn plain and tinted a dark blue grey
+//a hooded boatman with a pole and a lantern at his belt
 public class FerrymanSprite extends MobSprite {
 
 	public FerrymanSprite() {
 		super();
 
-		texture( Assets.Sprites.GHOST );
+		texture( Assets.Sprites.FERRYMAN );
 
 		TextureFilm frames = new TextureFilm( texture, 14, 15 );
 
-		idle = new Animation( 5, true );
+		idle = new Animation( 2, true );
 		idle.frames( frames, 0, 1 );
 
 		run = new Animation( 10, true );
@@ -47,13 +47,6 @@ public class FerrymanSprite extends MobSprite {
 		die.frames( frames, 0, 4, 5, 6, 7 );
 
 		play( idle );
-		resetColor();
-	}
-
-	@Override
-	public void resetColor() {
-		super.resetColor();
-		tint( 0x3C4A6B, 0.7f );
 	}
 
 	@Override

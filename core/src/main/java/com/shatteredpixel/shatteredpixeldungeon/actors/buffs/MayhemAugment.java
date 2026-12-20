@@ -22,7 +22,10 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonFeed;
+import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import java.util.ArrayList;
 import com.watabou.utils.Random;
 import com.watabou.utils.PathFinder;
@@ -76,7 +79,21 @@ public abstract class MayhemAugment extends Buff {
 			WanderersToll.class, Gladiator.class, Scavenger.class, WyrmPact.class,
 			Dragonheart.class, DoomPact.class,
 			EmberTrail.class, ChainReaction.class, LastStand.class, Bloodthirst.class,
-			ShadowTwin.class, Bounty.class, AllIn.class, GravityWell.class};
+			ShadowTwin.class, Bounty.class, AllIn.class, GravityWell.class,
+			Firestorm.class, GoldenBounty.class, WyrmTithe.class};
+
+	//duo augments, each needs both of its halves before it is offered
+	public static Class[] halvesOf( int index ){
+		Class c = ALL[index];
+		if (c == Firestorm.class)    return new Class[]{EmberTrail.class, ChainReaction.class};
+		if (c == GoldenBounty.class) return new Class[]{Bounty.class, GildedGreed.class};
+		if (c == WyrmTithe.class)    return new Class[]{DragonsTithe.class, WyrmPact.class};
+		return null;
+	}
+
+	public static boolean isDuo( int index ){
+		return halvesOf( index ) != null;
+	}
 
 	public static boolean isRare( int index ){
 		Class c = ALL[index];
@@ -454,11 +471,16 @@ public abstract class MayhemAugment extends Buff {
 		public static void step( Hero hero, int from ){
 			if (hero.buff( EmberTrail.class ) == null || Dungeon.branch == HiddenLevel.BRANCH
 					|| Dungeon.level.water[from] || Dungeon.level.solid[from]) return;
-			//a shopkeeper would run off with the stock
-			for (Mob mob : Dungeon.level.mobs){
-				if (mob instanceof Shopkeeper && Dungeon.level.distance( mob.pos, from ) <= 4) return;
-			}
+			if (nearShop( from )) return;
 			GameScene.add( Blob.seed( from, 4, Fire.class ) );
+		}
+
+		//a shopkeeper would run off with the stock
+		static boolean nearShop( int cell ){
+			for (Mob mob : Dungeon.level.mobs){
+				if (mob instanceof Shopkeeper && Dungeon.level.distance( mob.pos, cell ) <= 4) return true;
+			}
+			return false;
 		}
 	}
 
@@ -480,6 +502,7 @@ public abstract class MayhemAugment extends Buff {
 
 			int centre = dead.pos;
 			int dmg = Math.round( dead.HT * 0.3f );
+			Firestorm.spread( dead );
 			if (Dungeon.level.heroFOV[centre]){
 				CellEmitter.center( centre ).burst( BlastParticle.FACTORY, 12 );
 				Sample.INSTANCE.play( Assets.Sounds.BLAST );
@@ -629,6 +652,7 @@ public abstract class MayhemAugment extends Buff {
 					Buff.affect( mob, ChampionForm.KINDS[Random.Int( ChampionForm.KINDS.length )] );
 					mob.beckon( Dungeon.hero.pos );
 					GLog.w( Messages.get(BountyMark.class, "escaped") );
+					GoldenBounty.missed();
 				}
 				return true;
 			}
@@ -645,6 +669,7 @@ public abstract class MayhemAugment extends Buff {
 				if (heap.sprite != null) heap.sprite.drop();
 			}
 			GLog.p( Messages.get(BountyMark.class, "claimed") );
+			GoldenBounty.claimed( mob.pos );
 		}
 
 		@Override
@@ -720,6 +745,7 @@ public abstract class MayhemAugment extends Buff {
 			int before = shielding();
 			int left = super.absorbDamage( dmg );
 			Dungeon.gold = Math.max( 0, Dungeon.gold - 10 * (before - shielding()) );
+			Item.updateQuickslot();
 			return left;
 		}
 
@@ -794,6 +820,94 @@ public abstract class MayhemAugment extends Buff {
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
 			counter = bundle.getInt( COUNTER );
+		}
+	}
+
+	// **** duo augments ****
+
+	public static class Firestorm extends MayhemAugment {
+
+		//an enemy that goes off while burning lights the tiles around it
+		static void spread( Mob dead ){
+			if (Dungeon.hero.buff( Firestorm.class ) == null || Dungeon.branch == HiddenLevel.BRANCH) return;
+			Blob fire = Dungeon.level.blobs.get( Fire.class );
+			boolean burning = dead.buff( Burning.class ) != null || (fire != null && fire.volume > 0 && fire.cur[dead.pos] > 0);
+			if (!burning) return;
+			for (int ofs : PathFinder.NEIGHBOURS8){
+				int cell = dead.pos + ofs;
+				if (Dungeon.level.water[cell] || Dungeon.level.solid[cell] || EmberTrail.nearShop( cell )) continue;
+				GameScene.add( Blob.seed( cell, 4, Fire.class ) );
+			}
+		}
+	}
+
+	public static class GoldenBounty extends MayhemAugment {
+
+		public static final int GOLD = 100;
+
+		static void claimed( int pos ){
+			if (Dungeon.hero.buff( GoldenBounty.class ) == null) return;
+			Heap heap = Dungeon.level.drop( new Gold( GOLD ), pos );
+			if (heap.sprite != null) heap.sprite.drop();
+		}
+
+		static void missed(){
+			if (Dungeon.hero.buff( GoldenBounty.class ) == null || Dungeon.gold <= 0) return;
+			int lost = Math.min( GOLD, Dungeon.gold );
+			Dungeon.gold -= lost;
+			Item.updateQuickslot();
+			GLog.w( Messages.get( GoldenBounty.class, "lost", lost ) );
+		}
+	}
+
+	public static class WyrmTithe extends MayhemAugment {
+
+		public static final int FEED_PRICE = 150;
+
+		//gold set aside that hasn't made a whole feed yet
+		private int stored = 0;
+
+		public static boolean dragonAround(){
+			if (Dungeon.level == null) return false;
+			for (Mob mob : Dungeon.level.mobs){
+				if (mob instanceof BabyDragon && mob.alignment == Char.Alignment.ALLY) return true;
+			}
+			return false;
+		}
+
+		//takes the dragon's half of a gold pile, returns what the hero keeps
+		public static int tithe( Hero hero, int amount ){
+			WyrmTithe a = hero.buff( WyrmTithe.class );
+			if (a == null || !dragonAround()) return amount;
+			int share = amount / 2;
+			a.stored += share;
+			while (a.stored >= FEED_PRICE){
+				a.stored -= FEED_PRICE;
+				give( hero, new DragonFeed() );
+				GLog.p( Messages.get( WyrmTithe.class, "feed" ) );
+			}
+			return amount - share;
+		}
+
+		@Override
+		public String desc() {
+			String desc = Messages.get( this, "desc" );
+			if (target != null) desc += "\n\n" + Messages.get( this, "stored", stored, FEED_PRICE );
+			return desc;
+		}
+
+		private static final String STORED = "stored";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			super.storeInBundle( bundle );
+			bundle.put( STORED, stored );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			super.restoreFromBundle( bundle );
+			stored = bundle.getInt( STORED );
 		}
 	}
 

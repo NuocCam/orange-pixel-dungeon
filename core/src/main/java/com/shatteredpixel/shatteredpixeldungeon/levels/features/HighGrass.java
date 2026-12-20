@@ -21,8 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.features;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
@@ -35,15 +38,21 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Camouflage;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SandalsOfNature;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Berry;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.PetrifiedSeed;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
 public class HighGrass {
@@ -110,7 +119,7 @@ public class HighGrass {
 
 						if (droppingBerry) {
 							dropped.countUp(1);
-							level.drop(new Berry(), pos).sprite.drop();
+							dropLoot(level, new Berry(), pos, ch);
 						}
 					}
 
@@ -140,9 +149,9 @@ public class HighGrass {
 
 				if (Random.Float() < lootChance) {
 					if (Random.Float() < PetrifiedSeed.stoneInsteadOfSeedChance()) {
-						level.drop(Generator.randomUsingDefaults(Generator.Category.STONE), pos).sprite.drop();
+						dropLoot(level, Generator.randomUsingDefaults(Generator.Category.STONE), pos, ch);
 					} else {
-						level.drop(Generator.random(Generator.Category.SEED), pos).sprite.drop();
+						dropLoot(level, Generator.random(Generator.Category.SEED), pos, ch);
 					}
 				}
 				
@@ -157,7 +166,7 @@ public class HighGrass {
 				lootChance *= level.grassLootMultiplier();
 
 				if (Random.Float() < lootChance) {
-					level.drop(new Dewdrop(), pos).sprite.drop();
+					dropLoot(level, new Dewdrop(), pos, ch);
 				}
 			}
 
@@ -175,5 +184,32 @@ public class HighGrass {
 			CellEmitter.get(pos).burst(LeafParticle.LEVEL_SPECIFIC, 4);
 			if (Dungeon.level.heroFOV[pos]) Dungeon.observe();
 		}
+	}
+
+	//with auto harvest on, whatever the hero shakes loose goes straight into the pack.
+	//dew only goes to a waterskin with room, so it can still be saved for healing.
+	private static void dropLoot( Level level, Item item, int pos, Char ch ){
+		if (ch instanceof Hero && ch == Dungeon.hero && level == Dungeon.level
+				&& SPDSettings.autoHarvest()
+				&& ShatteredPixelDungeon.scene() instanceof GameScene){
+			Hero hero = (Hero) ch;
+			if (item instanceof Dewdrop){
+				Waterskin flask = hero.belongings.getItem( Waterskin.class );
+				if (flask != null && !flask.isFull()){
+					Catalog.setSeen( Dewdrop.class );
+					Statistics.itemTypesDiscovered.add( Dewdrop.class );
+					flask.collectDew( (Dewdrop) item );
+					GameScene.pickUp( item, pos );
+					Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
+					return;
+				}
+			} else if (item.collect( hero.belongings.backpack )){
+				GameScene.pickUp( item, pos );
+				Sample.INSTANCE.play( Assets.Sounds.ITEM );
+				GLog.i( Messages.capitalize(Messages.get(Hero.class, "you_now_have", item.name())) );
+				return;
+			}
+		}
+		level.drop( item, pos ).sprite.drop();
 	}
 }

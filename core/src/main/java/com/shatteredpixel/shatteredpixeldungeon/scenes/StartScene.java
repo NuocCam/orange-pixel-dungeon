@@ -61,6 +61,7 @@ public class StartScene extends PixelScene {
 		
 		//mayhem only starts from the title screen list, never from an empty slot here
 		GamesInProgress.selectedMayhem = false;
+		GamesInProgress.selectedOmenRoad = false;
 		
 		Badges.loadGlobal();
 		Journal.loadGlobal();
@@ -288,6 +289,8 @@ public class StartScene extends PixelScene {
 					steps.hardlight(1f, 1.5f, 0.67f);
 				} else if (info.mayhem){
 					steps.hardlight(2f, 1.1f, 0.4f);
+				} else if (info.omenRoad){
+					steps.hardlight(1.4f, 0.8f, 2f);
 				} else if (info.dragonOath && (info.challenges & Challenges.DRAGON_OATH) == 0){
 					steps.hardlight(2f, 0.7f, 0.5f);
 				}

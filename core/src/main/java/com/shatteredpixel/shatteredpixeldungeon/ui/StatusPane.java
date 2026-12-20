@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndDragon;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
@@ -121,7 +122,7 @@ public class StatusPane extends Component {
 	public StatusPane( boolean large ){
 		super();
 
-		String asset = Assets.Interfaces.STATUS;
+		String asset = Assets.Interfaces.status();
 
 		this.large = large;
 
@@ -244,7 +245,7 @@ public class StatusPane extends Component {
 					GameScene.show( new WndUseItem( null, whistle ) );
 				} else if (pet instanceof BabyDragon) {
 					Camera.main.panTo( ((BabyDragon) pet).sprite.center(), 5f );
-					GameScene.show( new WndInfoMob( (BabyDragon) pet ) );
+					GameScene.show( new WndDragon( (BabyDragon) pet, WndDragon.INFO ) );
 				} else if (pet instanceof DragonEgg) {
 					//its item window, so healing potions can be poured from here
 					GameScene.show( new WndUseItem( null, (DragonEgg) pet ) );

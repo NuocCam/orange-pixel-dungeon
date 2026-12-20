@@ -26,7 +26,9 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -84,8 +86,9 @@ public class MedicKit extends Artifact {
 		return p == (int)p ? Integer.toString((int)p) : Float.toString(p);
 	}
 
+	//200 turns a charge at level 0, 80 at level 10
 	private float turnsPerCharge() {
-		return 330f - 16.5f*level();
+		return 200f - 12f*level();
 	}
 
 	@Override
@@ -134,7 +137,41 @@ public class MedicKit extends Artifact {
 		return hero.HT * healPercent() / 100f * VialOfBlood.totalHealMultiplier();
 	}
 
+	//from level 4, a hurt ally standing next to you can be patched up instead
+	private Char woundedAlly(Hero hero) {
+		if (level() < 4) return null;
+		Char best = null;
+		for (Char ch : Actor.chars()) {
+			if (ch.alignment == Char.Alignment.ALLY && ch != hero && ch.HP < ch.HT
+					&& Dungeon.level.adjacent(hero.pos, ch.pos)
+					&& (best == null || ch.HP/(float)ch.HT < best.HP/(float)best.HT)) {
+				best = ch;
+			}
+		}
+		return best;
+	}
+
 	private void chooseUse(final Hero hero) {
+		final Char ally = woundedAlly(hero);
+		if (ally != null && !Dungeon.isChallenged(Challenges.NO_HEALING)) {
+			GameScene.show(new WndOptions(
+					new ItemSprite(this),
+					Messages.titleCase(name()),
+					Messages.get(this, "choose_who"),
+					Messages.get(this, "choose_self"),
+					Messages.titleCase(ally.name())) {
+				@Override
+				protected void onSelect(int index) {
+					if (index == 0)      chooseSelfUse(hero);
+					else if (index == 1) useOnAlly(hero, ally);
+				}
+			});
+		} else {
+			chooseSelfUse(hero);
+		}
+	}
+
+	private void chooseSelfUse(final Hero hero) {
 		final int needed = chargesNeeded(hero);
 
 		if (Dungeon.isChallenged(Challenges.NO_HEALING)) {
@@ -166,6 +203,37 @@ public class MedicKit extends Artifact {
 		}
 	}
 
+	//allies get no shield, just as many charges as it takes to mend them
+	private void useOnAlly(Hero hero, Char ally) {
+		float perCharge = ally.HT * healPercent() / 100f;
+		int used = Math.min(charge, (int)Math.ceil((ally.HT - ally.HP) / perCharge - 0.001f));
+		if (used <= 0) return;
+
+		charge -= used;
+		mend(ally, Math.min(Math.round(perCharge * used), ally.HT - ally.HP));
+		updateQuickslot();
+		hero.sprite.operate(ally.pos);
+		Sample.INSTANCE.play(Assets.Sounds.DRINK);
+		hero.spendAndNext(Actor.TICK);
+	}
+
+	//bandages and salves: the wounds that keep getting worse are dealt with straight away
+	private void mend(Char ch, int heal) {
+		Buff.detach(ch, Bleeding.class);
+		Buff.detach(ch, Poison.class);
+		Buff.detach(ch, Cripple.class);
+		if (heal <= 0) return;
+
+		if (level() >= 10 && !(ch == Dungeon.hero && VialOfBlood.delayBurstHealing())) {
+			ch.heal(heal);
+		} else {
+			float rate = level() >= 10 ? 1f : level() >= 2 ? 0.25f : 0.1f;
+			Healing healing = Buff.affect(ch, Healing.class);
+			healing.setHeal(heal, rate, 0);
+			if (ch == Dungeon.hero) healing.limitByBloodVial();
+		}
+	}
+
 	private void useKit(Hero hero, int used, boolean canHeal) {
 		used = Math.min(used, charge);
 		if (used <= 0) return;
@@ -185,26 +253,13 @@ public class MedicKit extends Artifact {
 		}
 
 		charge -= used;
-		if (charge < maxCharge()) {
-		} else {
-			partialCharge = 0;
-		}
 
 		if (shield > 0) {
 			Buff.affect(hero, Barrier.class).incShield(shield);
 			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING);
 		}
 
-		if (heal > 0) {
-			if (level() >= 10 && !VialOfBlood.delayBurstHealing()) {
-				hero.heal(heal);
-			} else {
-				float rate = level() >= 10 ? 1f : level() >= 3 ? 0.25f : 0.1f;
-				Healing healing = Buff.affect(hero, Healing.class);
-				healing.setHeal(heal, rate, 0);
-				healing.limitByBloodVial();
-			}
-		}
+		mend(hero, heal);
 
 		Sample.INSTANCE.play(Assets.Sounds.DRINK);
 		hero.sprite.operate(hero.pos);
@@ -218,11 +273,16 @@ public class MedicKit extends Artifact {
 		return maxCharge();
 	}
 
+	//artifact recharging, a tenth of a charge for each turn of it
 	@Override
 	public void charge(Hero target, float amount) {
+		gainCharge(target, 0.1f*amount);
+	}
+
+	private void gainCharge(Hero target, float amount) {
 		if (target.buff(MagicImmune.class) != null) return;
 		if (charge < maxCharge()) {
-			partialCharge += amount * rechargeSpeedMultiplier(target) / turnsPerCharge();
+			partialCharge += amount;
 			while (partialCharge >= 1 && charge < maxCharge()) {
 				partialCharge--;
 				charge++;
@@ -307,15 +367,18 @@ public class MedicKit extends Artifact {
 		public void onSelect( Item item ) {
 			if (item == null || !itemSelectable(item)) return;
 
+			//a potion is worth two levels, so five of them fill the kit
+			int levels = 2;
 			if (item instanceof Waterskin) {
 				((Waterskin) item).empty();
+				levels = 1;
 			} else {
 				item.detach(Dungeon.hero.belongings.backpack);
 			}
 
 			Dungeon.hero.sprite.operate(Dungeon.hero.pos);
 			Sample.INSTANCE.play(Assets.Sounds.DRINK);
-			addLevels(1);
+			addLevels(levels);
 			Dungeon.hero.spendAndNext(Actor.TICK);
 		}
 	};
@@ -335,7 +398,7 @@ public class MedicKit extends Artifact {
 		@Override
 		public boolean act() {
 			if (target instanceof Hero) {
-				MedicKit.this.charge((Hero) target, 1f);
+				MedicKit.this.gainCharge((Hero) target, rechargeSpeedMultiplier(target) / turnsPerCharge());
 			}
 			spend( TICK );
 			return true;

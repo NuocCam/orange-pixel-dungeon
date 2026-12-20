@@ -35,9 +35,6 @@ import com.watabou.noosa.audio.Sample;
 
 public class InventorySlot extends ItemSlot {
 
-	private static final int NORMAL		= 0x9953564D;
-	private static final int EQUIPPED	= 0x9991938C;
-
 	private ColorBlock bg;
 
 	public InventorySlot( Item item ) {
@@ -47,7 +44,7 @@ public class InventorySlot extends ItemSlot {
 
 	@Override
 	protected void createChildren() {
-		bg = new ColorBlock( 1, 1, NORMAL );
+		bg = new ColorBlock( 1, 1, Window.SLOT_COLOR );
 		add( bg );
 
 		super.createChildren();
@@ -85,7 +82,7 @@ public class InventorySlot extends ItemSlot {
 					item == Dungeon.hero.belongings.ring ||
 					item == Dungeon.hero.belongings.secondWep;
 
-			bg.texture( TextureCache.createSolid( equipped ? EQUIPPED : NORMAL ) );
+			bg.texture( TextureCache.createSolid( equipped ? Window.SLOT_EQUIPPED : Window.SLOT_COLOR ) );
 			bg.resetColor();
 			if (item instanceof SealedTreasure) {
 				//deeper than the unidentified purple
@@ -113,7 +110,7 @@ public class InventorySlot extends ItemSlot {
 				enable(false);
 			}
 		} else {
-			bg.texture( TextureCache.createSolid( NORMAL ) );
+			bg.texture( TextureCache.createSolid( Window.SLOT_COLOR ) );
 			bg.resetColor();
 		}
 	}

@@ -81,6 +81,9 @@ public class UnstableSpellbook extends Artifact {
 
 	private final ArrayList<Class> scrolls = new ArrayList<>();
 
+	//the two pages the book will open to next, rolled ahead so the player can peek at them
+	private final ArrayList<Class<? extends Scroll>> nextPages = new ArrayList<>();
+
 	public UnstableSpellbook() {
 		super();
 
@@ -157,10 +160,24 @@ public class UnstableSpellbook extends Artifact {
 		return choices;
 	}
 
+	private ArrayList<Class<? extends Scroll>> nextPages(){
+		if (nextPages.size() < 2){
+			nextPages.clear();
+			for (Scroll scroll : rollChoices()){
+				nextPages.add(scroll.getClass());
+			}
+		}
+		return nextPages;
+	}
+
 	public void doReadEffect(Hero hero){
 		charge--;
 
-		final ArrayList<Scroll> choices = rollChoices();
+		final ArrayList<Scroll> choices = new ArrayList<>();
+		for (Class<? extends Scroll> page : nextPages()){
+			choices.add(Reflection.newInstance(page));
+		}
+		nextPages.clear();
 
 		//added scrolls also offer their exotic version, if theres a charge left for it
 		if (charge > 0) {
@@ -342,15 +359,25 @@ public class UnstableSpellbook extends Artifact {
 			desc += "\n\n" + Messages.get(this, "desc_empowered");
 		}
 
+		//unidentified scrolls only show their rune, so the preview gives nothing away
+		if (isEquipped(Dungeon.hero) && !cursed) {
+			ArrayList<Class<? extends Scroll>> pages = nextPages();
+			desc += "\n\n" + Messages.get(this, "desc_next",
+					Reflection.newInstance(pages.get(0)).name(),
+					Reflection.newInstance(pages.get(1)).name());
+		}
+
 		return desc;
 	}
 
 	private static final String SCROLLS =   "scrolls";
+	private static final String NEXT_PAGES = "next_pages";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle(bundle);
 		bundle.put( SCROLLS, scrolls.toArray(new Class[scrolls.size()]) );
+		bundle.put( NEXT_PAGES, nextPages.toArray(new Class[nextPages.size()]) );
 	}
 
 	@Override
@@ -360,6 +387,14 @@ public class UnstableSpellbook extends Artifact {
 		if (bundle.contains(SCROLLS) && bundle.getClassArray(SCROLLS) != null) {
 			for (Class<?> scroll : bundle.getClassArray(SCROLLS)) {
 				if (scroll != null) scrolls.add(scroll);
+			}
+		}
+		nextPages.clear();
+		if (bundle.contains(NEXT_PAGES) && bundle.getClassArray(NEXT_PAGES) != null) {
+			for (Class<?> page : bundle.getClassArray(NEXT_PAGES)) {
+				if (page != null && Scroll.class.isAssignableFrom(page)) {
+					nextPages.add((Class<? extends Scroll>) page);
+				}
 			}
 		}
 	}

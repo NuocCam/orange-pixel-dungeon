@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.MireLurker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Squirrel;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -48,8 +49,8 @@ import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Point;
-import com.watabou.utils.Random;
 
+import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.ListIterator;
 
@@ -181,6 +182,30 @@ public class JungleLevel extends RegularLevel {
 		}
 
 		addSquirrels();
+		addLurkers();
+	}
+
+	//one under the water on floor 2, two further down. Never near the stairs, so the first step is safe
+	private void addLurkers(){
+		if (Dungeon.depth < 2 || Dungeon.depth > 4 || Dungeon.branch != 0) return;
+		Random.pushGenerator( Dungeon.seedCurDepth() + 0x4C55524BL );
+			ArrayList<Integer> pools = new ArrayList<>();
+			for (int i = 0; i < length(); i++){
+				if (map[i] == Terrain.WATER && findMob(i) == null && distance(i, entrance()) > 6
+						&& traps.get(i) == null && plants.get(i) == null){
+					pools.add(i);
+				}
+			}
+			int count = Dungeon.depth == 2 ? 1 : 2;
+			for (int n = 0; n < count && !pools.isEmpty(); n++){
+				int cell = Random.element(pools);
+				pools.remove((Integer) cell);
+				MireLurker lurker = new MireLurker();
+				lurker.pos = cell;
+				lurker.state = lurker.SLEEPING;
+				mobs.add(lurker);
+			}
+		Random.popGenerator();
 	}
 
 	//a squirrel or two on every floor, on top of the usual enemies

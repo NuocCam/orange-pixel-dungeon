@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.WeakFloorRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -151,7 +152,13 @@ public class Notes {
 
 		//newer ones go at the end
 		WELL_OF_ELECTRICITY,
-		WELL_OF_ENCHANTMENT;
+		WELL_OF_ENCHANTMENT,
+		HIDDEN_FLOOR,
+		BLOOD_MOON_FLOOR,
+		GOLD_RUSH_FLOOR,
+		DROUGHT_FLOOR,
+		ELITE_FLOOR,
+		HOLLOW_FLOOR;
 	}
 	
 	public static class LandmarkRecord extends Record {
@@ -183,7 +190,18 @@ public class Notes {
 				case TRAPS_FLOOR:
 					return Icons.STAIRS_TRAPS.get();
 				case SECRETS_FLOOR:
+				case HIDDEN_FLOOR:
 					return Icons.STAIRS_SECRETS.get();
+				case BLOOD_MOON_FLOOR:
+					return Icons.STAIRS_BLOOD_MOON.get();
+				case GOLD_RUSH_FLOOR:
+					return Icons.STAIRS_GOLD_RUSH.get();
+				case DROUGHT_FLOOR:
+					return Icons.STAIRS_DROUGHT.get();
+				case ELITE_FLOOR:
+					return Icons.STAIRS_ELITE.get();
+				case HOLLOW_FLOOR:
+					return Icons.STAIRS_HOLLOW.get();
 
 				case SHOP:
 					if (depth == 20)    return new Image(new ImpSprite());
@@ -243,9 +261,16 @@ public class Notes {
 				case LARGE_FLOOR:   return Messages.get(Level.Feeling.class, "large_title");
 				case TRAPS_FLOOR:   return Messages.get(Level.Feeling.class, "traps_title");
 				case SECRETS_FLOOR: return Messages.get(Level.Feeling.class, "secrets_title");
+				case BLOOD_MOON_FLOOR: return Messages.get(Level.Feeling.class, "blood_moon_title");
+				case GOLD_RUSH_FLOOR: return Messages.get(Level.Feeling.class, "gold_rush_title");
+				case DROUGHT_FLOOR: return Messages.get(Level.Feeling.class, "drought_title");
+				case ELITE_FLOOR:   return Messages.get(Level.Feeling.class, "elite_title");
+				case HOLLOW_FLOOR:  return Messages.get(Level.Feeling.class, "hollow_title");
 
 				case LOST_PACK:     return Messages.get(LostBackpack.class, "name");
 				case BEACON_LOCATION:return Messages.get(LloydsBeacon.class, "name");
+				//noted at the depth of the floor whose stairs led there
+				case HIDDEN_FLOOR:  return HiddenLevel.floorName(depth);
 			}
 		}
 
@@ -261,6 +286,11 @@ public class Notes {
 				case LARGE_FLOOR:   return Messages.get(Level.Feeling.class, "large_desc");
 				case TRAPS_FLOOR:   return Messages.get(Level.Feeling.class, "traps_desc");
 				case SECRETS_FLOOR: return Messages.get(Level.Feeling.class, "secrets_desc");
+				case BLOOD_MOON_FLOOR: return Messages.get(Level.Feeling.class, "blood_moon_desc");
+				case GOLD_RUSH_FLOOR: return Messages.get(Level.Feeling.class, "gold_rush_desc");
+				case DROUGHT_FLOOR: return Messages.get(Level.Feeling.class, "drought_desc");
+				case ELITE_FLOOR:   return Messages.get(Level.Feeling.class, "elite_desc");
+				case HOLLOW_FLOOR:  return Messages.get(Level.Feeling.class, "hollow_desc");
 
 				case SHOP:
 					if (depth == 20)    return Messages.get(ImpShopkeeper.class, "desc");
@@ -287,6 +317,8 @@ public class Notes {
 				case IMP:           return Messages.get(Imp.class, "desc");
 
 				case DEMON_SPAWNER: return Messages.get(DemonSpawner.class, "desc");
+
+				case HIDDEN_FLOOR:  return Messages.get(Landmark.class, "hidden_floor_desc");
 			}
 		}
 

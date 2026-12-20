@@ -24,10 +24,12 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
+import com.watabou.utils.Random;
 
 public class StatueRoom extends SpecialRoom {
 
@@ -68,6 +70,13 @@ public class StatueRoom extends SpecialRoom {
 		}
 		
 		Statue statue = Statue.random();
+		//now and then it's a rival's gallery, the statue holding what you hold
+		Random.pushGenerator( Dungeon.seedCurDepth() + 0x52495641L );
+			boolean rival = Random.Int( 3 ) == 0;
+		Random.popGenerator();
+		if (rival && Dungeon.hero != null && Dungeon.hero.belongings.weapon() instanceof Weapon){
+			statue.makeRival( (Weapon) Dungeon.hero.belongings.weapon() );
+		}
 		statue.pos = cx + cy * level.width();
 		level.mobs.add( statue );
 	}

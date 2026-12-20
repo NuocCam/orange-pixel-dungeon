@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.RainbowParticle;
@@ -52,6 +53,8 @@ public class Pasty extends Food {
 		bones = true;
 	}
 	
+	private static final float MOONLIGHT = 100f;
+
 	@Override
 	public void reset() {
 		super.reset();
@@ -73,6 +76,9 @@ public class Pasty extends Food {
 				break;
 			case SHATTEREDPD_BIRTHDAY:
 				image = ItemSpriteSheet.SHATTERED_CAKE;
+				break;
+			case MID_AUTUMN:
+				image = ItemSpriteSheet.MOONCAKE;
 				break;
 			case HALLOWEEN:
 				image = ItemSpriteSheet.PUMPKIN_PIE;
@@ -152,6 +158,10 @@ public class Pasty extends Food {
 				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(expToGive), FloatingText.EXPERIENCE);
 				hero.earnExp(expToGive, PotionOfExperience.class);
 				break;
+			case MID_AUTUMN:
+				//a little moonlight to carry through the dark
+				Buff.prolong(hero, Light.class, MOONLIGHT);
+				break;
 			case HALLOWEEN:
 				//heals for 5% max hp, min of 3
 				int toHeal = Math.max(3, hero.HT/20);
@@ -186,6 +196,8 @@ public class Pasty extends Food {
 				return Messages.get(this, "rainbow_name");
 			case SHATTEREDPD_BIRTHDAY:
 				return Messages.get(this, "shattered_name");
+			case MID_AUTUMN:
+				return Messages.get(this, "mooncake_name");
 			case HALLOWEEN:
 				return Messages.get(this, "pie_name");
 			case PD_BIRTHDAY:
@@ -212,6 +224,8 @@ public class Pasty extends Food {
 				return Messages.get(this, "rainbow_desc");
 			case SHATTEREDPD_BIRTHDAY:
 				return Messages.get(this, "shattered_desc");
+			case MID_AUTUMN:
+				return Messages.get(this, "mooncake_desc");
 			case HALLOWEEN:
 				return Messages.get(this, "pie_desc");
 			case PD_BIRTHDAY:

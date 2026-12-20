@@ -43,9 +43,11 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Callback;
@@ -135,8 +137,9 @@ public class EtherealChains extends Artifact {
 				
 				final Ballistica chain = new Ballistica(curUser.pos, target, Ballistica.STOP_TARGET);
 				
-				if (Actor.findChar( chain.collisionPos ) != null){
-					chainEnemy( chain, curUser, Actor.findChar( chain.collisionPos ));
+				final Char ch = Actor.findChar( chain.collisionPos );
+				if (ch != null){
+					chooseChain( chain, curUser, ch );
 				} else {
 					chainLocation( chain, curUser );
 				}
@@ -151,6 +154,41 @@ public class EtherealChains extends Artifact {
 		}
 	};
 	
+	//a target can be pulled in, or the chain can pull you over to it instead
+	private void chooseChain( final Ballistica chain, final Hero hero, final Char target ){
+		final int beside = besideTarget( chain, hero );
+		if (beside == -1 || Dungeon.level.adjacent( hero.pos, target.pos )){
+			chainEnemy( chain, hero, target );
+			return;
+		}
+		if (target.properties().contains(Char.Property.IMMOVABLE)){
+			pullHero( hero, beside );
+			return;
+		}
+		GameScene.show( new WndOptions( new ItemSprite(this),
+				Messages.titleCase(name()),
+				Messages.get(EtherealChains.class, "choose_pull"),
+				Messages.get(EtherealChains.class, "pull_target"),
+				Messages.get(EtherealChains.class, "pull_self") ){
+			@Override
+			protected void onSelect( int index ){
+				if (index == 0)      chainEnemy( chain, hero, target );
+				else if (index == 1) pullHero( hero, beside );
+			}
+		} );
+	}
+
+	//the free tile just short of the target, where the chain would leave you
+	private int besideTarget( Ballistica chain, Hero hero ){
+		if (chain.dist < 2) return -1;
+		int cell = chain.path.get( chain.dist - 1 );
+		if (Dungeon.level.solid[cell] || !(Dungeon.level.passable[cell] || Dungeon.level.avoid[cell])
+				|| DeepWater.blocks( hero, cell ) || Actor.findChar( cell ) != null){
+			return -1;
+		}
+		return cell;
+	}
+
 	//pulls an enemy to a position along the chain's path, as close to the hero as possible
 	private void chainEnemy( Ballistica chain, final Hero hero, final Char enemy ){
 		
@@ -202,6 +240,10 @@ public class EtherealChains extends Artifact {
 						updateQuickslot();
 
 						Dungeon.level.occupyCell(enemy);
+						//the further it was dragged, the longer it limps
+						if (enemy.alignment != hero.alignment && enemy.isAlive()){
+							Buff.prolong(enemy, Cripple.class, chargeUse);
+						}
 						Dungeon.observe();
 						GameScene.updateFog();
 						hero.spendAndNext(1f);
@@ -216,13 +258,6 @@ public class EtherealChains extends Artifact {
 	
 	//pulls the hero along the chain to the collisionPos, if possible.
 	private void chainLocation( Ballistica chain, final Hero hero ){
-
-		//don't pull if rooted
-		if (hero.rooted){
-			PixelScene.shake( 1, 1f );
-			GLog.w( Messages.get(EtherealChains.class, "rooted") );
-			return;
-		}
 
 		//don't pull if the collision spot is in a wall
 		if (Dungeon.level.solid[chain.collisionPos]
@@ -250,8 +285,17 @@ public class EtherealChains extends Artifact {
 			return;
 		}
 		
-		final int newHeroPos = chain.collisionPos;
-		
+		pullHero( hero, chain.collisionPos );
+	}
+
+	private void pullHero( final Hero hero, final int newHeroPos ){
+
+		if (hero.rooted){
+			PixelScene.shake( 1, 1f );
+			GLog.w( Messages.get(EtherealChains.class, "rooted") );
+			return;
+		}
+
 		int chargeUse = Dungeon.level.distance(hero.pos, newHeroPos);
 		if (chargeUse > charge){
 			GLog.w( Messages.get(EtherealChains.class, "no_charge") );

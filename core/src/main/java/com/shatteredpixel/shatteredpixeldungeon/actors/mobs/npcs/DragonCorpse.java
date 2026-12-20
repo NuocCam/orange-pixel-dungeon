@@ -22,6 +22,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -210,7 +211,8 @@ public class DragonCorpse extends Mob {
 							pour( Dungeon.hero );
 						} else {
 							GameScene.show( new WndOptions( Messages.get(DragonCorpse.class, "butcher"),
-									Messages.get(DragonCorpse.class, "butcher_ask"),
+									Messages.get(DragonCorpse.class, Dungeon.isChallenged(Challenges.DRAGON_OATH)
+											? "butcher_ask_oath" : "butcher_ask"),
 									Messages.get(DragonCorpse.class, "yes"),
 									Messages.get(DragonCorpse.class, "no") ) {
 								@Override

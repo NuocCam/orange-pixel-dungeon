@@ -66,6 +66,7 @@ public class Freezing extends Blob {
 	}
 	
 	public static void freeze( int cell ){
+		LockRunes.chill( cell );
 		Char ch = Actor.findChar( cell );
 		if (ch != null && !ch.isImmune(Freezing.class)) {
 			if (ch.buff(Frost.class) != null){

@@ -48,7 +48,7 @@ public class RenderedTextBlock extends Component {
 	private float zoom;
 	private int color = -1;
 	
-	private int hightlightColor = Window.TITLE_COLOR;
+	private int hightlightColor = Window.HIGHLIGHT_COLOR;
 	private boolean highlightingEnabled = true;
 
 	public static final int LEFT_ALIGN = 1;
@@ -185,7 +185,7 @@ public class RenderedTextBlock extends Component {
 	}
 	
 	public synchronized void setHightlighting(boolean enabled){
-		setHightlighting(enabled, Window.TITLE_COLOR);
+		setHightlighting(enabled, Window.HIGHLIGHT_COLOR);
 	}
 	
 	public synchronized void setHightlighting(boolean enabled, int color){

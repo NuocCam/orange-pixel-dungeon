@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -29,20 +30,32 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
 
 //what a broken dragon oath costs for the rest of the run, see Hero.updateHT
-public class OathBroken extends Buff {
+public class OathBroken extends Buff implements Hero.Doom {
 
 	{
 		type = buffType.NEGATIVE;
 		revivePersists = true;
 	}
 
-	//only the first break counts. why is the key of the message, egg_broke, dragon_died or left_without
+	//only the first break counts. why is the key of the message, egg_broke, dragon_died, egg_stone or left_without
 	public static void breakOath( String why ) {
 		Hero hero = Dungeon.hero;
 		if (!Dungeon.dragonOath || hero == null || hero.buff(OathBroken.class) != null) return;
-		Buff.affect( hero, OathBroken.class );
+		OathBroken broken = Buff.affect( hero, OathBroken.class );
 		hero.updateHT( false );
 		GLog.n( Messages.get(OathBroken.class, why) );
+
+		//sworn as a challenge, the hero goes with their dragon. An ankh can still bring them back
+		boolean dragonGone = why.equals( "egg_broke" ) || why.equals( "dragon_died" );
+		if (dragonGone && Dungeon.isChallenged( Challenges.DRAGON_OATH ) && hero.isAlive()) {
+			hero.die( broken );
+		}
+	}
+
+	@Override
+	public void onDeath() {
+		Dungeon.fail( this );
+		GLog.n( Messages.get(this, "ondeath") );
 	}
 
 	@Override

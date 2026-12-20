@@ -228,7 +228,7 @@ public class WndKeyBindings extends Window {
 
 		private static final int HEIGHT = 13;
 
-		private static final int CHANGED = TITLE_COLOR;
+		private final int CHANGED = TITLE_COLOR;
 		private static final int DEFAULT = 0xFFFFFF;
 		private static final int UNBOUND = 0x888888;
 		private static final int UNBOUND_CHANGED = 0x888822;

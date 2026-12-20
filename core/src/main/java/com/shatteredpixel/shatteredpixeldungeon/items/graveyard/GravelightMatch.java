@@ -53,13 +53,11 @@ public class GravelightMatch extends Item {
 		image = ItemSpriteSheet.GRAVE_MATCH;
 
 		defaultAction = AC_STRIKE;
-
-		unique = true;
 	}
 
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
-		ArrayList<String> actions = new ArrayList<>(); //no drop or throw
+		ArrayList<String> actions = super.actions( hero );
 		actions.add( AC_STRIKE );
 		return actions;
 	}
@@ -110,6 +108,12 @@ public class GravelightMatch extends Item {
 			return true;
 		}
 		return super.doPickUp( hero, pos );
+	}
+
+	//it can be dropped or sold, just don't expect another before the boss
+	@Override
+	public int value() {
+		return 100 * quantity;
 	}
 
 	@Override
@@ -214,7 +218,7 @@ public class GravelightMatch extends Item {
 
 	public static class MatchCooldown extends FlavourBuff {
 
-		public static final float DURATION = 50;
+		public static final float DURATION = 30;
 
 		@Override
 		public int icon() {

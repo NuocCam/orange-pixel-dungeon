@@ -21,18 +21,36 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
-//the animated statue, washed out to a pale grey
-public class PaleWatcherSprite extends StatueSprite {
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.watabou.noosa.TextureFilm;
+
+//a marble figure that hides its face while it is watched, and reaches out when it isn't
+public class PaleWatcherSprite extends MobSprite {
 
 	public PaleWatcherSprite() {
 		super();
-		resetColor();
+
+		texture( Assets.Sprites.PALE_WATCHER );
+
+		TextureFilm frames = new TextureFilm( texture, 12, 15 );
+
+		idle = new Animation( 2, true );
+		idle.frames( frames, 0, 0, 0, 0, 0, 1, 1 );
+
+		run = new Animation( 15, true );
+		run.frames( frames, 2, 3, 4, 5, 6, 7 );
+
+		attack = new Animation( 12, false );
+		attack.frames( frames, 8, 9, 10 );
+
+		die = new Animation( 5, false );
+		die.frames( frames, 11, 12, 13, 14, 15, 15 );
+
+		play( idle );
 	}
 
 	@Override
-	public void resetColor() {
-		super.resetColor();
-		tint( 0xDDE4EE, 0.6f );
+	public int blood() {
+		return 0xFFcdcdb7;
 	}
-
 }

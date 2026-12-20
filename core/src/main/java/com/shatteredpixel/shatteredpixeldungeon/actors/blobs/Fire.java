@@ -97,6 +97,7 @@ public class Fire extends Blob {
 	}
 	
 	public static void burn( int pos ) {
+		LockRunes.heat( pos );
 		Char ch = Actor.findChar( pos );
 		if (ch != null && !ch.isImmune(Fire.class)) {
 			Buff.affect( ch, Burning.class ).reignite( ch );

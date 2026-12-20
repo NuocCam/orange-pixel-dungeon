@@ -74,6 +74,7 @@ public class Ring extends KindofMisc {
 			put("moonstone",ItemSpriteSheet.RING_MOONSTONE);
 			put("obsidian",ItemSpriteSheet.RING_OBSIDIAN);
 			put("ivory",ItemSpriteSheet.RING_IVORY);
+			put("amber",ItemSpriteSheet.RING_AMBER);
 		}
 	};
 	

@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.graveyard.Candlelight;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -68,6 +69,7 @@ public class WandOfPrismaticLight extends DamageWand {
 	@Override
 	public void onZap(Ballistica beam) {
 		affectMap(beam);
+		lightCandles(beam);
 		
 		if (Dungeon.level.viewDistance < 6 || Dungeon.level.candles() != null){
 			if (Dungeon.isChallenged(Challenges.DARKNESS)){
@@ -104,6 +106,17 @@ public class WandOfPrismaticLight extends DamageWand {
 			ch.damage(dmg, this);
 		}
 
+	}
+
+	//the graveyard's candles catch from the beam, the one it hits included
+	private void lightCandles(Ballistica beam){
+		Candlelight candles = Dungeon.level.candles();
+		if (candles == null) return;
+		for (int c : beam.subPath(1, beam.dist)){
+			if (candles.light(c)){
+				CellEmitter.get(c).burst(Speck.factory(Speck.LIGHT), 4);
+			}
+		}
 	}
 
 	private void affectMap(Ballistica beam){

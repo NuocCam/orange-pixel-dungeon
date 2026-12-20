@@ -96,6 +96,11 @@ public enum Icons {
 	STAIRS_LARGE,
 	STAIRS_TRAPS,
 	STAIRS_SECRETS,
+	STAIRS_BLOOD_MOON,
+	STAIRS_GOLD_RUSH,
+	STAIRS_DROUGHT,
+	STAIRS_ELITE,
+	STAIRS_HOLLOW,
 	WELL_HEALTH,
 	WELL_AWARENESS,
 	WELL_ELECTRICITY,
@@ -119,6 +124,11 @@ public enum Icons {
 	DEPTH_LARGE,
 	DEPTH_TRAPS,
 	DEPTH_SECRETS,
+	DEPTH_BLOOD_MOON,
+	DEPTH_GOLD_RUSH,
+	DEPTH_DROUGHT,
+	DEPTH_ELITE,
+	DEPTH_HOLLOW,
 	CHAL_COUNT,
 	COIN_SML,
 	ENERGY_SML,
@@ -324,6 +334,21 @@ public enum Icons {
 			case STAIRS_SECRETS:
 				icon.frame( icon.texture.uvRectBySize( 112, 64, 15, 16 ) );
 				break;
+			case STAIRS_BLOOD_MOON:
+				icon.frame( icon.texture.uvRectBySize( 0, 128, 15, 16 ) );
+				break;
+			case STAIRS_GOLD_RUSH:
+				icon.frame( icon.texture.uvRectBySize( 16, 128, 15, 16 ) );
+				break;
+			case STAIRS_DROUGHT:
+				icon.frame( icon.texture.uvRectBySize( 32, 128, 15, 16 ) );
+				break;
+			case STAIRS_ELITE:
+				icon.frame( icon.texture.uvRectBySize( 96, 128, 15, 16 ) );
+				break;
+			case STAIRS_HOLLOW:
+				icon.frame( icon.texture.uvRectBySize( 112, 128, 15, 16 ) );
+				break;
 			case WELL_HEALTH:
 				icon.frame( icon.texture.uvRectBySize( 128, 64, 16, 16 ) );
 				break;
@@ -387,6 +412,22 @@ public enum Icons {
 				break;
 			case DEPTH_SECRETS:
 				icon.frame( icon.texture.uvRectBySize( 88 + runTypeOfsX(), 80 + runTypeOfsY(), 7, 7 ) );
+				break;
+			//orange's feelings sit in their own row, daily ones 24px over instead of 64
+			case DEPTH_BLOOD_MOON:
+				icon.frame( icon.texture.uvRectBySize( 48 + runTypeOfsX()*3/8, 128 + runTypeOfsY(), 7, 7 ) );
+				break;
+			case DEPTH_GOLD_RUSH:
+				icon.frame( icon.texture.uvRectBySize( 56 + runTypeOfsX()*3/8, 128 + runTypeOfsY(), 7, 7 ) );
+				break;
+			case DEPTH_DROUGHT:
+				icon.frame( icon.texture.uvRectBySize( 64 + runTypeOfsX()*3/8, 128 + runTypeOfsY(), 7, 7 ) );
+				break;
+			case DEPTH_ELITE:
+				icon.frame( icon.texture.uvRectBySize( 128 + runTypeOfsX()*3/8, 128 + runTypeOfsY(), 7, 7 ) );
+				break;
+			case DEPTH_HOLLOW:
+				icon.frame( icon.texture.uvRectBySize( 136 + runTypeOfsX()*3/8, 128 + runTypeOfsY(), 7, 7 ) );
 				break;
 			case CHAL_COUNT:
 				icon.frame( icon.texture.uvRectBySize( 160, 80, 7, 7 ) );
@@ -514,6 +555,16 @@ public enum Icons {
 				return get(DEPTH_TRAPS);
 			case SECRETS:
 				return get(DEPTH_SECRETS);
+			case BLOOD_MOON:
+				return get(DEPTH_BLOOD_MOON);
+			case GOLD_RUSH:
+				return get(DEPTH_GOLD_RUSH);
+			case DROUGHT:
+				return get(DEPTH_DROUGHT);
+			case ELITE:
+				return get(DEPTH_ELITE);
+			case HOLLOW:
+				return get(DEPTH_HOLLOW);
 		}
 	}
 
@@ -535,6 +586,12 @@ public enum Icons {
 				return get(STAIRS_TRAPS);
 			case SECRETS:
 				return get(STAIRS_SECRETS);
+			case BLOOD_MOON:
+				return get(STAIRS_BLOOD_MOON);
+			case GOLD_RUSH:
+				return get(STAIRS_GOLD_RUSH);
+			case DROUGHT:
+				return get(STAIRS_DROUGHT);
 		}
 	}
 }

@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.ColorBlock;
@@ -38,10 +39,34 @@ import com.watabou.utils.PointF;
 
 public class DeadKeeperSprite extends GuardSprite {
 
+	//the frame of the death animation where the bones burst apart
+	private static final int BURST_FRAME = 2;
+	private boolean burst;
+
 	public DeadKeeperSprite() {
 		super();
 		texture( Assets.Sprites.DEAD_KEEPER );
+
+		TextureFilm frames = new TextureFilm( texture, 12, 16 );
+
+		//a longer thrust than the guard's, so the pike reads at full length
+		attack = new Animation( 12, false );
+		attack.frames( frames, 8, 9, 10, 11 );
+
+		//staggers, sinks to its knees, then bursts apart
+		die = new Animation( 8, false );
+		die.frames( frames, 12, 13, 14, 15, 16, 17 );
+
 		play( idle, true );
+	}
+
+	@Override
+	public void update() {
+		super.update();
+		if (curAnim == die && !burst && curFrame >= BURST_FRAME){
+			burst = true;
+			if (visible) emitter().burst( Speck.factory( Speck.BONE ), 6 );
+		}
 	}
 
 	@Override

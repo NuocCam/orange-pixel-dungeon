@@ -85,6 +85,7 @@ public class TitleScene extends PixelScene {
 
 		//only the alternative mode window turns this on
 		GamesInProgress.selectedMayhem = false;
+		GamesInProgress.selectedOmenRoad = false;
 
 		Music.INSTANCE.playTracks(
 				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},

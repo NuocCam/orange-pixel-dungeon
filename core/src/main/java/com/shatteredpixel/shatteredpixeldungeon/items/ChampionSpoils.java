@@ -71,7 +71,13 @@ public class ChampionSpoils extends Item {
 
 	@Override
 	public int value() {
-		return 30 * quantity;
+		return 75 * quantity;
+	}
+
+	//a crystal full of a champion's power, worth more than a potion in the alchemy pot
+	@Override
+	public int energyVal() {
+		return 8 * quantity;
 	}
 
 	//stands in for any kind in the alchemy guide

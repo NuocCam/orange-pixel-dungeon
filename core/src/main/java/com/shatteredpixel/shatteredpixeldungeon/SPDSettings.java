@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -129,6 +130,9 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_SLOTWATERSKIN= "quickslot_waterskin";
 	public static final String KEY_SYSTEMFONT	= "system_font";
 	public static final String KEY_VIBRATION    = "vibration";
+	public static final String KEY_HOVER_CELL   = "hover_cell";
+	public static final String KEY_AUTO_HARVEST = "auto_harvest";
+	public static final String KEY_ORANGE_UI    = "orange_ui";
 
 	public static final String KEY_GAMES_SORT    = "games_sort";
 
@@ -206,6 +210,32 @@ public class SPDSettings extends GameSettings {
 		return getBoolean(KEY_VIBRATION, true);
 	}
 
+	public static void hoverCell(boolean value){
+		put(KEY_HOVER_CELL, value);
+	}
+
+	public static boolean hoverCell(){
+		return getBoolean(KEY_HOVER_CELL, true);
+	}
+
+	public static void autoHarvest(boolean value){
+		put(KEY_AUTO_HARVEST, value);
+	}
+
+	public static boolean autoHarvest(){
+		return getBoolean(KEY_AUTO_HARVEST, true);
+	}
+
+	//orange interface by default, classic is shattered's own look
+	public static void orangeInterface(boolean value){
+		put(KEY_ORANGE_UI, value);
+		Window.updateColors();
+	}
+
+	public static boolean orangeInterface(){
+		return getBoolean(KEY_ORANGE_UI, true);
+	}
+
 	public static String gamesInProgressSort(){
 		return getString(KEY_GAMES_SORT, "level");
 	}
@@ -221,6 +251,7 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_CUSTOM_SEED	= "custom_seed";
 	public static final String KEY_MAYHEM_BEST	= "mayhem_best";
 	public static final String KEY_MAYHEM_BEST_TURNS = "mayhem_best_turns";
+	public static final String KEY_OMEN_ROAD_BEST = "omen_road_best";
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_INTRO		= "intro";
 
@@ -274,6 +305,15 @@ public class SPDSettings extends GameSettings {
 
 	public static int mayhemBestTurns() {
 		return getInt( KEY_MAYHEM_BEST_TURNS, 0 );
+	}
+
+	//deepest floor reached on the omen road, 27 once it was won
+	public static void omenRoadBest( int value ){
+		put( KEY_OMEN_ROAD_BEST, value );
+	}
+
+	public static int omenRoadBest() {
+		return getInt( KEY_OMEN_ROAD_BEST, 0, 0, 27 );
 	}
 
 	public static void lastDaily( long value ){

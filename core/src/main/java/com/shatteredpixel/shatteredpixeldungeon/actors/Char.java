@@ -21,7 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.BellowsWind;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfKinship;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfVoid;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSeer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyMantle;
@@ -154,6 +156,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sickle;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.ShockingDart;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
@@ -448,9 +451,17 @@ public abstract class Char extends Actor {
 
 			dmg = dmg*dmgMulti;
 
+			//a bellows gallery's draught helps a throw along, or works against it
+			if (this instanceof Hero && ((Hero)this).belongings.thrownWeapon != null){
+				dmg *= BellowsWind.thrownFactor( pos, enemy.pos );
+			}
+
 			if (this instanceof Mob && alignment == Alignment.ENEMY){
 				dmg = dmg*DimensionalSundial.enemyDamageMultiplier();
+				if (Dungeon.level.feeling == Level.Feeling.BLOOD_MOON) dmg *= 1.2f;
 			}
+
+			dmg = dmg*RingOfKinship.dealtBy(this);
 
 			//flat damage bonus is affected by multipliers
 			dmg += dmgBonus;
@@ -860,6 +871,11 @@ public abstract class Char extends Actor {
 		}
 	}
 	
+	//speed before any buffs or other effects
+	public float baseSpeed() {
+		return baseSpeed;
+	}
+
 	public float speed() {
 		float speed = baseSpeed;
 		if ( buff( Cripple.class ) != null ) speed /= 2f;
@@ -922,6 +938,10 @@ public abstract class Char extends Actor {
 	
 	public void damage( int dmg, Object src ) {
 		dmg = SoulJar.dealt( this, dmg, src );
+		//a ring of kinship toughens up your allies, curses soften them
+		if (dmg > 0 && RingOfKinship.counts( this )) {
+			dmg = Math.round( dmg * RingOfKinship.takenBy( this ) );
+		}
 		
 		if (!isAlive() || dmg < 0) {
 			return;

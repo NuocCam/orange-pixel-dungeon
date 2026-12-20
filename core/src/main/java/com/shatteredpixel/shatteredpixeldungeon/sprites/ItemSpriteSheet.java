@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 512;
+	private static final int TX_HEIGHT = 528;
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -487,6 +487,7 @@ public class ItemSpriteSheet {
 	public static final int RING_MOONSTONE  = RINGS+12;
 	public static final int RING_OBSIDIAN   = RINGS+13;
 	public static final int RING_IVORY      = RINGS+14;
+	public static final int RING_AMBER      = RINGS+15;
 	static {
 		for (int i = RINGS; i < RINGS+16; i++)
 			assignItemRect(i, 8, 10);
@@ -524,6 +525,7 @@ public class ItemSpriteSheet {
 	public static final int ARTIFACT_CITRINE3   = ARTIFACTS+28;
 	public static final int ARTIFACT_TOME_DARK  = ARTIFACTS+29;
 	public static final int ARTIFACT_SOUL_JAR   = ARTIFACTS+30;
+	public static final int ARTIFACT_CENSER     = ARTIFACTS+31;
 	static{
 		assignItemRect(ARTIFACT_CLOAK,      9,  15);
 		assignItemRect(ARTIFACT_ARMBAND,    16, 13);
@@ -555,6 +557,7 @@ public class ItemSpriteSheet {
 		assignItemRect(ARTIFACT_CITRINE1,   8,  16);
 		assignItemRect(ARTIFACT_CITRINE2,   8,  16);
 		assignItemRect(ARTIFACT_CITRINE3,   8,  16);
+		assignItemRect(ARTIFACT_CENSER,     12, 16);
 	}
 
 	private static final int TRINKETS        =                               xy(1, 18);  //32 slots
@@ -579,6 +582,10 @@ public class ItemSpriteSheet {
 	public static final int SKULL_CHALICE   = TRINKETS+18;
 	public static final int CHARGING_HORN    = TRINKETS+19;
 	public static final int CHAMPION_LAUREL  = TRINKETS+20;
+	//+21 to +26 hold the shadow dragon's egg and gear and the sellsword's contract, see further down
+	public static final int WISHBONE         = TRINKETS+27;
+	public static final int OMEN_STONE       = TRINKETS+28;
+	public static final int GAMBLERS_DIE     = TRINKETS+29;
 	static{
 		assignItemRect(RAT_SKULL,       16, 11);
 		assignItemRect(PARCHMENT_SCRAP, 10, 14);
@@ -601,6 +608,9 @@ public class ItemSpriteSheet {
 		assignItemRect(SKULL_CHALICE,   12, 15);
 		assignItemRect(CHARGING_HORN,   14, 14);
 		assignItemRect(CHAMPION_LAUREL, 13, 11);
+		assignItemRect(OMEN_STONE,      16, 16);
+		assignItemRect(GAMBLERS_DIE,    16, 16);
+		assignItemRect(WISHBONE,        14, 15);
 	}
 
 	private static final int SCROLLS        =                               xy(1, 20);  //16 slots
@@ -839,6 +849,7 @@ public class ItemSpriteSheet {
 	public static final int VANILLA_CAKE    = HOLIDAY_FOOD+7;
 	public static final int CANDY_CANE      = HOLIDAY_FOOD+8;
 	public static final int SPARKLING_POTION= HOLIDAY_FOOD+9;
+	public static final int MOONCAKE        = HOLIDAY_FOOD+10;
 	//not for holidays, the food row just ran out of room
 	public static final int DRAGON_BONE     = HOLIDAY_FOOD+13;
 	public static final int DRAGON_FEED     = HOLIDAY_FOOD+14;
@@ -854,6 +865,7 @@ public class ItemSpriteSheet {
 		assignItemRect(VANILLA_CAKE,    14, 13);
 		assignItemRect(CANDY_CANE,      13, 16);
 		assignItemRect(SPARKLING_POTION, 7, 16);
+		assignItemRect(MOONCAKE,        16, 14);
 		assignItemRect(DRAGON_BONE,     15, 15);
 		assignItemRect(DRAGON_FEED,     15, 16);
 		assignItemRect(JUNGLE_PIE_SLICE, 16, 12);
@@ -980,6 +992,26 @@ public class ItemSpriteSheet {
 		assignItemRect(HALLS_PAGE,  10, 11);
 	}
 
+	private static final int ORANGE_WEAPONS =                               xy(1, 33);  //8 slots
+	public static final int WYRMBONE_GREATSWORD = ORANGE_WEAPONS+0;
+	public static final int HOOKBLADE       = ORANGE_WEAPONS+1;
+	public static final int WAR_FAN         = ORANGE_WEAPONS+2;
+	public static final int BONE_HALBERD    = ORANGE_WEAPONS+3;
+	public static final int LANCE           = ORANGE_WEAPONS+4;
+	static{
+		assignItemRect(WYRMBONE_GREATSWORD, 16, 16);
+		assignItemRect(HOOKBLADE,       16, 16);
+		assignItemRect(WAR_FAN,         16, 16);
+		assignItemRect(BONE_HALBERD,    16, 16);
+		assignItemRect(LANCE,           16, 16);
+	}
+
+	private static final int ORANGE_MISC =                                  xy(9, 33);  //8 slots
+	public static final int CURSED_CHEST    = ORANGE_MISC+0;
+	static{
+		assignItemRect(CURSED_CHEST,    16, 14);
+	}
+
 	//for smaller 8x8 icons that often accompany an item sprite
 	public static class Icons {
 
@@ -1015,6 +1047,7 @@ public class ItemSpriteSheet {
 		public static final int RING_SEER       = RINGS+12;
 		public static final int RING_VOID       = RINGS+13;
 		public static final int RING_BONES      = RINGS+14;
+		public static final int RING_KINSHIP    = RINGS+15;
 		static {
 			assignIconRect( RING_ACCURACY,      7, 7 );
 			assignIconRect( RING_ARCANA,        7, 7 );
@@ -1031,6 +1064,7 @@ public class ItemSpriteSheet {
 			assignIconRect( RING_SEER,          7, 7 );
 			assignIconRect( RING_VOID,          7, 7 );
 			assignIconRect( RING_BONES,         7, 7 );
+			assignIconRect( RING_KINSHIP,       7, 6 );
 		}
 
 		                                                                                //16 free slots

@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.armor;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Kindred;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Phasing;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -812,15 +814,15 @@ public class Armor extends EquipableItem {
 		public static final Class<?>[] uncommon = new Class<?>[]{
 				Brimstone.class, Stone.class, Entanglement.class,
 				Repulsion.class, Camouflage.class, Flow.class,
-				Sanguine.class, Echoing.class };
+				Sanguine.class, Echoing.class, Kindred.class };
 
 		public static final Class<?>[] rare = new Class<?>[]{
-				Affection.class, AntiMagic.class, Thorns.class };
+				Affection.class, AntiMagic.class, Thorns.class, Phasing.class };
 
 		public static final float[] typeChances = new float[]{
 				50, //12.5% each
-				40, //6.67% each
-				10  //3.33% each
+				40, //4.44% each
+				10  //2.5% each
 		};
 
 		public static final Class<?>[] curses = new Class<?>[]{

@@ -21,7 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PactShade;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfBones;
@@ -168,6 +170,8 @@ public abstract class Mob extends Char {
 	private static final String SEEN	= "seen";
 	private static final String TARGET	= "target";
 	private static final String MAX_LVL	= "max_lvl";
+	private static final String MOON_BORN	= "moon_born";
+	private static final String HOLLOW_BORN	= "hollow_born";
 
 	private static final String ENEMY_ID	= "enemy_id";
 
@@ -200,6 +204,8 @@ public abstract class Mob extends Char {
 		bundle.put( SEEN, enemySeen );
 		bundle.put( TARGET, target );
 		bundle.put( MAX_LVL, maxLvl );
+		bundle.put( MOON_BORN, moonBorn );
+		bundle.put( HOLLOW_BORN, hollowBorn );
 
 		if (enemy != null) {
 			bundle.put(ENEMY_ID, enemy.id() );
@@ -252,6 +258,8 @@ public abstract class Mob extends Char {
 		target = bundle.getInt( TARGET );
 
 		maxLvl = bundle.getInt(MAX_LVL);
+		moonBorn = bundle.getBoolean(MOON_BORN);
+		hollowBorn = bundle.getBoolean(HOLLOW_BORN);
 
 		if (bundle.contains(ENEMY_ID)) {
 			enemyID = bundle.getInt(ENEMY_ID);
@@ -1005,6 +1013,9 @@ public abstract class Mob extends Char {
 	}
 	
 	
+	//what killed it, for what destroy() hands out. null if it left some other way
+	private Object deathCause = null;
+
 	@Override
 	public void destroy() {
 		
@@ -1027,7 +1038,7 @@ public abstract class Mob extends Char {
 				Bestiary.countEncounter(getClass());
 
 				AscensionChallenge.processEnemyKill(this);
-				RingOfBones.onEnemySlain(Dungeon.hero, this);
+				RingOfBones.onEnemySlain(Dungeon.hero, this, deathCause);
 				
 				int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
 
@@ -1074,11 +1085,16 @@ public abstract class Mob extends Char {
 	
 	@Override
 	public void die( Object cause ) {
+		deathCause = cause;
 
 		if (cause == Chasm.class){
 			//50% chance to round up, 50% to round down
 			if (EXP % 2 == 1) EXP += Random.Int(2);
 			EXP /= 2;
+		}
+
+		if (alignment == Alignment.ENEMY && cause != null && !(cause instanceof Trap)){
+			ChestCurse.enemyKilled();
 		}
 
 		if (alignment == Alignment.ENEMY){
@@ -1153,6 +1169,8 @@ public abstract class Mob extends Char {
 		dropBonus += ShardOfOblivion.lootChanceMultiplier()-1f;
 		dropBonus += BabyDragon.gleam();
 
+		if (moonBorn) dropBonus *= 1.5f;
+
 		return lootChance * dropBonus;
 	}
 	
@@ -1173,6 +1191,11 @@ public abstract class Mob extends Char {
 			//the challenge makes far more champions, so they drop spoils only 1 in 4 times
 			if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES) && Random.Int(4) != 0) continue;
 			Dungeon.level.drop(new ChampionSpoils().kind(ChampionForm.kindOf(champion)), pos).sprite.drop();
+		}
+
+		if (hollowBorn && Random.Int(4) == 0){
+			Generator.Category cat = Random.oneOf( Generator.Category.POTION, Generator.Category.SCROLL, Generator.Category.STONE );
+			Dungeon.level.drop(Generator.randomUsingDefaults(cat), pos).sprite.drop();
 		}
 
 		MasterThievesArmband.StolenTracker stolen = buff(MasterThievesArmband.StolenTracker.class);
@@ -1213,6 +1236,11 @@ public abstract class Mob extends Char {
 	
 	protected Object loot = null;
 	protected float lootChance = 0;
+
+	//was already on a blood moon floor when it was made, so it carries more. Respawns don't
+	public boolean moonBorn = false;
+	//one of the few left on an omen road hollow floor, 1 in 4 of them leave something extra
+	public boolean hollowBorn = false;
 	
 	@SuppressWarnings("unchecked")
 	public Item createLoot() {
@@ -1828,6 +1856,11 @@ public abstract class Mob extends Char {
 			//called souls go back in the jar
 			if (mob.buff( SoulJar.SoulBound.class ) != null) {
 				SoulJar.recall( mob );
+				continue;
+			}
+			//a pact shade belongs to its floor
+			if (mob instanceof PactShade) {
+				((PactShade) mob).fade();
 				continue;
 			}
 			//a dead dragon doesnt wait for you

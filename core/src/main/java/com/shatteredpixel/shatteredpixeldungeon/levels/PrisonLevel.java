@@ -117,20 +117,8 @@ public class PrisonLevel extends RegularLevel {
 				|| Random.Int(4) != 0){
 			return;
 		}
-		GoldThief thief = new GoldThief();
-		for (int tries = 0; tries < 50; tries++){
-			int cell = randomRespawnCell(thief);
-			if (cell != -1 && findMob(cell) == null && distance(cell, entrance()) > 8
-					&& traps.get(cell) == null && plants.get(cell) == null){
-				thief.pos = cell;
-				mobs.add(thief);
-				if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS){
-					map[cell] = Terrain.GRASS;
-					losBlocking[cell] = false;
-				}
-				Dungeon.LimitedDrops.GOLD_THIEF.count++;
-				return;
-			}
+		if (new GoldThief().placeOn( this )){
+			Dungeon.LimitedDrops.GOLD_THIEF.count++;
 		}
 	}
 

@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FerrymanLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.GraveyardRegion;
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
@@ -78,6 +79,7 @@ public class Ferryman extends NPC {
 			return false;
 		}
 		Dungeon.gold -= toll;
+		Item.updateQuickslot();
 		level.openGate();
 		return true;
 	}

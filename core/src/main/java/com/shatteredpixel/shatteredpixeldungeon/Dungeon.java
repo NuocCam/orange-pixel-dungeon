@@ -51,6 +51,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Vesk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.WardenGhost;
 import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.FoodPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -246,6 +248,9 @@ public class Dungeon {
 	//the ten floor sprint, set at the start of a run and never changed after
 	public static boolean mayhem;
 
+	//the full run where every floor has a feeling, also set at the start and never changed
+	public static boolean omenRoad;
+
 	//the first hidden floor is the dragon's hoard, set at the start of a run like mayhem
 	public static boolean dragonOath;
 
@@ -314,9 +319,10 @@ public class Dungeon {
 		initialVersion = version = Game.versionCode;
 		//daily runs have to stay the same for everyone
 		mayhem = !daily && GamesInProgress.selectedMayhem;
+		omenRoad = !daily && !mayhem && GamesInProgress.selectedOmenRoad;
 		dragonOath = false;
-		//mayhem has its own scaling
-		challenges = mayhem ? 0 : SPDSettings.challenges();
+		//mayhem has its own scaling, and the omen road is meant to be played as it is
+		challenges = mayhem || omenRoad ? 0 : SPDSettings.challenges();
 		//and no oath in a daily either
 		if (daily) challenges &= ~Challenges.DRAGON_OATH;
 		mobsToChampion = 1;
@@ -376,8 +382,11 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
-		//the oath takes its share of the starting health too
-		if (dragonOath) hero.updateHT( false );
+		//the oath takes its share of the starting health too, and the egg starts in the pack
+		if (dragonOath) {
+			hero.updateHT( false );
+			new DragonEgg().collect( hero.belongings.backpack );
+		}
 
 		if (mayhem) Buff.affect( hero, MayhemTracker.class );
 	}
@@ -507,6 +516,9 @@ public class Dungeon {
 		
 		if (branch == 0) Statistics.qualifiedForNoKilling = !bossLevel();
 		Statistics.qualifiedForBossChallengeBadge = false;
+
+		//a floor you reach for the first time, hidden ones too
+		if (!(level instanceof DeadEndLevel)) DragonWhistle.newFloor();
 		
 		return level;
 	}
@@ -722,6 +734,7 @@ public class Dungeon {
 	private static final String JUNGLE		= "jungle";
 	private static final String GRAVEYARD	= "graveyard";
 	private static final String MAYHEM		= "mayhem";
+	private static final String OMEN_ROAD	= "omen_road";
 	public static final String DRAGON_OATH	= "dragon_oath";
 	private static final String LAST_PLAYED = "last_played";
 	private static final String CHALLENGES	= "challenges";
@@ -753,6 +766,7 @@ public class Dungeon {
 			bundle.put( JUNGLE, jungle );
 			bundle.put( GRAVEYARD, graveyard );
 			bundle.put( MAYHEM, mayhem );
+			bundle.put( OMEN_ROAD, omenRoad );
 			bundle.put( DRAGON_OATH, dragonOath );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
@@ -863,6 +877,7 @@ public class Dungeon {
 		jungle = bundle.getBoolean( JUNGLE );
 		graveyard = bundle.getBoolean( GRAVEYARD );
 		mayhem = bundle.getBoolean( MAYHEM );
+		omenRoad = bundle.getBoolean( OMEN_ROAD );
 		dragonOath = bundle.getBoolean( DRAGON_OATH );
 
 		Actor.clear();
@@ -1023,6 +1038,7 @@ public class Dungeon {
 		info.jungle = bundle.getBoolean( JUNGLE );
 		info.graveyard = bundle.getBoolean( GRAVEYARD );
 		info.mayhem = bundle.getBoolean( MAYHEM );
+		info.omenRoad = bundle.getBoolean( OMEN_ROAD );
 		info.dragonOath = bundle.getBoolean( DRAGON_OATH );
 		info.lastPlayed = bundle.getLong( LAST_PLAYED );
 

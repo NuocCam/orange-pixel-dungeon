@@ -36,13 +36,16 @@ import com.watabou.utils.Random;
 public class Snuffer extends GraveMob {
 
 	private boolean backingOff = false;
+	//after putting a candle out it hangs about for a while before going for the next
+	private static final int SNUFF_REST = 20;
+	private int snuffRest = 0;
 
 	{
 		spriteClass = SnufferSprite.class;
 
 		HP = HT = 16;
 		defenseSkill = 14;
-		baseSpeed = 2f;
+		baseSpeed = 1.5f;
 
 		EXP = 5;
 		maxLvl = 11;
@@ -58,8 +61,8 @@ public class Snuffer extends GraveMob {
 	public float speed() {
 		//ijiraqs read speed from one which isnt on a floor
 		if (pos <= 0) return super.speed();
-		//2 in the dark, 0.75 in light so the hero can walk away
-		return inSoftLight() ? super.speed()*0.375f : super.speed();
+		//1.5 in the dark, 0.75 in light so the hero can walk away
+		return inSoftLight() ? super.speed()*0.5f : super.speed();
 	}
 
 	@Override
@@ -109,14 +112,22 @@ public class Snuffer extends GraveMob {
 		candles().snuff(candle);
 	}
 
+	@Override
+	protected boolean act() {
+		if (snuffRest > 0) snuffRest--;
+		return super.act();
+	}
+
 	private Boolean tendCandle(){
-		//null if no candle can be put out or walked to
+		//null if no candle can be put out or walked to, or it's still resting
+		if (snuffRest > 0) return null;
 		int candle = nearestCandle();
 		if (candle == -1) return null;
 
 		if (Dungeon.level.distance(pos, candle) <= 1){
 			if (sprite instanceof SnufferSprite) ((SnufferSprite)sprite).snuff(candle);
 			putOut(candle);
+			snuffRest = SNUFF_REST;
 			spend( TICK );
 			return true;
 		}
@@ -171,16 +182,19 @@ public class Snuffer extends GraveMob {
 	}
 
 	private static final String BACKING_OFF = "backing_off";
+	private static final String SNUFF_REST_KEY = "snuff_rest";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle(bundle);
 		bundle.put(BACKING_OFF, backingOff);
+		bundle.put(SNUFF_REST_KEY, snuffRest);
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle(bundle);
 		backingOff = bundle.getBoolean(BACKING_OFF);
+		snuffRest = bundle.getInt(SNUFF_REST_KEY);
 	}
 }

@@ -22,14 +22,19 @@
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.*;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Collector;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.*;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.BellRinger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Mummy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.*;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.MireLurker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultLaser;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultSentry;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.*;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.Embers;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Embers;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
@@ -39,7 +44,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ScaleArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
-import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.PhantomMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey;
@@ -259,6 +263,8 @@ public class MobInfo {
 		add(CausticSlime.class, HIGH, NORMAL, NORMAL, NONE).can("causticslime")
 				.drop(GooBlob.class, 1f)
 				.drop(TIER2_WEAPON, 0.2f).rarer();
+		add(MireLurker.class, LOW, NORMAL, NORMAL, LOW).can("mirelurker")
+				.drop(MysteryMeat.class, 0.2f);
 		add(Gecko.class, NORMAL, NORMAL, VERY_HIGH, NORMAL).can("gecko")
 				.drop(GeckoTail.class, 0.67f)
 				.drop(PotionOfParalyticGas.class, 1f);
@@ -311,6 +317,10 @@ public class MobInfo {
 				.drop(PotionOfHealing.class, 0.2f).rarer();
 		add(DeadKeeper.class, HIGH, HIGH, NORMAL, HIGH).can("deadkeeper")
 				.drop(ARMOR, 0.2f).rarer();
+		add(BellRinger.class, NORMAL, NORMAL, NORMAL, NORMAL).can("bellringer")
+				.drop(SCROLL, 0.2f);
+		add(Mummy.class, HIGH, HIGH, NORMAL, NORMAL).can("mummy")
+				.drop(Gold.class, 0.5f);
 
 		add(Gloom.class, NORMAL, HIGH, HIGH, NORMAL).can("gloom")
 				.drop(SCROLL, 1f);
@@ -326,6 +336,8 @@ public class MobInfo {
 		add(Bandit.class, NORMAL, NORMAL, NORMAL, LOW).can("bandit")
 				.drop(RING, 0.5f).rarer()
 				.drop(ARTIFACT, 0.5f).rarer();
+		add(Collector.class, NORMAL, LOW, HIGH, LOW).can("collector")
+				.drop(Gold.class, 1f).note("collector");
 		add(GoldThief.class, NORMAL, NORMAL, NORMAL, LOW).can("goldthief")
 				.drop(Gold.class, 1f).note("goldthief");
 		add(SpectralNecromancer.class, HIGH, NONE, HIGH, NORMAL).can("spectralnecromancer")
@@ -344,7 +356,6 @@ public class MobInfo {
 				.drop(TengusMask.class, 1f);
 		add(Gravekeeper.class, VERY_HIGH, VERY_HIGH, HIGH, NORMAL).can("gravekeeper")
 				.drop(DeathMask.class, 1f);
-		add(Gravekeeper.RisenDead.class, LOW, NORMAL, NORMAL, NORMAL).can("risendead");
 
 		//**** caves ****
 		add(Bat.class, NORMAL, NORMAL, NORMAL, LOW).can("bat")

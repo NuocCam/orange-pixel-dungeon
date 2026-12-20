@@ -230,6 +230,8 @@ public class ItemSprite extends MovieClip {
 				view( ItemSpriteSheet.BONES, null ); break;
 			case REMAINS:
 				view( ItemSpriteSheet.REMAINS, null ); break;
+			case CURSED_CHEST:
+				view( ItemSpriteSheet.CURSED_CHEST, null ); break;
 			default:
 				view( 0, null );
 		}

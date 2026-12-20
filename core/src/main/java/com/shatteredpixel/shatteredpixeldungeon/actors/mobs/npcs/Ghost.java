@@ -300,8 +300,12 @@ public class Ghost extends NPC {
 			}
 		}
 		
+		private static final int LAST_DEPTH = 3;
+
 		public static void spawn( SewerLevel level, Room room ) {
-			if (!spawned && Dungeon.depth > 1 && Random.Int( 5 - Dungeon.depth ) == 0) {
+			//only on floors 2 and 3, so the quest never lands on the floor before goo
+			if (!spawned && Dungeon.depth > 1 && Dungeon.depth <= LAST_DEPTH
+					&& Random.Int( LAST_DEPTH+1 - Dungeon.depth ) == 0) {
 				
 				Ghost ghost = new Ghost();
 				do {
@@ -310,9 +314,14 @@ public class Ghost extends NPC {
 				level.mobs.add( ghost );
 				
 				spawned = true;
-				//dungeon depth determines type of quest.
-				//depth2=fetid rat, 3=gnoll trickster, 4=great crab
-				type = Dungeon.depth-1;
+				//any of the three can show up, the tougher ones lean towards floor 3
+				//floor 2: fetid rat 2/3, gnoll trickster 1/3
+				//floor 3: gnoll trickster 1/3, great crab 2/3
+				if (Dungeon.depth == 2) {
+					type = Random.Int(3) == 0 ? 2 : 1;
+				} else {
+					type = Random.Int(3) == 0 ? 2 : 3;
+				}
 				
 				given = false;
 				processed = false;

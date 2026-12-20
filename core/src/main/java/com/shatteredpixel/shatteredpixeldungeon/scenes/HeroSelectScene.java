@@ -77,6 +77,8 @@ import java.util.TimeZone;
 
 public class HeroSelectScene extends PixelScene {
 
+	public static final int OMEN_ROAD_COLOR = 0xC080FF;
+
 	private Image background;
 	private Image fadeLeft, fadeRight;
 	private IconButton btnFade; //only on landscape
@@ -142,8 +144,17 @@ public class HeroSelectScene extends PixelScene {
 		fadeRight.angle = 180;
 		add(fadeRight);
 
-		title = PixelScene.renderTextBlock(Messages.get(this, GamesInProgress.selectedMayhem ? "mayhem_title" : "title"), 12);
-		title.hardlight(GamesInProgress.selectedMayhem ? 0xFF9933 : Window.TITLE_COLOR);
+		String titleKey = "title";
+		int titleColor = Window.TITLE_COLOR;
+		if (GamesInProgress.selectedMayhem){
+			titleKey = "mayhem_title";
+			titleColor = 0xFF9933;
+		} else if (GamesInProgress.selectedOmenRoad){
+			titleKey = "omen_road_title";
+			titleColor = OMEN_ROAD_COLOR;
+		}
+		title = PixelScene.renderTextBlock(Messages.get(this, titleKey), 12);
+		title.hardlight(titleColor);
 		PixelScene.align(title);
 		add(title);
 
@@ -406,6 +417,8 @@ public class HeroSelectScene extends PixelScene {
 			btnOptions.icon().hardlight(1f, 1.5f, 0.67f);
 		} else if (GamesInProgress.selectedMayhem){
 			btnOptions.icon().hardlight(2f, 1.1f, 0.4f);
+		} else if (GamesInProgress.selectedOmenRoad){
+			btnOptions.icon().hardlight(1.4f, 0.8f, 2f);
 		} else if (SPDSettings.challenges() != 0){
 			btnOptions.icon().hardlight(2f, 1.33f, 0.5f);
 		} else {
@@ -691,7 +704,7 @@ public class HeroSelectScene extends PixelScene {
 			buttons.add(seedButton);
 			add(seedButton);
 
-			if (!GamesInProgress.selectedMayhem) {
+			if (!GamesInProgress.selectedMayhem && !GamesInProgress.selectedOmenRoad) {
 				StyledButton dailyButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "daily"), 6){
 
 					private static final long SECOND = 1000;
@@ -836,7 +849,7 @@ public class HeroSelectScene extends PixelScene {
 					protected void onClick() {
 
 						//no challenges to randomize in mayhem
-						if (!GamesInProgress.selectedMayhem
+						if (!GamesInProgress.selectedMayhem && !GamesInProgress.selectedOmenRoad
 								&& (Badges.isUnlocked(Badges.Badge.VICTORY) || DeviceCompat.isDebug())){
 							ShatteredPixelDungeon.scene().addToFront(new WndRandomize());
 						} else {

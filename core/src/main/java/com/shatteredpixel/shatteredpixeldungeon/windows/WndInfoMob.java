@@ -39,17 +39,22 @@ public class WndInfoMob extends WndTitledMessage {
 		
 	}
 	
-	private static class MobTitle extends Component {
+	//the dragon's profile window shows the same title
+	static class MobTitle extends Component {
 
 		private static final int GAP	= 2;
 		
 		private CharSprite image;
 		private RenderedTextBlock name;
 		private HealthBar health;
+		//the exact numbers under the bar, written like the boss bar's
+		private RenderedTextBlock hp;
 		private BuffIndicator buffs;
+		private boolean object;
 		
 		public MobTitle( Mob mob ) {
 			
+			object = Char.hasProp(mob, Char.Property.OBJECT);
 			name = PixelScene.renderTextBlock( Messages.titleCase( mob.name() ), 9 );
 			name.hardlight( TITLE_COLOR );
 			add( name );
@@ -60,6 +65,11 @@ public class WndInfoMob extends WndTitledMessage {
 			health = new HealthBar();
 			health.level(mob);
 			if (!Char.hasProp(mob, Char.Property.OBJECT)) add( health );
+
+			int shield = mob.shielding();
+			hp = PixelScene.renderTextBlock( shield > 0 ? mob.HP + "+" + shield + "/" + mob.HT : mob.HP + "/" + mob.HT, 6 );
+			hp.hardlight( 0xCCCCCC );
+			if (!Char.hasProp(mob, Char.Property.OBJECT)) add( hp );
 
 			buffs = new BuffIndicator( mob, false );
 			if (!Char.hasProp(mob, Char.Property.OBJECT)) add( buffs );
@@ -77,16 +87,18 @@ public class WndInfoMob extends WndTitledMessage {
 					image.height() > name.height() ? y +(image.height() - name.height()) / 2 : y);
 
 			health.setRect(image.width() + GAP, name.bottom() + GAP, w, health.height());
+			hp.setPos(image.width() + GAP, health.bottom() + 1);
+			float barBottom = object ? health.bottom() : hp.bottom();
 
 			buffs.maxBuffs = 50; //infinite, effectively
 			buffs.setRect(name.right(), name.bottom() - BuffIndicator.SIZE_SMALL-2, w - name.width(), 8);
 
 			//If buff bar doesn't have enough room, move it below
 			if (!buffs.allBuffsVisible()){
-				buffs.setRect(0, health.bottom(), width, 8);
+				buffs.setRect(0, barBottom, width, 8);
 				height = Math.max(image.y + image.height(), buffs.bottom());
 			} else {
-				height = Math.max(image.y + image.height(), health.bottom());
+				height = Math.max(image.y + image.height(), barBottom);
 			}
 		}
 	}

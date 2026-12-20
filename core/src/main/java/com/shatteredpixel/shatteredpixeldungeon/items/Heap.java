@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
@@ -69,7 +70,9 @@ public class Heap implements Bundlable {
 		CRYSTAL_CHEST,
 		TOMB,
 		SKELETON,
-		REMAINS
+		REMAINS,
+		//orange's: a good item, and a curse on whoever opens it
+		CURSED_CHEST
 	}
 	public Type type = Type.HEAP;
 	
@@ -92,6 +95,9 @@ public class Heap implements Bundlable {
 		case REMAINS:
 		case SKELETON:
 			CellEmitter.center( pos ).start(Speck.factory(Speck.RATTLE), 0.1f, 3);
+			break;
+		case CURSED_CHEST:
+			ChestCurse.affect( hero );
 			break;
 		default:
 		}
@@ -401,6 +407,8 @@ public class Heap implements Bundlable {
 				return Messages.get(this, "skeleton");
 			case REMAINS:
 				return Messages.get(this, "remains");
+			case CURSED_CHEST:
+				return Messages.get(this, "cursed_chest");
 			default:
 				return peek().title();
 		}
@@ -423,6 +431,8 @@ public class Heap implements Bundlable {
 				return Messages.get(this, "tomb_desc");
 			case SKELETON:
 				return Messages.get(this, "skeleton_desc");
+			case CURSED_CHEST:
+				return Messages.get(this, "cursed_chest_desc", ChestCurse.KILLS);
 			case REMAINS:
 				return Messages.get(this, "remains_desc");
 			default:

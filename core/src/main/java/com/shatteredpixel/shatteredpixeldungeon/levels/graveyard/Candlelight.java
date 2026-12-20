@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.DeadKeeper;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Gravekeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.WardenGhost;
 import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.GravelightMatch;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.EyeOfNewt;
@@ -129,6 +130,7 @@ public class Candlelight implements Bundlable {
 		if (i == -1 || lit[i]) return false;
 		lit[i] = true;
 		if (vigils[i]) WardenGhost.Quest.candleLit(cell);
+		if (Dungeon.level != null && Dungeon.level.candles() == this) Gravekeeper.onCandleLit(cell);
 		redraw();
 		//the boss room's six dont count
 		if (!Dungeon.bossLevel() && allLit()) Badges.validateLamplighter();
@@ -243,6 +245,19 @@ public class Candlelight implements Bundlable {
 			}
 		}
 		return false;
+	}
+
+	//every cell a lit candle reaches, for callers that check a lot of cells at once
+	public boolean[] candleLitMap(){
+		boolean[] result = new boolean[Dungeon.level.length()];
+		for (int i = 0; i < cells.length; i++){
+			if (!lit[i]) continue;
+			boolean[] reach = cast(cells[i], RADIUS);
+			for (int cell = 0; cell < result.length; cell++){
+				if (reach[cell] && Dungeon.level.distance(cells[i], cell) <= RADIUS) result[cell] = true;
+			}
+		}
+		return result;
 	}
 
 	public boolean realLight( int cell ){

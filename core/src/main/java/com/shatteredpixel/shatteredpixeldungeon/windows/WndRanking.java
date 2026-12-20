@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -37,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.EscapeCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
@@ -63,6 +65,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.DeviceCompat;
+import com.watabou.utils.Reflection;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -114,23 +117,25 @@ public class WndRanking extends WndTabbed {
 	private void createControls() {
 
 		if (Dungeon.hero != null) {
-			Icons[] icons =
-					{Icons.RANKINGS, Icons.TALENT, Icons.BACKPACK_LRG, Icons.BADGES, Icons.CHALLENGE_COLOR};
-			Group[] pages =
-					{new StatsTab(), new TalentsTab(), new ItemsTab(), new BadgesTab(), null};
+			ArrayList<Icons> icons = new ArrayList<>();
+			ArrayList<Group> pages = new ArrayList<>();
+			icons.add(Icons.RANKINGS);      pages.add(new StatsTab());
+			icons.add(Icons.TALENT);        pages.add(new TalentsTab());
+			icons.add(Icons.BACKPACK_LRG);  pages.add(new ItemsTab());
+			icons.add(Icons.BADGES);        pages.add(new BadgesTab());
 
-			if (Dungeon.challenges != 0) pages[4] = new ChallengesTab();
+			JourneyTab journey = new JourneyTab();
+			if (!journey.isEmpty()) {
+				icons.add(Icons.STAIRS_SECRETS); pages.add(journey);
+			}
 
-			for (int i = 0; i < pages.length; i++) {
+			if (Dungeon.challenges != 0) {
+				icons.add(Icons.CHALLENGE_COLOR); pages.add(new ChallengesTab());
+			}
 
-				if (pages[i] == null) {
-					break;
-				}
-
-				add(pages[i]);
-
-				Tab tab = new RankingTab(icons[i], pages[i]);
-				add(tab);
+			for (int i = 0; i < pages.size(); i++) {
+				add(pages.get(i));
+				add(new RankingTab(icons.get(i), pages.get(i)));
 			}
 
 			layoutTabs();
@@ -464,6 +469,89 @@ public class WndRanking extends WndTabbed {
 		}
 	}
 
+	//orange's own run details: the hidden floors you walked into and the mayhem augments you took
+	private class JourneyTab extends Group{
+
+		private static final int GAP = 4;
+
+		private float pos = 0;
+		private boolean empty = true;
+
+		public JourneyTab(){
+			super();
+
+			camera = WndRanking.this.camera;
+
+			Bundle data = record.gameData;
+			if (data == null) return;
+
+			if (data.contains(Rankings.HIDDEN_DEPTHS)) {
+				int[] depths = data.getIntArray(Rankings.HIDDEN_DEPTHS);
+				String[] kinds = data.getStringArray(Rankings.HIDDEN_KINDS);
+				if (depths.length > 0) {
+					addTitle(Messages.get(this, "hidden"));
+					for (int i = 0; i < depths.length; i++) {
+						String name;
+						try {
+							name = Messages.get(HiddenLevel.Kind.valueOf(kinds[i]).levelClass(), "name");
+						} catch (IllegalArgumentException e) {
+							//a floor from a newer or older version this one doesn't know
+							name = Messages.get(HiddenLevel.class, "name");
+						}
+						RenderedTextBlock line = PixelScene.renderTextBlock(
+								Messages.get(this, "hidden_floor", depths[i], name), 6);
+						line.maxWidth(WIDTH);
+						line.setPos(0, pos);
+						add(line);
+						pos = line.bottom() + 2;
+					}
+					pos += GAP;
+				}
+			}
+
+			Class[] augments = data.contains(Rankings.AUGMENTS) ? data.getClassArray(Rankings.AUGMENTS) : null;
+			if (augments != null && augments.length > 0) {
+				addTitle(Messages.get(this, "augments"));
+				int col = 0;
+				for (Class c : augments) {
+					if (c == null) continue;
+					final MayhemAugment augment = (MayhemAugment) Reflection.newInstance(c);
+					if (augment == null) continue;
+					RedButton btn = new RedButton(augment.name(), 6) {
+						@Override
+						protected void onClick() {
+							Image icon = Icons.get(Icons.CHALLENGE_COLOR);
+							icon.hardlight(2f, 1.1f, 0.4f);
+							ShatteredPixelDungeon.scene().addToFront(
+									new WndTitledMessage(icon, augment.name(), augment.desc()));
+						}
+					};
+					float w = (WIDTH - 2) / 2f;
+					btn.setRect(col * (w + 2), pos, w, 14);
+					add(btn);
+					if (++col == 2) {
+						col = 0;
+						pos = btn.bottom() + 2;
+					}
+				}
+			}
+		}
+
+		private void addTitle( String text ){
+			RenderedTextBlock title = PixelScene.renderTextBlock(text, 8);
+			title.hardlight(TITLE_COLOR);
+			title.setPos((WIDTH - title.width()) / 2f, pos);
+			PixelScene.align(title);
+			add(title);
+			pos = title.bottom() + GAP;
+			empty = false;
+		}
+
+		public boolean isEmpty(){
+			return empty;
+		}
+	}
+
 	private class ChallengesTab extends Group{
 
 		public ChallengesTab(){
@@ -541,7 +629,7 @@ public class WndRanking extends WndTabbed {
 		@Override
 		protected void createChildren() {
 			
-			bg = new ColorBlock( 28, HEIGHT, 0x9953564D );
+			bg = new ColorBlock( 28, HEIGHT, Window.SLOT_COLOR );
 			add( bg );
 			
 			slot = new ItemSlot();
@@ -608,7 +696,7 @@ public class WndRanking extends WndTabbed {
 
 		@Override
 		protected void createChildren() {
-			bg = new ColorBlock( 1, 1, 0x9953564D );
+			bg = new ColorBlock( 1, 1, Window.SLOT_COLOR );
 			add( bg );
 
 			super.createChildren();

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.effects.ShadowBox;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -51,7 +52,44 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	protected NinePatch chrome;
 
 	public static final int WHITE = 0xFFFFFF;
-	public static final int TITLE_COLOR = 0xFFFF44;
+	//set by the interface style, see updateColors()
+	public static int TITLE_COLOR = 0xFFFF44;
+	public static int HIGHLIGHT_COLOR = 0xFFFF44;
+	//backings for item slots and the plain indicator tag
+	public static int SLOT_COLOR = 0x9953564D;
+	public static int SLOT_EQUIPPED = 0x9991938C;
+	public static int SLOT_INACTIVE = 0x9942443D;
+	public static int TAG_COLOR = 0xA3A695;
+	//scroll bar thumb, and the dark fill over locked talent tiers
+	public static int THUMB_COLOR = 0xFF7B8073;
+	public static int SHADE_COLOR = 0xFF222222;
+
+	static {
+		updateColors();
+	}
+
+	public static void updateColors(){
+		if (SPDSettings.orangeInterface()){
+			//orange titles, highlighted words in a lighter amber
+			TITLE_COLOR = 0xFF9933;
+			HIGHLIGHT_COLOR = 0xFFC447;
+			SLOT_COLOR = 0x995E3E2C;
+			SLOT_EQUIPPED = 0x99A0683C;
+			SLOT_INACTIVE = 0x99402A1F;
+			TAG_COLOR = 0xE6803A;
+			THUMB_COLOR = 0xFFB45A22;
+			SHADE_COLOR = 0xFF22160F;
+		} else {
+			TITLE_COLOR = 0xFFFF44;
+			HIGHLIGHT_COLOR = 0xFFFF44;
+			SLOT_COLOR = 0x9953564D;
+			SLOT_EQUIPPED = 0x9991938C;
+			SLOT_INACTIVE = 0x9942443D;
+			TAG_COLOR = 0xA3A695;
+			THUMB_COLOR = 0xFF7B8073;
+			SHADE_COLOR = 0xFF222222;
+		}
+	}
 	public static final int SHPX_COLOR = 0x33BB33;
 	
 	public Window() {

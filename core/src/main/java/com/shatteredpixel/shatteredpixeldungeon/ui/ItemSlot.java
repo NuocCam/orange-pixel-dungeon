@@ -88,6 +88,10 @@ public class ItemSlot extends Button {
 		public int image() { return ItemSpriteSheet.BONES; }
 		public String name() { return Messages.get(Heap.class, "skeleton"); }
 	};
+	public static final Item CURSED_CHEST = new Item() {
+		public int image() { return ItemSpriteSheet.CURSED_CHEST; }
+		public String name() { return Messages.get(Heap.class, "cursed_chest"); }
+	};
 	public static final Item REMAINS = new Item() {
 		public int image() { return ItemSpriteSheet.REMAINS; }
 		public String name() { return Messages.get(Heap.class, "remains"); }

@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfKinship;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -392,6 +393,8 @@ public class AdultDragon extends BabyDragon {
 	private float breathWait = 0;
 	//hot blood at one rank only counts every other breath
 	private boolean cooled = false;
+	//what you told it to breathe on, even if it could walk up and bite
+	private int ordered = -1;
 
 	//once its chosen it stays chosen
 	public void choose( int pick ) {
@@ -409,6 +412,7 @@ public class AdultDragon extends BabyDragon {
 		if (earnedSubPoints() > before) {
 			GLog.p( Messages.get(this, "talent_point") );
 			Item.updateQuickslot();
+			levelUpFX();
 		}
 	}
 
@@ -472,6 +476,7 @@ public class AdultDragon extends BabyDragon {
 	@Override
 	protected boolean canAttack( Char enemy ) {
 		if (mine( enemy )) return false;
+		if (breathOrdered( enemy )) return true;
 		if (touching( enemy )) return true;
 		if (breathWait > 0 || enemy.alignment != Alignment.ENEMY || fieldOfView == null
 				|| !fieldOfView[enemy.pos]) {
@@ -511,7 +516,7 @@ public class AdultDragon extends BabyDragon {
 
 	@Override
 	protected boolean doAttack( Char enemy ) {
-		if (touching( enemy )) {
+		if (touching( enemy ) && !breathOrdered( enemy )) {
 			return super.doAttack( enemy );
 		} else if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
 			sprite.zap( enemy.pos );
@@ -554,7 +559,39 @@ public class AdultDragon extends BabyDragon {
 		return out;
 	}
 
+	private boolean breathOrdered( Char enemy ) {
+		return enemy.id() == ordered && breathWait <= 0 && fieldOfView != null
+				&& fieldOfView[enemy.pos] && clearShot( enemy );
+	}
+
+	public int breathWait() {
+		return (int)Math.ceil( breathWait );
+	}
+
+	//a free order, like the others. false if it cant, and says why
+	public boolean breatheAt( Char prey ) {
+		if (breathWait > 0) {
+			GLog.w( Messages.get( this, "breath_wait", breathWait() ) );
+			return false;
+		}
+		if (prey == null || prey.alignment != Alignment.ENEMY || !Dungeon.level.heroFOV[prey.pos]) {
+			GLog.w( Messages.get( this, "breath_none" ) );
+			return false;
+		}
+		if (fieldOfView == null || !fieldOfView[prey.pos] || !clearShot( prey )) {
+			GLog.w( Messages.get( this, "breath_blocked" ) );
+			return false;
+		}
+		ordered = prey.id();
+		clearDefensingPos();
+		aggro( prey );
+		target = prey.pos;
+		state = HUNTING;
+		return true;
+	}
+
 	public void breathe() {
+		ordered = -1;
 		spend( TICK );
 		Invisibility.dispel( this );
 
@@ -625,7 +662,7 @@ public class AdultDragon extends BabyDragon {
 					high /= 2;
 				}
 			}
-			int dmg = Math.round( Random.NormalIntRange( low, high ) * DragonGear.breathDealt( gear ) );
+			int dmg = Math.round( Random.NormalIntRange( low, high ) * DragonGear.breathDealt( gear ) * RingOfKinship.dealtBy( this ) );
 			//9 items, burning ones take a quarter more
 			boolean burning = ch.buff( Burning.class ) != null;
 			if (kind == FIRE && fed() >= 9 && burning) dmg = Math.round( dmg * 1.25f );

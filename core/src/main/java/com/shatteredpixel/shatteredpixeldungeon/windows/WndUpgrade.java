@@ -121,12 +121,12 @@ public class WndUpgrade extends Window {
 
 		// *** Sprites, showing item at current level and with +1 ***
 
-		ColorBlock bg1 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 0x9953564D);
+		ColorBlock bg1 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, Window.SLOT_COLOR);
 		bg1.x = COL_2 - ITEMSLOT_SIZE/2f;
 		bg1.y = message.bottom() + 2*GAP;
 		add(bg1);
 
-		ColorBlock bg2 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 0x9953564D);
+		ColorBlock bg2 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, Window.SLOT_COLOR);
 		bg2.x = COL_3 - ITEMSLOT_SIZE/2f;
 		bg2.y = message.bottom() + 2*GAP;
 		add(bg2);

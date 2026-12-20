@@ -367,6 +367,7 @@ public class WndSettings extends WndTabbed {
 		RenderedTextBlock title;
 
 		ColorBlock sep1;
+		OptionSlider optUIStyle;
 		OptionSlider optUIMode;
 		OptionSlider optUIScale;
 		RedButton btnToolbarSettings;
@@ -374,6 +375,8 @@ public class WndSettings extends WndTabbed {
 		ColorBlock sep2;
 		CheckBox chkFont;
 		CheckBox chkVibrate;
+		CheckBox chkHoverCell;
+		CheckBox chkAutoHarvest;
 
 		@Override
 		protected void createChildren() {
@@ -383,6 +386,25 @@ public class WndSettings extends WndTabbed {
 
 			sep1 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep1);
+
+			optUIStyle = new OptionSlider(
+					Messages.get(this, "ui_style"),
+					Messages.get(this, "classic"),
+					Messages.get(this, "orange"),
+					0,
+					1
+			) {
+				@Override
+				protected void onChange() {
+					boolean orange = getSelectedValue() == 1;
+					if (orange != SPDSettings.orangeInterface()) {
+						SPDSettings.orangeInterface(orange);
+						ShatteredPixelDungeon.seamlessResetScene();
+					}
+				}
+			};
+			optUIStyle.setSelectedValue(SPDSettings.orangeInterface() ? 1 : 0);
+			add(optUIStyle);
 
 			//add slider for UI size only if device has enough space to support it
 			float wMin = Game.width / PixelScene.MIN_WIDTH_FULL;
@@ -607,6 +629,29 @@ public class WndSettings extends WndTabbed {
 				chkVibrate.checked(SPDSettings.vibration());
 			}
 			add(chkVibrate);
+
+			//only desktop has a mouse pointer to follow
+			if (DeviceCompat.isDesktop()) {
+				chkHoverCell = new CheckBox(Messages.get(this, "hover_cell")) {
+					@Override
+					protected void onClick() {
+						super.onClick();
+						SPDSettings.hoverCell(checked());
+					}
+				};
+				chkHoverCell.checked(SPDSettings.hoverCell());
+				add(chkHoverCell);
+			}
+
+			chkAutoHarvest = new CheckBox(Messages.get(this, "auto_harvest")) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.autoHarvest(checked());
+				}
+			};
+			chkAutoHarvest.checked(SPDSettings.autoHarvest());
+			add(chkAutoHarvest);
 		}
 
 		@Override
@@ -616,6 +661,9 @@ public class WndSettings extends WndTabbed {
 			sep1.y = title.bottom() + 3*GAP;
 
 			height = sep1.y + 1;
+
+			optUIStyle.setRect(0, height + GAP, width, SLIDER_HEIGHT);
+			height = optUIStyle.bottom();
 
 			if (optUIMode != null && optUIScale != null && width > 200){
 				optUIMode.setRect(0, height + GAP, width/2-1, SLIDER_HEIGHT);
@@ -654,6 +702,14 @@ public class WndSettings extends WndTabbed {
 				chkVibrate.setRect(0, chkFont.bottom() + GAP, width, BTN_HEIGHT);
 				height = chkVibrate.bottom();
 			}
+
+			if (chkHoverCell != null) {
+				chkHoverCell.setRect(0, height + GAP, width, BTN_HEIGHT);
+				height = chkHoverCell.bottom();
+			}
+
+			chkAutoHarvest.setRect(0, height + GAP, width, BTN_HEIGHT);
+			height = chkAutoHarvest.bottom();
 		}
 
 	}

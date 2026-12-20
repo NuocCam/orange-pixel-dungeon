@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.CarrionRat;
@@ -74,6 +75,7 @@ public class Ijiraq extends Mob {
 
 	private static final int HP_MULT = 3;     //+200%
 	private static final int DAMAGE_MULT = 2; //+100%
+	private static final float ASCENT_HP_MULT = 1.5f;
 
 	//every enemy it can pretend to be, with the sheet that has their red eyed version.
 	//only things from the normal spawn rotations, so no bosses or summons can get in here.
@@ -347,7 +349,23 @@ public class Ijiraq extends Mob {
 	@Override
 	public int damageRoll() {
 		if (form == null) return super.damageRoll();
-		return form.damageRoll() * DAMAGE_MULT;
+		//the ascent already scales it like its disguise, the extra on top made it far too much
+		return ascending() ? form.damageRoll() : form.damageRoll() * DAMAGE_MULT;
+	}
+
+	private static boolean ascending(){
+		return Dungeon.hero != null && Dungeon.hero.buff(AscensionChallenge.class) != null;
+	}
+
+	@Override
+	protected void onAdd() {
+		//one met on the way up keeps only half its extra health before the ascent scales it
+		if (firstAdded && form != null && ascending()){
+			float percent = HP / (float) HT;
+			HT = Math.round(form.HT * ASCENT_HP_MULT);
+			HP = Math.round(HT * percent);
+		}
+		super.onAdd();
 	}
 
 	@Override

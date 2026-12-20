@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
 import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -60,6 +61,9 @@ public class MayhemTracker extends Buff {
 	//picks that have not been made yet, and how many were made
 	public int pending = 0;
 	public int picks = 0;
+	//rerolls of the offers taken this run, the first one is free
+	public int rerolls = 0;
+	public static final int REROLL_STEP = 50;
 	//the boss of floor 5 has been paid for, and the boss of floor 10 is dead
 	private boolean bossPaid = false;
 	public boolean won = false;
@@ -135,19 +139,23 @@ public class MayhemTracker extends Buff {
 		return target.buff( MayhemAugment.ALL[index] ) != null;
 	}
 
-	//three different augments, none taken yet, the third is sometimes a rare one. The same seed and number of picks always
-	//gives the same three, so saving and loading can't be used to reroll
-	public static int[] offers( boolean[] owned, int picks ){
+	//three different augments, none taken yet, the third is sometimes a duo or a rare one. The same seed, number of
+	//picks and number of rerolls always gives the same three, so saving and loading can't be used to reroll
+	public static int[] offers( boolean[] owned, int picks, int rerolls ){
 		ArrayList<Integer> pool = new ArrayList<>();
 		ArrayList<Integer> rares = new ArrayList<>();
+		ArrayList<Integer> duos = new ArrayList<>();
 		for (int i = 0; i < owned.length; i++){
-			if (!owned[i]) (MayhemAugment.isRare( i ) ? rares : pool).add( i );
+			if (owned[i]) continue;
+			if (MayhemAugment.isDuo( i ))       duos.add( i );
+			else if (MayhemAugment.isRare( i )) rares.add( i );
+			else                                pool.add( i );
 		}
 
 		int[] result = new int[Math.min( 3, pool.size() )];
 		//its own little generator, so this can run on any thread without touching the shared one
 		//seedForDepth pushes onto the shared generator stack, which the game thread could be drawing from
-		long state = Dungeon.seed * 31L + Dungeon.depth * 1000003L + 7919L * picks;
+		long state = Dungeon.seed * 31L + Dungeon.depth * 1000003L + 7919L * picks + 104729L * rerolls;
 		for (int i = 0; i < result.length; i++){
 			//a few xorshift rounds from a mixed start, a zero start would never move
 			state = state * 6364136223846793005L + 1442695040888963407L;
@@ -156,8 +164,10 @@ public class MayhemTracker extends Buff {
 				state ^= state >>> 7;
 				state ^= state << 17;
 			}
-			//1 in 5 for the last slot
-			ArrayList<Integer> from = i == 2 && !rares.isEmpty() && (state >>> 20) % 5 == 0 ? rares : pool;
+			//the last slot is a duo half the time once you can have one, else a rare 1 in 5
+			ArrayList<Integer> from = pool;
+			if (i == 2 && !duos.isEmpty() && (state >>> 24) % 2 == 0)        from = duos;
+			else if (i == 2 && !rares.isEmpty() && (state >>> 20) % 5 == 0) from = rares;
 			result[i] = from.remove( (int) ((state >>> 33) % from.size()) );
 		}
 		return result;
@@ -169,9 +179,34 @@ public class MayhemTracker extends Buff {
 			//one you cant pay for is left out, the floor of 10 would make it nearly free
 			MayhemAugment augment = (MayhemAugment) Reflection.newInstance( MayhemAugment.ALL[i] );
 			owned[i] = owns( i ) || MayhemAugment.retired( i ) || (augment.hpCost() > 0 && ((Hero) target).HT - augment.hpCost() < 10)
-					|| (augment instanceof MayhemAugment.WanderersToll && !HiddenLevel.anyAhead( Dungeon.depth ));
+					|| (augment instanceof MayhemAugment.WanderersToll && !HiddenLevel.anyAhead( Dungeon.depth ))
+					|| (MayhemAugment.isDuo( i ) && !hasHalves( i ))
+					|| (augment instanceof MayhemAugment.WyrmTithe && !MayhemAugment.WyrmTithe.dragonAround());
 		}
-		return offers( owned, picks );
+		return offers( owned, picks, rerolls );
+	}
+
+	private boolean hasHalves( int index ){
+		for (Class half : MayhemAugment.halvesOf( index )){
+			if (target.buff( half ) == null) return false;
+		}
+		return true;
+	}
+
+	public int rerollCost(){
+		return REROLL_STEP * rerolls;
+	}
+
+	public boolean canReroll(){
+		return Dungeon.gold >= rerollCost();
+	}
+
+	//new offers for the same pick. Seeded by the count, so it costs the same after a reload
+	public void reroll(){
+		if (pending <= 0 || !canReroll()) return;
+		Dungeon.gold -= rerollCost();
+		Item.updateQuickslot();
+		rerolls++;
 	}
 
 	public void pick( int index ){
@@ -285,6 +320,7 @@ public class MayhemTracker extends Buff {
 	private static final String LAST_DEPTH = "last_depth";
 	private static final String PENDING = "pending";
 	private static final String PICKS = "picks";
+	private static final String REROLLS = "rerolls";
 	private static final String BOSS_PAID = "boss_paid";
 	private static final String WON = "won";
 	private static final String HIDDEN_SEEN = "hidden_seen";
@@ -296,6 +332,7 @@ public class MayhemTracker extends Buff {
 		bundle.put( LAST_DEPTH, lastDepth );
 		bundle.put( PENDING, pending );
 		bundle.put( PICKS, picks );
+		bundle.put( REROLLS, rerolls );
 		bundle.put( BOSS_PAID, bossPaid );
 		bundle.put( WON, won );
 		bundle.put( HIDDEN_SEEN, hiddenSeen );
@@ -308,6 +345,7 @@ public class MayhemTracker extends Buff {
 		lastDepth = bundle.getInt( LAST_DEPTH );
 		pending = bundle.getInt( PENDING );
 		picks = bundle.getInt( PICKS );
+		rerolls = bundle.getInt( REROLLS );
 		bossPaid = bundle.getBoolean( BOSS_PAID );
 		won = bundle.getBoolean( WON );
 		hiddenSeen = bundle.getInt( HIDDEN_SEEN );

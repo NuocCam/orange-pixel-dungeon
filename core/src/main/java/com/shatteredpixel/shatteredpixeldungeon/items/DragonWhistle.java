@@ -24,13 +24,27 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.IceWall;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.AdultDragonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -46,7 +60,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndDragonTalents;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndDragon;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
@@ -69,6 +83,7 @@ public class DragonWhistle extends Item {
 	public static final String AC_CALL = "CALL";
 	public static final String AC_SEND_AWAY = "SEND_AWAY";
 	public static final String AC_TALENTS = "TALENTS";
+	public static final String AC_MOVE = "MOVE";
 
 	{
 		image = ItemSpriteSheet.DRAGON_WHISTLE;
@@ -79,6 +94,8 @@ public class DragonWhistle extends Item {
 	//the grown dragon while it isnt out, null the rest of the time
 	public AdultDragon away = null;
 	private float partialHeal = 0;
+	//the colour's own move, once for every new floor
+	public boolean moveReady = true;
 
 	//the dragon on this floor, or null
 	public BabyDragon dragon() {
@@ -101,6 +118,7 @@ public class DragonWhistle extends Item {
 		actions.add( AC_FEED );
 		if (dragon != null && dragon.flyMode) actions.add( AC_LAND );
 		else                                  actions.add( AC_FLY );
+		if (dragon != null && Statistics.whistleUnlocked) actions.add( AC_MOVE );
 		if (dragon instanceof AdultDragon) {
 			actions.add( AC_SEND_AWAY );
 		} else if (dragon != null && dragon.readyToGrow()) {
@@ -127,6 +145,28 @@ public class DragonWhistle extends Item {
 	}
 
 	@Override
+	public String actionName( String action, Hero hero ) {
+		BabyDragon dragon = dragon();
+		if (action.equals( AC_MOVE ) && dragon != null) {
+			return Messages.upperCase( moveName( dragon.kind ) );
+		}
+		return super.actionName( action, hero );
+	}
+
+	@Override
+	public String desc() {
+		String desc = super.desc();
+		if (Statistics.whistleUnlocked) {
+			BabyDragon dragon = away != null ? away : dragon();
+			if (dragon != null) {
+				desc += "\n\n" + Messages.get( this, "move_desc", moveName( dragon.kind ), moveDesc( dragon.kind ) );
+				desc += " " + Messages.get( this, moveReady ? "move_ready" : "move_spent" );
+			}
+		}
+		return desc;
+	}
+
+	@Override
 	public String defaultAction() {
 		if (away != null) return AC_CALL;
 		else              return super.defaultAction();
@@ -140,11 +180,14 @@ public class DragonWhistle extends Item {
 		if (action.equals( AC_CALL )) {
 			if (away != null) call( hero );
 
+		} else if (action.equals( AC_MOVE )) {
+			useMove( hero );
+
 		} else if (action.equals( AC_TALENTS )) {
 			//its talents can be picked while it rests too
 			BabyDragon dragon = away != null ? away : dragon();
 			if (dragon == null) GLog.i( Messages.get(this, "cant_hear") );
-			else                GameScene.show( new WndDragonTalents( dragon ) );
+			else                GameScene.show( new WndDragon( dragon, WndDragon.TALENTS ) );
 
 		} else if (action.equals( AC_COMMAND ) || action.equals( AC_FEED )
 				|| action.equals( AC_FLY ) || action.equals( AC_LAND )
@@ -188,6 +231,148 @@ public class DragonWhistle extends Item {
 				}
 			}
 		}
+	}
+
+	private static final String[] MOVES = { "fire_line", "ice_wall", "tailwind", "shroud" };
+
+	public static String moveName( int kind ) {
+		return Messages.get( DragonWhistle.class, MOVES[kind] );
+	}
+
+	public static String moveDesc( int kind ) {
+		return Messages.get( DragonWhistle.class, MOVES[kind] + "_desc" );
+	}
+
+	//the floor 10 boss is down, with or without a dragon
+	public static void learnMove() {
+		if (Statistics.whistleUnlocked) return;
+		Statistics.whistleUnlocked = true;
+		if (Dungeon.hero != null && Dungeon.hero.belongings.getItem( DragonWhistle.class ) != null) {
+			GLog.p( Messages.get( DragonWhistle.class, "move_learned" ) );
+		}
+	}
+
+	//only a floor you reach for the first time charges it, so stairs cant refill it
+	public static void newFloor() {
+		if (Dungeon.hero == null) return;
+		DragonWhistle whistle = Dungeon.hero.belongings.getItem( DragonWhistle.class );
+		if (whistle != null && !whistle.moveReady) {
+			whistle.moveReady = true;
+			whistle.updateQuickslot();
+		}
+	}
+
+	public void useMove( Hero hero ) {
+		BabyDragon dragon = dragon();
+		if (dragon == null) {
+			GLog.i( Messages.get( this, "cant_hear" ) );
+		} else if (!Statistics.whistleUnlocked) {
+			return;
+		} else if (!moveReady) {
+			GLog.w( Messages.get( this, "move_used" ) );
+		} else if (dragon.kind == BabyDragon.STORM || dragon.kind == BabyDragon.SHADOW) {
+			//no aiming, it carries you both
+			Class<? extends FlavourBuff> buff = dragon.kind == BabyDragon.STORM ? Haste.class : Invisibility.class;
+			float time = dragon.kind == BabyDragon.STORM ? 4f : 3f;
+			for (Char ch : new Char[]{ hero, dragon }) {
+				Buff.prolong( ch, buff, time );
+				if (ch.sprite != null) {
+					if (dragon.kind == BabyDragon.STORM) ch.sprite.emitter().burst( Speck.factory( Speck.JET ), 6 );
+					else                                 ch.sprite.emitter().burst( ShadowParticle.UP, 8 );
+				}
+			}
+			if (dragon.kind == BabyDragon.SHADOW) Sample.INSTANCE.play( Assets.Sounds.MELD );
+			else                                  Sample.INSTANCE.play( Assets.Sounds.PUFF );
+			GLog.i( Messages.get( this, MOVES[dragon.kind] + "_used" ) );
+			moveDone( hero );
+		} else {
+			GameScene.selectCell( aimer );
+		}
+	}
+
+	private void moveDone( Hero hero ) {
+		moveReady = false;
+		updateQuickslot();
+		hero.sprite.operate( hero.pos );
+		hero.spendAndNext( 1f );
+	}
+
+	private CellSelector.Listener aimer = new CellSelector.Listener() {
+		@Override
+		public void onSelect( Integer cell ) {
+			BabyDragon dragon = dragon();
+			if (cell == null || dragon == null || !moveReady) return;
+			if (dragon.fieldOfView == null || !Dungeon.level.insideMap( cell ) || !dragon.fieldOfView[cell]) {
+				GLog.w( Messages.get( DragonWhistle.class, "move_unseen" ) );
+				return;
+			}
+			boolean done = dragon.kind == BabyDragon.FIRE ? fireLine( dragon, cell ) : iceWall( dragon, cell );
+			if (done) {
+				GLog.i( Messages.get( DragonWhistle.class, MOVES[dragon.kind] + "_used" ) );
+				moveDone( Dungeon.hero );
+			} else {
+				//nothing happened, the charge stays
+				GLog.w( Messages.get( DragonWhistle.class, "move_blocked" ) );
+			}
+		}
+
+		@Override
+		public String prompt() {
+			BabyDragon dragon = dragon();
+			return Messages.get( DragonWhistle.class, dragon != null && dragon.kind == BabyDragon.FROST
+					? "ice_wall_prompt" : "fire_line_prompt" );
+		}
+	};
+
+	//up to 5 tiles of ordinary fire toward the tile, starting beside the dragon
+	private boolean fireLine( BabyDragon dragon, int target ) {
+		if (target == dragon.pos) return false;
+		Ballistica path = new Ballistica( dragon.pos, target, Ballistica.STOP_SOLID );
+		ArrayList<Integer> line = new ArrayList<>();
+		for (int cell : path.path) {
+			Char ch = Actor.findChar( cell );
+			if (ch == dragon || (ch instanceof DragonPart && ((DragonPart) ch).dragon == dragon)) continue;
+			if (Dungeon.level.solid[cell] || !Dungeon.level.insideMap( cell )) break;
+			line.add( cell );
+			if (line.size() == 5) break;
+		}
+		if (line.isEmpty()) return false;
+
+		for (int cell : line) {
+			GameScene.add( Blob.seed( cell, 4, Fire.class ) );
+			if (Dungeon.level.heroFOV[cell]) CellEmitter.get( cell ).burst( FlameParticle.FACTORY, 6 );
+		}
+		dragon.sprite.turnTo( dragon.pos, target );
+		Sample.INSTANCE.play( Assets.Sounds.BURNING );
+		return true;
+	}
+
+	//3 tiles of ice across the way from the dragon to the tile, for 10 turns
+	private boolean iceWall( BabyDragon dragon, int target ) {
+		if (target == dragon.pos || !iceFits( target )) return false;
+		int w = Dungeon.level.width();
+		int dx = Integer.signum( target % w - dragon.pos % w );
+		int dy = Integer.signum( target / w - dragon.pos / w );
+		//the line runs side to side, as seen from the dragon
+		int side = -dy + dx * w;
+		for (int cell : new int[]{ target, target + side, target - side }) {
+			if (cell == target || iceFits( cell )) {
+				GameScene.add( Blob.seed( cell, 10, IceWall.class ) );
+				if (Dungeon.level.heroFOV[cell]) CellEmitter.get( cell ).burst( SnowParticle.FACTORY, 6 );
+			}
+		}
+		Sample.INSTANCE.play( Assets.Sounds.SHATTER, 0.6f, 1.4f );
+		return true;
+	}
+
+	//never on stairs, doors, walls, pits or anyone standing there
+	private static boolean iceFits( int cell ) {
+		Level level = Dungeon.level;
+		if (!level.insideMap( cell ) || level.solid[cell] || level.pit[cell] || !level.passable[cell]) return false;
+		if (Actor.findChar( cell ) != null || level.getTransition( cell ) != null) return false;
+		int terrain = level.map[cell];
+		return terrain != Terrain.DOOR && terrain != Terrain.OPEN_DOOR && terrain != Terrain.LOCKED_DOOR
+				&& terrain != Terrain.CRYSTAL_DOOR;
 	}
 
 	//where it could grow to four tiles around where its standing, -1 if theres no room
@@ -237,7 +422,7 @@ public class DragonWhistle extends Item {
 		Dungeon.hero.spendAndNext( 1f );
 		//asks for its subclass right away
 		if (ShatteredPixelDungeon.scene() instanceof GameScene) {
-			GameScene.show( new WndDragonTalents( grown ) );
+			GameScene.show( new WndDragon( grown, WndDragon.TALENTS ) );
 		}
 	}
 
@@ -397,12 +582,14 @@ public class DragonWhistle extends Item {
 
 	private static final String AWAY = "away";
 	private static final String PARTIAL = "partial_heal";
+	private static final String MOVE_READY = "move_ready";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		if (away != null) bundle.put( AWAY, away );
 		bundle.put( PARTIAL, partialHeal );
+		bundle.put( MOVE_READY, moveReady );
 	}
 
 	@Override
@@ -410,6 +597,7 @@ public class DragonWhistle extends Item {
 		super.restoreFromBundle( bundle );
 		if (bundle.contains( AWAY )) away = (AdultDragon) bundle.get( AWAY );
 		partialHeal = bundle.getFloat( PARTIAL );
+		moveReady = !bundle.contains( MOVE_READY ) || bundle.getBoolean( MOVE_READY );
 	}
 
 	@Override

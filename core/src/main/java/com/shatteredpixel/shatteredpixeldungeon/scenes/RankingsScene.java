@@ -51,6 +51,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.RectF;
+import java.util.ArrayList;
 
 public class RankingsScene extends PixelScene {
 	
@@ -60,6 +61,9 @@ public class RankingsScene extends PixelScene {
 	private static final float MAX_ROW_WIDTH    = 160;
 
 	private static final float GAP	= 4;
+
+	//which table is up: the main one or mayhem descent's
+	private static boolean mayhemTable = false;
 
 	@Override
 	public void create() {
@@ -85,7 +89,15 @@ public class RankingsScene extends PixelScene {
 
 		Rankings.INSTANCE.load();
 
-		IconTitle title = new IconTitle( Icons.RANKINGS.get(), Messages.get(this, "title"));
+		if (Rankings.INSTANCE.latestWasMayhem){
+			mayhemTable = true;
+			Rankings.INSTANCE.latestWasMayhem = false;
+		}
+		if (Rankings.INSTANCE.mayhemRecords.isEmpty()) mayhemTable = false;
+		ArrayList<Rankings.Record> table = mayhemTable ? Rankings.INSTANCE.mayhemRecords : Rankings.INSTANCE.records;
+		int latest = mayhemTable ? Rankings.INSTANCE.lastMayhem : Rankings.INSTANCE.lastRecord;
+
+		IconTitle title = new IconTitle( Icons.RANKINGS.get(), Messages.get(this, mayhemTable ? "title_mayhem" : "title"));
 		title.setSize(200, 0);
 		title.setPos(
 				insets.left + (w - title.reqWidth()) / 2f,
@@ -94,18 +106,18 @@ public class RankingsScene extends PixelScene {
 		align(title);
 		add(title);
 		
-		if (Rankings.INSTANCE.records.size() > 0) {
+		if (table.size() > 0) {
 
 			//attempts to give each record as much space as possible, ideally as much space as portrait mode
-			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26)/Rankings.INSTANCE.records.size(), ROW_HEIGHT_MAX);
+			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26)/table.size(), ROW_HEIGHT_MAX);
 
 			float left = (w - Math.min( MAX_ROW_WIDTH, w )) / 2 + GAP;
-			float top = (h - rowHeight  * Rankings.INSTANCE.records.size()) / 2;
+			float top = (h - rowHeight  * table.size()) / 2;
 			
 			int pos = 0;
 			
-			for (Rankings.Record rec : Rankings.INSTANCE.records) {
-				Record row = new Record( pos, pos == Rankings.INSTANCE.lastRecord, rec );
+			for (Rankings.Record rec : table) {
+				Record row = new Record( pos, pos == latest, rec );
 				float offset = 0;
 				if (rowHeight <= 14){
 					offset = (pos % 2 == 1) ? 5 : -5;
@@ -116,7 +128,7 @@ public class RankingsScene extends PixelScene {
 				pos++;
 			}
 			
-			if (Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) {
+			if (!mayhemTable && Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) {
 				
 				RenderedTextBlock label = PixelScene.renderTextBlock( 8 );
 				label.hardlight( 0xCCCCCC );
@@ -167,6 +179,35 @@ public class RankingsScene extends PixelScene {
 			btnDailies.setRect( left, insets.top, 16, 20 );
 			left += 16;
 			add(btnDailies);
+		}
+
+		if (!Rankings.INSTANCE.mayhemRecords.isEmpty()) {
+			IconButton btnMayhem = new IconButton(Icons.CHALLENGE_COLOR.get()) {
+				@Override
+				protected void onClick() {
+					mayhemTable = !mayhemTable;
+					ShatteredPixelDungeon.switchNoFade(RankingsScene.class);
+				}
+
+				@Override
+				protected void onPointerUp() {
+					tint();
+				}
+
+				private void tint(){
+					if (mayhemTable) icon.hardlight(2f, 1.1f, 0.4f);
+					else icon.resetColor();
+				}
+
+				@Override
+				protected String hoverText() {
+					return Messages.get(RankingsScene.class, mayhemTable ? "show_main" : "show_mayhem");
+				}
+			};
+			if (mayhemTable) btnMayhem.icon().hardlight(2f, 1.1f, 0.4f);
+			btnMayhem.setRect( left, insets.top, 16, 20 );
+			left += 16;
+			add(btnMayhem);
 		}
 
 		if (Dungeon.daily){
@@ -270,6 +311,9 @@ public class RankingsScene extends PixelScene {
 			} else if (rec.mayhem){
 				shield.copy( Icons.get(Icons.CHALLENGE_COLOR) );
 				shield.hardlight(2f, 1.1f, 0.4f);
+			} else if (rec.omenRoad){
+				shield.copy( Icons.get(Icons.CHALLENGE_COLOR) );
+				shield.hardlight(1.4f, 0.8f, 2f);
 			} else if (rec.oath){
 				shield.copy( Icons.get(Icons.CHALLENGE_COLOR) );
 				shield.hardlight(2f, 0.7f, 0.5f);

@@ -201,7 +201,7 @@ public class ScrollingGridPane extends ScrollPane {
 
 		@Override
 		protected void createChildren() {
-			bg = new ColorBlock( 1, 1, 0x9953564D);
+			bg = new ColorBlock( 1, 1, Window.SLOT_COLOR);
 			add(bg);
 		}
 

@@ -46,6 +46,8 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndAllies;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndDragon;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
 import com.watabou.noosa.BitmapText;
@@ -299,8 +301,12 @@ public class AllyBar extends Component {
 				GameScene.show( new WndUseItem( null, (DragonEgg) ally ) );
 			} else if (resting()) {
 				GameScene.show( new WndUseItem( null, Dungeon.hero.belongings.getItem( DragonWhistle.class ) ) );
+			} else if (ally instanceof BabyDragon && Dungeon.hero.belongings.getItem( DragonWhistle.class ) != null) {
+				GameScene.show( new WndDragon( (BabyDragon) ally, WndDragon.INFO ) );
 			} else if (ally instanceof Mob) {
 				GameScene.show( new WndInfoMob( (Mob) ally ) );
+			} else if (ally == null) {
+				GameScene.show( new WndAllies() );
 			}
 		}
 
@@ -317,7 +323,7 @@ public class AllyBar extends Component {
 		protected String hoverText() {
 			if (ally instanceof DragonEgg) return Messages.titleCase( ((DragonEgg) ally).name() );
 			if (ally instanceof Mob)       return Messages.titleCase( ((Mob) ally).name() );
-			return null;
+			return Messages.get( AllyBar.class, "all_allies" );
 		}
 	}
 }

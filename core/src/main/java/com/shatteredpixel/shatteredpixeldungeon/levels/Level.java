@@ -21,6 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.LockRunes;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GoldThief;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
@@ -31,7 +35,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
-import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SmokeScreen;
@@ -63,7 +66,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Stasis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ijiraq;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist;
@@ -76,6 +78,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SacrificialPar
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.WindParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Caltrops;
+import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
@@ -85,6 +88,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesi
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MagicOrange;
+import com.shatteredpixel.shatteredpixeldungeon.items.journal.DocumentPage;
+import com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfChallenge;
@@ -93,6 +99,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DimensionalSundial;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.EyeOfNewt;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.MossyClump;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.OmenStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SkullChalice;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrapMechanism;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
@@ -147,7 +154,22 @@ public abstract class Level implements Bundlable {
 		DARK,
 		LARGE,
 		TRAPS,
-		SECRETS;
+		SECRETS,
+		//orange's own, only ever replacing floors that rolled none of the above
+		BLOOD_MOON,
+		GOLD_RUSH,
+		DROUGHT,
+		//only ever on the omen road
+		ELITE,
+		HOLLOW;
+
+		public boolean isOrange(){
+			return this == BLOOD_MOON || this == GOLD_RUSH || this == DROUGHT || isRoadOnly();
+		}
+
+		public boolean isRoadOnly(){
+			return this == ELITE || this == HOLLOW;
+		}
 
 		public String title(){
 			return Messages.get(this, name()+"_title");
@@ -240,6 +262,96 @@ public abstract class Level implements Bundlable {
 	private static final String BLOBS		= "blobs";
 	private static final String FEELING		= "feeling";
 
+	//about 1 floor in 28 for each of orange's three, out of the half of floors that roll no feeling
+	private static final float ORANGE_FEELING_CHANCE = 3/14f;
+
+	//roll is 0-1, split evenly over the three
+	private static Feeling orangeFeeling( float roll ){
+		switch ((int)Math.min(2, roll*3)){
+			case 0: default:    return Feeling.BLOOD_MOON;
+			case 1:             return Feeling.GOLD_RUSH;
+			case 2:             return Feeling.DROUGHT;
+		}
+	}
+
+	//what blood moon and gold rush add once the floor's mobs and items are in place.
+	// Drought is all in the painter
+	private void addOrangeFeeling(){
+		switch (feeling){
+			case BLOOD_MOON:
+				for (Mob m : mobs){
+					if (m.alignment == Char.Alignment.ENEMY) m.moonBorn = true;
+				}
+				break;
+			case GOLD_RUSH:
+				for (Heap h : heaps.valueList()){
+					for (Item i : h.items){
+						if (i instanceof Gold) i.quantity( 2*i.quantity() );
+					}
+				}
+				for (int i = 0; i < 2; i++){
+					new GoldThief().forGoldRush().placeOn( this );
+				}
+				break;
+			case ELITE:
+				//two of the floor's enemies turn champion, and they don't sleep
+				ArrayList<Mob> picks = new ArrayList<>();
+				for (Mob m : mobs){
+					if (m.alignment == Char.Alignment.ENEMY && m.state != m.PASSIVE && ChampionEnemy.canBeChampion(m)
+							&& m.buffs(ChampionEnemy.class).isEmpty()) picks.add(m);
+				}
+				Random.shuffle(picks);
+				for (int i = 0; i < Math.min(2, picks.size()); i++){
+					ChampionEnemy.makeChampion(picks.get(i));
+					picks.get(i).state = picks.get(i).WANDERING;
+				}
+				break;
+			case HOLLOW:
+				//half the enemies, and the ones left may drop something extra
+				ArrayList<Mob> enemies = new ArrayList<>();
+				for (Mob m : mobs){
+					if (m.alignment == Char.Alignment.ENEMY && m.EXP > 0 && !Char.hasProp(m, Char.Property.BOSS)
+							&& !Char.hasProp(m, Char.Property.MINIBOSS)) enemies.add(m);
+				}
+				for (int i = 0; i < enemies.size(); i++){
+					if (i % 2 == 1) mobs.remove(enemies.get(i));
+					else enemies.get(i).hollowBorn = true;
+				}
+				//and half the plain loot lying around
+				int n = 0;
+				for (Heap h : heaps.valueList()){
+					if (h.type != Heap.Type.HEAP || h.items.size() != 1 || essential(h.peek())) continue;
+					if (n++ % 2 == 1) heaps.remove(h.pos);
+				}
+				break;
+		}
+	}
+
+	//never taken away by a hollow floor
+	private static boolean essential( Item i ){
+		return i.unique || i instanceof Key || i instanceof PotionOfStrength || i instanceof ScrollOfUpgrade
+				|| i instanceof Stylus || i instanceof TrinketCatalyst || i instanceof DocumentPage
+				|| i instanceof Guidebook || i instanceof Gold;
+	}
+
+	private static Feeling omenRoadFeeling(){
+		Region region = Region.at(Dungeon.depth);
+		//the road's own two are rare, about 1 floor in 16 each from floor 4
+		int rare = Random.Int(16);
+		if (Dungeon.depth >= 4 && rare < 2){
+			Feeling f = rare == 0 ? Feeling.ELITE : Feeling.HOLLOW;
+			if (region.feeling(f) == f) return f;
+		}
+		ArrayList<Feeling> allowed = new ArrayList<>();
+		for (Feeling f : Feeling.values()){
+			//orange's own still wait for floor 3, as in a normal run
+			if (f != Feeling.NONE && !f.isRoadOnly() && region.feeling(f) == f && (Dungeon.depth >= 3 || !f.isOrange())){
+				allowed.add(f);
+			}
+		}
+		return Random.element(allowed);
+	}
+
 	public void create() {
 
 		TargetedCell.cells.clear();
@@ -300,11 +412,9 @@ public abstract class Level implements Bundlable {
 						break;
 					case 3:
 						feeling = Feeling.DARK;
-						viewDistance = Math.round(5*viewDistance/8f);
 						break;
 					case 4:
 						feeling = Feeling.LARGE;
-						addItemToSpawn(Generator.random(Generator.Category.FOOD));
 						break;
 					case 5:
 						feeling = Feeling.TRAPS;
@@ -315,15 +425,41 @@ public abstract class Level implements Bundlable {
 					default:
 						//if-else statements are fine here as only one chance can be above 0 at a time
 						// we pre-generate the floats to ensure Random is called consistently
-						Random.Float();
+						//the first float used to be thrown away, orange's feelings roll on it
+						float orangeRoll = Random.Float();
 						float trapMechChance = Random.Float();
-						if (trapMechChance < TrapMechanism.overrideNormalLevelChance()) {
+						float trapChance = TrapMechanism.overrideNormalLevelChance();
+						if (trapMechChance < trapChance) {
 							feeling = TrapMechanism.getNextFeeling();
+						} else if (Dungeon.depth >= 3 && orangeRoll < ORANGE_FEELING_CHANCE) {
+							feeling = orangeFeeling( orangeRoll / ORANGE_FEELING_CHANCE );
+						} else if (Dungeon.depth >= 3
+								&& (trapMechChance - trapChance) / (1f - trapChance) < OmenStone.overrideNormalLevelChance()) {
+							//the omen stone reuses what's left of both rolls, so holding it adds no random calls
+							feeling = orangeFeeling( (orangeRoll - ORANGE_FEELING_CHANCE) / (1f - ORANGE_FEELING_CHANCE) );
 						} else {
 							feeling = Feeling.NONE;
 						}
 				}
 				feeling = Region.at(Dungeon.depth).feeling(feeling);
+
+				//every floor on the omen road has a feeling, picked from the ones this region allows
+				if (Dungeon.omenRoad && feeling == Feeling.NONE) {
+					feeling = omenRoadFeeling();
+				}
+
+				switch (feeling) {
+					case DARK:
+						viewDistance = Math.round(5*viewDistance/8f);
+						break;
+					case LARGE:
+						addItemToSpawn(Generator.random(Generator.Category.FOOD));
+						break;
+					case DROUGHT:
+						//so a warden or regrowth build still has something to grow
+						addItemToSpawn(Generator.randomUsingDefaults(Generator.Category.SEED));
+						break;
+				}
 			}
 		}
 		
@@ -349,6 +485,11 @@ public abstract class Level implements Bundlable {
 		createMobs();
 		createItems();
 		MossyClump.populate(this);
+		if (feeling.isOrange()) {
+			Random.pushGenerator(Random.Long());
+				addOrangeFeeling();
+			Random.popGenerator();
+		}
 
 		Random.popGenerator();
 
@@ -1236,6 +1377,8 @@ public abstract class Level implements Bundlable {
 	
 	public Plant plant( Plant.Seed seed, int pos ) {
 
+		LockRunes.grow( pos );
+
 		Plant plant = plants.get( pos );
 		if (plant != null) {
 			plant.wither();
@@ -1324,6 +1467,7 @@ public abstract class Level implements Bundlable {
 				|| terr == Terrain.EMPTY_DECO){
 			set(cell, Terrain.WATER);
 			GameScene.updateMap(cell);
+			LockRunes.wet(cell);
 			return true;
 		} else if (includeTraps && (terr == Terrain.SECRET_TRAP ||
 				terr == Terrain.TRAP || terr == Terrain.INACTIVE_TRAP)){

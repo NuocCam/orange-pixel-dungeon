@@ -21,17 +21,19 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Reflection;
 
-//pick one of three augments. There is no way to close it without picking
+//pick one of three augments, or pay to see three others. There is no way to close it without picking
 public class WndMayhemPick extends WndOptions {
 
 	private MayhemTracker tracker;
@@ -42,18 +44,28 @@ public class WndMayhemPick extends WndOptions {
 	}
 
 	private WndMayhemPick( MayhemTracker tracker, int[] offers ) {
-		super( icon(), Messages.get( WndMayhemPick.class, "title" ), body( offers ), names( offers ) );
+		super( icon(), Messages.get( WndMayhemPick.class, "title" ), body( offers ), names( tracker, offers ) );
 		this.tracker = tracker;
 		this.offers = offers;
 
-		//the option buttons are in the same order as the offers
+		//the option buttons are in the same order as the offers, the reroll comes last
 		int i = 0;
 		for (Gizmo g : members){
-			if (g instanceof RedButton){
-				if (MayhemAugment.isRare( offers[i] )) ((RedButton) g).textColor( 0xFF9933 );
+			if (g instanceof RedButton && i < offers.length){
+				if (MayhemAugment.isDuo( offers[i] ))       ((RedButton) g).textColor( DUO_COLOR );
+				else if (MayhemAugment.isRare( offers[i] )) ((RedButton) g).textColor( RARE_COLOR );
 				i++;
 			}
 		}
+	}
+
+	private static final int RARE_COLOR = 0xFF9933;
+	private static final int DUO_COLOR  = 0x88FF66;
+
+	//the window is laid out before its own fields are set, so this works the index out again
+	private static boolean isReroll( int index ){
+		MayhemTracker tracker = Dungeon.hero == null ? null : Dungeon.hero.buff( MayhemTracker.class );
+		return tracker != null && index == tracker.offers().length;
 	}
 
 	private static Image icon(){
@@ -75,18 +87,27 @@ public class WndMayhemPick extends WndOptions {
 		return text;
 	}
 
-	private static String[] names( int[] offers ){
-		String[] result = new String[offers.length];
+	private static String[] names( MayhemTracker tracker, int[] offers ){
+		String[] result = new String[offers.length + 1];
 		for (int i = 0; i < offers.length; i++){
 			result[i] = sample( offers[i] ).name();
 		}
+		int cost = tracker.rerollCost();
+		result[offers.length] = cost == 0 ? Messages.get( WndMayhemPick.class, "reroll_free" )
+				: Messages.get( WndMayhemPick.class, "reroll", cost );
 		return result;
+	}
+
+	@Override
+	protected boolean enabled( int index ) {
+		if (!isReroll( index )) return true;
+		return Dungeon.hero.buff( MayhemTracker.class ).canReroll();
 	}
 
 	//the full text is behind the info buttons, so the window stays small on a narrow screen
 	@Override
 	protected boolean hasInfo( int index ) {
-		return true;
+		return !isReroll( index );
 	}
 
 	@Override
@@ -97,7 +118,12 @@ public class WndMayhemPick extends WndOptions {
 
 	@Override
 	protected void onSelect( int index ) {
-		tracker.pick( offers[index] );
+		if (index == offers.length){
+			tracker.reroll();
+			GameScene.show( new WndMayhemPick( tracker ) );
+		} else {
+			tracker.pick( offers[index] );
+		}
 	}
 
 	@Override

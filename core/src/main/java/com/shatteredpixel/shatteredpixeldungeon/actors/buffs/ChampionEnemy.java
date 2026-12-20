@@ -45,6 +45,8 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 
 public abstract class ChampionEnemy extends Buff {
@@ -143,6 +145,10 @@ public abstract class ChampionEnemy extends Buff {
 			if (!canBeChampion(m)) return;
 
 			Buff.affect(m, buffCls);
+			//deep on the omen road a champion can carry a second form, it drops spoils for each
+			if (Dungeon.omenRoad && Dungeon.scalingDepth() >= 16) {
+				Buff.affect(m, secondForm(buffCls));
+			}
 			//numbers of mobs until a champion scales from 1/8 to 1/6 as depths increases
 			//and about 1 in 60 down to 1 in 45 for the random ones
 			if (challenged) Dungeon.mobsToChampion += 8 - Math.min(20, Dungeon.scalingDepth()-1)/10f;
@@ -151,6 +157,34 @@ public abstract class ChampionEnemy extends Buff {
 				m.state = m.WANDERING;
 			}
 		}
+	}
+
+	//a champion picked by the floor, not the usual count, such as on the omen road's elite floors
+	public static void makeChampion(Mob m){
+		if (!canBeChampion(m)) return;
+		Class<?extends ChampionEnemy> buffCls;
+		switch (Random.Int(6)){
+			case 0: default:    buffCls = Blazing.class;      break;
+			case 1:             buffCls = Projecting.class;   break;
+			case 2:             buffCls = AntiMagic.class;    break;
+			case 3:             buffCls = Giant.class;        break;
+			case 4:             buffCls = Blessed.class;      break;
+			case 5:             buffCls = Growing.class;      break;
+		}
+		Buff.affect(m, buffCls);
+		if (Dungeon.omenRoad && Dungeon.scalingDepth() >= 16) {
+			Buff.affect(m, secondForm(buffCls));
+		}
+	}
+
+	//never the same form twice, and never giant with projecting as both change how far it reaches
+	private static Class<? extends ChampionEnemy> secondForm( Class<? extends ChampionEnemy> first ){
+		ArrayList<Class<? extends ChampionEnemy>> forms = new ArrayList<>(Arrays.asList(
+				Blazing.class, Projecting.class, AntiMagic.class, Giant.class, Blessed.class, Growing.class));
+		forms.remove(first);
+		if (first == Giant.class)       forms.remove(Projecting.class);
+		if (first == Projecting.class)  forms.remove(Giant.class);
+		return Random.element(forms);
 	}
 
 	public static class Blazing extends ChampionEnemy {

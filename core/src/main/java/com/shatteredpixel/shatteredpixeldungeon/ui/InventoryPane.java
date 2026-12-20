@@ -616,9 +616,6 @@ public class InventoryPane extends Component {
 
 	private class BagButton extends IconButton {
 
-		private static final int ACTIVE		= 0x9953564D;
-		private static final int INACTIVE	= 0x9942443D;
-
 		private ColorBlock bgTop;
 		private ColorBlock bgBottom;
 
@@ -638,11 +635,11 @@ public class InventoryPane extends Component {
 			visible = active = bag != null;
 
 			if (lastBag == bag){
-				bgTop.texture(TextureCache.createSolid(ACTIVE));
-				bgBottom.texture(TextureCache.createSolid(ACTIVE));
+				bgTop.texture(TextureCache.createSolid(Window.SLOT_COLOR));
+				bgBottom.texture(TextureCache.createSolid(Window.SLOT_COLOR));
 			} else {
-				bgTop.texture(TextureCache.createSolid(INACTIVE));
-				bgBottom.texture(TextureCache.createSolid(INACTIVE));
+				bgTop.texture(TextureCache.createSolid(Window.SLOT_INACTIVE));
+				bgBottom.texture(TextureCache.createSolid(Window.SLOT_INACTIVE));
 			}
 		}
 
@@ -650,10 +647,10 @@ public class InventoryPane extends Component {
 		protected void createChildren() {
 			super.createChildren();
 
-			bgTop = new ColorBlock(1, 1, ACTIVE);
+			bgTop = new ColorBlock(1, 1, Window.SLOT_COLOR);
 			add(bgTop);
 
-			bgBottom = new ColorBlock(1, 1, ACTIVE);
+			bgBottom = new ColorBlock(1, 1, Window.SLOT_COLOR);
 			add(bgBottom);
 		}
 

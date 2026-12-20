@@ -235,7 +235,9 @@ public class DragonHoardLevel extends HiddenLevel {
 		if (egg == EGG_WAITING) {
 			setEgg(EGG_STONE);
 			GLog.n( Messages.get(DragonHoardLevel.class, "egg_turned") );
-			OathBroken.breakOath( "egg_stone" );
+			//only the egg you swore on counts
+			if (Dungeon.hero.belongings.getItem(DragonEgg.class) == null
+					&& Dungeon.hero.belongings.getItem(DragonWhistle.class) == null) OathBroken.breakOath( "egg_stone" );
 		}
 	}
 

@@ -380,8 +380,9 @@ public class BabyDragon extends DirectableAlly {
 		if (fed() % 3 == 0) GLog.p( Messages.get(this, "milestone") );
 	}
 
+	//hatches a little tougher than the egg it came from: 23 with a level 3 hero, about 88 by age 21
 	public int maxHp() {
-		return boost( Math.round(heroBaseHP() * 0.25f) + 3*(age - 7), 5, upgradeFeeds );
+		return boost( 14 + Math.round(heroBaseHP() * 0.3f) + 3*(age - 7), 5, upgradeFeeds );
 	}
 
 	//the hero's health from levels alone, so rings, elixirs and talents don't feed it
@@ -415,10 +416,12 @@ public class BabyDragon extends DirectableAlly {
 		if (readyToGrow()) return;
 
 		ageExp += exp;
+		boolean grew = false;
 		while (age < 21 && ageExp >= maxExp(age, kind)) {
 			ageExp -= maxExp(age, kind);
 			int before = earnedPoints();
 			age++;
+			grew = true;
 			updateStats();
 			GLog.p( Messages.get(this, "grown", age) );
 			if (earnedPoints() > before) {
@@ -426,6 +429,7 @@ public class BabyDragon extends DirectableAlly {
 				Item.updateQuickslot();
 			}
 		}
+		if (grew) levelUpFX();
 
 		//the adult itself isnt in the game yet
 		if (readyToGrow()) {
@@ -436,6 +440,14 @@ public class BabyDragon extends DirectableAlly {
 
 	protected void levelUp() {
 		earnExp( maxExp(age, kind) );
+	}
+
+	//the same flourish the hero gets, so a level for the dragon doesn't slip by unnoticed
+	protected void levelUpFX() {
+		if (sprite != null && sprite.visible) {
+			sprite.showStatus( CharSprite.POSITIVE, Messages.get(Hero.class, "level_up") );
+			Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
+		}
 	}
 
 	public boolean readyToGrow() {

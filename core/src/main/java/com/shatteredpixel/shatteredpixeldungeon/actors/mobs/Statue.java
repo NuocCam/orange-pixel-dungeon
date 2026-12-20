@@ -25,11 +25,13 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Enchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Corrupting;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Grim;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -37,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.StatueSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
 public class Statue extends Mob {
 	
@@ -74,19 +77,38 @@ public class Statue extends Mob {
 	public Weapon weapon(){
 		return weapon;
 	}
+
+	//a rival's gallery: the same kind of weapon the hero held when the floor was made, with a good
+	// enchantment. Its level follows the floor, so a heavily upgraded weapon doesn't make a better prize
+	private boolean rival = false;
+
+	public boolean makeRival( Weapon like ){
+		if (!(like instanceof MeleeWeapon) || like instanceof MagesStaff || like instanceof Pickaxe) return false;
+		Weapon w = Reflection.newInstance( like.getClass() );
+		if (w == null) return false;
+		w.level( Dungeon.depth / 6 );
+		w.cursed = false;
+		w.enchant( Enchantment.randomUncommon() );
+		weapon = w;
+		rival = true;
+		return true;
+	}
 	
 	private static final String WEAPON	= "weapon";
+	private static final String RIVAL	= "rival";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( WEAPON, weapon );
+		bundle.put( RIVAL, rival );
 	}
 	
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		weapon = (Weapon)bundle.get( WEAPON );
+		rival = bundle.getBoolean( RIVAL );
 	}
 	
 	@Override
@@ -191,6 +213,7 @@ public class Statue extends Mob {
 		String desc = Messages.get(this, "desc");
 		if (weapon != null){
 			desc += "\n\n" + Messages.get(this, "desc_weapon", weapon.name());
+			if (rival) desc += " " + Messages.get(Statue.class, "desc_rival");
 		}
 		return desc;
 	}

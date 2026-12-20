@@ -137,7 +137,8 @@ public abstract class RegularPainter extends Painter {
 		//e.g. this minimizes mossy clump's effect on levelgen
 		Random.pushGenerator(Random.Long());
 
-			if (waterFill > 0f) {
+			//a drought floor gets no standing water at all
+			if (waterFill > 0f && level.feeling != Level.Feeling.DROUGHT) {
 				paintWater( level, rooms );
 			}
 
@@ -436,7 +437,9 @@ public abstract class RegularPainter extends Painter {
 					count++;
 				}
 			}
-			l.map[i] = (Random.Float() < count / 12f) ? Terrain.HIGH_GRASS : Terrain.GRASS;
+			boolean tall = Random.Float() < count / 12f;
+			//and only short, dry grass
+			l.map[i] = tall && l.feeling != Level.Feeling.DROUGHT ? Terrain.HIGH_GRASS : Terrain.GRASS;
 		}
 	}
 	
