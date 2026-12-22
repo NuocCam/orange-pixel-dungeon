@@ -69,7 +69,6 @@ public class StillGalleryLevel extends HiddenLevel {
 	//all you see here, even with a light
 	public static final int SIGHT = 3;
 	public static final int EXIT = 1*W + 10;
-	//deep in the alcove
 	public static final int SHARD = 10*W + 18;
 
 	//where the watcher may stand: plain floor, never the alcove or its doorway, the stairs

@@ -45,11 +45,13 @@ public class Region {
 	private static final Region NORMAL = new Region();
 	private static final Region JUNGLE = new JungleRegion();
 	private static final Region GRAVEYARD = new GraveyardRegion();
+	private static final Region FROZEN = new FrozenRegion();
 
 	//the region of this depth on the current branch
 	public static Region at( int depth ){
 		if (Dungeon.inJungle(depth))    return JUNGLE;
 		if (Dungeon.inGraveyard(depth)) return GRAVEYARD;
+		if (Dungeon.inFrozen(depth))    return FROZEN;
 		return NORMAL;
 	}
 
@@ -62,6 +64,10 @@ public class Region {
 		return Dungeon.graveyard ? GRAVEYARD : NORMAL;
 	}
 
+	public static Region thirdOfRun(){
+		return Dungeon.frozen ? FROZEN : NORMAL;
+	}
+
 	//the same for a saved game which isn't loaded yet
 	public static Region ofSave( GamesInProgress.Info info ){
 		return info.jungle ? JUNGLE : NORMAL;
@@ -69,6 +75,10 @@ public class Region {
 
 	public static Region secondOfSave( GamesInProgress.Info info ){
 		return info.graveyard ? GRAVEYARD : NORMAL;
+	}
+
+	public static Region thirdOfSave( GamesInProgress.Info info ){
+		return info.frozen ? FROZEN : NORMAL;
 	}
 
 	//the plain mobs of a floor, unshuffled. A floor with its own gets no rare extras either

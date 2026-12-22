@@ -43,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
+import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -140,6 +141,11 @@ public class SkeletonKey extends Artifact {
 
 				if (Dungeon.level.adjacent(target, curUser.pos)) {
 					if (Dungeon.level.map[target] == Terrain.LOCKED_EXIT){
+						GLog.w(Messages.get(SkeletonKey.class, "wont_open"));
+						return;
+					}
+					if (Dungeon.level instanceof FrozenLevel
+							&& (Dungeon.level.map[target] == Terrain.DOOR || Dungeon.level.map[target] == Terrain.LOCKED_DOOR)){
 						GLog.w(Messages.get(SkeletonKey.class, "wont_open"));
 						return;
 					}
@@ -594,7 +600,7 @@ public class SkeletonKey extends Artifact {
 			}
 
 			for (int i = 0; i < Dungeon.level.length(); i++){
-				if (Dungeon.level.map[i] == Terrain.LOCKED_DOOR){
+				if (Dungeon.level.map[i] == Terrain.LOCKED_DOOR && !(Dungeon.level instanceof FrozenLevel)){
 					ironKeysNeeded[Dungeon.depth]++;
 				} else if (Dungeon.level.map[i] == Terrain.CRYSTAL_DOOR){
 					crystalKeysNeeded[Dungeon.depth]++;

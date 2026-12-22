@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Effects;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
@@ -80,6 +81,7 @@ public class WandOfBlastWave extends DamageWand {
 			if (!(Dungeon.level.traps.get(bolt.collisionPos+i) instanceof TenguDartTrap)) {
 				Dungeon.level.pressCell(bolt.collisionPos + i);
 			}
+			Dungeon.level.heat(bolt.collisionPos + i);
 		}
 
 		//throws other chars around the center.
@@ -159,6 +161,12 @@ public class WandOfBlastWave extends DamageWand {
 
 		if (dist < 0) return;
 
+		int[] slid = Dungeon.level.slideOn( ch, trajectory, dist );
+		if (slid != null){
+			dist = slid[0];
+			collided = slid[1] == 1;
+		}
+
 		final int newPos = trajectory.path.get(dist);
 
 		if (newPos == ch.pos) return;
@@ -169,7 +177,9 @@ public class WandOfBlastWave extends DamageWand {
 
 		Actor.add(new Pushing(ch, ch.pos, newPos, new Callback() {
 			public void call() {
-				if (initialpos != ch.pos || Actor.findChar(newPos) != null) {
+				if (initialpos != ch.pos || Actor.findChar(newPos) != null
+						//a snowman felled since then is a heap now, and stays where it is
+						|| (ch instanceof Snowman && !ch.isActive())) {
 					//something caused movement or added chars before pushing resolved, cancel to be safe.
 					ch.sprite.place(ch.pos);
 					return;

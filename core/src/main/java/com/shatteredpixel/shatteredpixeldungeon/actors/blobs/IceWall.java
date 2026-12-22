@@ -89,6 +89,7 @@ public class IceWall extends Blob {
 	public void seed(Level level, int cell, int amount) {
 		super.seed(level, cell, amount);
 		LockRunes.chill(cell);
+		level.chill(cell);
 		level.updateCellFlags(cell);
 	}
 

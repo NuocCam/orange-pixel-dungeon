@@ -84,7 +84,22 @@ public class Wishbone extends Trinket {
 			Generator.Category cat = Random.oneOf( Generator.Category.POTION, Generator.Category.SCROLL,
 					Generator.Category.STONE, Generator.Category.WAND, Generator.Category.RING,
 					Generator.Category.WEAPON, Generator.Category.ARMOR );
-			Item gift = blessed( Generator.randomUsingDefaults( cat ) );
+			Item gift = Generator.randomUsingDefaults( cat );
+			//gear comes clean and +1, consumables in pairs
+			if (gift.isUpgradable()){
+				if (gift instanceof Weapon && ((Weapon) gift).hasCurseEnchant()){
+					((Weapon) gift).enchant( null );
+				} else if (gift instanceof Armor && ((Armor) gift).hasCurseGlyph()){
+					((Armor) gift).inscribe( null );
+				}
+				gift.cursed = false;
+				while (gift.level() < 1){
+					gift.upgrade();
+				}
+				gift.cursedKnown = true;
+			} else if (gift.stackable){
+				gift.quantity( gift.quantity()+1 );
+			}
 			level.drop( gift, itemCell );
 			//so a hollow floor doesnt take it back
 			level.addItemToSpawn( gift );
@@ -101,31 +116,11 @@ public class Wishbone extends Trinket {
 		}
 	}
 
-	//a wish is never a bad one: gear comes clean and a little stronger, consumables come in pairs
-	private static Item blessed( Item gift ){
-		if (gift.isUpgradable()){
-			if (gift instanceof Weapon && ((Weapon) gift).hasCurseEnchant()){
-				((Weapon) gift).enchant( null );
-			} else if (gift instanceof Armor && ((Armor) gift).hasCurseGlyph()){
-				((Armor) gift).inscribe( null );
-			}
-			gift.cursed = false;
-			while (gift.level() < 1){
-				gift.upgrade();
-			}
-			gift.cursedKnown = true;
-		} else if (gift.stackable){
-			gift.quantity( gift.quantity()+1 );
-		}
-		return gift;
-	}
-
 	//a free tile within the given walking distance of the stairs
 	private static int cellAt( Level level, int min, int max ){
 		ArrayList<Integer> options = new ArrayList<>();
 		for (int i = 0; i < level.length(); i++){
 			int d = PathFinder.distance[i];
-			//nothing waits in a doorway or on the stairs
 			int t = level.map[i];
 			if (t == Terrain.DOOR || t == Terrain.OPEN_DOOR || t == Terrain.SECRET_DOOR
 					|| t == Terrain.ENTRANCE || t == Terrain.EXIT) continue;

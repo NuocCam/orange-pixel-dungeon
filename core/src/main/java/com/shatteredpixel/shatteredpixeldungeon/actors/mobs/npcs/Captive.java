@@ -22,10 +22,10 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Brute;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Gnoll;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
@@ -46,7 +46,6 @@ import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
-//once a region, one of its own kind chained up in a cell of its own. Free it and it follows you
 public class Captive extends NPC {
 
 	public static final int CHAINS = 5;
@@ -73,7 +72,7 @@ public class Captive extends NPC {
 		switch ((depth-1)/5){
 			case 0: default:    return Dungeon.jungle ? Wolf.class : Gnoll.class;
 			case 1:             return Dungeon.graveyard ? Slasher.class : Skeleton.class;
-			case 2:             return Brute.class;
+			case 2:             return Dungeon.frozen ? Rimebrute.class : Brute.class;
 			case 3:             return Monk.class;
 			case 4:             return Succubus.class;
 		}
@@ -113,7 +112,6 @@ public class Captive extends NPC {
 		return true;
 	}
 
-	//chains worked loose so far, one turn each
 	private int loosened = 0;
 	private boolean agreed = false;
 
@@ -122,7 +120,6 @@ public class Captive extends NPC {
 		sprite.turnTo( pos, Dungeon.hero.pos );
 		if (c != Dungeon.hero) return true;
 
-		//asked once, after that each bump works another chain loose
 		if (agreed){
 			workChains();
 			return false;
@@ -155,7 +152,6 @@ public class Captive extends NPC {
 			return;
 		}
 		loosened++;
-		//a turn per chain, the hero moves on once the tug is done
 		hero.spend( 1f );
 		hero.busy();
 		hero.sprite.operate( pos );

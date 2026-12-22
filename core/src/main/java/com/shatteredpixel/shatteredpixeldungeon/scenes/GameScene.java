@@ -780,7 +780,6 @@ public class GameScene extends PixelScene {
 					break;
 			}
 
-			//only on the first arrival
 			if (Dungeon.level.wished){
 				GLog.p( Messages.get( Wishbone.class, "granted" ) );
 				Dungeon.level.wished = false;

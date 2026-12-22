@@ -48,24 +48,12 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-//a piece of a relic weapon, three of them make one again
 public class RelicShard extends Item {
 
-	//which weapon it broke off
 	public static final int FORTUNE = 0, DAWN = 1, GALE = 2, VIPER = 3;
 	public static final int TYPES = 4;
-	//its page in the journal, by type
-	private static final String[] PAGES = { "fortune", "dawn", "gale", "viper" };
 
-	//where it was found, one of each per run
 	public static final int HIDDEN = 0, RARE = 1, SHOP = 2, ALCHEMY = 3;
-
-	//every roll has its own stream off the run's seed, so reloading changes nothing
-	private static final long SOURCE_SEED = 0x52454C0000000L;
-	private static final long UPGRADE_SEED = 0x52454C1000000L;
-	private static final long PICK_SEED = 0x52454C2000000L;
-	private static final long RARE_SEED = 0x52454C3000000L;
-	private static final long SHOP_SEED = 0x52454C4000000L;
 
 	public int type = FORTUNE;
 	private boolean known = false;
@@ -94,11 +82,10 @@ public class RelicShard extends Item {
 	public Item identify( boolean byHero ) {
 		reveal();
 		if (byHero && Dungeon.hero != null && Dungeon.hero.isAlive()) {
-			//the journal only learns a shard once you know which it is
 			Class<? extends RelicShard> kind = of( type ).getClass();
 			Catalog.setSeen( kind );
 			Statistics.itemTypesDiscovered.add( kind );
-			findTale( PAGES[type] );
+			findTale( new String[]{ "fortune", "dawn", "gale", "viper" }[type] );
 		}
 		return super.identify( byHero );
 	}
@@ -108,7 +95,6 @@ public class RelicShard extends Item {
 		image = ItemSpriteSheet.RELIC_SHARD + type;
 	}
 
-	//a page of their story, told the same way as any other found page
 	public static void findTale( String page ) {
 		if (Document.RELIC_TALES.findPage( page )) {
 			GameScene.flashForDocument( Document.RELIC_TALES, page );
@@ -147,9 +133,9 @@ public class RelicShard extends Item {
 		if (bundle.getBoolean( KNOWN )) reveal();
 	}
 
-	//types can repeat from one source to the next
 	public static RelicShard random( int source ) {
-		Random.pushGenerator( Dungeon.seed ^ (SOURCE_SEED + source) );
+		//own stream off the run seed, reloading changes nothing
+		Random.pushGenerator( Dungeon.seed ^ (0x52454C0000000L + source) );
 			int type = Random.Int( TYPES );
 		Random.popGenerator();
 		return of( type );
@@ -164,16 +150,17 @@ public class RelicShard extends Item {
 		}
 	}
 
-	//one number per run and type, so more shards only help and swapping them never rerolls
 	public static boolean upgraded( int type, int count ) {
-		float chance = count >= 3 ? 1f : count == 2 ? 0.5f : 0.1f;
-		Random.pushGenerator( Dungeon.seed ^ (UPGRADE_SEED + type) );
+		float chance = 0.1f;
+		if (count >= 3)      chance = 1f;
+		else if (count == 2) chance = 0.5f;
+		//same roll per run and type, swapping never rerolls
+		Random.pushGenerator( Dungeon.seed ^ (0x52454C1000000L + type) );
 			boolean result = Random.Float() < chance;
 		Random.popGenerator();
 		return result;
 	}
 
-	//the weapon which this many shards of a type make
 	public static Item make( int type, int count ) {
 		MeleeWeapon weapon;
 		switch (type) {
@@ -188,37 +175,35 @@ public class RelicShard extends Item {
 
 	public static boolean isRare( Class<?> cls ) {
 		return MobSpawner.RARE_ALTS.containsValue( cls )
-				//the jungle and graveyard have their own
 				|| cls == Gecko.class || cls == DireWolf.class
 				|| cls == TwinGravedigger.class || cls == WaxEater.class
 				|| cls == Gloom.class || cls == StoneAngel.class;
 	}
 
-	//rare enemies can be carrying one, until one of them has been
 	public static void rareKill( Mob mob ) {
 		if (!isRare( mob.getClass() ) || Dungeon.LimitedDrops.RELIC_RARE.dropped()) return;
-		//the gravedigger pair is one rare, it counts when the last of them falls
 		if (mob instanceof TwinGravedigger && ((TwinGravedigger) mob).lootChance() == 0) return;
 
-		Random.pushGenerator( Dungeon.seed ^ (RARE_SEED + Dungeon.LimitedDrops.RELIC_RARE_KILLS.count++) );
+		Random.pushGenerator( Dungeon.seed ^ (0x52454C3000000L + Dungeon.LimitedDrops.RELIC_RARE_KILLS.count++) );
 			boolean drops = Random.Float() < 0.55f;
 		Random.popGenerator();
 		if (!drops) return;
 
+		//only one rare a run has one
 		Dungeon.LimitedDrops.RELIC_RARE.drop();
 		Dungeon.level.drop( random( RARE ), mob.pos ).sprite.drop();
 	}
 
-	//only one shop a run sells one, so nobody can buy two. Mayhem never gets past the first shop
 	public static int shopDepth() {
-		if (Dungeon.mayhem) return 6;
-		Random.pushGenerator( Dungeon.seed ^ SHOP_SEED );
-			int depth = Random.Int( 2 ) == 0 ? 11 : 16;
+		if (Dungeon.mayhem) return 6; //mayhem ends at the first shop
+		//only one shop a run sells one
+		Random.pushGenerator( Dungeon.seed ^ 0x52454C4000000L );
+			int depth = 16;
+			if (Random.Int( 2 ) == 0) depth = 11;
 		Random.popGenerator();
 		return depth;
 	}
 
-	//three shards in the pot, you get one of thier weapons and dont get to choose
 	public static class Reforge extends Recipe {
 
 		@Override
@@ -245,8 +230,8 @@ public class RelicShard extends Item {
 				i.quantity( 0 );
 			}
 
-			//every shard is one lot, the order they went in doesnt matter
-			Random.pushGenerator( Dungeon.seed ^ PICK_SEED );
+			//every shard is one lot, you dont get to choose
+			Random.pushGenerator( Dungeon.seed ^ 0x52454C2000000L );
 				int lot = Random.Int( 3 );
 			Random.popGenerator();
 
@@ -262,7 +247,6 @@ public class RelicShard extends Item {
 		}
 	}
 
-	//a catalyst can be turned into a shard instead of a trinket
 	public static class FromCatalyst extends Recipe {
 
 		@Override
@@ -271,7 +255,6 @@ public class RelicShard extends Item {
 			boolean catalyst = false, scroll = false;
 			for (Item i : ingredients) {
 				if (i.quantity() < 1) return false;
-				//once you have seen its trinkets its theirs
 				if (i instanceof TrinketCatalyst) catalyst = !((TrinketCatalyst) i).hasRolledTrinkets();
 				else if (i instanceof ScrollOfTransmutation) scroll = i.isIdentified();
 			}
@@ -301,7 +284,6 @@ public class RelicShard extends Item {
 		}
 	}
 
-	//one class each, so the journal can list them apart
 	public static class Fortune extends RelicShard {
 		{
 			type = FORTUNE;
@@ -326,7 +308,6 @@ public class RelicShard extends Item {
 		}
 	}
 
-	//stands for any shard in the alchemy guide
 	public static class PlaceHolder extends RelicShard {
 
 		@Override
@@ -335,7 +316,7 @@ public class RelicShard extends Item {
 		}
 	}
 
-	//what comes out of the pot, which isnt given away beforehand
+	//pot output, isnt given away beforehand
 	public static class Unknown extends Item {
 
 		{

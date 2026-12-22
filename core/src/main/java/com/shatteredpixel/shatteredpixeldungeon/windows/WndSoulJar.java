@@ -39,20 +39,10 @@ import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Random;
 
-//five slots like the bag's, the one you tap is shown underneath
 public class WndSoulJar extends Window {
 
 	private static final int WIDTH = 132;
 	private static final int SLOT = 24;
-	private static final int GAP = 3;
-
-	private static final int BG_EMPTY  = 0x9953564D;
-	private static final int BG_SOUL   = 0x9991938C;
-	private static final int BG_LOCKED = 0x99262626;
-
-	//the jar level each slot opens at
-	private static final int[] OPENS_AT = { 0, 3, 5, 8, 10 };
-
 	private static int selected = 0;
 
 	private final SoulJar jar;
@@ -69,11 +59,131 @@ public class WndSoulJar extends Window {
 		float y = title.bottom() + 4;
 
 		for (int i = 0; i < 5; i++) {
-			addSlot( i, i * (SLOT + GAP), y );
+			final int index = i;
+			float x = i * (SLOT + 3);
+			boolean locked = i >= jar.capacity();
+			boolean filled = i < jar.souls.size();
+
+			int color = 0x9953564D;
+			if (locked)      color = 0x99262626;
+			else if (filled) color = 0x9991938C;
+			if (filled && i == selected) color = 0xCC000000 | (TITLE_COLOR & 0xFFFFFF);
+			ColorBlock bg = new ColorBlock( SLOT, SLOT, color );
+			bg.x = x;
+			bg.y = y;
+			add( bg );
+
+			if (filled) {
+				SoulJar.Soul soul = jar.souls.get( i );
+				Image face = soul.body().sprite();
+				face.scale.set( Math.min( 1f, (SLOT - 4f) / Math.max( face.width, face.height ) ) );
+				face.x = x + (SLOT - face.width()) / 2f;
+				face.y = y + (SLOT - face.height()) / 2f;
+				if (!soul.call) face.alpha( 0.4f );
+				PixelScene.align( face );
+				add( face );
+			} else if (locked) {
+				//jar level each slot opens at
+				RenderedTextBlock need = PixelScene.renderTextBlock( "+" + new int[]{ 0, 3, 5, 8, 10 }[i], 6 );
+				need.hardlight( 0x888888 );
+				need.setPos( x + (SLOT - need.width()) / 2f, y + (SLOT - need.height()) / 2f );
+				PixelScene.align( need );
+				add( need );
+			}
+
+			if (!filled) continue;
+			Button pick = new Button() {
+				@Override
+				protected void onClick() {
+					selected = index;
+					reopen();
+				}
+			};
+			pick.setRect( x, y, SLOT, SLOT );
+			add( pick );
 		}
 		y += SLOT + 4;
 
-		y = details( y );
+		if (jar.souls.isEmpty()) {
+			RenderedTextBlock empty = PixelScene.renderTextBlock( Messages.get(this, "empty"), 6 );
+			empty.maxWidth( WIDTH );
+			empty.hardlight( 0xAAAAAA );
+			empty.setPos( 0, y );
+			add( empty );
+			y = empty.bottom() + 4;
+		} else {
+			final SoulJar.Soul soul = jar.souls.get( selected );
+			final Mob body = soul.body();
+
+			//rough damage range, own rng so the run isnt touched
+			int low = Integer.MAX_VALUE, high = 0;
+			Random.pushGenerator( 0L );
+			for (int r = 0; r < 200; r++) {
+				int hit = body.damageRoll();
+				low = Math.min( low, hit );
+				high = Math.max( high, hit );
+			}
+			Random.popGenerator();
+
+			RenderedTextBlock name = PixelScene.renderTextBlock( Messages.titleCase( body.name() ), 8 );
+			name.hardlight( TITLE_COLOR );
+			if (soul.champion >= 0) name.hardlight( 0xFF8800 );
+			name.setPos( 0, y );
+			add( name );
+
+			Button look = new Button() {
+				@Override
+				protected void onClick() {
+					GameScene.show( new WndInfoMob( body ) );
+				}
+			};
+			look.setRect( 0, y, WIDTH, name.height() );
+			add( look );
+
+			RenderedTextBlock stats = PixelScene.renderTextBlock(
+					Messages.get(this, "stats", body.HT, low, high, jar.cost( soul )), 6 );
+			stats.maxWidth( WIDTH );
+			stats.setPos( 0, name.bottom() + 2 );
+			add( stats );
+			y = stats.bottom() + 4;
+
+			float half = (WIDTH - 2) / 2f;
+			CheckBox tick = new CheckBox( Messages.get(this, "bring") ) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					soul.call = checked();
+					reopen();
+				}
+			};
+			tick.checked( soul.call );
+			tick.setRect( 0, y, half, 18 );
+			add( tick );
+
+			RedButton remove = new RedButton( Messages.get(this, "remove"), 7 ) {
+				@Override
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().addToFront( new WndOptions(
+							Messages.titleCase( body.name() ),
+							Messages.get(WndSoulJar.class, "remove_ask"),
+							Messages.get(WndSoulJar.class, "remove"),
+							Messages.get(WndSoulJar.class, "keep") ) {
+						@Override
+						protected void onSelect( int index ) {
+							if (index == 0) {
+								jar.souls.remove( soul );
+								selected = 0;
+								reopen();
+							}
+						}
+					} );
+				}
+			};
+			remove.setRect( half + 2, y, half, 18 );
+			add( remove );
+
+			y += 18 + 4;
+		}
 
 		int total = jar.callCost();
 		if (total > 100) {
@@ -103,132 +213,6 @@ public class WndSoulJar extends Window {
 		resize( WIDTH, (int) call.bottom() );
 	}
 
-	private void addSlot( final int i, float x, float y ) {
-		boolean locked = i >= jar.capacity();
-		boolean filled = i < jar.souls.size();
-
-		int color = locked ? BG_LOCKED : filled ? BG_SOUL : BG_EMPTY;
-		//the title colour changes with the interface style
-		if (filled && i == selected) color = 0xCC000000 | (TITLE_COLOR & 0xFFFFFF);
-		ColorBlock bg = new ColorBlock( SLOT, SLOT, color );
-		bg.x = x;
-		bg.y = y;
-		add( bg );
-
-		if (filled) {
-			SoulJar.Soul soul = jar.souls.get( i );
-			Image face = soul.body().sprite();
-			face.scale.set( Math.min( 1f, (SLOT - 4f) / Math.max( face.width, face.height ) ) );
-			face.x = x + (SLOT - face.width()) / 2f;
-			face.y = y + (SLOT - face.height()) / 2f;
-			//ones left behind next time are shown faded
-			if (!soul.call) face.alpha( 0.4f );
-			PixelScene.align( face );
-			add( face );
-		} else if (locked) {
-			RenderedTextBlock need = PixelScene.renderTextBlock( "+" + OPENS_AT[i], 6 );
-			need.hardlight( 0x888888 );
-			need.setPos( x + (SLOT - need.width()) / 2f, y + (SLOT - need.height()) / 2f );
-			PixelScene.align( need );
-			add( need );
-		}
-
-		if (!filled) return;
-		Button pick = new Button() {
-			@Override
-			protected void onClick() {
-				selected = i;
-				reopen();
-			}
-		};
-		pick.setRect( x, y, SLOT, SLOT );
-		add( pick );
-	}
-
-	//the tapped soul's numbers, whether it comes along, and letting it go
-	private float details( float y ) {
-		if (jar.souls.isEmpty()) {
-			RenderedTextBlock empty = PixelScene.renderTextBlock( Messages.get(this, "empty"), 6 );
-			empty.maxWidth( WIDTH );
-			empty.hardlight( 0xAAAAAA );
-			empty.setPos( 0, y );
-			add( empty );
-			return empty.bottom() + 4;
-		}
-
-		final SoulJar.Soul soul = jar.souls.get( selected );
-		final Mob body = soul.body();
-
-		//a few rolls are enough to show roughly how hard it hits, without moving the run's rolls
-		int low = Integer.MAX_VALUE, high = 0;
-		Random.pushGenerator( 0L );
-		for (int r = 0; r < 200; r++) {
-			int hit = body.damageRoll();
-			low = Math.min( low, hit );
-			high = Math.max( high, hit );
-		}
-		Random.popGenerator();
-
-		RenderedTextBlock name = PixelScene.renderTextBlock( Messages.titleCase( body.name() ), 8 );
-		name.hardlight( soul.champion >= 0 ? 0xFF8800 : TITLE_COLOR );
-		name.setPos( 0, y );
-		add( name );
-
-		Button look = new Button() {
-			@Override
-			protected void onClick() {
-				GameScene.show( new WndInfoMob( body ) );
-			}
-		};
-		look.setRect( 0, y, WIDTH, name.height() );
-		add( look );
-
-		RenderedTextBlock stats = PixelScene.renderTextBlock(
-				Messages.get(this, "stats", body.HT, low, high, jar.cost( soul )), 6 );
-		stats.maxWidth( WIDTH );
-		stats.setPos( 0, name.bottom() + 2 );
-		add( stats );
-		y = stats.bottom() + 4;
-
-		float half = (WIDTH - 2) / 2f;
-		CheckBox tick = new CheckBox( Messages.get(this, "bring") ) {
-			@Override
-			protected void onClick() {
-				super.onClick();
-				soul.call = checked();
-				reopen();
-			}
-		};
-		tick.checked( soul.call );
-		tick.setRect( 0, y, half, 18 );
-		add( tick );
-
-		RedButton remove = new RedButton( Messages.get(this, "remove"), 7 ) {
-			@Override
-			protected void onClick() {
-				ShatteredPixelDungeon.scene().addToFront( new WndOptions(
-						Messages.titleCase( body.name() ),
-						Messages.get(WndSoulJar.class, "remove_ask"),
-						Messages.get(WndSoulJar.class, "remove"),
-						Messages.get(WndSoulJar.class, "keep") ) {
-					@Override
-					protected void onSelect( int index ) {
-						if (index == 0) {
-							jar.souls.remove( soul );
-							selected = 0;
-							reopen();
-						}
-					}
-				} );
-			}
-		};
-		remove.setRect( half + 2, y, half, 18 );
-		add( remove );
-
-		return y + 18 + 4;
-	}
-
-	//redrawn, so the slots and the total follow
 	private void reopen() {
 		hide();
 		GameScene.show( new WndSoulJar( jar ) );

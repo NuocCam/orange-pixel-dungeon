@@ -57,7 +57,6 @@ public class WoolgateLevel extends HiddenLevel {
 
 	//# wall, . plate, $ lamb, o bell, r the two pedestals for the prizes, a b c the gates of each pen, < in, > out
 	//bottom up the pens are a, b and c. A gate opens when every plate in its pen has a lamb on it
-	//the rows of the pens are filled in from PENS
 	public static final String[] FRAME = {
 		"#########",
 		"#   >   #",
@@ -114,14 +113,12 @@ public class WoolgateLevel extends HiddenLevel {
 	public static final int[] TOPS = {16, 11, 5};
 	public static final int[] BOTTOMS = {19, 14, 9};
 
-	//older floors offer two relics behind the last gate, out of these
 	public static final int RELICS = 4;
 
 	//1 once its gate is open
 	public boolean[] open = new boolean[3];
 	public int[] offer = new int[2];
 	public boolean taken = false;
-	//which layout each pen got
 	public int[] layout = new int[3];
 
 	@Override
@@ -200,10 +197,8 @@ public class WoolgateLevel extends HiddenLevel {
 
 	@Override
 	protected void createItems() {
-		//both are yours, only old floors make you choose
 		taken = true;
 
-		//a wand and a ring, or a shard and one of the two
 		Item first = takeShard(), second;
 		if (first == null) {
 			first = prize( true );
@@ -223,7 +218,6 @@ public class WoolgateLevel extends HiddenLevel {
 		Item item = Generator.randomUsingDefaults( wand ? Generator.Category.WAND : Generator.Category.RING );
 		item.level(1);
 		item.cursed = false;
-		//a ring stays a mystery like any you find
 		if (wand) item.identify(false);
 		return item;
 	}
@@ -282,7 +276,6 @@ public class WoolgateLevel extends HiddenLevel {
 
 	@Override
 	public void useSpot( Hero hero, int cell ) {
-		//only asking for now
 		hero.curAction = null;
 		Game.runOnRenderThread(new Callback() {
 			@Override
@@ -307,8 +300,7 @@ public class WoolgateLevel extends HiddenLevel {
 					protected void onSelect( int index ) {
 						if (shut && index == 0) {
 							ring(hero, cell);
-						} else if (index == (shut ? 1 : 0)) {
-							//you can give up on the pens at any time
+						} else if ((shut && index == 1) || (!shut && index == 0)) {
 							activateTransition(hero, getTransition(LevelTransition.Type.REGULAR_EXIT));
 						}
 					}
@@ -402,7 +394,6 @@ public class WoolgateLevel extends HiddenLevel {
 		open = bundle.getBooleanArray( OPEN );
 		offer = bundle.getIntArray( OFFER );
 		taken = bundle.getBoolean( TAKEN );
-		//older saves are all on the first layout
 		if (bundle.contains( LAYOUT )) layout = bundle.getIntArray( LAYOUT );
 	}
 }

@@ -92,7 +92,6 @@ public class OldWyrm extends Mob {
 
 	@Override
 	protected boolean act() {
-		//stunned or frozen, the breath is lost
 		if (paralysed > 0) {
 			if (aimed != null) {
 				aimed = null;
@@ -161,7 +160,6 @@ public class OldWyrm extends Mob {
 		}
 		if (seen) {
 			Sample.INSTANCE.play( Assets.Sounds.BURNING );
-			//only the animation, not a melee hit
 			if (sprite != null) sprite.attack( cells.length > 0 ? cells[cells.length/2] : pos, new Callback() {
 				@Override
 				public void call() {

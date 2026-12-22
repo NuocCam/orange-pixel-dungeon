@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SandalsOfNature;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Berry;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.PetrifiedSeed;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -147,6 +148,9 @@ public class HighGrass {
 					lootChance /= 3;
 				}
 
+				//nothing seeds in the frozen deep, but the frost leaves twice the dew
+				if (level instanceof FrozenLevel) lootChance = 0;
+
 				if (Random.Float() < lootChance) {
 					if (Random.Float() < PetrifiedSeed.stoneInsteadOfSeedChance()) {
 						dropLoot(level, Generator.randomUsingDefaults(Generator.Category.STONE), pos, ch);
@@ -164,6 +168,7 @@ public class HighGrass {
 				}
 
 				lootChance *= level.grassLootMultiplier();
+				if (level instanceof FrozenLevel) lootChance *= 2;
 
 				if (Random.Float() < lootChance) {
 					dropLoot(level, new Dewdrop(), pos, ch);

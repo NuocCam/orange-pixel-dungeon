@@ -86,7 +86,6 @@ public class Statue extends Mob {
 
 	public boolean makeRival( Weapon like ){
 		if (!(like instanceof MeleeWeapon) || like instanceof MagesStaff || like instanceof Pickaxe) return false;
-		//these only come from one place, a copy would give a second one
 		if (like instanceof RunicHammer || like instanceof FihBlade || ((MeleeWeapon) like).relic) return false;
 		Weapon w = Reflection.newInstance( like.getClass() );
 		if (w == null) return false;

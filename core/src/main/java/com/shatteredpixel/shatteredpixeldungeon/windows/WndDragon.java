@@ -49,13 +49,11 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
 import java.util.Locale;
 
-//the dragon's profile, built the same way as the hero's: its stats and orders first, its talents second
 public class WndDragon extends WndTabbed {
 
 	public static final int INFO = 0;
@@ -86,7 +84,6 @@ public class WndDragon extends WndTabbed {
 		talents = new ScrollPane( new Component() );
 		float talentHeight = buildTalents( talents.content() );
 
-		//both pages share one height, anything taller than the screen scrolls
 		int maxHeight = (int)PixelScene.uiCamera.height - 50;
 		int height = (int)Math.min( maxHeight, Math.ceil( Math.max( infoHeight, talentHeight ) ) );
 		resize( WIDTH, height );
@@ -123,12 +120,9 @@ public class WndDragon extends WndTabbed {
 	@Override
 	public void offset( int xOffset, int yOffset ){
 		super.offset( xOffset, yOffset );
-		//the panes have their own cameras, which need to follow the window
 		info.setPos( 0, 0 );
 		talents.setPos( 0, 0 );
 	}
-
-	//-- info page: title, stat rows like the hero's, then orders
 
 	private float pos;
 
@@ -156,7 +150,9 @@ public class WndDragon extends WndTabbed {
 
 		pos = title.bottom() + 2*GAP;
 
-		if (dragon instanceof AdultDragon ? dragon.age < BabyDragon.MAX_AGE : !dragon.readyToGrow()){
+		boolean growing = !dragon.readyToGrow();
+		if (dragon instanceof AdultDragon) growing = dragon.age < BabyDragon.MAX_AGE;
+		if (growing){
 			statSlot( content, Messages.get( this, "age" ), dragon.age + "  (" + dragon.ageExp + "/" + BabyDragon.maxExp( dragon.age, dragon.kind ) + ")" );
 		} else {
 			statSlot( content, Messages.get( this, "age" ), Integer.toString( dragon.age ) );
@@ -173,7 +169,6 @@ public class WndDragon extends WndTabbed {
 		float gearTop = pos;
 		RenderedTextBlock worn = statSlot( content, Messages.get( this, "gear" ), dragon.gear >= 0
 				? Messages.titleCase( DragonGear.of( dragon.gear, dragon.kind ).name() ) : Messages.get( this, "no_gear" ) );
-		//what it wears can be tapped for a closer look
 		if (dragon.gear >= 0){
 			worn.hardlight( Window.TITLE_COLOR );
 			Button row = new Button(){
@@ -183,7 +178,21 @@ public class WndDragon extends WndTabbed {
 
 				@Override
 				protected void onClick(){
-					showGear();
+					GameScene.show( new WndInfoItem( DragonGear.of( dragon.gear, dragon.kind ) ){
+						{
+							RedButton off = new RedButton( Messages.get( WndDragon.class, "take_off" ) ){
+								@Override
+								protected void onClick(){
+									hide();
+									WndDragon.this.hide();
+									takeOff();
+								}
+							};
+							off.setRect( 0, height + 2, width, BTN_HEIGHT );
+							add( off );
+							resize( width, (int)off.bottom() );
+						}
+					} );
 				}
 			};
 			row.setRect( 0, gearTop - GAP/2f, WIDTH, pos - gearTop );
@@ -228,25 +237,6 @@ public class WndDragon extends WndTabbed {
 		return txt;
 	}
 
-	//the piece's own window, with a way to take it off
-	private void showGear(){
-		GameScene.show( new WndInfoItem( DragonGear.of( dragon.gear, dragon.kind ) ){
-			{
-				RedButton off = new RedButton( Messages.get( WndDragon.class, "take_off" ) ){
-					@Override
-					protected void onClick(){
-						hide();
-						WndDragon.this.hide();
-						takeOff();
-					}
-				};
-				off.setRect( 0, height + 2, width, BTN_HEIGHT );
-				add( off );
-				resize( width, (int)off.bottom() );
-			}
-		} );
-	}
-
 	private void takeOff(){
 		DragonGear old = dragon.takeOff( Dungeon.hero );
 		if (old != null){
@@ -259,8 +249,6 @@ public class WndDragon extends WndTabbed {
 		ArrayList<PaneButton> buttons = new ArrayList<>();
 		final DragonWhistle whistle = Dungeon.hero.belongings.getItem( DragonWhistle.class );
 		if (whistle == null) return buttons;
-		//a resting dragon is still in the whistle, so there's nothing to order about.
-		//its gear still comes off though
 		if (!Dungeon.level.mobs.contains( dragon )){
 			if (whistle.away == dragon && dragon.gear >= 0) buttons.add( takeOffButton() );
 			return buttons;
@@ -330,7 +318,6 @@ public class WndDragon extends WndTabbed {
 			buttons.add( breathe );
 		}
 
-		//gear comes off as easily as it goes on, like the warrior's seal
 		if (dragon.gear >= 0) buttons.add( takeOffButton() );
 
 		//its colour's move, once the floor 10 boss is down
@@ -357,8 +344,6 @@ public class WndDragon extends WndTabbed {
 			}
 		};
 	}
-
-	//-- talents page: tiers of square talent buttons with stars for points, like the hero's
 
 	private float buildTalents( Component content ){
 		float y = tierTitle( content, 0, 0 );
@@ -434,7 +419,6 @@ public class WndDragon extends WndTabbed {
 		content.add( ask );
 		y = ask.bottom() + 4;
 
-		//a column each, so the names under them never touch
 		float col = WIDTH / 4f;
 		float bottom = y + 24;
 		for (int i = 0; i < 4; i++){
@@ -484,19 +468,12 @@ public class WndDragon extends WndTabbed {
 		return new Image( Assets.Interfaces.DRAGON_TALENTS, 16*x, 16*y, 16, 16 );
 	}
 
-	private int talentId( int slot ){
-		if (slot >= 3) return 9 + dragon.subclass*3 + slot - 3;
-		if (dragon.kind == BabyDragon.SHADOW) return BabyDragon.HEX_BITE + slot;
-		return dragon.kind*3 + slot;
-	}
-
 	private static Image talentArt( int talent ){
 		if (talent >= BabyDragon.HEX_BITE) return art( talent - 12, 0 );
 		if (talent >= 9) return art( talent - 9, 1 );
 		return art( talent, 0 );
 	}
 
-	//the hero's talent button, drawn from the same sheet, for one of the dragon's six slots
 	private class TalentButton extends Button {
 
 		static final int WIDTH = 20;
@@ -513,7 +490,9 @@ public class WndDragon extends WndTabbed {
 			super();
 			hotArea.blockLevel = PointerArea.NEVER_BLOCK;
 			this.slot = slot;
-			this.talent = talentId( slot );
+			if (slot >= 3)                             talent = 9 + dragon.subclass*3 + slot - 3;
+			else if (dragon.kind == BabyDragon.SHADOW) talent = BabyDragon.HEX_BITE + slot;
+			else                                       talent = dragon.kind*3 + slot;
 
 			bg.frame( 20*(BabyDragon.MAX_RANK - 1), 0, WIDTH, HEIGHT );
 			icon = talentArt( talent );
@@ -585,7 +564,6 @@ public class WndDragon extends WndTabbed {
 		}
 	}
 
-	//an icon in the game's button frame
 	private static class FramedButton extends IconButton {
 
 		private NinePatch bg;
@@ -601,7 +579,6 @@ public class WndDragon extends WndTabbed {
 		@Override
 		protected void createChildren(){
 			super.createChildren();
-			//before the icon is added, so it sits behind it
 			bg = Chrome.get( Chrome.Type.RED_BUTTON );
 			add( bg );
 		}
@@ -639,7 +616,6 @@ public class WndDragon extends WndTabbed {
 		}
 	}
 
-	//the hero's talent info window, for one of the dragon's talents
 	private abstract static class WndDragonTalent extends Window {
 
 		WndDragonTalent( int talent, int kind, int rank, boolean canLearn ){

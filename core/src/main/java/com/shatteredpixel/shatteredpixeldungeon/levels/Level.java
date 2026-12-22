@@ -117,6 +117,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.ThornHollow
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
+import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
@@ -218,7 +219,6 @@ public abstract class Level implements Bundlable {
 	public boolean[] openSpace;
 	
 	public Feeling feeling = Feeling.NONE;
-	//a wishbone gift not yet announced
 	public boolean wished = false;
 	
 	public int entrance;
@@ -333,24 +333,21 @@ public abstract class Level implements Bundlable {
 
 		if (this instanceof RegularLevel && OmenStone.carried() && (feeling == Feeling.BLOOD_MOON
 				|| feeling == Feeling.GOLD_RUSH || feeling == Feeling.DROUGHT)){
-			omenFind();
-		}
-	}
-
-	//the omen stone pays for the extra risk with one more find
-	private void omenFind(){
-		Random.pushGenerator( Dungeon.seedCurDepth() + 0x4F4D454EL );
-		try {
-			int cell = ((RegularLevel) this).randomDropCell();
-			if (cell == -1) return;
-			if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
-				map[cell] = Terrain.GRASS;
-				losBlocking[cell] = false;
+			//omen stone, one more find for the extra risk
+			Random.pushGenerator( Dungeon.seedCurDepth() + 0x4F4D454EL );
+			try {
+				int cell = ((RegularLevel) this).randomDropCell();
+				if (cell != -1) {
+					if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
+						map[cell] = Terrain.GRASS;
+						losBlocking[cell] = false;
+					}
+					drop( Generator.randomUsingDefaults( Random.oneOf( Generator.Category.POTION,
+							Generator.Category.SCROLL, Generator.Category.STONE ) ), cell );
+				}
+			} finally {
+				Random.popGenerator();
 			}
-			drop( Generator.randomUsingDefaults( Random.oneOf( Generator.Category.POTION,
-					Generator.Category.SCROLL, Generator.Category.STONE ) ), cell );
-		} finally {
-			Random.popGenerator();
 		}
 	}
 
@@ -569,6 +566,38 @@ public abstract class Level implements Bundlable {
 
 	public Candlelight candles(){
 		return null;
+	}
+
+	public int slideCell( Char ch, int from, int target ){
+		return ch.pos; //see FrozenLevel
+	}
+
+	public int[] slideOn( Char ch, Ballistica path, int dist ){
+		return null; //{path step, 1 if hit}, null for no change
+	}
+
+	public void heat( int cell ){
+		//melts ice right away
+	}
+
+	public void scorch( int cell ){
+		//flames reaching a cell, the ice stays for now
+	}
+
+	public void chill( int cell ){
+		//frost reaching a cell
+	}
+
+	public ArrayList<Char> spreadFrost( ArrayList<Integer> cells ){
+		return new ArrayList<>();
+	}
+
+	public boolean smashBoulder( int cell ){
+		return false;
+	}
+
+	public boolean frosty( int cell ){
+		return false;
 	}
 
 	public boolean canUseSpot( Hero hero, int cell ){

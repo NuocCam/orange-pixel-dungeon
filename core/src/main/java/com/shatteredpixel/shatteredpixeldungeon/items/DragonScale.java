@@ -38,7 +38,6 @@ import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
 
-//shed by your dragon, twice in a run. worth energy, or shaped into a piece of gear for it
 public class DragonScale extends Item {
 
 	public static final String AC_SHAPE = "SHAPE";

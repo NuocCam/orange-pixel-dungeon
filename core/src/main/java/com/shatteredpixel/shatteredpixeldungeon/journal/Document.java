@@ -48,7 +48,6 @@ public enum Document {
 	CAVES_EXPLORER(ItemSpriteSheet.CAVES_PAGE, true),
 	CITY_WARLOCK(ItemSpriteSheet.CITY_PAGE, true),
 	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true),
-	//never lies on a floor, the shards themselves give these up
 	RELIC_TALES(ItemSpriteSheet.CITY_PAGE, true);
 	
 	Document( int sprite, boolean lore ){
@@ -266,14 +265,16 @@ public enum Document {
 
 	public static final String INTRO_JUNGLE         = "Jungle";
 	public static final String INTRO_GRAVEYARD      = "Graveyard";
+	public static final String INTRO_FROZEN         = "Frozen";
 
 	//which intro to show on entering a region. Pages sit in region order, except that
-	// another first or second region can bring its own page, kept at the end
+	// another region can bring its own page, kept at the end
 	public static String introPage( int region ){
 		//checks the run, not the floor, as depth may not be updated while loading
 		String own = null;
 		if (region == 1)      own = Region.ofRun().introPage();
 		else if (region == 2) own = Region.secondOfRun().introPage();
+		else if (region == 3) own = Region.thirdOfRun().introPage();
 		if (own != null){
 			return own;
 		}
@@ -323,6 +324,7 @@ public enum Document {
 		//must stay at the end, the pages above go by region number
 		INTROS.pagesStates.put(INTRO_JUNGLE,                    debug ? READ : NOT_FOUND);
 		INTROS.pagesStates.put(INTRO_GRAVEYARD,                 debug ? READ : NOT_FOUND);
+		if (debug) INTROS.pagesStates.put(INTRO_FROZEN,         READ);
 
 		SEWERS_GUARD.pagesStates.put("new_position",            debug ? READ : NOT_FOUND);
 		SEWERS_GUARD.pagesStates.put("dangerous",               debug ? READ : NOT_FOUND);

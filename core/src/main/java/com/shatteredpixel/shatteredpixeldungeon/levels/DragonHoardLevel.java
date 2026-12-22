@@ -139,7 +139,6 @@ public class DragonHoardLevel extends HiddenLevel {
 			scroll = Generator.randomUsingDefaults(Generator.Category.SCROLL);
 		} while (scroll instanceof ScrollOfRemoveCurse || scroll instanceof ScrollOfUpgrade);
 		drop( scroll, 15*width() + 10 );
-		//lies in the open, so taking the egg doesnt cost it
 		RelicShard shard = takeShard();
 		if (shard != null) drop( shard, 15*width() + 11 );
 

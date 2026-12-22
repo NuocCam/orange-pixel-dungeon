@@ -171,7 +171,7 @@ public class Dungeon {
 		LORE_CITY,
 		LORE_HALLS,
 
-		//relic shards, one from each source. The kills are rare enemies which could have had one
+		//one shard per source, KILLS counts rares slain
 		RELIC_HIDDEN,
 		RELIC_RARE,
 		RELIC_RARE_KILLS,
@@ -250,6 +250,7 @@ public class Dungeon {
 	public static boolean jungle;
 	//half get a graveyard instead of the prison, rolled seperately
 	public static boolean graveyard;
+	public static boolean frozen;
 
 	//the ten floor sprint, set at the start of a run and never changed after
 	public static boolean mayhem;
@@ -278,6 +279,7 @@ public class Dungeon {
 		//picked here as well, the loading screen needs it before init() runs
 		jungle = rollJungle(seed);
 		graveyard = rollGraveyard(seed);
+		frozen = rollFrozen(seed);
 	}
 
 	//decides the first region from the seed alone, so replaying a seed gives the same one.
@@ -305,6 +307,22 @@ public class Dungeon {
 			boolean result = Random.Int(2) == 0;
 		Random.popGenerator();
 		return result;
+	}
+
+	public static boolean rollFrozen(long seed){
+		//unfinished, players don't get it yet
+		if (!DeviceCompat.isDebug()) return false;
+		String forced = System.getenv("OPD_THIRD");
+		if ("frozen".equals(forced)) return true;
+		if ("caves".equals(forced)) return false;
+		Random.pushGenerator( seed + 0x46524F5A454EL );
+			boolean result = Random.Int(2) == 0;
+		Random.popGenerator();
+		return result;
+	}
+
+	public static boolean inFrozen(int depth){
+		return frozen && branch == 0 && depth >= 11 && depth <= 14; //15 keeps the caves boss for now
 	}
 
 	public static boolean inGraveyard(int depth){
@@ -444,7 +462,8 @@ public class Dungeon {
 				case 12:
 				case 13:
 				case 14:
-					level = new CavesLevel();
+					level = Region.at(depth).newLevel();
+					if (level == null) level = new CavesLevel();
 					break;
 				case 15:
 					level = new CavesBossLevel();
@@ -739,6 +758,7 @@ public class Dungeon {
 	private static final String DAILY_REPLAY= "daily_replay";
 	private static final String JUNGLE		= "jungle";
 	private static final String GRAVEYARD	= "graveyard";
+	private static final String FROZEN		= "frozen";
 	private static final String MAYHEM		= "mayhem";
 	private static final String OMEN_ROAD	= "omen_road";
 	public static final String DRAGON_OATH	= "dragon_oath";
@@ -771,6 +791,7 @@ public class Dungeon {
 			bundle.put( DAILY_REPLAY, dailyReplay );
 			bundle.put( JUNGLE, jungle );
 			bundle.put( GRAVEYARD, graveyard );
+			bundle.put( FROZEN, frozen );
 			bundle.put( MAYHEM, mayhem );
 			bundle.put( OMEN_ROAD, omenRoad );
 			bundle.put( DRAGON_OATH, dragonOath );
@@ -882,6 +903,7 @@ public class Dungeon {
 		//false when the key is missing, so saves from older verisons stay in the sewers
 		jungle = bundle.getBoolean( JUNGLE );
 		graveyard = bundle.getBoolean( GRAVEYARD );
+		frozen = bundle.getBoolean( FROZEN );
 		mayhem = bundle.getBoolean( MAYHEM );
 		omenRoad = bundle.getBoolean( OMEN_ROAD );
 		dragonOath = bundle.getBoolean( DRAGON_OATH );
@@ -1043,6 +1065,7 @@ public class Dungeon {
 		info.dailyReplay = bundle.getBoolean( DAILY_REPLAY );
 		info.jungle = bundle.getBoolean( JUNGLE );
 		info.graveyard = bundle.getBoolean( GRAVEYARD );
+		info.frozen = bundle.getBoolean( FROZEN );
 		info.mayhem = bundle.getBoolean( MAYHEM );
 		info.omenRoad = bundle.getBoolean( OMEN_ROAD );
 		info.dragonOath = bundle.getBoolean( DRAGON_OATH );

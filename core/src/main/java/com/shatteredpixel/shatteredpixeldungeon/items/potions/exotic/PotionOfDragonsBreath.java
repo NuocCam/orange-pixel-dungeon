@@ -205,6 +205,10 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 											}
 										}
 
+										for (int cell : adjacentCells){
+											Fire.melt( cell );
+										}
+
 										curUser.spendAndNext(1f);
 
 										if (!anonymous) {

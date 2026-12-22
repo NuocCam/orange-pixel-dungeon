@@ -56,6 +56,7 @@ public class Inferno extends Blob {
 					}
 					
 					Fire.burn(cell);
+					Dungeon.level.heat(cell);
 
 					if (Dungeon.level.flamable[cell]){
 						Dungeon.level.destroy( cell );

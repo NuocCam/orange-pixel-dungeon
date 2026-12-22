@@ -177,12 +177,11 @@ public abstract class ChampionEnemy extends Buff {
 		}
 	}
 
-	//never the same form twice, never giant with projecting as both change how far it reaches,
-	// and never giant with antimagic as together they barely take any damage
 	private static Class<? extends ChampionEnemy> secondForm( Class<? extends ChampionEnemy> first ){
 		ArrayList<Class<? extends ChampionEnemy>> forms = new ArrayList<>(Arrays.asList(
 				Blazing.class, Projecting.class, AntiMagic.class, Giant.class, Blessed.class, Growing.class));
 		forms.remove(first);
+		//giant+projecting reaches too far, giant+antimagic barely dies
 		if (first == Giant.class)       forms.remove(Projecting.class);
 		if (first == Giant.class)       forms.remove(AntiMagic.class);
 		if (first == Projecting.class)  forms.remove(Giant.class);

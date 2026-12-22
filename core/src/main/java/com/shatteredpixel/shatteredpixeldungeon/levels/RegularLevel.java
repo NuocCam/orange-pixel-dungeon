@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.OldWyrm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodShrine;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Cartographer;
+import com.shatteredpixel.shatteredpixeldungeon.items.EmberStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -246,8 +247,10 @@ public abstract class RegularLevel extends Level {
 	@Override
 	protected void createMobs() {
 		//on floor 1, 8 pre-set mobs are created so the player can get level 2.
-		//a hollow floor spawns in full and gets thinned out afterwards
-		int mobsToSpawn = Dungeon.depth == 1 ? 8 : feeling == Feeling.HOLLOW ? fullMobLimit() : mobLimit();
+		int mobsToSpawn;
+		if (Dungeon.depth == 1)             mobsToSpawn = 8;
+		else if (feeling == Feeling.HOLLOW) mobsToSpawn = fullMobLimit();
+		else                                mobsToSpawn = mobLimit();
 
 		ArrayList<Room> stdRooms = new ArrayList<>();
 		for (Room room : rooms) {
@@ -358,7 +361,7 @@ public abstract class RegularLevel extends Level {
 
 		}
 
-		//the cartographer, on its own generator so the floor stays the same. The captive has a room of its own
+		//cartographer has its own generator so floors stay the same
 		if (Cartographer.spawnsAt( Dungeon.depth )) {
 			Random.pushGenerator( Dungeon.seedCurDepth() + 0x4E5043L );
 				Cartographer.place( this );
@@ -959,7 +962,7 @@ public abstract class RegularLevel extends Level {
 				missedRooms.add(room(h.pos));
 			} else {
 				for (Item i : h.items){
-					if (i instanceof Key){
+					if (i instanceof Key || i instanceof EmberStone){
 						missedRooms.add(room(h.pos));
 						break;
 					}

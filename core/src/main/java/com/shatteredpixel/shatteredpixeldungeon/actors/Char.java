@@ -1508,6 +1508,19 @@ public abstract class Char extends Actor {
 		Dungeon.level.occupyCell(this );
 	}
 	
+	public boolean slide( int from, int target ){
+		//one free tile on ice, target is -1 for a plain walk
+		int to = Dungeon.level.slideCell( this, from, target );
+		if (to == pos) return false;
+		previousPos = pos;
+		pos = to;
+		if (this != Dungeon.hero) {
+			sprite.visible = Dungeon.level.heroFOV[pos];
+		}
+		Dungeon.level.occupyCell( this );
+		return true;
+	}
+
 	public int distance( Char other ) {
 		return Dungeon.level.distance( pos, other.pos );
 	}

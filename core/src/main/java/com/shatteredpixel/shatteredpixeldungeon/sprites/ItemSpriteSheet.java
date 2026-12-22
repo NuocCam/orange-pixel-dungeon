@@ -163,6 +163,7 @@ public class ItemSpriteSheet {
 	public static final int DEATH_MASK      = MISC_CONSUMABLE +26;
 	public static final int CULTIST_DEATH_MASK = MISC_CONSUMABLE +27;
 	public static final int CALTROPS        = MISC_CONSUMABLE +28;
+	public static final int EMBER_STONE     = MISC_CONSUMABLE +29;
 
 	static{
 		assignItemRect(ANKH,            10, 16);
@@ -198,6 +199,7 @@ public class ItemSpriteSheet {
 		assignItemRect(BLESSED_TAPER,   10, 15);
 		assignItemRect(DEATH_MASK,      11, 13);
 		assignItemRect(CULTIST_DEATH_MASK, 11, 13);
+		assignItemRect(EMBER_STONE,     16, 14);
 		assignItemRect(CALTROPS,        12, 10);
 	}
 	
@@ -1011,7 +1013,6 @@ public class ItemSpriteSheet {
 	static{
 		assignItemRect(CURSED_CHEST,    16, 14);
 	}
-	//one for each kind of shard, then the one you havent worked out
 	public static final int RELIC_SHARD     = ORANGE_MISC+1;
 	public static final int CLOUDED_SHARD   = ORANGE_MISC+5;
 	static{

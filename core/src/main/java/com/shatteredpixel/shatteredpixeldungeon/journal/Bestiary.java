@@ -21,6 +21,12 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostwing;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.GlacierGolem;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.SnowLurker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Collector;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.OldWyrm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.BellRinger;
@@ -220,6 +226,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Stormvine;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Sungrass;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -280,8 +287,11 @@ public enum Bestiary {
 				Skeleton.class, Thief.class, Snitch.class, DM100.class, Guard.class, Necromancer.class,
 				Slasher.class, CarrionRat.class, Kamikaze.class, Pallbearer.class,
 				Snuffer.class, DeadArcher.class, Mourner.class, DeadKeeper.class, BellRinger.class, Mummy.class,
-				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, RustMite.class, DM200.class,
-				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Wardsmith.class, Monk.class, Golem.class,
+				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, RustMite.class, DM200.class);
+		if (DeviceCompat.isDebug()){
+			REGIONAL.addEntities(Frostwing.class, Rimebrute.class, Hailcaller.class, SnowLurker.class, Snowman.class, GlacierGolem.class);
+		}
+		REGIONAL.addEntities(Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Wardsmith.class, Monk.class, Golem.class,
 				RipperDemon.class, DemonSpawner.class, Succubus.class, AshImp.class, Eye.class, Scorpio.class);
 
 		BOSSES.addEntities(Goo.class, Amalgam.class,

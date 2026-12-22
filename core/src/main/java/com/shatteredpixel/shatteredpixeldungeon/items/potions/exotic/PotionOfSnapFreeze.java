@@ -27,10 +27,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Freezing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
+
+import java.util.ArrayList;
 
 public class PotionOfSnapFreeze extends ExoticPotion {
 	
@@ -48,10 +51,12 @@ public class PotionOfSnapFreeze extends ExoticPotion {
 			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 		}
 		
+		ArrayList<Integer> cells = new ArrayList<>();
 		for (int offset : PathFinder.NEIGHBOURS9){
 			if (!Dungeon.level.solid[cell+offset]) {
 				
 				Freezing.affect( cell + offset );
+				cells.add( cell + offset );
 				
 				Char ch = Actor.findChar( cell + offset);
 				if (ch != null){
@@ -59,6 +64,11 @@ public class PotionOfSnapFreeze extends ExoticPotion {
 				}
 				
 			}
+		}
+
+		for (Char ch : Dungeon.level.spreadFrost(cells)){
+			Buff.prolong(ch, Frost.class, Frost.DURATION);
+			Buff.prolong(ch, Roots.class, Roots.DURATION*2f);
 		}
 	}
 }

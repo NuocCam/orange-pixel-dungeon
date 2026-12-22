@@ -143,7 +143,6 @@ public class MedicKit extends Artifact {
 		if (level() < 4) return null;
 		Char best = null;
 		for (Char ch : Actor.chars()) {
-			//any tile of the grown dragon will do, it is the dragon that gets mended
 			int pos = ch.pos;
 			if (ch instanceof DragonPart && ((DragonPart) ch).dragon != null) ch = ((DragonPart) ch).dragon;
 			if (ch.alignment == Char.Alignment.ALLY && ch != hero && ch.HP < ch.HT

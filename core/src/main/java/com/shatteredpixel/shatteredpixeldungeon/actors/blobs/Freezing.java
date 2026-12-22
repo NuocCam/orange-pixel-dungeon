@@ -34,6 +34,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
+import java.util.ArrayList;
+
 public class Freezing extends Blob {
 	
 	@Override
@@ -42,6 +44,7 @@ public class Freezing extends Blob {
 		int cell;
 		
 		Fire fire = (Fire)Dungeon.level.blobs.get( Fire.class );
+		ArrayList<Integer> frozen = new ArrayList<>();
 		
 		for (int i = area.left-1; i <= area.right; i++) {
 			for (int j = area.top-1; j <= area.bottom; j++) {
@@ -55,6 +58,7 @@ public class Freezing extends Blob {
 					}
 					
 					Freezing.freeze(cell);
+					frozen.add(cell);
 					
 					off[cell] = cur[cell] - 1;
 					volume += off[cell];
@@ -63,35 +67,44 @@ public class Freezing extends Blob {
 				}
 			}
 		}
+
+		for (Char ch : Dungeon.level.spreadFrost(frozen)) chill(ch);
 	}
 	
 	public static void freeze( int cell ){
 		LockRunes.chill( cell );
 		Char ch = Actor.findChar( cell );
-		if (ch != null && !ch.isImmune(Freezing.class)) {
-			if (ch.buff(Frost.class) != null){
-				Buff.affect(ch, Frost.class, 2f);
-			} else {
-				Chill chill = ch.buff(Chill.class);
-				float turnsToAdd = Dungeon.level.water[cell] ? 5f : 3f;
-				if (chill != null){
-					float chillToCap = Chill.DURATION - chill.cooldown();
-					chillToCap /= ch.resist(Chill.class); //account for resistance to chill
-					turnsToAdd = Math.min(turnsToAdd, chillToCap);
-				}
-				if (turnsToAdd > 0f) {
-					Buff.affect(ch, Chill.class, turnsToAdd);
-				}
-				if (chill != null
-						&& chill.cooldown() >= Chill.DURATION &&
-						!ch.isImmune(Frost.class)){
-					Buff.affect(ch, Frost.class, Frost.DURATION);
-				}
-			}
-		}
+		if (ch != null) chill(ch);
 		
 		Heap heap = Dungeon.level.heaps.get( cell );
 		if (heap != null) heap.freeze();
+
+		//last, so whoever stood in water still got the colder chill
+		Dungeon.level.chill( cell );
+	}
+
+	public static void chill( Char ch ){
+		if (ch.isImmune(Freezing.class)) return;
+
+		if (ch.buff(Frost.class) != null){
+			Buff.affect(ch, Frost.class, 2f);
+		} else {
+			Chill chill = ch.buff(Chill.class);
+			float turnsToAdd = Dungeon.level.water[ch.pos] ? 5f : 3f;
+			if (chill != null){
+				float chillToCap = Chill.DURATION - chill.cooldown();
+				chillToCap /= ch.resist(Chill.class); //account for resistance to chill
+				turnsToAdd = Math.min(turnsToAdd, chillToCap);
+			}
+			if (turnsToAdd > 0f) {
+				Buff.affect(ch, Chill.class, turnsToAdd);
+			}
+			if (chill != null
+					&& chill.cooldown() >= Chill.DURATION &&
+					!ch.isImmune(Frost.class)){
+				Buff.affect(ch, Frost.class, Frost.DURATION);
+			}
+		}
 	}
 	
 	@Override

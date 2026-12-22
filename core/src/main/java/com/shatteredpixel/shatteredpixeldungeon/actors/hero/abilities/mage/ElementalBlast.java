@@ -394,6 +394,12 @@ public class ElementalBlast extends ArmorAbility {
 								}
 							}
 
+							//after the burning, so ice stays under whoever caught fire
+							if (finalWandCls == WandOfFireblast.class
+									&& cell != hero.pos && !Dungeon.level.flamable[cell]){
+								Fire.melt( cell );
+							}
+
 						}
 
 						//### Self-Effects ###

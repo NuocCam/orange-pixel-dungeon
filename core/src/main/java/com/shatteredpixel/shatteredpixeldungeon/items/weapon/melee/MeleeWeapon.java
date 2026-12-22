@@ -258,7 +258,6 @@ public class MeleeWeapon extends Weapon {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (!super.doPickUp(hero, pos)) return false;
-		//older woolgate floors give you one of two
 		if (relic && Dungeon.level instanceof WoolgateLevel) ((WoolgateLevel) Dungeon.level).relicTaken(pos);
 		return true;
 	}

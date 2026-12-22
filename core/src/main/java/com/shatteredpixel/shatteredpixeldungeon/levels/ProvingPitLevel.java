@@ -115,7 +115,6 @@ public class ProvingPitLevel extends HiddenLevel {
 	public int breakLeft = 0;
 	//enemies standing at the last count
 	public int left = 0;
-	//a shard waits with the last prize
 	public boolean shard = false;
 
 	@Override
@@ -169,7 +168,6 @@ public class ProvingPitLevel extends HiddenLevel {
 
 	@Override
 	protected void createItems() {
-		//claimed on the way in, but only paid out with the last prize
 		shard = takeShard() != null;
 	}
 

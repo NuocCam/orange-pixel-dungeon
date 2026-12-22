@@ -118,10 +118,10 @@ public abstract class DragonGear extends Item {
 
 	public static final String AC_AFFIX = "AFFIX";
 
-	//like the warrior's seal: put it on the dragon any time, and take it off from the dragon's window
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
+		//like the warrior's seal, comes off in the dragon window
 		if (yourDragon() != null) actions.add( AC_AFFIX );
 		return actions;
 	}
@@ -149,7 +149,6 @@ public abstract class DragonGear extends Item {
 		}
 	}
 
-	//your dragon, if it is on this floor with you
 	private static BabyDragon yourDragon() {
 		if (Dungeon.hero == null || Dungeon.level == null) return null;
 		for (Mob mob : Dungeon.level.mobs) {

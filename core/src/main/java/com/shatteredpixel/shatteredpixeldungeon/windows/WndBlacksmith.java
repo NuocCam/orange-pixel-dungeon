@@ -416,7 +416,6 @@ public class WndBlacksmith extends Window {
 
 	}
 
-	//three shards in, pick which of thier weapons comes out
 	public static class WndRelic extends Window {
 
 		public static final int COST = 2000;
@@ -431,7 +430,6 @@ public class WndBlacksmith extends Window {
 		private final Window wndParent;
 
 		private final ItemButton[] btnShards = new ItemButton[3];
-		//one for each kind of shard put in
 		private final ItemButton[] btnResults = new ItemButton[3];
 		private ItemButton btnPressed;
 
@@ -466,7 +464,6 @@ public class WndBlacksmith extends Window {
 				add( btnShards[i] );
 			}
 
-			//their row is kept free from the start, so the window never jumps
 			top += BTN_SIZE + BTN_GAP;
 			for (int i = 0; i < btnResults.length; i++) {
 				btnResults[i] = new ItemButton() {
@@ -485,27 +482,6 @@ public class WndBlacksmith extends Window {
 
 		private static float rowLeft( int buttons ) {
 			return (WIDTH - buttons*BTN_SIZE - (buttons - 1)*BTN_GAP) / 2f;
-		}
-
-		private void updateResults() {
-			int[] count = new int[RelicShard.TYPES];
-			int filled = 0, kinds = 0;
-			for (ItemButton btn : btnShards) {
-				if (btn.item() == null) continue;
-				filled++;
-				if (count[((RelicShard) btn.item()).type]++ == 0) kinds++;
-			}
-
-			int shown = 0;
-			for (int type = 0; filled == 3 && type < count.length; type++) {
-				if (count[type] == 0) continue;
-				ItemButton btn = btnResults[shown];
-				btn.item( RelicShard.make( type, count[type] ) );
-				btn.setPos( rowLeft(kinds) + shown*(BTN_SIZE + BTN_GAP), btn.top() );
-				btn.visible = true;
-				shown++;
-			}
-			for (int i = shown; i < btnResults.length; i++) btnResults[i].visible = false;
 		}
 
 		private final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
@@ -533,33 +509,28 @@ public class WndBlacksmith extends Window {
 			public void onSelect( Item item ) {
 				if (item != null && btnPressed.parent != null) {
 					btnPressed.item(item);
-					updateResults();
+
+					int[] count = new int[RelicShard.TYPES];
+					int filled = 0, kinds = 0;
+					for (ItemButton btn : btnShards) {
+						if (btn.item() == null) continue;
+						filled++;
+						if (count[((RelicShard) btn.item()).type]++ == 0) kinds++;
+					}
+
+					int shown = 0;
+					for (int type = 0; filled == 3 && type < count.length; type++) {
+						if (count[type] == 0) continue;
+						ItemButton btn = btnResults[shown];
+						btn.item( RelicShard.make( type, count[type] ) );
+						btn.setPos( rowLeft(kinds) + shown*(BTN_SIZE + BTN_GAP), btn.top() );
+						btn.visible = true;
+						shown++;
+					}
+					for (int i = shown; i < btnResults.length; i++) btnResults[i].visible = false;
 				}
 			}
 		};
-
-		private void forge( Item weapon ) {
-			Blacksmith.Quest.favor -= COST;
-			for (ItemButton btn : btnShards) {
-				btn.item().detachAll( Dungeon.hero.belongings.backpack );
-			}
-			RelicShard.findTale( "smith" );
-
-			Sample.INSTANCE.play(Assets.Sounds.EVOKE);
-			Item.evoke( Dungeon.hero );
-			if (weapon.doPickUp( Dungeon.hero )) {
-				GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", weapon.name())) );
-			} else {
-				Dungeon.level.drop( weapon, Dungeon.hero.pos ).sprite.drop();
-			}
-
-			hide();
-			if (wndParent != null) wndParent.hide();
-
-			if (!Blacksmith.Quest.rewardsAvailable()){
-				Notes.remove( Notes.Landmark.TROLL );
-			}
-		}
 
 		private class RewardWindow extends WndInfoItem {
 
@@ -570,7 +541,27 @@ public class WndBlacksmith extends Window {
 					@Override
 					protected void onClick() {
 						RewardWindow.this.hide();
-						forge( item );
+
+						Blacksmith.Quest.favor -= COST;
+						for (ItemButton btn : btnShards) {
+							btn.item().detachAll( Dungeon.hero.belongings.backpack );
+						}
+						RelicShard.findTale( "smith" );
+
+						Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+						Item.evoke( Dungeon.hero );
+						if (item.doPickUp( Dungeon.hero )) {
+							GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", item.name())) );
+						} else {
+							Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
+						}
+
+						WndRelic.this.hide();
+						if (wndParent != null) wndParent.hide();
+
+						if (!Blacksmith.Quest.rewardsAvailable()){
+							Notes.remove( Notes.Landmark.TROLL );
+						}
 					}
 				};
 				btnConfirm.setRect(0, height+2, width/2-1, 16);

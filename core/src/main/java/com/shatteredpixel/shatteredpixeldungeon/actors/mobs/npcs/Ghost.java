@@ -301,8 +301,8 @@ public class Ghost extends NPC {
 			}
 		}
 		
-		//runs from before 2.0.0 may still be waiting for floor 4
 		private static int lastDepth() {
+			//runs from before 2.0.0 may still be waiting for floor 4
 			return Dungeon.initialVersion < ShatteredPixelDungeon.orange_v2_0_0 ? 4 : 3;
 		}
 

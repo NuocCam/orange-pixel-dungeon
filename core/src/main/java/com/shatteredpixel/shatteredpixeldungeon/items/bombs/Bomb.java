@@ -192,6 +192,11 @@ public class Bomb extends Item {
 			}
 
 			for (int i : affectedCells){
+				Dungeon.level.smashBoulder(i);
+				//a frost bomb would only freeze the ice right back
+				if (this instanceof FrostBomb) Dungeon.level.scorch(i);
+				else                           Dungeon.level.heat(i);
+
 				if (Dungeon.level.heroFOV[i]) {
 					CellEmitter.get(i).burst(SmokeParticle.FACTORY, 4);
 				}

@@ -90,12 +90,11 @@ public class WandOfTransfusion extends DamageWand {
 			
 			//this wand does different things depending on the target.
 			
-			//heals/shields an ally or a charmed enemy, it no longer costs the user any health
+			//heals/shields an ally or a charmed enemy
 			if (ch.alignment == Char.Alignment.ALLY || ch.buff(Charm.class) != null){
 				
-				// 5% of the user's max hp
+				// 5% of max hp
 				int healing = Math.round(curUser.HT*0.05f) + 3*buffedLvl();
-				//the battlemage's charge from a charmed enemy doubles the next heal
 				if (freeCharge){
 					healing *= 2;
 					freeCharge = false;
@@ -153,7 +152,6 @@ public class WandOfTransfusion extends DamageWand {
 	@Override
 	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
 		if (defender.buff(Charm.class) != null && defender.buff(Charm.class).object == attacker.id()){
-			//doubles the next heal from the staff and shields self
 			freeCharge = true;
 			int shieldToGive = Math.round((2*(5 + buffedLvl()))*procChanceMultiplier(attacker));
 			Buff.affect(attacker, Barrier.class).setShield(shieldToGive);

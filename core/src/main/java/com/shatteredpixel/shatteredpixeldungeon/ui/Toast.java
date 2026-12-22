@@ -38,7 +38,6 @@ public class Toast extends Component {
 
 	public Toast( String text ) {
 		super();
-		//long prompts wrap instead of running off a narrow screen
 		this.text.maxWidth( (int)(PixelScene.uiCamera.width - close.width() - bg.marginHor() - MARGIN_HOR * 3 - 8) );
 		text( text );
 

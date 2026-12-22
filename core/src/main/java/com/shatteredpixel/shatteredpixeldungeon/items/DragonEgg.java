@@ -116,7 +116,7 @@ public class DragonEgg extends Item {
 			for (int dx = -2; dx <= 2; dx++) {
 				int cell = hero.pos + dx + dy * w;
 				if (!Dungeon.level.insideMap( cell ) || !Dungeon.level.passable[cell]) continue;
-				if (Dungeon.level.water[cell]) wet = true;
+				if (Dungeon.level.water[cell] || Dungeon.level.frosty( cell )) wet = true;
 				else dry = true;
 			}
 		}

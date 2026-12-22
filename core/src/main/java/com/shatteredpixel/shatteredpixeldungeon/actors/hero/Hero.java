@@ -107,6 +107,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.RevivePotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
+import com.shatteredpixel.shatteredpixeldungeon.items.EmberStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -179,6 +180,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWea
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
+import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -1033,7 +1035,7 @@ public class Hero extends Char {
 			}
 		}
 		
-		return actResult;
+		return actResult && !smashing;
 	}
 	
 	public void busy() {
@@ -1401,6 +1403,10 @@ public class Hero extends Char {
 				//keys currently do not apply to sub-floors
 				hasKey = false;
 
+			} else if (door == Terrain.LOCKED_DOOR && Dungeon.level instanceof FrozenLevel) {
+
+				hasKey = belongings.getItem(EmberStone.class) != null;
+
 			} else if (door == Terrain.LOCKED_DOOR
 					&& Notes.keyCount(new IronKey(Dungeon.depth)) > 0) {
 				
@@ -1436,7 +1442,11 @@ public class Hero extends Char {
 				Sample.INSTANCE.play( Assets.Sounds.UNLOCK );
 				
 			} else {
-				GLog.w( Messages.get(this, "locked_door") );
+				if (door == Terrain.LOCKED_DOOR && Dungeon.level instanceof FrozenLevel) {
+					GLog.w( Messages.get(FrozenLevel.class, "true_ice_locked") );
+				} else {
+					GLog.w( Messages.get(this, "locked_door") );
+				}
 				ready();
 			}
 
@@ -2040,6 +2050,8 @@ public class Hero extends Char {
 	}
 	
 	private boolean walkingToVisibleTrapInFog = false;
+
+	private boolean smashing;
 	
 	private boolean getCloser( final int target ) {
 
@@ -2109,6 +2121,27 @@ public class Hero extends Char {
 
 		if (step != -1) {
 
+			//one swing breaks a boulder and he stays where he is
+			if (Dungeon.level instanceof FrozenLevel && Dungeon.level.map[step] == Terrain.DOOR){
+				final int boulder = step;
+				path = null;
+				smashing = true;
+				sprite.attack(boulder, new Callback() {
+					@Override
+					public void call() {
+						smashing = false;
+						sprite.idle();
+						Dungeon.level.smashBoulder(boulder);
+						if (curAction instanceof HeroAction.Move
+								&& Dungeon.level.distance(boulder, ((HeroAction.Move) curAction).dst) <= 1){
+							curAction = null;
+						}
+						spendAndNext( attackDelay() );
+					}
+				});
+				return true;
+			}
+
 			float delay = 1;
 
 			if (buff(GreaterHaste.class) != null){
@@ -2138,7 +2171,16 @@ public class Hero extends Char {
 			}
 
 			int oldPos = pos;
+			HeroAction order = curAction;
 			move(step);
+			//walks slide freely, done once he passed the spot
+			boolean walking = order instanceof HeroAction.Move;
+			int goal = target;
+			if (walking) goal = -1;
+			if (slide(oldPos, goal)){
+				if (walking && previousPos == target) order.dst = pos;
+				path = null;
+			}
 			sprite.move(oldPos, pos);
 
 			spend( moveTime(delay) );
@@ -2676,7 +2718,13 @@ public class Hero extends Char {
 			SkeletonKey.keyRecharge skele = buff(SkeletonKey.keyRecharge.class);
 			SkeletonKey.KeyReplacementTracker keyUseTrack = buff(SkeletonKey.KeyReplacementTracker.class);
 
-			if (skele != null && skele.isCursed() && Random.Int(6) != 0){
+			if (door == Terrain.LOCKED_DOOR && Dungeon.level instanceof FrozenLevel){
+				EmberStone stone = belongings.getItem(EmberStone.class);
+				if (stone != null && Dungeon.level.distance(pos, doorCell) <= 1){
+					stone.open(this, doorCell);
+					spend(Key.TIME_TO_UNLOCK);
+				}
+			} else if (skele != null && skele.isCursed() && Random.Int(6) != 0){
 				GLog.n(Messages.get(this, "key_distracted"));
 				spendAndNext(2*Key.TIME_TO_UNLOCK);
 				Buff.affect(this, Hunger.class).affectHunger(-4);

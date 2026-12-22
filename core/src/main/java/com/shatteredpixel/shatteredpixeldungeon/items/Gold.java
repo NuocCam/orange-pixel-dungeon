@@ -52,7 +52,6 @@ public class Gold extends Item {
 		this.quantity = value;
 	}
 	
-	//shop takings, which the wyrm tithe leaves alone
 	public boolean fromSale = false;
 
 	@Override

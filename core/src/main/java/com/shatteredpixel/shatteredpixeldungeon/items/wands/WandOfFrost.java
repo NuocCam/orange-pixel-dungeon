@@ -42,6 +42,8 @@ import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+
 public class WandOfFrost extends DamageWand {
 
 	{
@@ -87,6 +89,7 @@ public class WandOfFrost extends DamageWand {
 			int damage = damageRoll();
 
 			if (ch.buff(Frost.class) != null){
+				freezeGround(bolt.collisionPos);
 				return; //do nothing, can't affect a frozen target
 			}
 			if (ch.buff(Chill.class) != null){
@@ -109,6 +112,17 @@ public class WandOfFrost extends DamageWand {
 			}
 		} else {
 			Dungeon.level.pressCell(bolt.collisionPos);
+		}
+
+		//after the hit, so a target in water still takes the colder chill
+		freezeGround(bolt.collisionPos);
+	}
+
+	private void freezeGround( int pos ){
+		ArrayList<Integer> cells = new ArrayList<>();
+		cells.add(pos);
+		for (Char ch : Dungeon.level.spreadFrost(cells)){
+			Buff.affect(ch, Chill.class, 3+buffedLvl());
 		}
 	}
 

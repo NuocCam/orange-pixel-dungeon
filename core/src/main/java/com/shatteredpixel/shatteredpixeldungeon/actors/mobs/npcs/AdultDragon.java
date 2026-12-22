@@ -70,14 +70,13 @@ public class AdultDragon extends BabyDragon {
 		baseSpeed = 1f;
 	}
 
-	//health and damage: 90% when it has just grown up, 2% more every year, 118% at 35
 	private float growth() {
-		return 0.9f + 0.02f * (age - 21);
+		return 0.9f + 0.02f * (age - 21); //90% at 21, +2% a year, 118% at 35
 	}
 
-	//0.9x your base health up to level 12, rising to 1.4x at level 30. 116 at level 20 and age 21
 	@Override
 	public int maxHp() {
+		//0.9x base hp to lvl 12, 1.4x at 30. 116 at lvl 20
 		float share = GameMath.gate( 0.9f, 0.9f + 0.028f * (Dungeon.hero.lvl - 12), 1.4f );
 		int base = Math.round( heroBaseHP() * share * growth() );
 		return Math.round( boost( base, 10, upgradeFeeds ) * (1f + 0.1f * rank( THICK_HIDE )) );
@@ -255,10 +254,10 @@ public class AdultDragon extends BabyDragon {
 		flatten();
 	}
 
-	//its own tile is pressed like anyone's, the grass under the other three goes down too
 	private void flatten() {
 		if (flying) return;
 		for (int cell : tiles( pos )) {
+			Dungeon.level.scorch( cell ); //snow heaps
 			int terr = Dungeon.level.map[cell];
 			if (terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS) HighGrass.trample( Dungeon.level, cell );
 		}
@@ -438,15 +437,14 @@ public class AdultDragon extends BabyDragon {
 		}
 	}
 
-	//a year for every 10 xp, worked out from the total so older dragons catch up
 	private void ageUp() {
 		age = Math.min( MAX_AGE, 21 + adultExp / ADULT_XP );
 		ageExp = age < MAX_AGE ? adultExp % ADULT_XP : 0;
 	}
 
-	//years are short now, so a whole level is its next talent point
 	@Override
 	protected void levelUp() {
+		//years are short now, so a whole level is its next talent point
 		for (int at : SUB_POINTS_AT) {
 			if (adultExp < at) {
 				earnExp( at - adultExp );

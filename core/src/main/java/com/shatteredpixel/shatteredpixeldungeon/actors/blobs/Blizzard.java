@@ -22,9 +22,12 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.blobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+
+import java.util.ArrayList;
 
 public class Blizzard extends Blob {
 	
@@ -38,6 +41,7 @@ public class Blizzard extends Blob {
 		Freezing freeze = (Freezing)Dungeon.level.blobs.get( Freezing.class );
 		
 		Inferno inf = (Inferno)Dungeon.level.blobs.get( Inferno.class );
+		ArrayList<Integer> frozen = new ArrayList<>();
 		
 		for (int i = area.left; i < area.right; i++) {
 			for (int j = area.top; j < area.bottom; j++) {
@@ -55,9 +59,15 @@ public class Blizzard extends Blob {
 					
 					Freezing.freeze(cell);
 					Freezing.freeze(cell);
+					frozen.add(cell);
 					
 				}
 			}
+		}
+
+		for (Char ch : Dungeon.level.spreadFrost(frozen)){
+			Freezing.chill(ch);
+			Freezing.chill(ch);
 		}
 	}
 	

@@ -728,8 +728,8 @@ public class Notes {
 		return null;
 	}
 
-	//shards share one note, a note per kind would name a clouded one
 	private static Class noteClass( Class itemClass ){
+		//shards share one note, a note per kind would name a clouded one
 		return RelicShard.class.isAssignableFrom( itemClass ) ? RelicShard.class : itemClass;
 	}
 

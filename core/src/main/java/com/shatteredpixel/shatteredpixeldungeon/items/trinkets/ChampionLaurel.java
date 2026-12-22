@@ -66,9 +66,8 @@ public class ChampionLaurel extends Trinket {
 		}
 	}
 
-	//the hunt pays: champions slain while carrying it give more experience and leave an extra drop.
-	// the challenge already floods the dungeon with them, so there it does nothing at all
 	public static boolean rewards(){
+		//does nothing with the champions challenge, too many of them
 		return trinketLevel(ChampionLaurel.class) != -1 && !Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES);
 	}
 
@@ -76,10 +75,9 @@ public class ChampionLaurel extends Trinket {
 		return rewards() ? expBonus(trinketLevel(ChampionLaurel.class)) : 0f;
 	}
 
-	//50%, 75%, 100%, 125%
 	public static float expBonus( int level ){
 		if (level == -1) return 0f;
-		return 0.5f + 0.25f*level;
+		return 0.5f + 0.25f*level; //50%, 75%, 100%, 125%
 	}
 
 	//33%, 67%, 100%, 150%

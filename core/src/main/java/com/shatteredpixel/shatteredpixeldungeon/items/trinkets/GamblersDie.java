@@ -27,7 +27,6 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Random;
 
-//every time you buy from a shop the die is rolled, and sometimes the shopkeeper lets you keep your gold
 public class GamblersDie extends Trinket {
 
 	{
@@ -49,21 +48,19 @@ public class GamblersDie extends Trinket {
 		}
 	}
 
-	//15%, 25%, 35%, 45%
 	public static float freeChance( int level ){
-		return level < 0 ? 0f : 0.15f + 0.1f*level;
+		return level < 0 ? 0f : 0.15f + 0.1f*level; //15%, 25%, 35%, 45%
 	}
 
 	public static float chance(){
 		return freeChance(trinketLevel(GamblersDie.class));
 	}
 
-	//each item for sale gets its own roll from the floor's seed and where it sits,
-	// so reloading before buying it changes nothing
 	public static boolean comesUpFree( Heap heap ){
 		float chance = chance();
 		if (chance <= 0) return false;
 
+		//own roll per floor and spot, reloading changes nothing
 		Random.pushGenerator(Dungeon.seedCurDepth() + 7919L*(heap.pos+1));
 		boolean free = Random.Float() < chance;
 		Random.popGenerator();

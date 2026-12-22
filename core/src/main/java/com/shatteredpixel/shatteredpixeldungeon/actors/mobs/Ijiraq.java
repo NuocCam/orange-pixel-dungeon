@@ -73,18 +73,6 @@ public class Ijiraq extends Mob {
 	private static final float ADRENALINE_TURNS = 12f;
 	private static final int HEARING_RANGE = 8; //how far off the growl still reachs the hero
 
-	//full strength from the caves down. Early on it's gentler, a sewer one used to end runs outright
-	private static float hpMult(){
-		if (Dungeon.depth <= 5)  return 2f;     //+100%
-		if (Dungeon.depth <= 10) return 2.5f;   //+150%
-		return 3f;                              //+200%
-	}
-
-	private static float damageMult(){
-		if (Dungeon.depth <= 5)  return 1.33f;  //+33%
-		if (Dungeon.depth <= 10) return 1.67f;  //+67%
-		return 2f;                              //+100%
-	}
 	private static final float ASCENT_HP_MULT = 1.5f;
 
 	//every enemy it can pretend to be, with the sheet that has their red eyed version.
@@ -178,7 +166,11 @@ public class Ijiraq extends Mob {
 	public void disguiseAs( Class<? extends Mob> cls ){
 		form = Reflection.newInstance(cls);
 
-		HP = HT = Math.round(form.HT * hpMult());
+		//gentler early, a sewer one used to end runs
+		float mult = 3f; //+200%
+		if (Dungeon.depth <= 5)       mult = 2f;   //+100%
+		else if (Dungeon.depth <= 10) mult = 2.5f; //+150%
+		HP = HT = Math.round(form.HT * mult);
 		defenseSkill = form.defenseSkill;
 		EXP = form.EXP;
 		maxLvl = form.maxLvl;
@@ -360,7 +352,11 @@ public class Ijiraq extends Mob {
 	public int damageRoll() {
 		if (form == null) return super.damageRoll();
 		//the ascent already scales it like its disguise, the extra on top made it far too much
-		return ascending() ? form.damageRoll() : Math.round(form.damageRoll() * damageMult());
+		if (ascending()) return form.damageRoll();
+		float mult = 2f; //+100%
+		if (Dungeon.depth <= 5)       mult = 1.33f;
+		else if (Dungeon.depth <= 10) mult = 1.67f;
+		return Math.round(form.damageRoll() * mult);
 	}
 
 	private static boolean ascending(){

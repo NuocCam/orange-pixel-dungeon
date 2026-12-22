@@ -153,6 +153,7 @@ public class GamesInProgress {
 		info.dailyReplay = Dungeon.dailyReplay;
 		info.jungle = Dungeon.jungle;
 		info.graveyard = Dungeon.graveyard;
+		info.frozen = Dungeon.frozen;
 		info.mayhem = Dungeon.mayhem;
 		info.omenRoad = Dungeon.omenRoad;
 		info.dragonOath = Dungeon.dragonOath;
@@ -195,6 +196,7 @@ public class GamesInProgress {
 		public boolean dailyReplay;
 		public boolean jungle;
 		public boolean graveyard;
+		public boolean frozen;
 		public boolean mayhem;
 		public boolean omenRoad;
 		public boolean dragonOath;

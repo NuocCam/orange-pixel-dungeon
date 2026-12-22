@@ -63,7 +63,7 @@ public class RingOfBones extends Ring {
 			halberdKill = cause == hero && hero.belongings.attackingWeapon() == hero.belongings.weapon();
 		}
 
-		//the ring and the halberd share one shield and don't add up, the stronger of the two counts
+		//shared with the halberd, only the stronger counts
 		int gain = Math.max(ringPer, halberdKill ? halberdPer : 0);
 		if (gain > 0){
 			BoneShield shield = Buff.affect(hero, BoneShield.class);
@@ -102,9 +102,9 @@ public class RingOfBones extends Ring {
 			type = buffType.POSITIVE;
 		}
 
-		//it doesn't crumble with time, only what it blocks wears it down
 		@Override
 		public boolean act() {
+			//no crumbling, only blocking wears it down
 			diactivate();
 			return true;
 		}

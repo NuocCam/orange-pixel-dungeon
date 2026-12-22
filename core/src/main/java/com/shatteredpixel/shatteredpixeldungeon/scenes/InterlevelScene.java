@@ -220,6 +220,17 @@ public class InterlevelScene extends PixelScene {
 					}
 					break;
 				case 3:
+					Region third;
+					if (mode == Mode.CONTINUE){
+						third = Region.thirdOfSave(GamesInProgress.check(GamesInProgress.curSlot));
+					} else {
+						third = Region.thirdOfRun();
+					}
+					if (third.loadingSplash() != null){
+						loadingAsset = third.loadingSplash();
+						loadingCenter = third.loadingCenter();
+						break;
+					}
 					loadingAsset = Assets.Splashes.CAVES;
 					switch (Random.Int(3)){
 						case 0: loadingCenter = 340; break; //focus on center gnoll groups

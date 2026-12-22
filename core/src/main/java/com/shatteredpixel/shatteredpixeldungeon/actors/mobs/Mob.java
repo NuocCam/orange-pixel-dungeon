@@ -752,7 +752,14 @@ public abstract class Mob extends Char {
 			}
 		}
 		if (step != -1) {
+			if (Dungeon.level.smashBoulder( step )) return true;
+			int from = pos;
 			move( step );
+			//or they slide back and forth forever
+			if (path == null || path.isEmpty()
+					|| Dungeon.level.distance( 2*pos - from, path.getFirst() ) <= 1) {
+				slide( from, target );
+			}
 			return true;
 		} else {
 			return false;
@@ -766,7 +773,10 @@ public abstract class Mob extends Char {
 		
 		int step = Dungeon.flee( this, target, Dungeon.level.passable, fieldOfView, true );
 		if (step != -1) {
+			if (Dungeon.level.smashBoulder( step )) return true;
+			int from = pos;
 			move( step );
+			slide( from, -1 );
 			return true;
 		} else {
 			return false;
@@ -1205,9 +1215,10 @@ public abstract class Mob extends Char {
 		//a bounty that got away takes its shard with it
 		if (buff( MayhemAugment.BountyMark.class ) == null) RelicShard.rareKill( this );
 
-		//the laurel's trophy: the champion's own kind of loot, or a potion or scroll if it carries none
+		//laurel: its own loot, else a potion or scroll
 		if (spoils && ChampionLaurel.rewards()){
-			Item trophy = (loot instanceof Generator.Category || loot instanceof Class) ? createLoot() : null;
+			Item trophy = null;
+			if (loot instanceof Generator.Category || loot instanceof Class) trophy = createLoot();
 			if (trophy == null){
 				trophy = Generator.randomUsingDefaults( Random.oneOf( Generator.Category.POTION, Generator.Category.SCROLL ) );
 			}

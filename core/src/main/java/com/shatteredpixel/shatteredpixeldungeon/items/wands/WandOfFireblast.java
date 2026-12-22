@@ -151,6 +151,10 @@ public class WandOfFireblast extends DamageWand {
 				}
 			}
 		}
+
+		for (int cell : adjacentCells){
+			if (cell != bolt.sourcePos) Fire.melt( cell );
+		}
 	}
 
 	@Override

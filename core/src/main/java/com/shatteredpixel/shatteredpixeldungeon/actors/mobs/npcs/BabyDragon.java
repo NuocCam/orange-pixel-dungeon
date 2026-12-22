@@ -194,12 +194,11 @@ public class BabyDragon extends DirectableAlly {
 		return Math.min( 5, (age - 5) / 3 );
 	}
 
-	//how many points a tier can ever give, for the stars in its profile
 	public static int maxPoints( int tier ) {
 		return tier == 0 ? 5 : SUB_POINTS_AT.length;
 	}
 
-	//subclass points come at 20, 50, 80, 110 and 140 adult xp, which is ages 23, 26, 29, 32 and 35
+	//ages 23, 26, 29, 32 and 35
 	protected static final int[] SUB_POINTS_AT = { 20, 50, 80, 110, 140 };
 
 	protected int earnedSubPoints() {
@@ -294,14 +293,12 @@ public class BabyDragon extends DirectableAlly {
 	//id of what you sent it after, -1 if nothing
 	private int quarry = -1;
 
-	//it grows up at 21, and a grown one keeps learning until 35
 	public static final int MAX_AGE = 35;
 	public static final int ADULT_XP = 10;
 
-	//xp to get from this age to the next. 12 to hatch, then 112 more to reach 21,
-	//so a teen grows up early enough to have some good years left
 	public static int maxExp( int age ) {
 		if (age >= 21) return ADULT_XP;
+		//12 xp to hatch, 112 more to reach 21
 		if (age < 7) return 1 + age/3;
 		else         return 5 + age/4;
 	}
@@ -516,7 +513,6 @@ public class BabyDragon extends DirectableAlly {
 		return old;
 	}
 
-	//gives the piece back, null if it wore nothing. takes a turn
 	public DragonGear takeOff( Hero hero ) {
 		if (gear < 0) return null;
 		DragonGear old = DragonGear.of( gear, kind );
@@ -561,7 +557,6 @@ public class BabyDragon extends DirectableAlly {
 	public int feedsLeft( Item item ) {
 		if (item instanceof DragonBone) return 1; //only one a run, so it goes past the limit
 		if (item instanceof PotionOfExperience) {
-			//a grown one still has years left, a teen ready to grow has to do that first
 			if (this instanceof AdultDragon) return age < MAX_AGE ? 1 : 0;
 			else                             return readyToGrow() ? 0 : 1;
 		}
@@ -796,11 +791,10 @@ public class BabyDragon extends DirectableAlly {
 		return done;
 	}
 
-	//where it last looked from, this also catches it being moved between its turns
 	private int seenFrom = -1;
 
-	//observe only redraws the fog around whoever is still looking, so what it left stays lit
 	public void unsee( int from ) {
+		//observe wont redraw where it left
 		GameScene.updateFog( from, viewDistance + 1 );
 	}
 

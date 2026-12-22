@@ -49,7 +49,6 @@ public class CheckBox extends RedButton {
 		PixelScene.align(icon);
 
 		int size = 9;
-		//an empty or tiny box could shrink forever
 		while (width > 0 && size > 1 && text.right() > icon.x){
 			size--;
 			remove(text);

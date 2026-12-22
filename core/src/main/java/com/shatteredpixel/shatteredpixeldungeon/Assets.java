@@ -44,6 +44,9 @@ public class Assets {
 		public static final String TILES_JUNGLE = "environment/tiles_jungle.png";
 		public static final String TILES_PRISON = "environment/tiles_prison.png";
 		public static final String TILES_GRAVEYARD = "environment/tiles_graveyard.png";
+		public static final String TILES_FROZEN = "environment/tiles_frozen.png";
+		public static final String WATER_FROZEN = "environment/water_frozen.png";
+		public static final String ICE          = "environment/custom_tiles/ice.png";
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";
 		public static final String TILES_HALLS  = "environment/tiles_halls.png";
@@ -284,6 +287,7 @@ public class Assets {
 		public static final String JUNGLE   = "splashes/jungle.jpg";
 		public static final String PRISON   = "splashes/prison.jpg";
 		public static final String GRAVEYARD = "splashes/graveyard.jpg";
+		public static final String FROZEN = "splashes/frozen.jpg";
 		public static final String CAVES    = "splashes/caves.jpg";
 		public static final String CITY     = "splashes/city.jpg";
 		public static final String HALLS    = "splashes/halls.jpg";
@@ -334,6 +338,14 @@ public class Assets {
 		public static final String BRUTE    = "sprites/brute.png";
 		public static final String SPINNER  = "sprites/spinner.png";
 		public static final String RUST_MITE = "sprites/rust_mite.png";
+		public static final String FROSTWING     = "sprites/frozen/frostwing.png";
+		public static final String RIMEBRUTE     = "sprites/frozen/rimebrute.png";
+		public static final String HAILCALLER    = "sprites/frozen/hailcaller.png";
+		public static final String SNOW_LURKER   = "sprites/frozen/snow_lurker.png";
+		public static final String GLACIER_GOLEM = "sprites/frozen/glacier_golem.png";
+		public static final String SNOWMAN       = "sprites/frozen/snowman.png";
+		public static final String CAMPFIRE      = "sprites/frozen/campfire.png";
+		public static final String KEEPER_WINTER = "sprites/frozen/keeper_winter.png";
 		public static final String DM300    = "sprites/dm300.png";
 		public static final String WRAITH   = "sprites/wraith.png";
 		public static final String UNDEAD   = "sprites/undead.png";

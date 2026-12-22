@@ -60,6 +60,7 @@ public class Fire extends Blob {
 					burn( cell );
 
 					fire = cur[cell] - 1;
+					if (fire <= 0) melt( cell );
 					if (fire <= 0 && flamable[cell]) {
 
 						Dungeon.level.destroy( cell );
@@ -96,8 +97,17 @@ public class Fire extends Blob {
 		}
 	}
 	
+	public static void melt( int cell ) {
+		//water would put out whoever it lit, so they keep the ice
+		Char ch = Actor.findChar( cell );
+		if (ch == null || ch.flying || ch.buff( Burning.class ) == null) {
+			Dungeon.level.heat( cell );
+		}
+	}
+
 	public static void burn( int pos ) {
 		LockRunes.heat( pos );
+		Dungeon.level.scorch( pos );
 		Char ch = Actor.findChar( pos );
 		if (ch != null && !ch.isImmune(Fire.class)) {
 			Buff.affect( ch, Burning.class ).reignite( ch );

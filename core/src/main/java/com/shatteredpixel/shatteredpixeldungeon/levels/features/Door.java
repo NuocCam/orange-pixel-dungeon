@@ -33,6 +33,8 @@ import com.watabou.noosa.audio.Sample;
 public class Door {
 
 	public static void enter( int pos ) {
+		if (Dungeon.level.smashBoulder( pos )) return;
+
 		Level.set( pos, Terrain.OPEN_DOOR );
 		GameScene.updateMap( pos );
 

@@ -21,6 +21,12 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostwing;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.GlacierGolem;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.SnowLurker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Collector;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.*;
@@ -374,6 +380,19 @@ public class MobInfo {
 				.drop(MysteryMeat.class, 0.125f);
 		add(RustMite.class, NORMAL, LOW, NORMAL, LOW).can("rustmite");
 		add(DM200.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("dm200")
+				.drop(WEAPON_ANY, 0.1f).rarer()
+				.drop(ARMOR, 0.1f).rarer();
+
+		add(Frostwing.class, NORMAL, NORMAL, NORMAL, LOW).can("frostwing")
+				.drop(PotionOfHealing.class, 0.1667f).rarer();
+		add(Rimebrute.class, NORMAL, HIGH, NORMAL, HIGH).can("rimebrute")
+				.drop(Gold.class, 0.5f);
+		add(Hailcaller.class, NORMAL, LOW, NORMAL, NORMAL).can("hailcaller")
+				.drop(WAND, 0.03f).rarer();
+		add(SnowLurker.class, NORMAL, NORMAL, NORMAL, NORMAL).can("snowlurker")
+				.drop(MysteryMeat.class, 0.125f);
+		add(Snowman.class, NORMAL, LOW, NORMAL, LOW).can("snowman");
+		add(GlacierGolem.class, VERY_HIGH, HIGH, NORMAL, HIGH).can("glaciergolem")
 				.drop(WEAPON_ANY, 0.1f).rarer()
 				.drop(ARMOR, 0.1f).rarer();
 

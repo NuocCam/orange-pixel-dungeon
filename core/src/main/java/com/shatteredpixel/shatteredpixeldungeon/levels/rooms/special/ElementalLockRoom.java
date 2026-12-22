@@ -65,7 +65,6 @@ public class ElementalLockRoom extends OrangeVaultRoom {
 		Point drop = at( depth() - 1, 0 );
 		level.drop( hint, level.pointToCell( drop ) );
 
-		//hardly anything else brings water, so the tide rune gets its own answer
 		if (runes.contains( LockRunes.TIDE )){
 			level.drop( new PotionOfStormClouds().identify( false ), level.pointToCell( at( depth() - 1, 1 ) ) );
 		}

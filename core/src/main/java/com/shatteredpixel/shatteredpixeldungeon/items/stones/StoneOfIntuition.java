@@ -75,26 +75,21 @@ public class StoneOfIntuition extends InventoryStone {
 	protected void onItemSelected(Item item) {
 
 		if (item instanceof RelicShard){
-			identifyShard( item );
+			//nothing to guess, the stone just tells you
+			useAnimation();
+			item.identify();
+			GLog.p( Messages.get(ScrollOfIdentify.class, "it_is", item.title()) );
+			curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
+			if (!anonymous) {
+				Catalog.countUse(StoneOfIntuition.class);
+				curItem.detach(curUser.belongings.backpack);
+				Buff.detach(curUser, IntuitionUseTracker.class);
+				Talent.onRunestoneUsed(curUser, curUser.pos, StoneOfIntuition.class);
+			}
 		} else {
 			GameScene.show( new WndGuess(item));
 		}
 
-	}
-
-	//nothing to guess at with a shard, the stone just tells you and is used up
-	private void identifyShard( Item shard ){
-		useAnimation();
-		shard.identify();
-		GLog.p( Messages.get(ScrollOfIdentify.class, "it_is", shard.title()) );
-		curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
-		if (!anonymous) {
-			Catalog.countUse(StoneOfIntuition.class);
-			curItem.detach(curUser.belongings.backpack);
-			//a half used stone is the one which goes
-			Buff.detach(curUser, IntuitionUseTracker.class);
-			Talent.onRunestoneUsed(curUser, curUser.pos, StoneOfIntuition.class);
-		}
 	}
 
 	@Override

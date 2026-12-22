@@ -252,8 +252,8 @@ public abstract class HiddenLevel extends Level {
 		//last call before the floor is gone for good
 	}
 
-	//the first hidden floor a run walks into has a relic shard, null on any after it
 	protected static RelicShard takeShard() {
+		//only the first hidden floor of a run has one
 		if (Dungeon.LimitedDrops.RELIC_HIDDEN.dropped()) return null;
 		Dungeon.LimitedDrops.RELIC_HIDDEN.drop();
 		return RelicShard.random( RelicShard.HIDDEN );

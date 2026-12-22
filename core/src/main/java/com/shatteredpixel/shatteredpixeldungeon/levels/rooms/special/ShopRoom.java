@@ -60,6 +60,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
+import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -102,6 +103,7 @@ public class ShopRoom extends SpecialRoom {
 
 		//we also add 1 more space, for the shopkeeper
 		spacesNeeded++;
+		if (Dungeon.inFrozen(Dungeon.depth)) spacesNeeded++;
 		return spacesNeeded;
 	}
 	
@@ -132,6 +134,16 @@ public class ShopRoom extends SpecialRoom {
 		Mob shopkeeper = new Shopkeeper();
 		shopkeeper.pos = pos;
 		level.mobs.add( shopkeeper );
+
+		if (level instanceof FrozenLevel){
+			//behind him as seen from the door, so it's never in the way
+			int behind;
+			if (entrance().y == top)            behind = pos + level.width();
+			else if (entrance().y == bottom)    behind = pos - level.width();
+			else if (entrance().x == left)      behind = pos + 1;
+			else                                behind = pos - 1;
+			((FrozenLevel) level).lightCampfire(behind);
+		}
 
 	}
 
@@ -203,6 +215,7 @@ public class ShopRoom extends SpecialRoom {
 			}
 
 			int cell = level.pointToCell(curItemPlace);
+			if (level.map[cell] == Terrain.CUSTOM_DECO) continue;
 			//prevents high grass from being trampled, potentially dropping dew/seeds onto shop items
 			if (level.map[cell] == Terrain.HIGH_GRASS){
 				Level.set(cell, Terrain.GRASS, level);

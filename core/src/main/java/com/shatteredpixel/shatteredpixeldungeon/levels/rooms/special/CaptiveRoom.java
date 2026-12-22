@@ -32,8 +32,6 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-//a small cell where the region's captive is chained up. It comes on top of the floor's usual rooms,
-// and its floor and pillars take the region's own look, like the alchemy room does
 public class CaptiveRoom extends SpecialRoom {
 
 	@Override
@@ -57,7 +55,6 @@ public class CaptiveRoom extends SpecialRoom {
 		Door door = entrance();
 		door.set( Door.Type.REGULAR );
 
-		//the region's pillars in the corners, but never one right inside the door
 		Point[] corners = { new Point( left+1, top+1 ), new Point( right-1, top+1 ),
 				new Point( left+1, bottom-1 ), new Point( right-1, bottom-1 ) };
 		for (Point p : corners){
@@ -65,7 +62,6 @@ public class CaptiveRoom extends SpecialRoom {
 			Painter.set( level, p, Terrain.REGION_DECO );
 		}
 
-		//a few cracked and stained tiles around where it's held
 		Point center = center();
 		for (int i = 0; i < 3; i++){
 			Point p = new Point( center.x + Random.IntRange( -1, 1 ), center.y + Random.IntRange( -1, 1 ) );
