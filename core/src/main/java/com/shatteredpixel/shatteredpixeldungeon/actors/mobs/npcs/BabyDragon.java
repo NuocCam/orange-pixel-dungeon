@@ -387,7 +387,8 @@ public class BabyDragon extends DirectableAlly {
 
 	//hatches a little tougher than the egg it came from: 23 with a level 3 hero, about 88 by age 21
 	public int maxHp() {
-		return boost( 14 + Math.round(heroBaseHP() * 0.3f) + 3*(age - 7), 5, upgradeFeeds );
+		//18, so it never hatches weaker than its egg
+		return boost( 18 + Math.round(heroBaseHP() * 0.2f) + 3*(age - 7), 5, upgradeFeeds );
 	}
 
 	//the hero's health from levels alone, so rings, elixirs and talents don't feed it
