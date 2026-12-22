@@ -785,11 +785,23 @@ public class BabyDragon extends DirectableAlly {
 			give( scale, Dungeon.hero );
 			GLog.p( Messages.get(this, "shed") );
 		}
-		int from = pos;
+		if (seenFrom == -1) seenFrom = pos;
 		boolean done = super.act();
 		//you see through its eyes, so look again once it has moved
-		if (pos != from) Dungeon.observe();
+		if (pos != seenFrom) {
+			Dungeon.observe();
+			unsee( seenFrom );
+			seenFrom = pos;
+		}
 		return done;
+	}
+
+	//where it last looked from, this also catches it being moved between its turns
+	private int seenFrom = -1;
+
+	//observe only redraws the fog around whoever is still looking, so what it left stays lit
+	public void unsee( int from ) {
+		GameScene.updateFog( from, viewDistance + 1 );
 	}
 
 	@Override
@@ -904,6 +916,7 @@ public class BabyDragon extends DirectableAlly {
 	public void destroy() {
 		super.destroy();
 		Dungeon.observe();
+		unsee( pos );
 
 		int[] under = new int[]{ pos };
 		if (this instanceof AdultDragon) under = ((AdultDragon) this).tiles( pos );

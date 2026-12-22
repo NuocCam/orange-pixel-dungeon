@@ -47,7 +47,9 @@ public enum Document {
 	GRAVEKEEPER_LEDGER(ItemSpriteSheet.PRISON_PAGE, true),
 	CAVES_EXPLORER(ItemSpriteSheet.CAVES_PAGE, true),
 	CITY_WARLOCK(ItemSpriteSheet.CITY_PAGE, true),
-	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true);
+	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true),
+	//never lies on a floor, the shards themselves give these up
+	RELIC_TALES(ItemSpriteSheet.CITY_PAGE, true);
 	
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
@@ -370,6 +372,12 @@ public enum Document {
 		HALLS_KING.pagesStates.put("new_king",                  debug ? READ : NOT_FOUND);
 		HALLS_KING.pagesStates.put("thing",                     debug ? READ : NOT_FOUND);
 		HALLS_KING.pagesStates.put(KING_ATTRITION,              debug ? NOT_FOUND : NOT_FOUND);
+
+		RELIC_TALES.pagesStates.put("fortune",                  debug ? READ : NOT_FOUND);
+		RELIC_TALES.pagesStates.put("dawn",                     debug ? READ : NOT_FOUND);
+		RELIC_TALES.pagesStates.put("gale",                     debug ? READ : NOT_FOUND);
+		RELIC_TALES.pagesStates.put("viper",                    debug ? READ : NOT_FOUND);
+		RELIC_TALES.pagesStates.put("smith",                    debug ? READ : NOT_FOUND);
 
 	}
 	

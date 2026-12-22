@@ -301,7 +301,8 @@ public enum Catalog {
 
 		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
-				TrinketCatalyst.class, RelicShard.class, Stylus.class, Torch.class, Honeypot.class, Caltrops.class, Ankh.class, SealedScroll.class,
+				TrinketCatalyst.class, RelicShard.Fortune.class, RelicShard.Dawn.class,
+				RelicShard.Gale.class, RelicShard.Viper.class, Stylus.class, Torch.class, Honeypot.class, Caltrops.class, Ankh.class, SealedScroll.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class,
 				GooBlob.class, BeastMarrow.class, TengusMask.class, CultistMask.class, MetalShard.class, KingsCrown.class,
 				LiquidMetal.class, ArcaneResin.class,

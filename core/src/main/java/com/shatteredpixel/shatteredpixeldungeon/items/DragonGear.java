@@ -98,7 +98,7 @@ public abstract class DragonGear extends Item {
 
 	@Override
 	public String desc() {
-		return super.desc() + "\n\n" + Messages.get(DragonGear.class, "how") + " " + Messages.get(DragonGear.class, "colour");
+		return super.desc() + "\n\n" + Messages.get(DragonGear.class, "colour");
 	}
 
 	private static final String COLOUR = "colour";

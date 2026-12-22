@@ -136,7 +136,7 @@ public class Orange_v1_X_Changes {
 		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v195_mayhem_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v195_mayhem_text")));
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v195_fixes_title"),
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
 				Messages.get(Orange_v1_X_Changes.class, "v195_fixes_text")));
 
 		release(changeInfos, "v1.9.4");
@@ -180,7 +180,7 @@ public class Orange_v1_X_Changes {
 
 		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v193_fixes_title"),
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
 				Messages.get(Orange_v1_X_Changes.class, "v193_fixes_text")));
 
 		release(changeInfos, "v1.9.2");
@@ -222,7 +222,7 @@ public class Orange_v1_X_Changes {
 
 		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v192_fixes_title"),
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
 				Messages.get(Orange_v1_X_Changes.class, "v192_fixes_text")));
 
 		release(changeInfos, "v1.9.1");
@@ -304,7 +304,7 @@ public class Orange_v1_X_Changes {
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_EGG), Messages.get(Orange_v1_X_Changes.class, "v180_feed_title"),
 				Messages.get(Orange_v1_X_Changes.class, "v180_feed_text")));
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v1_X_Changes.class, "v180_fixes_title"),
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
 				Messages.get(Orange_v1_X_Changes.class, "v180_fixes_text")));
 
 		changes = section(changeInfos, "nerfs", CharSprite.NEGATIVE);
@@ -443,14 +443,14 @@ public class Orange_v1_X_Changes {
 
 		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING), Messages.get(Orange_v1_X_Changes.class, "v143_fixes_title"),
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
 				Messages.get(Orange_v1_X_Changes.class, "v143_fixes_text")));
 
 		release(changeInfos, "v1.4.2");
 
 		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING), Messages.get(Orange_v1_X_Changes.class, "v142_fixes_title"),
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
 				Messages.get(Orange_v1_X_Changes.class, "v142_fixes_text")));
 
 		release(changeInfos, "v1.4.1");
@@ -475,7 +475,7 @@ public class Orange_v1_X_Changes {
 
 		changes = section(changeInfos, "bugfixes", CharSprite.WARNING);
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING), Messages.get(Orange_v1_X_Changes.class, "v141_fixes_title"),
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
 				Messages.get(Orange_v1_X_Changes.class, "v141_fixes_text")));
 
 		release(changeInfos, "v1.4.0");

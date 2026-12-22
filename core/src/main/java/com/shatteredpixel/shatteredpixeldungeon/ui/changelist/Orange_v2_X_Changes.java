@@ -84,9 +84,6 @@ public class Orange_v2_X_Changes {
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.ARTIFACT_SOUL_JAR), Messages.get(Orange_v2_X_Changes.class, "v201_jar_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v201_jar_text")));
 
-		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_WHISTLE), Messages.get(Orange_v2_X_Changes.class, "v201_dragon_title"),
-				Messages.get(Orange_v2_X_Changes.class, "v201_dragon_text")));
-
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_EGG), Messages.get(Orange_v2_X_Changes.class, "v201_level_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v201_level_text")));
 
@@ -102,7 +99,10 @@ public class Orange_v2_X_Changes {
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.GAMBLERS_DIE), Messages.get(Orange_v2_X_Changes.class, "v201_die_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v201_die_text")));
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v2_X_Changes.class, "v201_fixes_title"),
+		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS), Messages.get(Orange_v2_X_Changes.class, "v201_misc_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_misc_text")));
+
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
 				Messages.get(Orange_v2_X_Changes.class, "v201_fixes_text")));
 
 		changes = section(changeInfos, "buffs", CharSprite.POSITIVE);

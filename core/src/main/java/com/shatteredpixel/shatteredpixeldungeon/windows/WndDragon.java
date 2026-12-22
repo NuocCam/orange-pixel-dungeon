@@ -170,8 +170,25 @@ public class WndDragon extends WndTabbed {
 		pos += GAP;
 
 		statSlot( content, Messages.get( this, "fed" ), Math.min( dragon.fed(), BabyDragon.MAX_FEEDS ) + "/" + BabyDragon.MAX_FEEDS );
-		statSlot( content, Messages.get( this, "gear" ), dragon.gear >= 0
+		float gearTop = pos;
+		RenderedTextBlock worn = statSlot( content, Messages.get( this, "gear" ), dragon.gear >= 0
 				? Messages.titleCase( DragonGear.of( dragon.gear, dragon.kind ).name() ) : Messages.get( this, "no_gear" ) );
+		//what it wears can be tapped for a closer look
+		if (dragon.gear >= 0){
+			worn.hardlight( Window.TITLE_COLOR );
+			Button row = new Button(){
+				{
+					hotArea.blockLevel = PointerArea.NEVER_BLOCK;
+				}
+
+				@Override
+				protected void onClick(){
+					showGear();
+				}
+			};
+			row.setRect( 0, gearTop - GAP/2f, WIDTH, pos - gearTop );
+			content.add( row );
+		}
 
 		ArrayList<PaneButton> buttons = orders();
 		if (buttons.isEmpty()) return pos;
@@ -187,7 +204,7 @@ public class WndDragon extends WndTabbed {
 		return pos + ((buttons.size() + 1) / 2) * (BTN_HEIGHT + 1) - 1;
 	}
 
-	private void statSlot( Component content, String label, String value ){
+	private RenderedTextBlock statSlot( Component content, String label, String value ){
 		int size = 8;
 		RenderedTextBlock txt;
 		do {
@@ -208,13 +225,46 @@ public class WndDragon extends WndTabbed {
 		content.add( txt );
 
 		pos += GAP + txt.height();
+		return txt;
+	}
+
+	//the piece's own window, with a way to take it off
+	private void showGear(){
+		GameScene.show( new WndInfoItem( DragonGear.of( dragon.gear, dragon.kind ) ){
+			{
+				RedButton off = new RedButton( Messages.get( WndDragon.class, "take_off" ) ){
+					@Override
+					protected void onClick(){
+						hide();
+						WndDragon.this.hide();
+						takeOff();
+					}
+				};
+				off.setRect( 0, height + 2, width, BTN_HEIGHT );
+				add( off );
+				resize( width, (int)off.bottom() );
+			}
+		} );
+	}
+
+	private void takeOff(){
+		DragonGear old = dragon.takeOff( Dungeon.hero );
+		if (old != null){
+			Sample.INSTANCE.play( Assets.Sounds.UNLOCK );
+			GLog.i( Messages.get( DragonGear.class, "taken_off", old.name() ) );
+		}
 	}
 
 	private ArrayList<PaneButton> orders(){
 		ArrayList<PaneButton> buttons = new ArrayList<>();
 		final DragonWhistle whistle = Dungeon.hero.belongings.getItem( DragonWhistle.class );
-		//a resting dragon is still in the whistle, so there's nothing to order about
-		if (whistle == null || !Dungeon.level.mobs.contains( dragon )) return buttons;
+		if (whistle == null) return buttons;
+		//a resting dragon is still in the whistle, so there's nothing to order about.
+		//its gear still comes off though
+		if (!Dungeon.level.mobs.contains( dragon )){
+			if (whistle.away == dragon && dragon.gear >= 0) buttons.add( takeOffButton() );
+			return buttons;
+		}
 
 		buttons.add( new PaneButton( Messages.get( this, "stay" ), 7 ){
 			@Override
@@ -281,19 +331,7 @@ public class WndDragon extends WndTabbed {
 		}
 
 		//gear comes off as easily as it goes on, like the warrior's seal
-		if (dragon.gear >= 0){
-			buttons.add( new PaneButton( Messages.get( this, "take_off" ), 7 ){
-				@Override
-				protected void onClick(){
-					hide();
-					DragonGear old = dragon.takeOff( Dungeon.hero );
-					if (old != null){
-						Sample.INSTANCE.play( Assets.Sounds.UNLOCK );
-						GLog.i( Messages.get( DragonGear.class, "taken_off", old.name() ) );
-					}
-				}
-			} );
-		}
+		if (dragon.gear >= 0) buttons.add( takeOffButton() );
 
 		//its colour's move, once the floor 10 boss is down
 		if (Statistics.whistleUnlocked){
@@ -308,6 +346,16 @@ public class WndDragon extends WndTabbed {
 			buttons.add( move );
 		}
 		return buttons;
+	}
+
+	private PaneButton takeOffButton(){
+		return new PaneButton( Messages.get( this, "take_off" ), 7 ){
+			@Override
+			protected void onClick(){
+				WndDragon.this.hide();
+				takeOff();
+			}
+		};
 	}
 
 	//-- talents page: tiers of square talent buttons with stars for points, like the hero's

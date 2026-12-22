@@ -43,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.WardenGhost;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
@@ -462,7 +463,7 @@ public class Notes {
 
 		public CustomRecord(Class itemCls, String title, String desc) {
 			type = CustomType.ITEM_TYPE;
-			itemClass = itemCls;
+			itemClass = noteClass( itemCls );
 			this.title = title;
 			body = desc;
 		}
@@ -727,7 +728,13 @@ public class Notes {
 		return null;
 	}
 
+	//shards share one note, a note per kind would name a clouded one
+	private static Class noteClass( Class itemClass ){
+		return RelicShard.class.isAssignableFrom( itemClass ) ? RelicShard.class : itemClass;
+	}
+
 	public static CustomRecord findCustomRecord( Class itemClass ){
+		itemClass = noteClass( itemClass );
 		for (Record rec : records){
 			if (rec instanceof CustomRecord
 					&& ((CustomRecord) rec).type == CustomType.ITEM_TYPE

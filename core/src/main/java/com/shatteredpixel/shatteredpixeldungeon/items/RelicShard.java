@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Gloom;
@@ -38,7 +39,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RisingBlade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Tempest;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Venomtail;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -51,6 +54,8 @@ public class RelicShard extends Item {
 	//which weapon it broke off
 	public static final int FORTUNE = 0, DAWN = 1, GALE = 2, VIPER = 3;
 	public static final int TYPES = 4;
+	//its page in the journal, by type
+	private static final String[] PAGES = { "fortune", "dawn", "gale", "viper" };
 
 	//where it was found, one of each per run
 	public static final int HIDDEN = 0, RARE = 1, SHOP = 2, ALCHEMY = 3;
@@ -71,11 +76,6 @@ public class RelicShard extends Item {
 	}
 
 	@Override
-	public int image() {
-		return known ? ItemSpriteSheet.RELIC_SHARD + type : image;
-	}
-
-	@Override
 	public String name() {
 		return known ? Messages.get(this, "name_" + type) : super.name();
 	}
@@ -92,8 +92,27 @@ public class RelicShard extends Item {
 
 	@Override
 	public Item identify( boolean byHero ) {
-		known = true;
+		reveal();
+		if (byHero && Dungeon.hero != null && Dungeon.hero.isAlive()) {
+			//the journal only learns a shard once you know which it is
+			Class<? extends RelicShard> kind = of( type ).getClass();
+			Catalog.setSeen( kind );
+			Statistics.itemTypesDiscovered.add( kind );
+			findTale( PAGES[type] );
+		}
 		return super.identify( byHero );
+	}
+
+	private void reveal() {
+		known = true;
+		image = ItemSpriteSheet.RELIC_SHARD + type;
+	}
+
+	//a page of their story, told the same way as any other found page
+	public static void findTale( String page ) {
+		if (Document.RELIC_TALES.findPage( page )) {
+			GameScene.flashForDocument( Document.RELIC_TALES, page );
+		}
 	}
 
 	@Override
@@ -125,16 +144,24 @@ public class RelicShard extends Item {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		type = bundle.getInt( TYPE );
-		known = bundle.getBoolean( KNOWN );
+		if (bundle.getBoolean( KNOWN )) reveal();
 	}
 
 	//types can repeat from one source to the next
 	public static RelicShard random( int source ) {
-		RelicShard shard = new RelicShard();
 		Random.pushGenerator( Dungeon.seed ^ (SOURCE_SEED + source) );
-			shard.type = Random.Int( TYPES );
+			int type = Random.Int( TYPES );
 		Random.popGenerator();
-		return shard;
+		return of( type );
+	}
+
+	public static RelicShard of( int type ) {
+		switch (type) {
+			case FORTUNE:  return new Fortune();
+			case DAWN:     return new Dawn();
+			case GALE:     return new Gale();
+			default:       return new Viper();
+		}
 	}
 
 	//one number per run and type, so more shards only help and swapping them never rerolls
@@ -225,6 +252,7 @@ public class RelicShard extends Item {
 
 			int type = 0;
 			while (lot >= count[type]) lot -= count[type++];
+			findTale( "smith" );
 			return make( type, count[type] );
 		}
 
@@ -270,6 +298,31 @@ public class RelicShard extends Item {
 		@Override
 		public Item sampleOutput( ArrayList<Item> ingredients ) {
 			return new RelicShard();
+		}
+	}
+
+	//one class each, so the journal can list them apart
+	public static class Fortune extends RelicShard {
+		{
+			type = FORTUNE;
+		}
+	}
+
+	public static class Dawn extends RelicShard {
+		{
+			type = DAWN;
+		}
+	}
+
+	public static class Gale extends RelicShard {
+		{
+			type = GALE;
+		}
+	}
+
+	public static class Viper extends RelicShard {
+		{
+			type = VIPER;
 		}
 	}
 

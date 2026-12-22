@@ -543,6 +543,7 @@ public class WndBlacksmith extends Window {
 			for (ItemButton btn : btnShards) {
 				btn.item().detachAll( Dungeon.hero.belongings.backpack );
 			}
+			RelicShard.findTale( "smith" );
 
 			Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 			Item.evoke( Dungeon.hero );

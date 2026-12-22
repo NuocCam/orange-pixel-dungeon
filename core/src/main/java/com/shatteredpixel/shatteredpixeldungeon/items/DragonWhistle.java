@@ -207,6 +207,7 @@ public class DragonWhistle extends Item {
 				Sample.INSTANCE.play( Assets.Sounds.MISS );
 				GLog.i( Messages.get(this, "sent") );
 				Dungeon.observe();
+				dragon.unsee( dragon.pos );
 				hero.spendAndNext( 2f );
 			} else if (action.equals( AC_EVOLVE ) && dragon.readyToGrow()
 					&& !(dragon instanceof AdultDragon)) {
@@ -418,6 +419,7 @@ public class DragonWhistle extends Item {
 		Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
 		GLog.p( Messages.get(this, "evolved") );
 		Dungeon.observe();
+		teen.unsee( teen.pos );
 		updateQuickslot();
 		Dungeon.hero.spendAndNext( 1f );
 		//asks for its subclass right away
