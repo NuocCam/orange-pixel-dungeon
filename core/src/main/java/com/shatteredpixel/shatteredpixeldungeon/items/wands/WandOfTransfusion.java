@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -31,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
@@ -80,6 +80,9 @@ public class WandOfTransfusion extends DamageWand {
 		int cell = beam.collisionPos;
 
 		Char ch = Actor.findChar(cell);
+		if (ch instanceof DragonPart && ((DragonPart) ch).dragon != null){
+			ch = ((DragonPart) ch).dragon;
+		}
 
 		if (ch instanceof Mob){
 			
@@ -87,13 +90,16 @@ public class WandOfTransfusion extends DamageWand {
 			
 			//this wand does different things depending on the target.
 			
-			//heals/shields an ally or a charmed enemy while damaging self
+			//heals/shields an ally or a charmed enemy, it no longer costs the user any health
 			if (ch.alignment == Char.Alignment.ALLY || ch.buff(Charm.class) != null){
 				
-				// 5% of max hp
-				int selfDmg = Math.round(curUser.HT*0.05f);
-				
-				int healing = selfDmg + 3*buffedLvl();
+				// 5% of the user's max hp
+				int healing = Math.round(curUser.HT*0.05f) + 3*buffedLvl();
+				//the battlemage's charge from a charmed enemy doubles the next heal
+				if (freeCharge){
+					healing *= 2;
+					freeCharge = false;
+				}
 				int shielding = (ch.HP + healing) - ch.HT;
 				if (ch instanceof DriedRose.GhostHero){
 					shielding = healing;
@@ -114,12 +120,6 @@ public class WandOfTransfusion extends DamageWand {
 				}
 				if (shielding > 0){
 					ch.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shielding), FloatingText.SHIELDING);
-				}
-				
-				if (!freeCharge) {
-					damageHero(selfDmg);
-				} else {
-					freeCharge = false;
 				}
 
 			//for enemies...
@@ -150,22 +150,10 @@ public class WandOfTransfusion extends DamageWand {
 		
 	}
 
-	//this wand costs health too
-	private void damageHero(int damage){
-		
-		curUser.damage(damage, this);
-
-		if (!curUser.isAlive()){
-			Badges.validateDeathFromFriendlyMagic();
-			Dungeon.fail( this );
-			GLog.n( Messages.get(this, "ondeath") );
-		}
-	}
-
 	@Override
 	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
 		if (defender.buff(Charm.class) != null && defender.buff(Charm.class).object == attacker.id()){
-			//grants a free use of the staff and shields self
+			//doubles the next heal from the staff and shields self
 			freeCharge = true;
 			int shieldToGive = Math.round((2*(5 + buffedLvl()))*procChanceMultiplier(attacker));
 			Buff.affect(attacker, Barrier.class).setShield(shieldToGive);
@@ -195,11 +183,11 @@ public class WandOfTransfusion extends DamageWand {
 
 	@Override
 	public String statsDesc() {
-		int selfDMG = Dungeon.hero != null ? Math.round(Dungeon.hero.HT*0.05f): 1;
+		int heal = Dungeon.hero != null ? Math.round(Dungeon.hero.HT*0.05f): 1;
 		if (levelKnown)
-			return Messages.get(this, "stats_desc", selfDMG, selfDMG + 3*buffedLvl(), 5+buffedLvl(), min(), max());
+			return Messages.get(this, "stats_desc", heal + 3*buffedLvl(), 5+buffedLvl(), min(), max());
 		else
-			return Messages.get(this, "stats_desc", selfDMG, selfDMG, 5, min(0), max(0));
+			return Messages.get(this, "stats_desc", heal, 5, min(0), max(0));
 	}
 
 	@Override

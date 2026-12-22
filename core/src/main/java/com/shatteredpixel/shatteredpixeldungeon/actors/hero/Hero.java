@@ -183,6 +183,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.WoolgateLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -1230,6 +1231,8 @@ public class Hero extends Char {
 			return true;
 
 		} else {
+			//lambs can box you in, so the bell can be called from afar
+			if (Dungeon.level instanceof WoolgateLevel) Dungeon.level.useSpot(this, dst);
 			ready();
 			return false;
 		}

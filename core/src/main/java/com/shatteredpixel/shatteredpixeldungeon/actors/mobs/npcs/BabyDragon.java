@@ -194,6 +194,11 @@ public class BabyDragon extends DirectableAlly {
 		return Math.min( 5, (age - 5) / 3 );
 	}
 
+	//how many points a tier can ever give, for the stars in its profile
+	public static int maxPoints( int tier ) {
+		return tier == 0 ? 5 : SUB_POINTS_AT.length;
+	}
+
 	//subclass points come at 20, 50, 90 and 140 adult xp
 	protected static final int[] SUB_POINTS_AT = { 20, 50, 90, 140 };
 
@@ -501,6 +506,16 @@ public class BabyDragon extends DirectableAlly {
 		DragonGear old = gear >= 0 ? DragonGear.of( gear, kind ) : null;
 		gear = piece.kind;
 		if (old != null) give( old, hero );
+		hero.spendAndNext( 1f );
+		return old;
+	}
+
+	//gives the piece back, null if it wore nothing. takes a turn
+	public DragonGear takeOff( Hero hero ) {
+		if (gear < 0) return null;
+		DragonGear old = DragonGear.of( gear, kind );
+		gear = -1;
+		give( old, hero );
 		hero.spendAndNext( 1f );
 		return old;
 	}

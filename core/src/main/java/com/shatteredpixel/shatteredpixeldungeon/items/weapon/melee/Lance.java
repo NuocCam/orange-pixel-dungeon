@@ -140,7 +140,8 @@ public class Lance extends MeleeWeapon {
 				return true;
 			}
 			moved = false;
-			spend( TICK );
+			//a slowed step takes more than a turn, so wait as long as the hero does
+			spend( Math.max( TICK, target.cooldown() ) );
 			return true;
 		}
 

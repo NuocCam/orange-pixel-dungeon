@@ -89,6 +89,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfWealth;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAggression;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChampionLaurel;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ExoticCrystals;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
@@ -1018,6 +1019,9 @@ public abstract class Mob extends Char {
 
 	@Override
 	public void destroy() {
+
+		//checked first, destroying strips the buffs
+		boolean champion = !buffs( ChampionEnemy.class ).isEmpty();
 		
 		super.destroy();
 		
@@ -1041,6 +1045,9 @@ public abstract class Mob extends Char {
 				RingOfBones.onEnemySlain(Dungeon.hero, this, deathCause);
 				
 				int exp = Dungeon.hero.lvl <= maxLvl ? EXP : 0;
+				if (exp > 0 && champion){
+					exp += Math.round(exp * ChampionLaurel.expBonus());
+				}
 
 				//during ascent, under-levelled enemies grant 10 xp each until level 30
 				// after this enemy kills which reduce the amulet curse still grant 10 effective xp
@@ -1184,13 +1191,23 @@ public abstract class Mob extends Char {
 		if (!canDropLoot()) return;
 
 		//swarm clones copy the champion form, only the first swarm drops spoils
+		boolean spoils = false;
 		for (ChampionEnemy champion : buffs(ChampionEnemy.class)){
 			if (this instanceof Swarm && ((Swarm)this).generation > 0) break;
 			//a bounty that got away, or letting it go would pay better
 			if (buff( MayhemAugment.BountyMark.class ) != null) break;
+			spoils = true;
 			//the challenge makes far more champions, so they drop spoils only 1 in 4 times
 			if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES) && Random.Int(4) != 0) continue;
 			Dungeon.level.drop(new ChampionSpoils().kind(ChampionForm.kindOf(champion)), pos).sprite.drop();
+		}
+		//the laurel's trophy: the champion's own kind of loot, or a potion or scroll if it carries none
+		if (spoils && ChampionLaurel.rewards()){
+			Item trophy = (loot instanceof Generator.Category || loot instanceof Class) ? createLoot() : null;
+			if (trophy == null){
+				trophy = Generator.randomUsingDefaults( Random.oneOf( Generator.Category.POTION, Generator.Category.SCROLL ) );
+			}
+			Dungeon.level.drop(trophy, pos).sprite.drop();
 		}
 
 		if (hollowBorn && Random.Int(4) == 0){

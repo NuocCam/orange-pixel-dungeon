@@ -40,7 +40,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.OldWyrm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodShrine;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Captive;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Cartographer;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -73,6 +72,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CaptiveRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CollapsingVaultRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.DragonVaultRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
@@ -182,6 +182,7 @@ public abstract class RegularLevel extends Level {
 		CollapsingVaultRoom.spawn(initRooms);
 		DragonVaultRoom.spawn(initRooms);
 		OrangeRooms.spawn(initRooms, feeling);
+		CaptiveRoom.spawn(initRooms);
 		return initRooms;
 	}
 	
@@ -224,6 +225,12 @@ public abstract class RegularLevel extends Level {
 	
 	@Override
 	public int mobLimit() {
+		//half were taken off a hollow floor, they shouldn't wander back
+		if (feeling == Feeling.HOLLOW) return (fullMobLimit() + 1) / 2;
+		return fullMobLimit();
+	}
+
+	private int fullMobLimit() {
 		if (Dungeon.depth <= 1){
 			if (!Statistics.amuletObtained) return 0;
 			else                            return 10;
@@ -239,7 +246,8 @@ public abstract class RegularLevel extends Level {
 	@Override
 	protected void createMobs() {
 		//on floor 1, 8 pre-set mobs are created so the player can get level 2.
-		int mobsToSpawn = Dungeon.depth == 1 ? 8 : mobLimit();
+		//a hollow floor spawns in full and gets thinned out afterwards
+		int mobsToSpawn = Dungeon.depth == 1 ? 8 : feeling == Feeling.HOLLOW ? fullMobLimit() : mobLimit();
 
 		ArrayList<Room> stdRooms = new ArrayList<>();
 		for (Room room : rooms) {
@@ -350,11 +358,10 @@ public abstract class RegularLevel extends Level {
 
 		}
 
-		//the region's captive and the cartographer, each on their own generator so the floor stays the same
-		if (Captive.spawnsAt( Dungeon.depth ) || Cartographer.spawnsAt( Dungeon.depth )) {
+		//the cartographer, on its own generator so the floor stays the same. The captive has a room of its own
+		if (Cartographer.spawnsAt( Dungeon.depth )) {
 			Random.pushGenerator( Dungeon.seedCurDepth() + 0x4E5043L );
-				if (Captive.spawnsAt( Dungeon.depth ))      Captive.place( this );
-				if (Cartographer.spawnsAt( Dungeon.depth )) Cartographer.place( this );
+				Cartographer.place( this );
 			Random.popGenerator();
 		}
 

@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -61,7 +63,7 @@ public class Wishbone extends Trinket {
 
 	public static float wishChance( int level ){
 		if (level == -1) return 0f;
-		return 0.25f + 0.15f*level;
+		return 0.35f + 0.15f*level;
 	}
 
 	//called while a regular floor is made, on its own generator so the rest of the floor stays the same
@@ -81,7 +83,7 @@ public class Wishbone extends Trinket {
 			Generator.Category cat = Random.oneOf( Generator.Category.POTION, Generator.Category.SCROLL,
 					Generator.Category.STONE, Generator.Category.WAND, Generator.Category.RING,
 					Generator.Category.WEAPON, Generator.Category.ARMOR );
-			Item gift = Generator.randomUsingDefaults( cat );
+			Item gift = blessed( Generator.randomUsingDefaults( cat ) );
 			level.drop( gift, itemCell );
 
 			Mob guard = level.createMob();
@@ -93,6 +95,25 @@ public class Wishbone extends Trinket {
 		} finally {
 			Random.popGenerator();
 		}
+	}
+
+	//a wish is never a bad one: gear comes clean and a little stronger, consumables come in pairs
+	private static Item blessed( Item gift ){
+		if (gift.isUpgradable()){
+			if (gift instanceof Weapon && ((Weapon) gift).hasCurseEnchant()){
+				((Weapon) gift).enchant( null );
+			} else if (gift instanceof Armor && ((Armor) gift).hasCurseGlyph()){
+				((Armor) gift).inscribe( null );
+			}
+			gift.cursed = false;
+			while (gift.level() < 1){
+				gift.upgrade();
+			}
+			gift.cursedKnown = true;
+		} else if (gift.stackable){
+			gift.quantity( gift.quantity()+1 );
+		}
+		return gift;
 	}
 
 	//a free tile within the given walking distance of the stairs

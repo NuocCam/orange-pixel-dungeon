@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
@@ -46,24 +47,43 @@ public class Phasing extends Armor.Glyph {
 				|| defender.buff( Recharging.class ) != null) {
 			return damage;
 		}
-		//only a hit that would leave you under a quarter of your health
-		if (defender.HP + defender.shielding() - damage >= defender.HT / 4f) {
-			return damage;
-		}
-
-		if (!ScrollOfTeleportation.teleportChar( defender, Phasing.class )) {
-			return damage;
-		}
-		Buff.prolong( defender, Invisibility.class, 2f );
-		int level = Math.max( 0, armor.buffedLvl() );
-		Buff.affect( defender, Recharging.class, Math.max( 50, 100 - 5*level ) );
-		GLog.p( Messages.get( this, "phased" ) );
-		return 0;
+		//we use a tracker so that this only answers what gets through armor
+		Buff.affect( defender, PhasingTracker.class ).level = armor.buffedLvl();
+		return damage;
 	}
 
 	@Override
 	public ItemSprite.Glowing glowing() {
 		return VIOLET;
+	}
+
+	public static class PhasingTracker extends Buff {
+
+		{
+			actPriority = Actor.VFX_PRIO;
+		}
+
+		private int level = 0;
+
+		public int phase( int damage ){
+			//only a hit that would leave you under a quarter of your health
+			if (damage <= 0 || target.HP + target.shielding() - damage >= target.HT / 4f) {
+				return damage;
+			}
+			if (!ScrollOfTeleportation.teleportChar( target, Phasing.class )) {
+				return damage;
+			}
+			Buff.prolong( target, Invisibility.class, 2f );
+			Buff.affect( target, Recharging.class, Math.max( 50, 100 - 5*Math.max( 0, level ) ) );
+			GLog.p( Messages.get( Phasing.class, "phased" ) );
+			return 0;
+		}
+
+		@Override
+		public boolean act() {
+			detach();
+			return true;
+		}
 	}
 
 	public static class Recharging extends FlavourBuff {

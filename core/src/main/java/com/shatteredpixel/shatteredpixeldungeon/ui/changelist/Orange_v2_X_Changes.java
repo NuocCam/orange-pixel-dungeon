@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.BlackMarketDealerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CartographerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GhostSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.GnollSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GravekeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.IjiraqSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -72,10 +73,48 @@ public class Orange_v2_X_Changes {
 
 	public static void add_v2_0_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		ChangeInfo changes = release(changeInfos, "v2.0.0");
+		ChangeInfo changes = release(changeInfos, "v2.0");
 
 		changes.addButton( new ChangeButton( devAvatar(), Messages.get(Orange_v2_X_Changes.class, "v200_dev_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v200_dev_text")));
+
+		//patches sit on the right, like shattered's
+		changes = new ChangeInfo("", false, null);
+		changeInfos.add(changes);
+
+		changes = new ChangeInfo("v2.0.1", false, null);
+		changes.hardlight(Window.TITLE_COLOR);
+		changeInfos.add(changes);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.ARTIFACT_SOUL_JAR), Messages.get(Orange_v2_X_Changes.class, "v201_jar_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_jar_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_WHISTLE), Messages.get(Orange_v2_X_Changes.class, "v201_dragon_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_dragon_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.DRAGON_SCALE), Messages.get(Orange_v2_X_Changes.class, "v201_gear_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_gear_text")));
+
+		changes.addButton( new ChangeButton( new GnollSprite(), Messages.get(Orange_v2_X_Changes.class, "v201_captive_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_captive_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v2_X_Changes.class, "v201_woolgate_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_woolgate_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.GAMBLERS_DIE), Messages.get(Orange_v2_X_Changes.class, "v201_die_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_die_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.CHAMPION_LAUREL), Messages.get(Orange_v2_X_Changes.class, "v201_laurel_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_laurel_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.WISHBONE), Messages.get(Orange_v2_X_Changes.class, "v201_buffs_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_buffs_text")));
+
+		changes.addButton( new ChangeButton( new IjiraqSprite(), Messages.get(Orange_v2_X_Changes.class, "v201_nerfs_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_nerfs_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES), Messages.get(Orange_v2_X_Changes.class, "v201_fixes_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_fixes_text")));
 
 		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 

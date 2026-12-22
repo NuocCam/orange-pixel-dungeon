@@ -126,7 +126,6 @@ public class Hookblade extends MeleeWeapon {
 				Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 				hero.belongings.abilityWeapon = Hookblade.this;
 				if (hero.canAttack( enemy )) {
-					hero.belongings.abilityWeapon = null;
 					hero.attack( enemy, 1, 0, Char.INFINITE_ACCURACY );
 					if (!enemy.isAlive()) onAbilityKill( hero, enemy );
 				}

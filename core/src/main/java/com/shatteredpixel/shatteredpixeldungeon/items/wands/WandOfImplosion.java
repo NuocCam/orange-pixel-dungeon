@@ -46,12 +46,12 @@ public class WandOfImplosion extends DamageWand {
 
 	@Override
 	public int min(int lvl){
-		return 10+2*lvl;
+		return 14+2*lvl;
 	}
 
 	@Override
 	public int max(int lvl){
-		return 18+6*lvl;
+		return 25+6*lvl;
 	}
 
 	@Override

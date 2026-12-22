@@ -42,7 +42,7 @@ public class Kindred extends Armor.Glyph {
 		ArrayList<Char> beside = new ArrayList<>();
 		for (int ofs : PathFinder.NEIGHBOURS8) {
 			Char ch = Actor.findChar( defender.pos + ofs );
-			if (ch != null && ch != attacker && ch.alignment == Char.Alignment.ALLY && ch.isAlive()) {
+			if (ch != null && ch != attacker && ch != defender && ch.alignment == defender.alignment && ch.isAlive()) {
 				beside.add( ch );
 			}
 		}

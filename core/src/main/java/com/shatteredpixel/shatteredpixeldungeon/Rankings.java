@@ -310,6 +310,7 @@ public enum Rankings {
 			return;
 		}
 
+		Bundle old = rec.gameData;
 		rec.gameData = new Bundle();
 
 		Belongings belongings = Dungeon.hero.belongings;
@@ -334,20 +335,27 @@ public enum Rankings {
 		}
 
 		//the journey tab shows these, the augments are buffs so they have to be read before buffs go
-		ArrayList<Class> augments = new ArrayList<>();
-		for (MayhemAugment a : MayhemTracker.augments(Dungeon.hero)){
-			augments.add(a.getClass());
-		}
-		rec.gameData.put( AUGMENTS, augments.toArray(new Class[0]) );
+		//an old record saved again after an update has neither loaded any more, so they're kept
+		if (old != null && old.contains( AUGMENTS )){
+			rec.gameData.put( AUGMENTS, old.getClassArray( AUGMENTS ) );
+			rec.gameData.put( HIDDEN_DEPTHS, old.getIntArray( HIDDEN_DEPTHS ) );
+			rec.gameData.put( HIDDEN_KINDS, old.getStringArray( HIDDEN_KINDS ) );
+		} else {
+			ArrayList<Class> augments = new ArrayList<>();
+			for (MayhemAugment a : MayhemTracker.augments(Dungeon.hero)){
+				augments.add(a.getClass());
+			}
+			rec.gameData.put( AUGMENTS, augments.toArray(new Class[0]) );
 
-		SparseArray<HiddenLevel.Kind> hidden = HiddenLevel.visited();
-		int[] hiddenDepths = hidden.keyArray();
-		String[] hiddenKinds = new String[hiddenDepths.length];
-		for (int i = 0; i < hiddenDepths.length; i++){
-			hiddenKinds[i] = hidden.get(hiddenDepths[i]).name();
+			SparseArray<HiddenLevel.Kind> hidden = HiddenLevel.visited();
+			int[] hiddenDepths = hidden.keyArray();
+			String[] hiddenKinds = new String[hiddenDepths.length];
+			for (int i = 0; i < hiddenDepths.length; i++){
+				hiddenKinds[i] = hidden.get(hiddenDepths[i]).name();
+			}
+			rec.gameData.put( HIDDEN_DEPTHS, hiddenDepths );
+			rec.gameData.put( HIDDEN_KINDS, hiddenKinds );
 		}
-		rec.gameData.put( HIDDEN_DEPTHS, hiddenDepths );
-		rec.gameData.put( HIDDEN_KINDS, hiddenKinds );
 
 		//remove all buffs (ones tied to equipment will be re-applied)
 		for(Buff b : Dungeon.hero.buffs()){

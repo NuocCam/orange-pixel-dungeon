@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
@@ -350,13 +351,16 @@ public class Wandmaker extends NPC {
 			}
 		}
 		
-		private static final int LAST_DEPTH = 8;
+		//runs from before 2.0.0 may still be waiting for floor 9
+		private static int lastDepth() {
+			return Dungeon.initialVersion < ShatteredPixelDungeon.orange_v2_0_0 ? 9 : 8;
+		}
 
 		public static ArrayList<Room> spawnRoom( ArrayList<Room> rooms) {
 			questRoomSpawned = false;
 			//only on floors 7 and 8, the 2nd and 3rd floors of the prison
-			if (!spawned && (type != 0 || (Dungeon.depth > 6 && Dungeon.depth <= LAST_DEPTH
-					&& Random.Int( LAST_DEPTH+1 - Dungeon.depth ) == 0))) {
+			if (!spawned && (type != 0 || (Dungeon.depth > 6 && Dungeon.depth <= lastDepth()
+					&& Random.Int( lastDepth()+1 - Dungeon.depth ) == 0))) {
 
 				// decide between 1,2, or 3 for quest type.
 				if (type == 0) type = Random.Int(3)+1;

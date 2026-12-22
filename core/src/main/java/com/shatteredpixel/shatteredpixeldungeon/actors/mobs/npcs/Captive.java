@@ -20,9 +20,11 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Brute;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Gnoll;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -31,23 +33,23 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Skeleton;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Succubus;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Slasher;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Wolf;
-import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
-import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
-//once a region, one of its own kind chained up on a floor away from the stairs. Free it and it follows you
+//once a region, one of its own kind chained up in a cell of its own. Free it and it follows you
 public class Captive extends NPC {
 
-	public static final float FREE_TIME = 5f;
+	public static final int CHAINS = 5;
 
 	private Class<? extends Mob> kind;
 	//what it would be if it were loose, for its look, name and health
@@ -87,24 +89,6 @@ public class Captive extends NPC {
 		return depth == floor;
 	}
 
-	public static void place( Level level ){
-		Captive captive = new Captive().setKind( kindFor( Dungeon.depth ) );
-		for (int tries = 0; tries < 50; tries++){
-			int cell = level.randomRespawnCell( captive );
-			if (cell != -1 && level.findMob(cell) == null && level.distance(cell, level.entrance()) > 8
-					&& level.traps.get(cell) == null && level.plants.get(cell) == null
-					&& !level.water[cell]){
-				captive.pos = cell;
-				level.mobs.add( captive );
-				if (level.map[cell] == Terrain.HIGH_GRASS || level.map[cell] == Terrain.FURROWED_GRASS){
-					level.map[cell] = Terrain.GRASS;
-					level.losBlocking[cell] = false;
-				}
-				return;
-			}
-		}
-	}
-
 	@Override
 	public CharSprite sprite() {
 		CharSprite s = super.sprite();
@@ -129,10 +113,20 @@ public class Captive extends NPC {
 		return true;
 	}
 
+	//chains worked loose so far, one turn each
+	private int loosened = 0;
+	private boolean agreed = false;
+
 	@Override
 	public boolean interact( Char c ) {
 		sprite.turnTo( pos, Dungeon.hero.pos );
 		if (c != Dungeon.hero) return true;
+
+		//asked once, after that each bump works another chain loose
+		if (agreed){
+			workChains();
+			return false;
+		}
 
 		Game.runOnRenderThread( new Callback() {
 			@Override
@@ -143,7 +137,10 @@ public class Captive extends NPC {
 						Messages.get( Captive.class, "leave" ) ){
 					@Override
 					protected void onSelect( int index ) {
-						if (index == 0) startFreeing();
+						if (index == 0){
+							agreed = true;
+							workChains();
+						}
 					}
 				} );
 			}
@@ -151,23 +148,25 @@ public class Captive extends NPC {
 		return true;
 	}
 
-	private void startFreeing(){
-		if (Dungeon.hero.visibleEnemies() > 0){
+	private void workChains(){
+		Hero hero = Dungeon.hero;
+		if (hero.visibleEnemies() > 0){
 			GLog.w( Messages.get( this, "not_now" ) );
 			return;
 		}
-		Dungeon.hero.sprite.operate( pos );
-		Dungeon.hero.spendAndNext( FREE_TIME );
-		//loose once the hero is done with the chains
-		Actor.addDelayed( new Actor() {
-			{ actPriority = VFX_PRIO; }
-			@Override
-			protected boolean act() {
-				Actor.remove( this );
-				if (Captive.this.isAlive() && Dungeon.level.mobs.contains( Captive.this )) free();
-				return true;
-			}
-		}, FREE_TIME );
+		loosened++;
+		//a turn per chain, the hero moves on once the tug is done
+		hero.spend( 1f );
+		hero.busy();
+		hero.sprite.operate( pos );
+		Sample.INSTANCE.play( Assets.Sounds.CHAINS, 0.6f, Random.Float( 0.9f, 1.1f ) );
+		if (sprite != null){
+			sprite.emitter().burst( Speck.factory( Speck.ROCK ), 2 );
+			sprite.showStatus( CharSprite.NEUTRAL, loosened + "/" + CHAINS );
+		}
+		if (loosened >= CHAINS){
+			free();
+		}
 	}
 
 	private void free(){
@@ -180,11 +179,15 @@ public class Captive extends NPC {
 	}
 
 	private static final String KIND = "kind";
+	private static final String LOOSENED = "loosened";
+	private static final String AGREED = "agreed";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( KIND, kind );
+		bundle.put( LOOSENED, loosened );
+		bundle.put( AGREED, agreed );
 	}
 
 	@Override
@@ -192,5 +195,7 @@ public class Captive extends NPC {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		setKind( (Class<? extends Mob>) bundle.getClass( KIND ) );
+		loosened = bundle.getInt( LOOSENED );
+		agreed = bundle.getBoolean( AGREED );
 	}
 }

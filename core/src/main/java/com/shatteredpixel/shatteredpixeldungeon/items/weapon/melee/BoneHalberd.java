@@ -39,8 +39,14 @@ public class BoneHalberd extends MeleeWeapon {
 	}
 
 	@Override
+	public int min(int lvl) {
+		return  tier-1 +        //3 base, down from 4
+				lvl;            //+1 per level, unchanged
+	}
+
+	@Override
 	public int max(int lvl) {
-		return  5*(tier) +      //20 base, down from 25
+		return  4*(tier) +      //16 base, down from 25
 				lvl*(tier);     //+4 per level, down from +5
 	}
 

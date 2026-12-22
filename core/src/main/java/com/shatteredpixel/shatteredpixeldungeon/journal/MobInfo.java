@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultLaser;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultSentry;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.*;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonFeed;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Embers;
@@ -263,7 +264,7 @@ public class MobInfo {
 		add(CausticSlime.class, HIGH, NORMAL, NORMAL, NONE).can("causticslime")
 				.drop(GooBlob.class, 1f)
 				.drop(TIER2_WEAPON, 0.2f).rarer();
-		add(MireLurker.class, LOW, NORMAL, NORMAL, LOW).can("mirelurker")
+		add(MireLurker.class, NORMAL, HIGH, HIGH, NORMAL).can("mirelurker")
 				.drop(MysteryMeat.class, 0.2f);
 		add(Gecko.class, NORMAL, NORMAL, VERY_HIGH, NORMAL).can("gecko")
 				.drop(GeckoTail.class, 0.67f)
@@ -317,7 +318,7 @@ public class MobInfo {
 				.drop(PotionOfHealing.class, 0.2f).rarer();
 		add(DeadKeeper.class, HIGH, HIGH, NORMAL, HIGH).can("deadkeeper")
 				.drop(ARMOR, 0.2f).rarer();
-		add(BellRinger.class, NORMAL, NORMAL, NORMAL, NORMAL).can("bellringer")
+		add(BellRinger.class, NORMAL, HIGH, NORMAL, NORMAL).can("bellringer")
 				.drop(SCROLL, 0.2f);
 		add(Mummy.class, HIGH, HIGH, NORMAL, NORMAL).can("mummy")
 				.drop(Gold.class, 0.5f);
@@ -416,6 +417,8 @@ public class MobInfo {
 
 		add(Elemental.ChaosElemental.class, NORMAL, NORMAL, NORMAL, NORMAL).can("chaoselemental")
 				.drop(ScrollOfTransmutation.class, 1f);
+		add(OldWyrm.class, VERY_HIGH, HIGH, NORMAL, VERY_HIGH).can("oldwyrm")
+				.drop(DragonFeed.class, 1f);
 		add(Senior.class, NORMAL, NORMAL, HIGH, LOW).can("senior")
 				.drop(Pasty.class, 1f);
 

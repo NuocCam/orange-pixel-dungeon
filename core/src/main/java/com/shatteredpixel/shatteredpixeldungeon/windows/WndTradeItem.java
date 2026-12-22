@@ -162,26 +162,6 @@ public class WndTradeItem extends WndInfoItem {
 
 		pos = btnBuy.bottom();
 
-		//a gambler's die sends it back for another of its kind
-		final GamblersDie die = GamblersDie.held();
-		if (die != null && GamblersDie.canReroll( item )) {
-			RedButton btnReroll = new RedButton( Messages.get(this, "reroll", die.rerollsLeft()), 7 ) {
-				@Override
-				protected void onClick() {
-					hide();
-					if (die.reroll( heap )) {
-						Sample.INSTANCE.play( Assets.Sounds.EVOKE );
-						GLog.i( Messages.get(WndTradeItem.class, "rerolled", heap.peek().title()) );
-					}
-				}
-			};
-			btnReroll.setRect( 0, pos + 1, width, BTN_HEIGHT );
-			btnReroll.icon( new ItemSprite(ItemSpriteSheet.GAMBLERS_DIE) );
-			btnReroll.enable( die.rerollsLeft() > 0 );
-			add( btnReroll );
-			pos = btnReroll.bottom();
-		}
-
 		final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
 		if (thievery != null && !thievery.isCursed() && thievery.chargesToUse(item) > 0) {
 			final float chance = thievery.stealChance(item);
@@ -275,7 +255,9 @@ public class WndTradeItem extends WndInfoItem {
 		//selling items in the sell interface doesn't spend time
 		hero.spend(-hero.cooldown());
 
-		new Gold( item.value() ).doPickUp( hero );
+		Gold gold = new Gold( item.value() );
+		gold.fromSale = true;
+		gold.doPickUp( hero );
 
 		if (shop != null){
 			shop.buybackItems.add(item);
@@ -302,7 +284,9 @@ public class WndTradeItem extends WndInfoItem {
 			//selling items in the sell interface doesn't spend time
 			hero.spend(-hero.cooldown());
 
-			new Gold( item.value() ).doPickUp( hero );
+			Gold gold = new Gold( item.value() );
+			gold.fromSale = true;
+			gold.doPickUp( hero );
 
 			if (shop != null){
 				shop.buybackItems.add(item);
@@ -319,8 +303,13 @@ public class WndTradeItem extends WndInfoItem {
 		if (item == null) return;
 		
 		int price = Shopkeeper.sellPrice( item );
-		Dungeon.gold -= price;
-		Catalog.countUses(Gold.class, price);
+		if (GamblersDie.comesUpFree( heap )) {
+			Sample.INSTANCE.play( Assets.Sounds.GOLD );
+			GLog.p( Messages.get(this, "free") );
+		} else {
+			Dungeon.gold -= price;
+			Catalog.countUses(Gold.class, price);
+		}
 		
 		if (!item.doPickUp( Dungeon.hero )) {
 			Dungeon.level.drop( item, heap.pos ).sprite.drop();

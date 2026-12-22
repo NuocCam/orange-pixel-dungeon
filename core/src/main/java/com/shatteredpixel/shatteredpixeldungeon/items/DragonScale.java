@@ -22,18 +22,79 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 
-//shed by your dragon, twice in a run. worth energy and the base of its gear
+import java.util.ArrayList;
+
+//shed by your dragon, twice in a run. worth energy, or shaped into a piece of gear for it
 public class DragonScale extends Item {
+
+	public static final String AC_SHAPE = "SHAPE";
 
 	{
 		image = ItemSpriteSheet.DRAGON_SCALE;
 
 		stackable = true;
+		defaultAction = AC_SHAPE;
+	}
+
+	@Override
+	public ArrayList<String> actions( Hero hero ) {
+		ArrayList<String> actions = super.actions( hero );
+		actions.add( AC_SHAPE );
+		return actions;
+	}
+
+	@Override
+	public void execute( final Hero hero, String action ) {
+		super.execute( hero, action );
+
+		if (action.equals( AC_SHAPE )) {
+			final DragonGear[] pieces = { DragonGear.of( DragonGear.BULWARK, colour ),
+					DragonGear.of( DragonGear.COLLAR, colour ), DragonGear.of( DragonGear.HEARTSTONE, colour ) };
+			GameScene.show( new WndOptions( new ItemSprite( this ),
+					Messages.titleCase( name() ),
+					Messages.get( this, "shape_ask" ),
+					Messages.titleCase( pieces[0].name() ),
+					Messages.titleCase( pieces[1].name() ),
+					Messages.titleCase( pieces[2].name() ) ){
+				@Override
+				protected void onSelect( int index ) {
+					if (index < 0 || index >= pieces.length || !hero.belongings.backpack.contains( DragonScale.this )) return;
+					detach( hero.belongings.backpack );
+					DragonGear piece = pieces[index];
+					if (!piece.collect()) {
+						Dungeon.level.drop( piece, hero.pos ).sprite.drop();
+					}
+					hero.sprite.operate( hero.pos );
+					Sample.INSTANCE.play( Assets.Sounds.EVOKE );
+					GLog.p( Messages.get( DragonScale.class, "shaped", piece.name() ) );
+					hero.spendAndNext( 1f );
+				}
+
+				@Override
+				protected boolean hasInfo( int index ) {
+					return true;
+				}
+
+				@Override
+				protected void onInfo( int index ) {
+					GameScene.show( new WndInfoItem( pieces[index] ) );
+				}
+			} );
+		}
 	}
 
 	//the colour of the dragon that shed it, only for looks

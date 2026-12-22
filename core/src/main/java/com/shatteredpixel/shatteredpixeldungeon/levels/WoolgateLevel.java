@@ -36,11 +36,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.GamblersAxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RisingBlade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Tempest;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Venomtail;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
 public class WoolgateLevel extends HiddenLevel {
@@ -52,28 +56,57 @@ public class WoolgateLevel extends HiddenLevel {
 
 	//# wall, . plate, $ lamb, o bell, r the two pedestals for the relics, a b c the gates of each pen, < in, > out
 	//bottom up the pens are a, b and c. A gate opens when every plate in its pen has a lamb on it
-	public static final String[] MAP = {
+	//the rows of the pens are filled in from PENS
+	public static final String[] FRAME = {
 		"#########",
 		"#   >   #",
 		"#       #",
 		"#  r r  #",
 		"####c####",
-		"# .  .  #",
-		"#  $$   #",
-		"# #  #  #",
-		"#  $    #",
-		"#   .  o#",
+		"#       #",
+		"#       #",
+		"#       #",
+		"#       #",
+		"#       #",
 		"#####b###",
-		"#  .   ##",
-		"# $$   ##",
-		"#    . ##",
-		"#     o##",
+		"#       #",
+		"#       #",
+		"#       #",
+		"#       #",
 		"#####a###",
-		"##.    ##",
-		"##  $  ##",
-		"##  <  ##",
-		"##    o##",
+		"##     ##",
+		"##     ##",
+		"##     ##",
+		"##     ##",
 		"#########"
+	};
+
+	//the inside of the pens a, b and c. [pen][layout][rows]. layout 0 is what old saves have
+	public static final String[][][] PENS = {
+		{ //pen a
+			{"##.    ##","##  $  ##","##  <  ##","##    o##"},
+			{"##.    ##","##     ##","## $<  ##","###o#  ##"},
+			{"##  o ###","##   $ ##","##  <  ##","##    .##"},
+			{"##    .##","##  o  ##","##  <$ ##","##   ####"},
+			{"##.#   ##","## o   ##","##  <$###","##     ##"},
+			{"###o#  ##","## $   ##","##  <  ##","##.   ###"},
+		},
+		{ //pen b
+			{"#  .   ##","# $$   ##","#    . ##","#     o##"},
+			{"# .#   ##","#   $$  #","#    #o #","#      .#"},
+			{"#      .#","#$   o  #","#    $  #","#.# #   #"},
+			{"#       #","#    $$ #","#.#. o  #","#   #   #"},
+			{"#   #  ##","# $  $  #","#  .#   #","#. o    #"},
+			{"#.    # #","#   $ $ #","#  #    #","#. o#   #"},
+		},
+		{ //pen c
+			{"# .  .  #","#  $$   #","# #  #  #","#  $    #","#   .  o#"},
+			{"# #     #","#.$  $  #","####$   #","#    o  #","## .  . #"},
+			{"#. .  # #","# ##    #","#  $$  ##","# #$    #","## .o # #"},
+			{"## #  .##","### $$$ #","# . .   #","#   o # #","##  #   #"},
+			{"##   # ##","#. $# #.#","#$$     #","#   .#  #","#     o #"},
+			{"##   .###","# $# o  #","#     $.#","### $  ##","#  .    #"},
+		},
 	};
 
 	//first and last row of the pens a, b and c
@@ -87,6 +120,8 @@ public class WoolgateLevel extends HiddenLevel {
 	public boolean[] open = new boolean[3];
 	public int[] offer = new int[2];
 	public boolean taken = false;
+	//which layout each pen got
+	public int[] layout = new int[3];
 
 	@Override
 	public String tilesTex() {
@@ -98,8 +133,10 @@ public class WoolgateLevel extends HiddenLevel {
 		return Assets.Environment.WATER_SEWERS;
 	}
 
-	public static char at( int cell ) {
-		return MAP[cell / 9].charAt(cell % 9);
+	public char at( int cell ) {
+		int pen = penOf(cell);
+		if (pen == -1) return FRAME[cell / 9].charAt(cell % 9);
+		return PENS[pen][layout[pen]][cell / 9 - TOPS[pen]].charAt(cell % 9);
 	}
 
 	//0 to 2, or -1 outside the pens
@@ -114,7 +151,8 @@ public class WoolgateLevel extends HiddenLevel {
 	@Override
 	protected boolean build() {
 
-		setSize(9, MAP.length);
+		setSize(9, FRAME.length);
+		pickLayout();
 
 		int entrance = 0, exit = 0;
 		for (int cell = 0; cell < length(); cell++) {
@@ -151,6 +189,12 @@ public class WoolgateLevel extends HiddenLevel {
 		offer[1] = (offer[0] + 1 + Random.Int(RELICS - 1)) % RELICS;
 
 		return true;
+	}
+
+	protected void pickLayout() {
+		for (int pen = 0; pen < 3; pen++) {
+			layout[pen] = Random.Int(PENS[pen].length);
+		}
 	}
 
 	@Override
@@ -210,11 +254,47 @@ public class WoolgateLevel extends HiddenLevel {
 
 	@Override
 	public boolean canUseSpot( Hero hero, int cell ) {
-		return at(cell) == 'o' && !open[penOf(cell)];
+		return at(cell) == 'o';
 	}
 
 	@Override
 	public void useSpot( Hero hero, int cell ) {
+		//only asking for now
+		hero.curAction = null;
+		Game.runOnRenderThread(new Callback() {
+			@Override
+			public void call() {
+				final boolean shut = !open[penOf(cell)];
+				String[] options;
+				if (shut) {
+					options = new String[]{
+							Messages.get(WoolgateLevel.class, "bell_ring"),
+							Messages.get(WoolgateLevel.class, "bell_leave"),
+							Messages.get(WoolgateLevel.class, "bell_stay")};
+				} else {
+					options = new String[]{
+							Messages.get(WoolgateLevel.class, "bell_leave"),
+							Messages.get(WoolgateLevel.class, "bell_stay")};
+				}
+				GameScene.show(new WndOptions(
+						Messages.titleCase(Messages.get(WoolgateLevel.class, "bell_name")),
+						Messages.get(WoolgateLevel.class, shut ? "bell_ask" : "bell_ask_open"),
+						options) {
+					@Override
+					protected void onSelect( int index ) {
+						if (shut && index == 0) {
+							ring(hero, cell);
+						} else if (index == (shut ? 1 : 0)) {
+							//you can give up on the pens at any time
+							activateTransition(hero, getTransition(LevelTransition.Type.REGULAR_EXIT));
+						}
+					}
+				});
+			}
+		});
+	}
+
+	public void ring( Hero hero, int cell ) {
 		//the bell puts the lambs of its pen back where they started, if nothing stands there
 		int pen = penOf(cell);
 		for (Mob mob : mobs) {
@@ -282,6 +362,7 @@ public class WoolgateLevel extends HiddenLevel {
 	private static final String OPEN	= "open";
 	private static final String OFFER	= "offer";
 	private static final String TAKEN	= "taken";
+	private static final String LAYOUT	= "layout";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -289,6 +370,7 @@ public class WoolgateLevel extends HiddenLevel {
 		bundle.put( OPEN, open );
 		bundle.put( OFFER, offer );
 		bundle.put( TAKEN, taken );
+		bundle.put( LAYOUT, layout );
 	}
 
 	@Override
@@ -297,5 +379,7 @@ public class WoolgateLevel extends HiddenLevel {
 		open = bundle.getBooleanArray( OPEN );
 		offer = bundle.getIntArray( OFFER );
 		taken = bundle.getBoolean( TAKEN );
+		//older saves are all on the first layout
+		if (bundle.contains( LAYOUT )) layout = bundle.getIntArray( LAYOUT );
 	}
 }

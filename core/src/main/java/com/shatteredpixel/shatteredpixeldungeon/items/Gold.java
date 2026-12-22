@@ -52,6 +52,9 @@ public class Gold extends Item {
 		this.quantity = value;
 	}
 	
+	//shop takings, which the wyrm tithe leaves alone
+	public boolean fromSale = false;
+
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		return new ArrayList<>();
@@ -64,7 +67,7 @@ public class Gold extends Item {
 		Statistics.itemTypesDiscovered.add(getClass());
 
 		//in mayhem, wyrm tithe can set half of it aside for the dragon
-		int kept = Dungeon.mayhem ? MayhemAugment.WyrmTithe.tithe( hero, quantity ) : quantity;
+		int kept = Dungeon.mayhem && !fromSale ? MayhemAugment.WyrmTithe.tithe( hero, quantity ) : quantity;
 		Dungeon.gold += kept;
 		Statistics.goldCollected += kept;
 		Badges.validateGoldCollected();

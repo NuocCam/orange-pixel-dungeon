@@ -533,7 +533,7 @@ public class DragonWhistle extends Item {
 
 		@Override
 		public boolean itemSelectable( Item item ) {
-			return BabyDragon.canEat(item) || BabyDragon.canFeedUpgrade(item) || item instanceof DragonGear;
+			return BabyDragon.canEat(item) || BabyDragon.canFeedUpgrade(item);
 		}
 
 		@Override
@@ -541,11 +541,7 @@ public class DragonWhistle extends Item {
 			final BabyDragon baby = dragon();
 			if (item == null || baby == null) return;
 
-			if (item instanceof DragonGear) {
-				DragonGear old = baby.wear( (DragonGear) item, Dungeon.hero );
-				if (old == null) GLog.p( Messages.get(DragonWhistle.class, "worn", Messages.capitalize(baby.name()), item.name()) );
-				else             GLog.p( Messages.get(DragonWhistle.class, "swapped", Messages.capitalize(baby.name()), item.name(), old.name()) );
-			} else if (!BabyDragon.canEat(item) && !BabyDragon.canFeedUpgrade(item)) {
+			if (!BabyDragon.canEat(item) && !BabyDragon.canFeedUpgrade(item)) {
 				return;
 			} else if (BabyDragon.canEat(item) && !BabyDragon.isUpgradeFruit(item)) {
 				baby.eat( item, Dungeon.hero );

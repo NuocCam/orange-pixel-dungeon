@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
@@ -300,12 +301,15 @@ public class Ghost extends NPC {
 			}
 		}
 		
-		private static final int LAST_DEPTH = 3;
+		//runs from before 2.0.0 may still be waiting for floor 4
+		private static int lastDepth() {
+			return Dungeon.initialVersion < ShatteredPixelDungeon.orange_v2_0_0 ? 4 : 3;
+		}
 
 		public static void spawn( SewerLevel level, Room room ) {
 			//only on floors 2 and 3, so the quest never lands on the floor before goo
-			if (!spawned && Dungeon.depth > 1 && Dungeon.depth <= LAST_DEPTH
-					&& Random.Int( LAST_DEPTH+1 - Dungeon.depth ) == 0) {
+			if (!spawned && Dungeon.depth > 1 && Dungeon.depth <= lastDepth()
+					&& Random.Int( lastDepth()+1 - Dungeon.depth ) == 0) {
 				
 				Ghost ghost = new Ghost();
 				do {

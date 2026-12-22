@@ -80,7 +80,7 @@ public class BellRinger extends GraveMob {
 		if (ringIn >= 0 && alignment == Alignment.ENEMY && paralysed <= 0){
 			if (ringIn == 0){
 				ring();
-				ringIn = RING_EVERY;
+				ringIn = RING_EVERY - 1;
 			} else {
 				ringIn--;
 			}

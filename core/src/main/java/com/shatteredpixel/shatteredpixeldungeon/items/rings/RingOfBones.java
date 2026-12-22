@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.items.rings;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ShieldBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -35,7 +34,6 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
-import com.watabou.utils.Bundle;
 
 public class RingOfBones extends Ring {
 
@@ -65,12 +63,13 @@ public class RingOfBones extends Ring {
 			halberdKill = cause == hero && hero.belongings.attackingWeapon() == hero.belongings.weapon();
 		}
 
-		int gain = ringPer + (halberdKill ? halberdPer : 0);
+		//the ring and the halberd share one shield and don't add up, the stronger of the two counts
+		int gain = Math.max(ringPer, halberdKill ? halberdPer : 0);
 		if (gain > 0){
 			BoneShield shield = Buff.affect(hero, BoneShield.class);
 			int before = shield.shielding();
 			//setShield never lowers, so a weaker ring leaves a bigger shield alone
-			shield.setShield(Math.min(KILLS_TO_CAP*(ringPer + halberdPer), before + gain));
+			shield.setShield(Math.min(KILLS_TO_CAP*Math.max(ringPer, halberdPer), before + gain));
 			if (shield.shielding() > before){
 				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE,
 						Integer.toString(shield.shielding() - before), FloatingText.SHIELDING);
@@ -103,20 +102,10 @@ public class RingOfBones extends Ring {
 			type = buffType.POSITIVE;
 		}
 
-		//1 point is lost every 4 turns
-		private static final float LOSS_PER_TURN = 0.25f;
-
-		private float partialLostShield;
-
+		//it doesn't crumble with time, only what it blocks wears it down
 		@Override
 		public boolean act() {
-			//hold fast slows this like it does other shields
-			partialLostShield += LOSS_PER_TURN * HoldFast.buffDecayFactor(target);
-			if (partialLostShield >= 1f){
-				partialLostShield = 0;
-				absorbDamage(1); //detaches at 0
-			}
-			spend( TICK );
+			diactivate();
 			return true;
 		}
 
@@ -140,19 +129,6 @@ public class RingOfBones extends Ring {
 			return Messages.get(this, "desc", shielding());
 		}
 
-		private static final String PARTIAL_LOST_SHIELD = "partial_lost_shield";
-
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put(PARTIAL_LOST_SHIELD, partialLostShield);
-		}
-
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			partialLostShield = bundle.getFloat(PARTIAL_LOST_SHIELD);
-		}
 	}
 
 	@Override

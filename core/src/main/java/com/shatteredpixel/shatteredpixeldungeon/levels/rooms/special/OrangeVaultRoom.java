@@ -40,6 +40,8 @@ public abstract class OrangeVaultRoom extends SpecialRoom {
 
 	protected int dx, dy;
 	protected Point chest;
+	//center() can roll differently each call, so it's only asked once
+	private Point mid;
 
 	@Override
 	public int minWidth() { return 7; }
@@ -71,13 +73,12 @@ public abstract class OrangeVaultRoom extends SpecialRoom {
 	}
 
 	protected Point at( int u, int v ){
-		Point c = center();
 		int x, y;
 		if (dx != 0){
 			x = (dx > 0 ? right - 1 : left + 1) - dx*u;
-			y = c.y + v;
+			y = mid.y + v;
 		} else {
-			x = c.x + v;
+			x = mid.x + v;
 			y = (dy > 0 ? bottom - 1 : top + 1) - dy*u;
 		}
 		return new Point( x, y );
@@ -101,6 +102,8 @@ public abstract class OrangeVaultRoom extends SpecialRoom {
 		door.set( Door.Type.REGULAR );
 		dx = door.x == left ? 1 : door.x == right ? -1 : 0;
 		dy = door.y == top ? 1 : door.y == bottom ? -1 : 0;
+
+		mid = center();
 
 		//the chamber
 		chest = at( 0, 0 );

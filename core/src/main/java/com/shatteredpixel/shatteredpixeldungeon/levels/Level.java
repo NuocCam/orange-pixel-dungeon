@@ -321,6 +321,8 @@ public abstract class Level implements Bundlable {
 				int n = 0;
 				for (Heap h : heaps.valueList()){
 					if (h.type != Heap.Type.HEAP || h.items.size() != 1 || essential(h.peek())) continue;
+					//something on the floor was asked for, a locked room may need it
+					if (itemsToSpawn.contains(h.peek())) continue;
 					if (n++ % 2 == 1) heaps.remove(h.pos);
 				}
 				break;

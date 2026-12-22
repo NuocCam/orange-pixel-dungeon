@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.OldWyrmSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -91,6 +92,15 @@ public class OldWyrm extends Mob {
 
 	@Override
 	protected boolean act() {
+		//stunned or frozen, the breath is lost
+		if (paralysed > 0) {
+			if (aimed != null) {
+				aimed = null;
+				breathWait = BREATH_EVERY;
+			}
+			return super.act();
+		}
+
 		if (aimed != null) {
 			breathe();
 			return true;
@@ -98,7 +108,7 @@ public class OldWyrm extends Mob {
 
 		if (breathWait > 0) breathWait--;
 
-		if (breathWait <= 0 && state == HUNTING && enemy != null && enemy.isAlive()
+		if (breathWait <= 0 && state == HUNTING && enemy != null && enemy.isAlive() && enemy.invisible <= 0
 				&& fieldOfView != null && fieldOfView[enemy.pos]
 				&& Dungeon.level.distance( pos, enemy.pos ) <= BREATH_RANGE) {
 			drawBreath( enemy.pos );
@@ -151,7 +161,13 @@ public class OldWyrm extends Mob {
 		}
 		if (seen) {
 			Sample.INSTANCE.play( Assets.Sounds.BURNING );
-			if (sprite != null) sprite.attack( cells.length > 0 ? cells[cells.length/2] : pos );
+			//only the animation, not a melee hit
+			if (sprite != null) sprite.attack( cells.length > 0 ? cells[cells.length/2] : pos, new Callback() {
+				@Override
+				public void call() {
+					sprite.idle();
+				}
+			} );
 		}
 		spend( TICK );
 	}

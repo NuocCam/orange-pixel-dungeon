@@ -24,6 +24,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.LockRunes;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfStormClouds;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -63,5 +64,10 @@ public class ElementalLockRoom extends OrangeVaultRoom {
 		}
 		Point drop = at( depth() - 1, 0 );
 		level.drop( hint, level.pointToCell( drop ) );
+
+		//hardly anything else brings water, so the tide rune gets its own answer
+		if (runes.contains( LockRunes.TIDE )){
+			level.drop( new PotionOfStormClouds().identify( false ), level.pointToCell( at( depth() - 1, 1 ) ) );
+		}
 	}
 }

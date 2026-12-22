@@ -22,8 +22,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
@@ -36,11 +37,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
-import com.shatteredpixel.shatteredpixeldungeon.plants.Blindweed;
-import com.shatteredpixel.shatteredpixeldungeon.plants.Earthroot;
-import com.shatteredpixel.shatteredpixeldungeon.plants.Firebloom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
@@ -99,7 +98,7 @@ public abstract class DragonGear extends Item {
 
 	@Override
 	public String desc() {
-		return super.desc() + "\n\n" + Messages.get(DragonGear.class, "colour");
+		return super.desc() + "\n\n" + Messages.get(DragonGear.class, "how") + " " + Messages.get(DragonGear.class, "colour");
 	}
 
 	private static final String COLOUR = "colour";
@@ -117,32 +116,46 @@ public abstract class DragonGear extends Item {
 		if (bundle.contains( COLOUR )) colour = bundle.getInt( COLOUR );
 	}
 
-	//the three recipes, the piece comes out in the colour of the scale
-	public static abstract class GearRecipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
+	public static final String AC_AFFIX = "AFFIX";
 
-		private static int colourOf( ArrayList<Item> ingredients ) {
-			if (ingredients != null) {
-				for (Item i : ingredients) {
-					if (i instanceof DragonScale) return ((DragonScale) i).colour;
-				}
+	//like the warrior's seal: put it on the dragon any time, and take it off from the dragon's window
+	@Override
+	public ArrayList<String> actions( Hero hero ) {
+		ArrayList<String> actions = super.actions( hero );
+		if (yourDragon() != null) actions.add( AC_AFFIX );
+		return actions;
+	}
+
+	@Override
+	public String defaultAction() {
+		return yourDragon() != null ? AC_AFFIX : super.defaultAction();
+	}
+
+	@Override
+	public void execute( Hero hero, String action ) {
+		super.execute( hero, action );
+
+		if (action.equals( AC_AFFIX )) {
+			BabyDragon dragon = yourDragon();
+			if (dragon == null) {
+				GLog.w( Messages.get( DragonGear.class, "no_dragon" ) );
+				return;
 			}
-			return BabyDragon.FIRE;
+			hero.sprite.operate( hero.pos );
+			Sample.INSTANCE.play( Assets.Sounds.UNLOCK );
+			DragonGear old = dragon.wear( this, hero );
+			if (old == null) GLog.p( Messages.get( DragonGear.class, "affixed", Messages.capitalize( dragon.name() ), name() ) );
+			else             GLog.p( Messages.get( DragonGear.class, "swapped", Messages.capitalize( dragon.name() ), name(), old.name() ) );
 		}
+	}
 
-		@Override
-		public Item brew( ArrayList<Item> ingredients ) {
-			int colour = colourOf( ingredients );
-			Item made = super.brew( ingredients );
-			if (made instanceof DragonGear) ((DragonGear) made).colour = colour;
-			return made;
+	//your dragon, if it is on this floor with you
+	private static BabyDragon yourDragon() {
+		if (Dungeon.hero == null || Dungeon.level == null) return null;
+		for (Mob mob : Dungeon.level.mobs) {
+			if (mob instanceof BabyDragon && mob.alignment == Char.Alignment.ALLY) return (BabyDragon) mob;
 		}
-
-		@Override
-		public Item sampleOutput( ArrayList<Item> ingredients ) {
-			Item made = super.sampleOutput( ingredients );
-			if (made instanceof DragonGear) ((DragonGear) made).colour = colourOf( ingredients );
-			return made;
-		}
+		return null;
 	}
 
 	@Override
@@ -259,20 +272,6 @@ public abstract class DragonGear extends Item {
 			image = ItemSpriteSheet.DRAGON_BULWARK;
 			kind = BULWARK;
 		}
-
-		public static class Recipe extends GearRecipe {
-
-			{
-				inputs = new Class[]{ DragonScale.class, Earthroot.Seed.class };
-				inQuantity = new int[]{ 1, 1 };
-
-				cost = 8;
-
-				output = Bulwark.class;
-				outQuantity = 1;
-			}
-
-		}
 	}
 
 	public static class Collar extends DragonGear {
@@ -281,20 +280,6 @@ public abstract class DragonGear extends Item {
 			image = ItemSpriteSheet.DRAGON_COLLAR;
 			kind = COLLAR;
 		}
-
-		public static class Recipe extends GearRecipe {
-
-			{
-				inputs = new Class[]{ DragonScale.class, Blindweed.Seed.class };
-				inQuantity = new int[]{ 1, 1 };
-
-				cost = 8;
-
-				output = Collar.class;
-				outQuantity = 1;
-			}
-
-		}
 	}
 
 	public static class Heartstone extends DragonGear {
@@ -302,20 +287,6 @@ public abstract class DragonGear extends Item {
 		{
 			image = ItemSpriteSheet.DRAGON_HEARTSTONE;
 			kind = HEARTSTONE;
-		}
-
-		public static class Recipe extends GearRecipe {
-
-			{
-				inputs = new Class[]{ DragonScale.class, Firebloom.Seed.class };
-				inQuantity = new int[]{ 1, 1 };
-
-				cost = 8;
-
-				output = Heartstone.class;
-				outQuantity = 1;
-			}
-
 		}
 	}
 
