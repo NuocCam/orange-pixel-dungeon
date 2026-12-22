@@ -64,7 +64,7 @@ public class Wishbone extends Trinket {
 
 	public static float wishChance( int level ){
 		if (level == -1) return 0f;
-		return 0.35f + 0.15f*level;
+		return 0.35f + 0.1f*level; //65% at +3
 	}
 
 	//called while a regular floor is made, on its own generator so the rest of the floor stays the same
