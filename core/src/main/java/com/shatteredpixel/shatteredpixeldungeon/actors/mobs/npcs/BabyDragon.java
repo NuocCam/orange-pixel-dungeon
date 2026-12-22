@@ -298,12 +298,12 @@ public class BabyDragon extends DirectableAlly {
 	public static final int MAX_AGE = 35;
 	public static final int ADULT_XP = 10;
 
-	//xp to get from this age to the next. 12 to hatch, then 189 more to reach 21,
-	//meant to take 10 floors or more even if you clear everything
+	//xp to get from this age to the next. 12 to hatch, then 112 more to reach 21,
+	//so a teen grows up early enough to have some good years left
 	public static int maxExp( int age ) {
 		if (age >= 21) return ADULT_XP;
 		if (age < 7) return 1 + age/3;
-		else         return age;
+		else         return 5 + age/4;
 	}
 
 	//a shadow dragon is found late, so it grows up in less
@@ -313,11 +313,11 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	public int minDamage() {
-		return boost( 2 + (age - 7)/3, 1, strengthFeeds ); //2 at 7, 6 at 20
+		return boost( 3 + (age - 7)/2, 1, strengthFeeds ); //3 at 7, 9 at 20
 	}
 
 	public int maxDamage() {
-		return boost( 4 + (age - 7)*4/5, 1, strengthFeeds ); //4 at 7, 14 at 20
+		return boost( 5 + (age - 7), 1, strengthFeeds ); //5 at 7, 18 at 20
 	}
 
 	public int maxBlock() {

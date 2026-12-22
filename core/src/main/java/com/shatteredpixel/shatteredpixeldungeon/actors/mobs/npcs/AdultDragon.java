@@ -70,23 +70,28 @@ public class AdultDragon extends BabyDragon {
 		baseSpeed = 1f;
 	}
 
-	//0.9x your base health up to level 12, rising to 1.4x at level 30. 129 at level 20
+	//health and damage: 90% when it has just grown up, 2% more every year, 118% at 35
+	private float growth() {
+		return 0.9f + 0.02f * (age - 21);
+	}
+
+	//0.9x your base health up to level 12, rising to 1.4x at level 30. 116 at level 20 and age 21
 	@Override
 	public int maxHp() {
 		float share = GameMath.gate( 0.9f, 0.9f + 0.028f * (Dungeon.hero.lvl - 12), 1.4f );
-		int base = Math.round( heroBaseHP() * share );
+		int base = Math.round( heroBaseHP() * share * growth() );
 		return Math.round( boost( base, 10, upgradeFeeds ) * (1f + 0.1f * rank( THICK_HIDE )) );
 	}
 
 	//grows with you, lower before level 20 and higher after
 	@Override
 	public int minDamage() {
-		return boost( 4 + 3*Dungeon.hero.lvl/4, 2, strengthFeeds ); //19 at level 20
+		return boost( Math.round( (4 + 3*Dungeon.hero.lvl/4) * growth() ), 2, strengthFeeds ); //17 at level 20
 	}
 
 	@Override
 	public int maxDamage() {
-		return boost( 6 + 3*Dungeon.hero.lvl/2, 2, strengthFeeds ); //36 at level 20
+		return boost( Math.round( (6 + 3*Dungeon.hero.lvl/2) * growth() ), 2, strengthFeeds ); //32 at level 20
 	}
 
 	@Override
@@ -423,6 +428,7 @@ public class AdultDragon extends BabyDragon {
 		adultExp += exp;
 		ageUp();
 		if (age > was) {
+			updateStats();
 			GLog.p( Messages.get(this, "grown", age) );
 			levelUpFX();
 		}
@@ -660,8 +666,8 @@ public class AdultDragon extends BabyDragon {
 
 		boolean feast = false;
 		for (Char ch : caught) {
-			int low = boost( 8 + 4*Dungeon.hero.lvl/5, 2, strengthFeeds ); //24-46 at level 20
-			int high = boost( 14 + 8*Dungeon.hero.lvl/5, 2, strengthFeeds );
+			int low = boost( Math.round( (8 + 4*Dungeon.hero.lvl/5) * growth() ), 2, strengthFeeds ); //22-41 at level 20
+			int high = boost( Math.round( (14 + 8*Dungeon.hero.lvl/5) * growth() ), 2, strengthFeeds );
 			//the bolt at its target hits a quarter harder, until 6 items
 			if (kind == STORM && ch == enemy && fed() < 6) {
 				low = Math.round( low * 1.25f );
