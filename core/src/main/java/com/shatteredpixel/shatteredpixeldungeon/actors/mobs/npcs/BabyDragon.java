@@ -199,8 +199,8 @@ public class BabyDragon extends DirectableAlly {
 		return tier == 0 ? 5 : SUB_POINTS_AT.length;
 	}
 
-	//subclass points come at 20, 50, 90 and 140 adult xp
-	protected static final int[] SUB_POINTS_AT = { 20, 50, 90, 140 };
+	//subclass points come at 20, 50, 80, 110 and 140 adult xp, which is ages 23, 26, 29, 32 and 35
+	protected static final int[] SUB_POINTS_AT = { 20, 50, 80, 110, 140 };
 
 	protected int earnedSubPoints() {
 		int earned = 0;
@@ -294,16 +294,21 @@ public class BabyDragon extends DirectableAlly {
 	//id of what you sent it after, -1 if nothing
 	private int quarry = -1;
 
+	//it grows up at 21, and a grown one keeps learning until 35
+	public static final int MAX_AGE = 35;
+	public static final int ADULT_XP = 10;
+
 	//xp to get from this age to the next. 12 to hatch, then 189 more to reach 21,
 	//meant to take 10 floors or more even if you clear everything
 	public static int maxExp( int age ) {
+		if (age >= 21) return ADULT_XP;
 		if (age < 7) return 1 + age/3;
 		else         return age;
 	}
 
 	//a shadow dragon is found late, so it grows up in less
 	public static int maxExp( int age, int kind ) {
-		if (kind == SHADOW) return Math.max( 1, Math.round( maxExp(age) * 0.6f ) );
+		if (kind == SHADOW && age < 21) return Math.max( 1, Math.round( maxExp(age) * 0.6f ) );
 		return maxExp(age);
 	}
 

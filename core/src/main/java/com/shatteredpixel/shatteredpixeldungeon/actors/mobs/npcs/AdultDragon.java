@@ -43,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.HighGrass;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ConeAOE;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
@@ -238,6 +239,7 @@ public class AdultDragon extends BabyDragon {
 			}
 		}
 		fillOut( Dungeon.level );
+		flatten();
 		return super.act();
 	}
 
@@ -245,6 +247,16 @@ public class AdultDragon extends BabyDragon {
 	public void move( int step, boolean travelling ) {
 		super.move( step, travelling );
 		fillOut( Dungeon.level );
+		flatten();
+	}
+
+	//its own tile is pressed like anyone's, the grass under the other three goes down too
+	private void flatten() {
+		if (flying) return;
+		for (int cell : tiles( pos )) {
+			int terr = Dungeon.level.map[cell];
+			if (terr == Terrain.HIGH_GRASS || terr == Terrain.FURROWED_GRASS) HighGrass.trample( Dungeon.level, cell );
+		}
 	}
 
 	//an order to a spot puts its bottom left tile there, so you know where it ends up
@@ -407,16 +419,26 @@ public class AdultDragon extends BabyDragon {
 
 	@Override
 	public void earnExp( int exp ) {
-		int before = earnedSubPoints();
+		int before = earnedSubPoints(), was = age;
 		adultExp += exp;
+		ageUp();
+		if (age > was) {
+			GLog.p( Messages.get(this, "grown", age) );
+			levelUpFX();
+		}
 		if (earnedSubPoints() > before) {
 			GLog.p( Messages.get(this, "talent_point") );
 			Item.updateQuickslot();
-			levelUpFX();
 		}
 	}
 
-	//its done aging, so a level is its next talent point
+	//a year for every 10 xp, worked out from the total so older dragons catch up
+	private void ageUp() {
+		age = Math.min( MAX_AGE, 21 + adultExp / ADULT_XP );
+		ageExp = age < MAX_AGE ? adultExp % ADULT_XP : 0;
+	}
+
+	//years are short now, so a whole level is its next talent point
 	@Override
 	protected void levelUp() {
 		for (int at : SUB_POINTS_AT) {
@@ -734,6 +756,7 @@ public class AdultDragon extends BabyDragon {
 		super.restoreFromBundle( bundle );
 		breathWait = bundle.getFloat( BREATH_WAIT );
 		cooled = bundle.getBoolean( COOLED );
+		ageUp();
 	}
 
 }

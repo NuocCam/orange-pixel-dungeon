@@ -627,7 +627,7 @@ public class StatusPane extends Component {
 			if (!(pet instanceof DragonEgg || pet instanceof BabyDragon)) {
 				petExp.scale.x = 0;
 				petExpText.text("");
-			} else if (petAge >= 21) {
+			} else if (petAge >= BabyDragon.MAX_AGE || (petAge >= 21 && !(pet instanceof AdultDragon))) {
 				petExp.scale.x = 1;
 				petExpText.text("MAX");
 			} else if (pet instanceof DragonEgg && petAge >= 7) {

@@ -154,7 +154,7 @@ public class WndDragon extends WndTabbed {
 
 		pos = title.bottom() + 2*GAP;
 
-		if (dragon.age < 21 && !dragon.readyToGrow()){
+		if (dragon instanceof AdultDragon ? dragon.age < BabyDragon.MAX_AGE : !dragon.readyToGrow()){
 			statSlot( content, Messages.get( this, "age" ), dragon.age + "  (" + dragon.ageExp + "/" + BabyDragon.maxExp( dragon.age, dragon.kind ) + ")" );
 		} else {
 			statSlot( content, Messages.get( this, "age" ), Integer.toString( dragon.age ) );
@@ -514,7 +514,7 @@ public class WndDragon extends WndTabbed {
 			super.onClick();
 			int left = slot < 3 ? dragon.points() : dragon.subPoints();
 			boolean canLearn = left > 0 && dragon.talentRanks[slot] < BabyDragon.MAX_RANK;
-			GameScene.show( new WndDragonTalent( talent, dragon.talentRanks[slot], canLearn ){
+			GameScene.show( new WndDragonTalent( talent, dragon.kind, dragon.talentRanks[slot], canLearn ){
 				@Override
 				protected void onLearn(){
 					if (dragon.learn( slot )){
@@ -541,7 +541,7 @@ public class WndDragon extends WndTabbed {
 	//the hero's talent info window, for one of the dragon's talents
 	private abstract static class WndDragonTalent extends Window {
 
-		WndDragonTalent( int talent, int rank, boolean canLearn ){
+		WndDragonTalent( int talent, int kind, int rank, boolean canLearn ){
 			super();
 			int width = 120;
 
@@ -553,7 +553,10 @@ public class WndDragon extends WndTabbed {
 			titlebar.setRect( 0, 0, width, 0 );
 			add( titlebar );
 
-			RenderedTextBlock text = PixelScene.renderTextBlock( Messages.get( WndDragon.class, "desc_" + talent ), 6 );
+			//a wider breath means something else for the ones that breathe a bolt
+			String desc = "desc_" + talent;
+			if (talent == BabyDragon.WIDE_BREATH && (kind == BabyDragon.STORM || kind == BabyDragon.SHADOW)) desc += "_" + kind;
+			RenderedTextBlock text = PixelScene.renderTextBlock( Messages.get( WndDragon.class, desc ), 6 );
 			text.maxWidth( width );
 			text.setPos( 0, titlebar.bottom() + 4 );
 			add( text );
