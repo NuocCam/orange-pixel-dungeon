@@ -218,6 +218,8 @@ public abstract class Level implements Bundlable {
 	public boolean[] openSpace;
 	
 	public Feeling feeling = Feeling.NONE;
+	//a wishbone gift not yet announced
+	public boolean wished = false;
 	
 	public int entrance;
 	public int exit;
@@ -261,6 +263,7 @@ public abstract class Level implements Bundlable {
 	private static final String MOBS		= "mobs";
 	private static final String BLOBS		= "blobs";
 	private static final String FEELING		= "feeling";
+	private static final String WISHED		= "wished";
 
 	//about 1 floor in 28 for each of orange's three, out of the half of floors that roll no feeling
 	private static final float ORANGE_FEELING_CHANCE = 3/14f;
@@ -326,6 +329,28 @@ public abstract class Level implements Bundlable {
 					if (n++ % 2 == 1) heaps.remove(h.pos);
 				}
 				break;
+		}
+
+		if (this instanceof RegularLevel && OmenStone.carried() && (feeling == Feeling.BLOOD_MOON
+				|| feeling == Feeling.GOLD_RUSH || feeling == Feeling.DROUGHT)){
+			omenFind();
+		}
+	}
+
+	//the omen stone pays for the extra risk with one more find
+	private void omenFind(){
+		Random.pushGenerator( Dungeon.seedCurDepth() + 0x4F4D454EL );
+		try {
+			int cell = ((RegularLevel) this).randomDropCell();
+			if (cell == -1) return;
+			if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
+				map[cell] = Terrain.GRASS;
+				losBlocking[cell] = false;
+			}
+			drop( Generator.randomUsingDefaults( Random.oneOf( Generator.Category.POTION,
+					Generator.Category.SCROLL, Generator.Category.STONE ) ), cell );
+		} finally {
+			Random.popGenerator();
 		}
 	}
 
@@ -647,6 +672,7 @@ public abstract class Level implements Bundlable {
 		}
 
 		feeling = bundle.getEnum( FEELING, Feeling.class );
+		wished = bundle.getBoolean( WISHED );
 		if (feeling == Feeling.DARK) {
 			viewDistance = Math.round(5 * viewDistance / 8f);
 		}
@@ -699,6 +725,7 @@ public abstract class Level implements Bundlable {
 		bundle.put( MOBS, mobs );
 		bundle.put( BLOBS, blobs.values() );
 		bundle.put( FEELING, feeling );
+		bundle.put( WISHED, wished );
 		bundle.put( "mobs_to_spawn", mobsToSpawn.toArray(new Class[0]));
 		bundle.put( "respawner", respawner );
 		bundle.put( "targeted_cells", TargetedCell.cells.valueList() );

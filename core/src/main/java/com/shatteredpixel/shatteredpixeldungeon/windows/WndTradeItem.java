@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CurrencyIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 
@@ -161,6 +162,18 @@ public class WndTradeItem extends WndInfoItem {
 		add( btnBuy );
 
 		pos = btnBuy.bottom();
+
+		float freeChance = GamblersDie.chance();
+		if (freeChance > 0){
+			RenderedTextBlock die = PixelScene.renderTextBlock(
+					Messages.get(WndTradeItem.class, "die_chance", Math.round(100*freeChance)), 6);
+			die.hardlight(Window.TITLE_COLOR);
+			die.maxWidth(width);
+			die.setPos((width - die.width())/2f, pos + GAP);
+			PixelScene.align(die);
+			add(die);
+			pos = die.bottom() + 1;
+		}
 
 		final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
 		if (thievery != null && !thievery.isCursed() && thievery.chargesToUse(item) > 0) {

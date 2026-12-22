@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.PathFinder;
@@ -85,6 +86,9 @@ public class Wishbone extends Trinket {
 					Generator.Category.WEAPON, Generator.Category.ARMOR );
 			Item gift = blessed( Generator.randomUsingDefaults( cat ) );
 			level.drop( gift, itemCell );
+			//so a hollow floor doesnt take it back
+			level.addItemToSpawn( gift );
+			level.wished = true;
 
 			Mob guard = level.createMob();
 			if (guard != null){
@@ -121,6 +125,10 @@ public class Wishbone extends Trinket {
 		ArrayList<Integer> options = new ArrayList<>();
 		for (int i = 0; i < level.length(); i++){
 			int d = PathFinder.distance[i];
+			//nothing waits in a doorway or on the stairs
+			int t = level.map[i];
+			if (t == Terrain.DOOR || t == Terrain.OPEN_DOOR || t == Terrain.SECRET_DOOR
+					|| t == Terrain.ENTRANCE || t == Terrain.EXIT) continue;
 			if (d >= min && d <= max && level.passable[i] && !level.solid[i] && !level.avoid[i]
 					&& level.heaps.get( i ) == null && level.traps.get( i ) == null
 					&& level.findMob( i ) == null && i != level.exit()){

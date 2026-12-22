@@ -47,6 +47,10 @@ public class OmenStone extends Trinket {
 		}
 	}
 
+	public static boolean carried(){
+		return trinketLevel(OmenStone.class) != -1;
+	}
+
 	public static float overrideNormalLevelChance(){
 		return overrideNormalLevelChance(trinketLevel(OmenStone.class));
 	}

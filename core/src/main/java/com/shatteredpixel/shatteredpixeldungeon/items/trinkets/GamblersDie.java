@@ -54,10 +54,14 @@ public class GamblersDie extends Trinket {
 		return level < 0 ? 0f : 0.15f + 0.1f*level;
 	}
 
+	public static float chance(){
+		return freeChance(trinketLevel(GamblersDie.class));
+	}
+
 	//each item for sale gets its own roll from the floor's seed and where it sits,
 	// so reloading before buying it changes nothing
 	public static boolean comesUpFree( Heap heap ){
-		float chance = freeChance(trinketLevel(GamblersDie.class));
+		float chance = chance();
 		if (chance <= 0) return false;
 
 		Random.pushGenerator(Dungeon.seedCurDepth() + 7919L*(heap.pos+1));

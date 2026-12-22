@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -45,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -384,10 +386,12 @@ public class WndDragon extends WndTabbed {
 		content.add( ask );
 		y = ask.bottom() + 4;
 
-		float gap = (WIDTH - 4*20) / 5f;
+		//a column each, so the names under them never touch
+		float col = WIDTH / 4f;
+		float bottom = y + 24;
 		for (int i = 0; i < 4; i++){
 			final int sub = i;
-			IconButton btn = new IconButton( art( sub, 2 ) ){
+			FramedButton btn = new FramedButton( art( sub, 2 ) ){
 				@Override
 				protected void onClick(){
 					GameScene.show( new WndOptions( art( sub, 2 ),
@@ -404,15 +408,22 @@ public class WndDragon extends WndTabbed {
 						}
 					} );
 				}
-
-				{
-					hotArea.blockLevel = PointerArea.NEVER_BLOCK;
-				}
 			};
-			btn.setRect( gap + i*(20 + gap), y, 20, 20 );
+			btn.setRect( i*col + (col - 24)/2f, y, 24, 24 );
 			content.add( btn );
+
+			int size = 6;
+			RenderedTextBlock name;
+			do {
+				name = PixelScene.renderTextBlock( Messages.get( this, "sub_" + i ), size );
+				size--;
+			} while (name.width() > col - 1 && size > 3);
+			name.setPos( i*col + (col - name.width())/2f, y + 26 );
+			PixelScene.align( name );
+			content.add( name );
+			bottom = Math.max( bottom, name.bottom() );
 		}
-		return y + 20;
+		return bottom;
 	}
 
 	private void reopen(){
@@ -523,6 +534,48 @@ public class WndDragon extends WndTabbed {
 					}
 				}
 			} );
+		}
+	}
+
+	//an icon in the game's button frame
+	private static class FramedButton extends IconButton {
+
+		private NinePatch bg;
+
+		{
+			hotArea.blockLevel = PointerArea.NEVER_BLOCK;
+		}
+
+		FramedButton( Image icon ){
+			super( icon );
+		}
+
+		@Override
+		protected void createChildren(){
+			super.createChildren();
+			//before the icon is added, so it sits behind it
+			bg = Chrome.get( Chrome.Type.RED_BUTTON );
+			add( bg );
+		}
+
+		@Override
+		protected void layout(){
+			super.layout();
+			bg.x = x;
+			bg.y = y;
+			bg.size( width, height );
+		}
+
+		@Override
+		protected void onPointerDown(){
+			super.onPointerDown();
+			bg.brightness( 1.2f );
+		}
+
+		@Override
+		protected void onPointerUp(){
+			super.onPointerUp();
+			bg.resetColor();
 		}
 	}
 

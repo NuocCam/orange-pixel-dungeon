@@ -606,7 +606,7 @@ public class ItemSpriteSheet {
 		assignItemRect(SPYGLASS,        15, 15);
 		assignItemRect(SPYGLASS_REPAIRED, 15, 15);
 		assignItemRect(SKULL_CHALICE,   12, 15);
-		assignItemRect(CHARGING_HORN,   14, 14);
+		assignItemRect(CHARGING_HORN,   16, 15);
 		assignItemRect(CHAMPION_LAUREL, 13, 11);
 		assignItemRect(OMEN_STONE,      16, 16);
 		assignItemRect(GAMBLERS_DIE,    16, 16);
