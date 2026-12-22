@@ -43,13 +43,8 @@ public class RisingBlade extends Longsword {
 
 	@Override
 	public int max(int lvl) {
-		return  19 +    //the stacks do the rest
+		return  24 +    //the stacks do the rest
 				lvl*(tier+1);
-	}
-
-	@Override
-	public int STRReq(int lvl) {
-		return STRReq(1, lvl); //10 only
 	}
 
 	@Override

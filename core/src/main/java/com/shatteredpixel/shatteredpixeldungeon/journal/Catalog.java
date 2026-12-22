@@ -140,6 +140,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.spells.UnstableSpell;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.WildEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Spyglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
@@ -227,7 +228,7 @@ public enum Catalog {
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T4.classes);
 		MELEE_WEAPONS.addItems(Generator.Category.WEP_T5.classes);
 		MELEE_WEAPONS.addItems(RunicHammer.class); //only from the troll blacksmith
-		MELEE_WEAPONS.addItems(GamblersAxe.class, Venomtail.class, Tempest.class, RisingBlade.class); //only from hidden floors
+		MELEE_WEAPONS.addItems(GamblersAxe.class, Venomtail.class, Tempest.class, RisingBlade.class); //only forged from shards
 
 		ARMOR.addItems(Generator.Category.ARMOR.classes);
 
@@ -300,7 +301,7 @@ public enum Catalog {
 
 		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
-				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Caltrops.class, Ankh.class, SealedScroll.class,
+				TrinketCatalyst.class, RelicShard.class, Stylus.class, Torch.class, Honeypot.class, Caltrops.class, Ankh.class, SealedScroll.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class,
 				GooBlob.class, BeastMarrow.class, TengusMask.class, CultistMask.class, MetalShard.class, KingsCrown.class,
 				LiquidMetal.class, ArcaneResin.class,

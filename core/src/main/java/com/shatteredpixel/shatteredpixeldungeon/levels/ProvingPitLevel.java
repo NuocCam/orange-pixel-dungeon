@@ -51,6 +51,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DimensionalSundial;
@@ -114,6 +115,8 @@ public class ProvingPitLevel extends HiddenLevel {
 	public int breakLeft = 0;
 	//enemies standing at the last count
 	public int left = 0;
+	//a shard waits with the last prize
+	public boolean shard = false;
 
 	@Override
 	public String tilesTex() {
@@ -166,6 +169,8 @@ public class ProvingPitLevel extends HiddenLevel {
 
 	@Override
 	protected void createItems() {
+		//claimed on the way in, but only paid out with the last prize
+		shard = takeShard() != null;
 	}
 
 	//kept, so a second call (an ankh brings the floor back) doesn't start a second timer
@@ -368,6 +373,7 @@ public class ProvingPitLevel extends HiddenLevel {
 	private void cleared() {
 		int cell = PEDESTALS[wave - 1];
 		drop( reward(wave), cell );
+		if (wave >= WAVES && shard) drop( RelicShard.random( RelicShard.HIDDEN ), cell );
 		if (heroFOV[cell]) CellEmitter.get(cell).start(Speck.factory(Speck.LIGHT), 0.05f, 12);
 		Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
 
@@ -421,6 +427,7 @@ public class ProvingPitLevel extends HiddenLevel {
 	private static final String WAVE		= "wave";
 	private static final String BREAK_LEFT	= "break_left";
 	private static final String LEFT		= "left";
+	private static final String SHARD		= "shard";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -429,6 +436,7 @@ public class ProvingPitLevel extends HiddenLevel {
 		bundle.put( WAVE, wave );
 		bundle.put( BREAK_LEFT, breakLeft );
 		bundle.put( LEFT, left );
+		bundle.put( SHARD, shard );
 	}
 
 	@Override
@@ -438,5 +446,6 @@ public class ProvingPitLevel extends HiddenLevel {
 		wave = bundle.getInt( WAVE );
 		breakLeft = bundle.getInt( BREAK_LEFT );
 		left = bundle.getInt( LEFT );
+		shard = bundle.getBoolean( SHARD );
 	}
 }

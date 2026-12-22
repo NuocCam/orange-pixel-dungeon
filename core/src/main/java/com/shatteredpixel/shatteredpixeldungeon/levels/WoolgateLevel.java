@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.StrayLamb;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.GamblersAxe;
@@ -54,7 +55,7 @@ public class WoolgateLevel extends HiddenLevel {
 		color2 = 0x59994a;
 	}
 
-	//# wall, . plate, $ lamb, o bell, r the two pedestals for the relics, a b c the gates of each pen, < in, > out
+	//# wall, . plate, $ lamb, o bell, r the two pedestals for the prizes, a b c the gates of each pen, < in, > out
 	//bottom up the pens are a, b and c. A gate opens when every plate in its pen has a lamb on it
 	//the rows of the pens are filled in from PENS
 	public static final String[] FRAME = {
@@ -113,7 +114,7 @@ public class WoolgateLevel extends HiddenLevel {
 	public static final int[] TOPS = {16, 11, 5};
 	public static final int[] BOTTOMS = {19, 14, 9};
 
-	//relics on offer behind the last gate, two of these
+	//older floors offer two relics behind the last gate, out of these
 	public static final int RELICS = 4;
 
 	//1 once its gate is open
@@ -199,10 +200,32 @@ public class WoolgateLevel extends HiddenLevel {
 
 	@Override
 	protected void createItems() {
-		int which = 0;
-		for (int cell = 0; cell < length(); cell++) {
-			if (at(cell) == 'r') drop( relic(offer[which++]), cell );
+		//both are yours, only old floors make you choose
+		taken = true;
+
+		//a wand and a ring, or a shard and one of the two
+		Item first = takeShard(), second;
+		if (first == null) {
+			first = prize( true );
+			second = prize( false );
+		} else {
+			second = prize( Random.Int(2) == 0 );
 		}
+
+		for (int cell = 0; cell < length(); cell++) {
+			if (at(cell) != 'r') continue;
+			drop( first, cell );
+			first = second;
+		}
+	}
+
+	private static Item prize( boolean wand ) {
+		Item item = Generator.randomUsingDefaults( wand ? Generator.Category.WAND : Generator.Category.RING );
+		item.level(1);
+		item.cursed = false;
+		//a ring stays a mystery like any you find
+		if (wand) item.identify(false);
+		return item;
 	}
 
 	@Override

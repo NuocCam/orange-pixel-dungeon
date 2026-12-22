@@ -308,7 +308,7 @@ public class Ijiraq extends Mob {
 		if (seen){
 			sprite.turnTo(pos, Dungeon.hero.pos);
 			CellEmitter.get(pos).burst(ShadowParticle.UP, 8);
-			GLog.w(Messages.get(this, "reveal", disguiseName));
+			GLog.w(Messages.capitalize(Messages.get(this, "reveal", disguiseName)));
 		} else {
 			GLog.w(Messages.get(this, "heard"));
 		}

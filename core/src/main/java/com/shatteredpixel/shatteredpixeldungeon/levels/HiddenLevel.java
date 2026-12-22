@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -249,6 +250,13 @@ public abstract class HiddenLevel extends Level {
 
 	protected void onLeave() {
 		//last call before the floor is gone for good
+	}
+
+	//the first hidden floor a run walks into has a relic shard, null on any after it
+	protected static RelicShard takeShard() {
+		if (Dungeon.LimitedDrops.RELIC_HIDDEN.dropped()) return null;
+		Dungeon.LimitedDrops.RELIC_HIDDEN.drop();
+		return RelicShard.random( RelicShard.HIDDEN );
 	}
 
 	protected void addStairs( int entrance, int exit ) {

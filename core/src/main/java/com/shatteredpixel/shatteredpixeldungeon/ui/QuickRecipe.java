@@ -31,6 +31,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Caltrops;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit;
@@ -384,6 +387,13 @@ public class QuickRecipe extends Component {
 						new ArcaneResin()));
 				result.add(null);
 				result.add(new QuickRecipe( new DragonEgg.ShadowRecipe() ));
+				result.add(null);
+				result.add(new QuickRecipe( new RelicShard.Reforge(),
+						new ArrayList<Item>(Arrays.asList(new RelicShard.PlaceHolder().quantity(3))),
+						new RelicShard.Unknown()));
+				result.add(new QuickRecipe( new RelicShard.FromCatalyst(),
+						new ArrayList<Item>(Arrays.asList(new TrinketCatalyst(), new ScrollOfTransmutation())),
+						new RelicShard()));
 				return result;
 			case 7:
 				result.add(new QuickRecipe(new UnstableBrew.Recipe(), new ArrayList<>(Arrays.asList(new Potion.PlaceHolder(), new  Plant.Seed.PlaceHolder())), new UnstableBrew()));

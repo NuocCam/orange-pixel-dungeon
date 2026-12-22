@@ -52,13 +52,8 @@ public class GamblersAxe extends BattleAxe {
 
 	@Override
 	public int max(int lvl) {
-		return  20 +    //wide, the best of 3 rolls is what counts
+		return  25 +    //wide, the best of 3 rolls is what counts
 				lvl*(tier+1);
-	}
-
-	@Override
-	public int STRReq(int lvl) {
-		return STRReq(1, lvl); //10 only
 	}
 
 	@Override

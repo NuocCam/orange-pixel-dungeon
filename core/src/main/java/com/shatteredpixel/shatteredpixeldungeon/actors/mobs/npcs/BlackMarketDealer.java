@@ -89,7 +89,7 @@ public class BlackMarketDealer extends NPC {
 		final ArrayList<Integer> slots = new ArrayList<>();
 		for (int i = 0; i < STOCK; i++){
 			if (stock[i] == null) continue;
-			options.add( Messages.get( this, "buy", stock[i].title(), price( stock[i] ) ) );
+			options.add( Messages.get( this, "buy", Messages.titleCase( stock[i].title() ), price( stock[i] ) ) );
 			slots.add( i );
 		}
 		final boolean doors = !doorsSold;

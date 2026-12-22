@@ -1011,6 +1011,12 @@ public class ItemSpriteSheet {
 	static{
 		assignItemRect(CURSED_CHEST,    16, 14);
 	}
+	//one for each kind of shard, then the one you havent worked out
+	public static final int RELIC_SHARD     = ORANGE_MISC+1;
+	public static final int CLOUDED_SHARD   = ORANGE_MISC+5;
+	static{
+		for (int i = RELIC_SHARD; i <= CLOUDED_SHARD; i++) assignItemRect(i, 16, 16);
+	}
 
 	//for smaller 8x8 icons that often accompany an item sprite
 	public static class Icons {

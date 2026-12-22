@@ -81,6 +81,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.ChampionSpoils;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArmband;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
@@ -1201,6 +1202,9 @@ public abstract class Mob extends Char {
 			if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES) && Random.Int(4) != 0) continue;
 			Dungeon.level.drop(new ChampionSpoils().kind(ChampionForm.kindOf(champion)), pos).sprite.drop();
 		}
+		//a bounty that got away takes its shard with it
+		if (buff( MayhemAugment.BountyMark.class ) == null) RelicShard.rareKill( this );
+
 		//the laurel's trophy: the champion's own kind of loot, or a potion or scroll if it carries none
 		if (spoils && ChampionLaurel.rewards()){
 			Item trophy = (loot instanceof Generator.Category || loot instanceof Class) ? createLoot() : null;

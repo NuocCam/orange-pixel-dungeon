@@ -27,10 +27,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Identification;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -57,7 +59,9 @@ public class StoneOfIntuition extends InventoryStone {
 
 	@Override
 	protected boolean usableOnItem(Item item) {
-		if (item instanceof Ring){
+		if (item instanceof RelicShard){
+			return !item.isIdentified();
+		} else if (item instanceof Ring){
 			return !((Ring) item).isKnown();
 		} else if (item instanceof Potion){
 			return !((Potion) item).isKnown();
@@ -70,8 +74,27 @@ public class StoneOfIntuition extends InventoryStone {
 	@Override
 	protected void onItemSelected(Item item) {
 
-		GameScene.show( new WndGuess(item));
-		
+		if (item instanceof RelicShard){
+			identifyShard( item );
+		} else {
+			GameScene.show( new WndGuess(item));
+		}
+
+	}
+
+	//nothing to guess at with a shard, the stone just tells you and is used up
+	private void identifyShard( Item shard ){
+		useAnimation();
+		shard.identify();
+		GLog.p( Messages.get(ScrollOfIdentify.class, "it_is", shard.title()) );
+		curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
+		if (!anonymous) {
+			Catalog.countUse(StoneOfIntuition.class);
+			curItem.detach(curUser.belongings.backpack);
+			//a half used stone is the one which goes
+			Buff.detach(curUser, IntuitionUseTracker.class);
+			Talent.onRunestoneUsed(curUser, curUser.pos, StoneOfIntuition.class);
+		}
 	}
 
 	@Override

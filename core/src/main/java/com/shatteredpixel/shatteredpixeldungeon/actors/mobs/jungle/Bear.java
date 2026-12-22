@@ -35,10 +35,10 @@ public class Bear extends JungleAnimal {
 	{
 		spriteClass = BearSprite.class;
 
-		HP = HT = 25;
+		HP = HT = 20;
 		defenseSkill = 5;
 
-		EXP = 3;
+		EXP = 4; //so floor 4 keeps up on xp
 		maxLvl = 9;
 
 		lootChance = 0.2f; //by default, see lootChance()
@@ -56,7 +56,7 @@ public class Bear extends JungleAnimal {
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 3);
+		return super.drRoll() + Random.NormalIntRange(0, 2);
 	}
 
 	@Override

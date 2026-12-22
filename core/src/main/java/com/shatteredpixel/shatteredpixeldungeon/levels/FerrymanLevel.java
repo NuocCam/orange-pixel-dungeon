@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ferryman;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -143,8 +144,11 @@ public class FerrymanLevel extends HiddenLevel {
 	//what the toll buys besides a safe crossing
 	@Override
 	protected void createItems() {
+		RelicShard shard = takeShard();
 		for (int cell = 0; cell < length(); cell++) {
-			if (at(cell) == 'h') drop( new PotionOfHealing(), cell );
+			if (at(cell) != 'h') continue;
+			drop( new PotionOfHealing(), cell );
+			if (shard != null) drop( shard, cell + 1 );
 		}
 	}
 

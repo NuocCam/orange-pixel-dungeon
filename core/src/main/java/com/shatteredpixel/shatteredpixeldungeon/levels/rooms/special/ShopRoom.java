@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
@@ -363,6 +364,8 @@ public class ShopRoom extends SpecialRoom {
 		itemsToSpawn.add( rare );
 
 		Region.at(Dungeon.depth).shopExtras( itemsToSpawn );
+
+		if (Dungeon.depth == RelicShard.shopDepth()) itemsToSpawn.add( RelicShard.random( RelicShard.SHOP ) );
 
 		if (Dungeon.depth >= 6) itemsToSpawn.add( new MercContract() );
 

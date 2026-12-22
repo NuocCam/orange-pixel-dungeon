@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
@@ -167,6 +168,15 @@ public class WndBlacksmith extends Window {
 		};
 		smith.enable(Blacksmith.Quest.favor >= 2000);
 		buttons.add(smith);
+
+		ListButton relic = new ListButton(Messages.get(this, "relic", WndRelic.COST), 6){
+			@Override
+			protected void onClick() {
+				GameScene.show(new WndRelic(troll, WndBlacksmith.this));
+			}
+		};
+		relic.enable(Blacksmith.Quest.favor >= WndRelic.COST);
+		buttons.add(relic);
 
 		ListButton masterwork = new ListButton(Messages.get(this, "masterwork", Masterwork.COST), 6){
 			@Override
@@ -403,6 +413,180 @@ public class WndBlacksmith extends Window {
 				}
 			}
 		};
+
+	}
+
+	//three shards in, pick which of thier weapons comes out
+	public static class WndRelic extends Window {
+
+		public static final int COST = 2000;
+
+		private static final int WIDTH		= 120;
+
+		private static final int BTN_SIZE	= 32;
+		private static final int GAP		= 2;
+		private static final int BTN_GAP	= 5;
+
+		private final Blacksmith troll;
+		private final Window wndParent;
+
+		private final ItemButton[] btnShards = new ItemButton[3];
+		//one for each kind of shard put in
+		private final ItemButton[] btnResults = new ItemButton[3];
+		private ItemButton btnPressed;
+
+		public WndRelic( Blacksmith troll, Window wndParent ) {
+			super();
+
+			this.troll = troll;
+			this.wndParent = wndParent;
+
+			IconTitle titlebar = new IconTitle();
+			titlebar.icon( troll.sprite() );
+			titlebar.label( Messages.titleCase( troll.name() ) );
+			titlebar.setRect( 0, 0, WIDTH, 0 );
+			add( titlebar );
+
+			RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, "message"), 6 );
+			message.maxWidth( WIDTH );
+			message.setPos(0, titlebar.bottom() + GAP);
+			add( message );
+
+			float top = message.top() + message.height() + BTN_GAP;
+			for (int i = 0; i < btnShards.length; i++) {
+				final int index = i;
+				btnShards[i] = new ItemButton() {
+					@Override
+					protected void onClick() {
+						btnPressed = btnShards[index];
+						GameScene.selectItem( itemSelector );
+					}
+				};
+				btnShards[i].setRect( rowLeft(3) + i*(BTN_SIZE + BTN_GAP), top, BTN_SIZE, BTN_SIZE );
+				add( btnShards[i] );
+			}
+
+			//their row is kept free from the start, so the window never jumps
+			top += BTN_SIZE + BTN_GAP;
+			for (int i = 0; i < btnResults.length; i++) {
+				btnResults[i] = new ItemButton() {
+					@Override
+					protected void onClick() {
+						GameScene.show( new RewardWindow( item() ) );
+					}
+				};
+				btnResults[i].setRect( 0, top, BTN_SIZE, BTN_SIZE );
+				btnResults[i].visible = false;
+				add( btnResults[i] );
+			}
+
+			resize( WIDTH, (int)top + BTN_SIZE );
+		}
+
+		private static float rowLeft( int buttons ) {
+			return (WIDTH - buttons*BTN_SIZE - (buttons - 1)*BTN_GAP) / 2f;
+		}
+
+		private void updateResults() {
+			int[] count = new int[RelicShard.TYPES];
+			int filled = 0, kinds = 0;
+			for (ItemButton btn : btnShards) {
+				if (btn.item() == null) continue;
+				filled++;
+				if (count[((RelicShard) btn.item()).type]++ == 0) kinds++;
+			}
+
+			int shown = 0;
+			for (int type = 0; filled == 3 && type < count.length; type++) {
+				if (count[type] == 0) continue;
+				ItemButton btn = btnResults[shown];
+				btn.item( RelicShard.make( type, count[type] ) );
+				btn.setPos( rowLeft(kinds) + shown*(BTN_SIZE + BTN_GAP), btn.top() );
+				btn.visible = true;
+				shown++;
+			}
+			for (int i = shown; i < btnResults.length; i++) btnResults[i].visible = false;
+		}
+
+		private final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
+
+			@Override
+			public String textPrompt() {
+				return Messages.get(WndRelic.class, "prompt");
+			}
+
+			@Override
+			public Class<?extends Bag> preferredBag(){
+				return Belongings.Backpack.class;
+			}
+
+			@Override
+			public boolean itemSelectable(Item item) {
+				if (!(item instanceof RelicShard) || !item.isIdentified()) return false;
+				for (ItemButton btn : btnShards) {
+					if (btn != btnPressed && btn.item() == item) return false;
+				}
+				return true;
+			}
+
+			@Override
+			public void onSelect( Item item ) {
+				if (item != null && btnPressed.parent != null) {
+					btnPressed.item(item);
+					updateResults();
+				}
+			}
+		};
+
+		private void forge( Item weapon ) {
+			Blacksmith.Quest.favor -= COST;
+			for (ItemButton btn : btnShards) {
+				btn.item().detachAll( Dungeon.hero.belongings.backpack );
+			}
+
+			Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+			Item.evoke( Dungeon.hero );
+			if (weapon.doPickUp( Dungeon.hero )) {
+				GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", weapon.name())) );
+			} else {
+				Dungeon.level.drop( weapon, Dungeon.hero.pos ).sprite.drop();
+			}
+
+			hide();
+			if (wndParent != null) wndParent.hide();
+
+			if (!Blacksmith.Quest.rewardsAvailable()){
+				Notes.remove( Notes.Landmark.TROLL );
+			}
+		}
+
+		private class RewardWindow extends WndInfoItem {
+
+			public RewardWindow( Item item ) {
+				super(item);
+
+				RedButton btnConfirm = new RedButton(Messages.get(WndSadGhost.class, "confirm")){
+					@Override
+					protected void onClick() {
+						RewardWindow.this.hide();
+						forge( item );
+					}
+				};
+				btnConfirm.setRect(0, height+2, width/2-1, 16);
+				add(btnConfirm);
+
+				RedButton btnCancel = new RedButton(Messages.get(WndSadGhost.class, "cancel")){
+					@Override
+					protected void onClick() {
+						RewardWindow.this.hide();
+					}
+				};
+				btnCancel.setRect(btnConfirm.right()+2, height+2, btnConfirm.width(), 16);
+				add(btnCancel);
+
+				resize(width, (int)btnCancel.bottom());
+			}
+		}
 
 	}
 

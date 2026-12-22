@@ -51,13 +51,8 @@ public class Tempest extends Katana {
 
 	@Override
 	public int max(int lvl) {
-		return  21 +    //fast, so each hit is small
+		return  26 +    //fast, so each hit is small
 				lvl*(tier+1);
-	}
-
-	@Override
-	public int STRReq(int lvl) {
-		return STRReq(1, lvl); //10 only
 	}
 
 	@Override

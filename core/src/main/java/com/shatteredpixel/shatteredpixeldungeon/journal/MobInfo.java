@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.MireLurker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultLaser;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultSentry;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.*;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonFeed;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
@@ -242,11 +243,11 @@ public class MobInfo {
 				.drop(MysteryMeat.class, 0.06f);
 		add(Boar.class, NORMAL, NORMAL, NORMAL, LOW).can("boar")
 				.drop(MysteryMeat.class, 0.1f);
-		add(Toad.class, VERY_HIGH, LOW, LOW, HIGH).can("toad")
+		add(Toad.class, HIGH, LOW, LOW, NORMAL).can("toad")
 				.drop(PotionOfHealing.class, 1/6f).rarer();
 		add(Wolf.class, NORMAL, HIGH, NORMAL, NORMAL)
 				.drop(WolfPelt.class, 2/3f).note("three_a_run");
-		add(Bear.class, VERY_HIGH, NORMAL, NORMAL, HIGH)
+		add(Bear.class, HIGH, NORMAL, NORMAL, NORMAL)
 				.drop(BearPelt.class, 0.5f).note("one_a_run")
 				.drop(TIER2_WEAPON, 0.2f).rarer();
 		add(Mantis.class, NORMAL, HIGH, NORMAL, NONE).can("mantis");
@@ -306,7 +307,7 @@ public class MobInfo {
 				.drop(PotionOfHealing.class, 1/6f).rarer();
 		add(Kamikaze.class, NORMAL, VERY_HIGH, NORMAL, LOW).can("kamikaze")
 				.drop(Bomb.class, 0.1f);
-		add(Pallbearer.class, HIGH, HIGH, LOW, VERY_HIGH).can("pallbearer")
+		add(Pallbearer.class, HIGH, HIGH, LOW, HIGH).can("pallbearer")
 				.drop(ARMOR, 0.2f).rarer()
 				.drop(BlessedTaper.class, 0.2f);
 		add(Snuffer.class, LOW, NORMAL, HIGH, LOW).can("snuffer")
@@ -316,11 +317,11 @@ public class MobInfo {
 				.drop(SCROLL, 0.3f);
 		add(Mourner.class, HIGH, NONE, NORMAL, NORMAL).can("mourner")
 				.drop(PotionOfHealing.class, 0.2f).rarer();
-		add(DeadKeeper.class, HIGH, HIGH, NORMAL, HIGH).can("deadkeeper")
+		add(DeadKeeper.class, HIGH, HIGH, NORMAL, NORMAL).can("deadkeeper")
 				.drop(ARMOR, 0.2f).rarer();
 		add(BellRinger.class, NORMAL, HIGH, NORMAL, NORMAL).can("bellringer")
 				.drop(SCROLL, 0.2f);
-		add(Mummy.class, HIGH, HIGH, NORMAL, NORMAL).can("mummy")
+		add(Mummy.class, HIGH, HIGH, NORMAL, LOW).can("mummy")
 				.drop(Gold.class, 0.5f);
 
 		add(Gloom.class, NORMAL, HIGH, HIGH, NORMAL).can("gloom")
@@ -495,6 +496,10 @@ public class MobInfo {
 		add(Ijiraq.class, FLOOR, FLOOR, FLOOR, FLOOR).can("ijiraq")
 				.drop(Gold.class, 1f)
 				.drop(PotionOfHealing.class, 1f).note("few_per_region");
+
+		for (Class<?> cls : ALL.keySet()){
+			if (RelicShard.isRare(cls)) ALL.get(cls).drop(RelicShard.class, 0.55f).note("relicshard");
+		}
 	}
 
 }

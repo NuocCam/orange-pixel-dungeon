@@ -78,6 +78,9 @@ public class Orange_v2_X_Changes {
 
 		ChangeInfo changes = section(changeInfos, "changes", Window.TITLE_COLOR);
 
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.RISING_BLADE), Messages.get(Orange_v2_X_Changes.class, "v201_relic_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v201_relic_text")));
+
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.ARTIFACT_SOUL_JAR), Messages.get(Orange_v2_X_Changes.class, "v201_jar_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v201_jar_text")));
 

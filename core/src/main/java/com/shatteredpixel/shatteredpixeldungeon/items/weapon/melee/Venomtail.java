@@ -54,13 +54,8 @@ public class Venomtail extends Flail {
 
 	@Override
 	public int max(int lvl) {
-		return  20 +    //poison does the rest
+		return  25 +    //poison does the rest
 				lvl*(tier+1);
-	}
-
-	@Override
-	public int STRReq(int lvl) {
-		return STRReq(1, lvl); //10 only
 	}
 
 	@Override

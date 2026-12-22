@@ -169,7 +169,13 @@ public class Dungeon {
 		LORE_GRAVEYARD,
 		LORE_CAVES,
 		LORE_CITY,
-		LORE_HALLS;
+		LORE_HALLS,
+
+		//relic shards, one from each source. The kills are rare enemies which could have had one
+		RELIC_HIDDEN,
+		RELIC_RARE,
+		RELIC_RARE_KILLS,
+		RELIC_ALCHEMY;
 
 		public int count = 0;
 

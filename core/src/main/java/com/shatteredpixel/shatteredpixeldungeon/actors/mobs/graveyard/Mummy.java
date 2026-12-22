@@ -48,7 +48,7 @@ public class Mummy extends GraveMob {
 
 	private void depthStats(){
 		int d = Math.max(6, Dungeon.depth);
-		HP = HT = 6 + 4*d;
+		HP = HT = 6 + 3*d;
 		defenseSkill = d + 2;
 		EXP = d/2 + 2;
 		maxLvl = d + 6;
@@ -57,7 +57,7 @@ public class Mummy extends GraveMob {
 	@Override
 	public int damageRoll() {
 		int d = Math.max(6, Dungeon.depth);
-		return Random.NormalIntRange( 1 + d/3, 3 + d );
+		return Random.NormalIntRange( 1 + d/3, 2 + d );
 	}
 
 	@Override
@@ -67,7 +67,7 @@ public class Mummy extends GraveMob {
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 4);
+		return super.drRoll() + Random.NormalIntRange(0, 3);
 	}
 
 	@Override

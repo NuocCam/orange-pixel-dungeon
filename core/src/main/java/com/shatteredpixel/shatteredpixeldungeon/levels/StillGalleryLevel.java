@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.PaleWatcher;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -68,6 +69,8 @@ public class StillGalleryLevel extends HiddenLevel {
 	//all you see here, even with a light
 	public static final int SIGHT = 3;
 	public static final int EXIT = 1*W + 10;
+	//deep in the alcove
+	public static final int SHARD = 10*W + 18;
 
 	//where the watcher may stand: plain floor, never the alcove or its doorway, the stairs
 	//or right before the way out, so it can't shut you in or out
@@ -153,6 +156,8 @@ public class StillGalleryLevel extends HiddenLevel {
 				drop( Generator.random(Generator.Category.STONE), cell );
 			}
 		}
+		RelicShard shard = takeShard();
+		if (shard != null) drop( shard, SHARD );
 	}
 
 }

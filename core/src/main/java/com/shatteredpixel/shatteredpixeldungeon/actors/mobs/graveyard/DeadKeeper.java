@@ -75,7 +75,7 @@ public class DeadKeeper extends GraveMob {
 		spriteClass = DeadKeeperSprite.class;
 		properties.add(Property.INORGANIC);
 
-		HP = HT = 40;
+		HP = HT = 34;
 		defenseSkill = 10;
 
 		EXP = 7;
@@ -93,7 +93,7 @@ public class DeadKeeper extends GraveMob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 5, 13 );
+		return Random.NormalIntRange( 4, 11 );
 	}
 
 	@Override
@@ -103,7 +103,7 @@ public class DeadKeeper extends GraveMob {
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 7);
+		return super.drRoll() + Random.NormalIntRange(0, 6);
 	}
 
 	public int lanternCell(){

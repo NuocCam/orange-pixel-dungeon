@@ -132,7 +132,7 @@ public class Captive extends NPC {
 			@Override
 			public void call() {
 				GameScene.show( new WndOptions( sprite(), Messages.titleCase( name() ),
-						Messages.get( Captive.class, "ask", template.name() ),
+						Messages.capitalize( Messages.get( Captive.class, "ask", template.name() ) ),
 						Messages.get( Captive.class, "free" ),
 						Messages.get( Captive.class, "leave" ) ){
 					@Override

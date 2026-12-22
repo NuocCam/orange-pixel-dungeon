@@ -258,7 +258,7 @@ public class MeleeWeapon extends Weapon {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (!super.doPickUp(hero, pos)) return false;
-		//the woolgate gives you one of two
+		//older woolgate floors give you one of two
 		if (relic && Dungeon.level instanceof WoolgateLevel) ((WoolgateLevel) Dungeon.level).relicTaken(pos);
 		return true;
 	}
@@ -276,7 +276,8 @@ public class MeleeWeapon extends Weapon {
 	}
 
 	public int STRReq(int lvl){
-		int req = STRReq(tier, lvl);
+		//relics need 15 at +0, whatever thier tier says
+		int req = relic ? STRReq(1, lvl) + 5 : STRReq(tier, lvl);
 		if (masteryPotionBonus){
 			req -= 2;
 		}

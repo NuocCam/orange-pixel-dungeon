@@ -58,7 +58,7 @@ public class Pallbearer extends GraveMob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 6, 14 );
+		return Random.NormalIntRange( 5, 12 );
 	}
 
 	@Override
@@ -68,7 +68,7 @@ public class Pallbearer extends GraveMob {
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + (lid ? Random.NormalIntRange(2, 9) : Random.NormalIntRange(0, 4));
+		return super.drRoll() + (lid ? Random.NormalIntRange(1, 7) : Random.NormalIntRange(0, 4));
 	}
 
 	@Override

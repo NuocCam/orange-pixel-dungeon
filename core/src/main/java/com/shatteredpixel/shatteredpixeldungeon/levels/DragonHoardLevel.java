@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.SealedTreasure;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
@@ -138,6 +139,9 @@ public class DragonHoardLevel extends HiddenLevel {
 			scroll = Generator.randomUsingDefaults(Generator.Category.SCROLL);
 		} while (scroll instanceof ScrollOfRemoveCurse || scroll instanceof ScrollOfUpgrade);
 		drop( scroll, 15*width() + 10 );
+		//lies in the open, so taking the egg doesnt cost it
+		RelicShard shard = takeShard();
+		if (shard != null) drop( shard, 15*width() + 11 );
 
 		ArrayList<Item> hoard = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
@@ -186,9 +190,6 @@ public class DragonHoardLevel extends HiddenLevel {
 			if (item instanceof Ring) hoard.add(item);
 			else                      hoard.add(item.identify(false));
 		}
-
-		//one relic, from floor 6
-		if (deep) hoard.add(WoolgateLevel.relic(Random.Int(WoolgateLevel.RELICS)));
 
 		hoard.add(new Ankh());
 		hoard.add(new Stylus());

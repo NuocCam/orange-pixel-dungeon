@@ -220,7 +220,8 @@ public abstract class Recipe {
 		new CurseInfusion.Recipe(),
 		new ReclaimTrap.Recipe(),
 		new WildEnergy.Recipe(),
-		new StewedMeat.twoMeat()
+		new StewedMeat.twoMeat(),
+		new RelicShard.FromCatalyst()
 	};
 	
 	private static Recipe[] threeIngredientRecipes = new Recipe[]{
@@ -228,7 +229,8 @@ public abstract class Recipe {
 		new StewedMeat.threeMeat(),
 		new MeatPie.Recipe(),
 		new JungleBerryPie.Recipe(),
-		new DragonEgg.ShadowRecipe()
+		new DragonEgg.ShadowRecipe(),
+		new RelicShard.Reforge()
 	};
 	
 	public static ArrayList<Recipe> findRecipes(ArrayList<Item> ingredients){

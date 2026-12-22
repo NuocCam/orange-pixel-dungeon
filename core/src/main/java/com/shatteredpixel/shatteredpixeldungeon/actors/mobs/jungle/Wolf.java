@@ -33,7 +33,7 @@ public class Wolf extends JungleAnimal {
 	{
 		spriteClass = WolfSprite.class;
 
-		HP = HT = 15;
+		HP = HT = 13;
 		defenseSkill = 5;
 
 		EXP = 3;
@@ -42,7 +42,7 @@ public class Wolf extends JungleAnimal {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 2, 8 );
+		return Random.NormalIntRange( 2, 7 );
 	}
 
 	@Override

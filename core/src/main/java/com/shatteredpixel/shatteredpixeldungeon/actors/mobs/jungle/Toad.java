@@ -37,7 +37,7 @@ public class Toad extends JungleAnimal {
 	{
 		spriteClass = ToadSprite.class;
 
-		HP = HT = 25;
+		HP = HT = 20;
 		defenseSkill = 3;
 
 		EXP = 3;
@@ -59,7 +59,7 @@ public class Toad extends JungleAnimal {
 
 	@Override
 	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 3);
+		return super.drRoll() + Random.NormalIntRange(0, 2);
 	}
 
 	@Override
