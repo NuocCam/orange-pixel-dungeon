@@ -561,8 +561,9 @@ public class BabyDragon extends DirectableAlly {
 	public int feedsLeft( Item item ) {
 		if (item instanceof DragonBone) return 1; //only one a run, so it goes past the limit
 		if (item instanceof PotionOfExperience) {
-			if (readyToGrow()) return 0;
-			else               return 1;
+			//a grown one still has years left, a teen ready to grow has to do that first
+			if (this instanceof AdultDragon) return age < MAX_AGE ? 1 : 0;
+			else                             return readyToGrow() ? 0 : 1;
 		}
 		return MAX_FEEDS - fed();
 	}

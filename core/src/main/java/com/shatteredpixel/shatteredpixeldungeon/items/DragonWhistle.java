@@ -546,7 +546,7 @@ public class DragonWhistle extends Item {
 			} else if (BabyDragon.canEat(item) && !BabyDragon.isUpgradeFruit(item)) {
 				baby.eat( item, Dungeon.hero );
 			} else if (baby.feedsLeft(BabyDragon.upgradeKind(item)) <= 0) {
-				GLog.w( Messages.get(DragonWhistle.class, "enough") );
+				GLog.w( Messages.get(DragonWhistle.class, BabyDragon.upgradeKind(item) instanceof PotionOfExperience ? "enough_exp" : "enough") );
 			} else {
 				//these dont come back, so ask first
 				final Item kind = BabyDragon.upgradeKind(item);
