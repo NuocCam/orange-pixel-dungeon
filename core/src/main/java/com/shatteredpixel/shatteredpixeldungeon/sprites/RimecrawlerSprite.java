@@ -73,6 +73,8 @@ public class RimecrawlerSprite extends MobSprite {
 
 	//which way the head looks, last step or whatever it bites or breathes at
 	private int headX = 1, headY = 0;
+	//how its drawn, which is turned part of the way back to its neck
+	private int viewX = 1, viewY = 0;
 	//the body is in a sharp bend
 	private boolean corner = false;
 
@@ -258,8 +260,21 @@ public class RimecrawlerSprite extends MobSprite {
 
 		corner = (x1 != 0 || y1 != 0) && (x2 != 0 || y2 != 0) && x1*x2 + y1*y2 <= 0;
 
-		boolean diagonal = lie(headX, headY) == DIAGONAL;
-		body.joined = corner || bent( body.fx, body.fy, diagonal ? 1 : headX, diagonal ? 0 : headY, x1, y1 );
+		viewX = headX;
+		viewY = lie(headX, headY) == DIAGONAL ? 0 : headY;
+		if (x1 != 0 || y1 != 0){
+			double look = Math.atan2(headY, headX);
+			double off = Math.atan2(y1, x1) - look;
+			if (off > Math.PI) off -= 2*Math.PI;
+			else if (off < -Math.PI) off += 2*Math.PI;
+			//looking straight back at its own body, nothing to turn to
+			if (Math.abs(off) > 2.8) off = 0;
+			//never more than an eighth away from what it looks at
+			look += Math.max(-Math.PI/4, Math.min(Math.PI/4, off*0.55));
+			viewX = (int)Math.round(Math.cos(look)*1.2);
+			viewY = (int)Math.round(Math.sin(look)*1.2);
+		}
+		body.joined = corner || bent( body.fx, body.fy, viewX, viewY, x1, y1 );
 		body.rises = y1 < 0;
 		tail.joined = corner || bent( tail.fx, tail.fy, body.fx, body.fy, x2, y2 );
 		tail.rises = y2 < 0;
@@ -312,8 +327,11 @@ public class RimecrawlerSprite extends MobSprite {
 
 	//between the jaws, wherever the head is turned
 	private PointF mouth(){
-		if (lie(headX, headY) == UPRIGHT){
-			return new PointF( x + 22, y + (headY > 0 ? 37 : 4) );
+		int lie = lie(viewX, viewY);
+		if (lie == UPRIGHT){
+			return new PointF( x + 22, y + (viewY > 0 ? 37 : 4) );
+		} else if (lie == DIAGONAL){
+			return new PointF( x + (viewX < 0 ? 12 : 32), y + (viewY > 0 ? 32 : 9) );
 		}
 		return new PointF( x + (flipHorizontal ? 6 : 38), y + 26 );
 	}
@@ -412,8 +430,8 @@ public class RimecrawlerSprite extends MobSprite {
 		if (part.k == 1 && boss.diving() && !part.sinking && curAnim == hole){
 			int dx = column(boss.hole()) - column(part.cell);
 			int dy = row(boss.hole()) - row(part.cell);
-			//going down or up it keeps its usual frame, the head's hole is the only one
-			going = lie(dx, dy) != UPRIGHT && dx != 0 && Math.abs(dy) <= 1;
+			//any other way it keeps its usual frame, the head's hole is the only one
+			going = dx != 0 && dy == 0 && lie(part.fx, part.fy) == SIDE;
 		}
 
 		//the hole is behind it when coming out, ahead of it when going in
@@ -461,8 +479,10 @@ public class RimecrawlerSprite extends MobSprite {
 				if (curAnim == attack) at.x += flipHorizontal ? -4 : 4;
 				showBig( neck, at, flipHorizontal ? 42 : 66 );
 			}
-		} else if (lie(headX, headY) == UPRIGHT) {
-			showTurned( (headY < 0 ? 30 : 0) + index(this, 44, 40), x, y, headX < 0, true );
+		} else if (lie(viewX, viewY) != SIDE) {
+			int first = viewY < 0 ? 30 : 0;
+			if (lie(viewX, viewY) == DIAGONAL) first += 210;
+			showTurned( first + index(this, 44, 40), x, y, viewX < 0, true );
 		} else {
 			super.draw();
 		}
@@ -487,7 +507,7 @@ public class RimecrawlerSprite extends MobSprite {
 		if (next.cell == -1 || next.sinking || body.sinking) return;
 		int dx = column(boss.hole()) - column(next.cell);
 		int dy = row(boss.hole()) - row(next.cell);
-		if ((dx == 0 && dy == 0) || lie(dx, dy) == SIDE) return;
+		if ((dx == 0 && dy == 0) || (dy == 0 && lie(next.fx, next.fy) == SIDE)) return;
 
 		PointF end = worldToCamera(boss.hole());
 		int frame = dy < 0 ? 195 : 120;
@@ -495,7 +515,7 @@ public class RimecrawlerSprite extends MobSprite {
 			float py = next.y + (end.y - next.y)*t;
 			pieces.add( new float[]{ py + 20.5f, PLATE, next.x + (end.x - next.x)*t, py, frame } );
 		}
-		pieces.add( new float[]{ end.y + 20.5f, PLATE, end.x, end.y, frame + 6 } );
+		pieces.add( new float[]{ end.y + 20.5f, PLATE, end.x, end.y, frame + (dy > 0 ? 6 : 7) } );
 	}
 
 	@Override
@@ -505,7 +525,7 @@ public class RimecrawlerSprite extends MobSprite {
 			return;
 		}
 
-		//lowest on the screen goes on top. the head seen from the side is over everything, the one
+		//lowest on the screen goes on top. the head is over everything, only the one
 		// facing up goes under. everything goes down into the head's hole, so that's under it all
 		boolean down = curAnim == dive || curAnim == hole;
 		ArrayList<float[]> pieces = new ArrayList<>();
@@ -518,7 +538,7 @@ public class RimecrawlerSprite extends MobSprite {
 				pieces.add( new float[]{ body.y + 21, BODY } );
 			}
 		}
-		float head = lie(headX, headY) != UPRIGHT ? Float.MAX_VALUE : y + 21 + (headY < 0 ? -2 : 2);
+		float head = lie(viewX, viewY) != UPRIGHT ? Float.MAX_VALUE : y + 21 + (viewY < 0 ? -2 : 2);
 		pieces.add( new float[]{ down ? -Float.MAX_VALUE : head, HEAD } );
 		if (body.cell != -1 && !body.sinking) joint( pieces, tail, body );
 		if (!down && !bursting) joint( pieces, body, this );
@@ -798,10 +818,9 @@ public class RimecrawlerSprite extends MobSprite {
 				for (int dx = 0; dx < 2; dx++){
 					int cell = patch.pos + dx - (1-dy)*Dungeon.level.width();
 					if (!patch.covers(cell)) continue;
-					Spike spike = new Spike( dx, dy, patch.left >= 4 );
+					Spike spike = new Spike( patch.left >= 4 );
 					spike.x = (cell % Dungeon.level.width()) * DungeonTilemap.SIZE;
-					//the top tiles have the 4 pixels which stick up past the patch
-					spike.y = (cell / Dungeon.level.width()) * DungeonTilemap.SIZE - (dy == 0 ? 4 : 0);
+					spike.y = (cell / Dungeon.level.width()) * DungeonTilemap.SIZE - 4;
 					add( spike );
 					found.add( spike );
 				}
@@ -812,24 +831,19 @@ public class RimecrawlerSprite extends MobSprite {
 
 	private static class Spike extends MovieClip {
 
-		//a quarter of rime_spikes, over one tile
 		private final Animation stand;
 		private final Animation down;
 		//once sinking, how long it has left
 		private float sinking = -1;
 
-		private Spike( int dx, int dy, boolean fresh ){
+		private Spike( boolean fresh ){
 			super( Assets.Sprites.RIME_SPIKES );
 
-			RectF[] f = new RectF[5];
-			for (int i = 0; i < 5; i++){
-				int left = i*32 + dx*16;
-				f[i] = texture.uvRect( left, dy == 0 ? 0 : 20, left + 16, dy == 0 ? 20 : 36 );
-			}
+			TextureFilm frames = new TextureFilm( texture, 16, 20 );
 			//a violet glint now and then
-			stand = new Animation( 4, true ).frames( f[2], f[2], f[2], f[2], f[2], f[2], f[2], f[3] );
-			Animation up = new Animation( 10, false ).frames( f[0], f[1], f[2] );
-			down = new Animation( 1, false ).frames( f[4] );
+			stand = new Animation( 4, true ).frames( frames, 2, 2, 2, 2, 2, 2, 2, 3 );
+			Animation up = new Animation( 10, false ).frames( frames, 0, 1, 2 );
+			down = new Animation( 1, false ).frames( frames, 4 );
 
 			play( fresh ? up : stand );
 			listener = new Listener() {
