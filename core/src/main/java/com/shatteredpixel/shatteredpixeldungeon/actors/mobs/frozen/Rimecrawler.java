@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
@@ -206,6 +207,12 @@ public class Rimecrawler extends BigMob {
 
 	@Override
 	public void move( int step, boolean travelling ) {
+		//stumbles only where the rest of it can follow
+		if (travelling && buff(Vertigo.class) != null){
+			step = pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
+			if (!canStep(step)) return;
+			travelling = false;
+		}
 		if (step != pos){
 			System.arraycopy(trail, 0, trail, 1, trail.length-1);
 			trail[0] = step;
