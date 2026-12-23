@@ -702,15 +702,17 @@ public class BabyDragon extends DirectableAlly {
 	}
 
 	protected void unmark() {
+		ArrayList<TargetedCell> old = new ArrayList<>();
 		synchronized (TargetedCell.cells) {
 			for (int cell : marked) {
-				TargetedCell old = TargetedCell.cells.get( cell );
-				if (old != null) {
-					old.killAndErase();
+				if (TargetedCell.cells.get( cell ) != null) {
+					old.add( TargetedCell.cells.get( cell ) );
 					TargetedCell.cells.remove( cell );
 				}
 			}
 		}
+		//not while holding the cells, a light going out at the same moment would lock up the game
+		for (TargetedCell light : old) light.killAndErase();
 		marked.clear();
 	}
 

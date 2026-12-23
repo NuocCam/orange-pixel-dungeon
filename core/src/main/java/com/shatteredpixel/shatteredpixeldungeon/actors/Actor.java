@@ -154,7 +154,8 @@ public abstract class Actor implements Bundlable {
 	// **********************
 	
 	private static HashSet<Actor> all = new HashSet<>();
-	private static HashSet<Char> chars = new HashSet<>();
+	//has a lock of its own, so the render thread can look through it while an actor is being added
+	private static final HashSet<Char> chars = new HashSet<>();
 	private static volatile Actor current;
 
 	//whoever is taking their turn right now
@@ -176,7 +177,9 @@ public abstract class Actor implements Bundlable {
 		now = 0;
 
 		all.clear();
-		chars.clear();
+		synchronized (chars) {
+			chars.clear();
+		}
 
 		ids.clear();
 	}
@@ -373,7 +376,9 @@ public abstract class Actor implements Bundlable {
 		
 		if (actor instanceof Char) {
 			Char ch = (Char)actor;
-			chars.add( ch );
+			synchronized (chars) {
+				chars.add( ch );
+			}
 			for (Buff buff : ch.buffs()) {
 				add(buff);
 			}
@@ -384,7 +389,9 @@ public abstract class Actor implements Bundlable {
 		
 		if (actor != null) {
 			all.remove( actor );
-			chars.remove( actor );
+			synchronized (chars) {
+				chars.remove( actor );
+			}
 			actor.onRemove();
 
 			if (actor.id > 0) {
@@ -402,10 +409,12 @@ public abstract class Actor implements Bundlable {
 		}
 	}
 	
-	public static synchronized Char findChar( int pos ) {
-		for (Char ch : chars){
-			if (ch.pos == pos)
-				return ch;
+	public static Char findChar( int pos ) {
+		synchronized (chars) {
+			for (Char ch : chars){
+				if (ch.pos == pos)
+					return ch;
+			}
 		}
 		return null;
 	}
@@ -418,5 +427,9 @@ public abstract class Actor implements Bundlable {
 		return new HashSet<>(all);
 	}
 
-	public static synchronized HashSet<Char> chars() { return new HashSet<>(chars); }
+	public static HashSet<Char> chars() {
+		synchronized (chars) {
+			return new HashSet<>(chars);
+		}
+	}
 }

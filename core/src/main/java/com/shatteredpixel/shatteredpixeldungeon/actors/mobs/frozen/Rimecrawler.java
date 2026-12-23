@@ -637,6 +637,8 @@ public class Rimecrawler extends BigMob {
 
 		Dungeon.level.mobs.add(this);
 		if (ShatteredPixelDungeon.scene() instanceof GameScene) GameScene.addSprite(this);
+		//before its added, same as in GameScene.add
+		fillOut(Dungeon.level);
 		Actor.addDelayed(this, TICK);
 		Dungeon.level.occupyCell(this);
 		if (sprite instanceof RimecrawlerSprite) ((RimecrawlerSprite) sprite).emerge();
