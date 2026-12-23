@@ -101,11 +101,11 @@ public class RimeCrystal extends Mob {
 			Char ch = MobPart.body(Actor.findChar(pos + ofs));
 			if (ch == null || ch == this || ch instanceof Rimecrawler || !ch.isAlive()) continue;
 
-			int dmg = Math.max(0, Random.NormalIntRange(12, 20) - ch.drRoll());
+			int dmg = Math.max(0, Random.NormalIntRange(20, 30) - ch.drRoll());
 			ch.damage(dmg + Bifrost.burst(ch, dmg), this);
 			BigMob.caught(ch);
 			if (ch.isAlive()){
-				Bifrost.add(ch, 6);
+				Bifrost.add(ch, 15);
 			} else if (ch == Dungeon.hero){
 				Dungeon.fail(this);
 				GLog.n(Messages.get(this, "kill"));

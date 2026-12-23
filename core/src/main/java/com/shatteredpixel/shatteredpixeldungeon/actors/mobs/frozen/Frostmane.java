@@ -230,7 +230,17 @@ public class Frostmane extends BigMob {
 	private void burst( int anchor ){
 		int w = Dungeon.level.width();
 		for (Char ch : around(anchor, anchor)){
-			Bifrost.add(ch, 12);
+			int dmg = Math.max(0, Random.NormalIntRange(16, 26) - ch.drRoll());
+			ch.damage(dmg + Bifrost.burst(ch, dmg), this);
+			caught(ch);
+			if (!ch.isAlive()){
+				if (ch == Dungeon.hero){
+					Dungeon.fail(this);
+					GLog.n(Messages.get(this, "knockback_kill"));
+				}
+				continue;
+			}
+			Bifrost.add(ch, 30);
 			Buff.prolong(ch, Chill.class, 3f);
 
 			//straight away from the middle of the ball, which is where its four tiles meet
@@ -240,7 +250,6 @@ public class Frostmane extends BigMob {
 			int aimY = (int)GameMath.gate(0, y + 2*y - (2*(anchor / w) - 1), Dungeon.level.height()-1);
 			Ballistica away = new Ballistica(ch.pos, aimX + aimY*w, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(ch, away, 6, false, true, this, false);
-			caught(ch);
 
 			if (ch == Dungeon.hero){
 				//or the chill would set up a leap
@@ -430,7 +439,7 @@ public class Frostmane extends BigMob {
 
 		for (Char ch : around(to, aim)){
 			//can't be dodged once you're under it
-			int dmg = Math.max(0, Random.NormalIntRange(20, 32) - ch.drRoll());
+			int dmg = Math.max(0, Random.NormalIntRange(30, 44) - ch.drRoll());
 			ch.damage(dmg + Bifrost.burst(ch, dmg), this);
 			caught(ch);
 			if (ch.isAlive()){

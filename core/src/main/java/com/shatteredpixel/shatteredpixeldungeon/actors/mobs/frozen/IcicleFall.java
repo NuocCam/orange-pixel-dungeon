@@ -97,12 +97,12 @@ public class IcicleFall extends DelayedRockFall {
 		}
 	}
 
-	//a small cut, the harm is in what it sets off. true if that was the end of the hero
+	//a cut, and it sets off some bifrost. true if that was the end of the hero
 	public static boolean cut( Char ch, Object src ){
 		if (!ch.isImmune(Bleeding.class)){
-			Buff.affect(ch, Bleeding.class).set(4);
+			Buff.affect(ch, Bleeding.class).set(7);
 		}
-		int burst = Bifrost.burst(ch, 4);
+		int burst = Bifrost.burst(ch, 7);
 		if (burst <= 0) return false;
 		ch.damage(burst, src);
 		return !ch.isAlive() && ch == Dungeon.hero;

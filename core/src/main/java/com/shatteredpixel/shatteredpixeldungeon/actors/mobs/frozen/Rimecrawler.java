@@ -630,11 +630,11 @@ public class Rimecrawler extends BigMob {
 		if (sprite instanceof RimecrawlerSprite) ((RimecrawlerSprite) sprite).gust(cells);
 
 		for (Char ch : caught){
-			int dmg = Math.max(0, Random.NormalIntRange(5, 9) - ch.drRoll());
+			int dmg = Math.max(0, Random.NormalIntRange(16, 26) - ch.drRoll());
 			ch.damage(dmg + Bifrost.burst(ch, dmg), this);
 			BigMob.caught(ch);
 			if (ch.isAlive()){
-				Bifrost.add(ch, 8);
+				Bifrost.add(ch, 25);
 				Buff.prolong(ch, Chill.class, 4f);
 
 				//on away from the jaws
@@ -1105,11 +1105,11 @@ public class Rimecrawler extends BigMob {
 
 			for (Char ch : victims){
 				//can't be dodged once you're over it
-				int dmg = Math.max(0, Random.NormalIntRange(14, 22) - ch.drRoll());
+				int dmg = Math.max(0, Random.NormalIntRange(26, 38) - ch.drRoll());
 				ch.damage(dmg + Bifrost.burst(ch, dmg), up);
 				caught(ch);
 				if (ch.isAlive()){
-					Bifrost.add(ch, 8);
+					Bifrost.add(ch, 25);
 				} else if (ch == Dungeon.hero){
 					Dungeon.fail(up);
 					GLog.n(Messages.get(Rimecrawler.class, "emerge_kill"));
