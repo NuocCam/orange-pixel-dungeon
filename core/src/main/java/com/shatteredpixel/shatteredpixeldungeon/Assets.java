@@ -349,6 +349,16 @@ public class Assets {
 		public static final String SNOWMAN       = "sprites/frozen/snowman.png";
 		public static final String FROSTMANE     = "sprites/frozen/frostmane.png";
 		public static final String SNOWBALL      = "sprites/frozen/snowball.png";
+		public static final String RIME_HEAD     = "sprites/frozen/rime_head.png";
+		public static final String RIME_BURST    = "sprites/frozen/rime_burst.png";
+		public static final String RIME_HALFOUT  = "sprites/frozen/rime_halfout.png";
+		public static final String RIME_BODY     = "sprites/frozen/rime_body.png";
+		public static final String RIME_TAIL     = "sprites/frozen/rime_tail.png";
+		public static final String RIME_TURNS    = "sprites/frozen/rime_turns.png";
+		public static final String RIME_HALFOUT_TURNS = "sprites/frozen/rime_halfout_turns.png";
+		public static final String RIME_CRYSTAL  = "sprites/frozen/rime_crystal.png";
+		public static final String RIME_SPIKES   = "sprites/frozen/rime_spikes.png";
+		public static final String RIME_QUAKE    = "sprites/frozen/rime_quake.png";
 		public static final String CAMPFIRE      = "sprites/frozen/campfire.png";
 		public static final String KEEPER_WINTER = "sprites/frozen/keeper_winter.png";
 		public static final String DM300    = "sprites/dm300.png";

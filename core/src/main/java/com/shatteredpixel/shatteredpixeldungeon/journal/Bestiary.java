@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostwing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.GlacierGolem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeWarden;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostmane;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeCrystal;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimecrawler;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
@@ -325,8 +327,8 @@ public enum Bestiary {
 				BlackMarketDealer.class, BloodObelisk.class, ShadowSlab.class, IceBlock.class, GasCanister.class);
 		if (DeviceCompat.isDebug()){
 			QUEST.addEntities(RimeWarden.class);
-			BOSSES.addEntities(Frostmane.class);
-			NEUTRAL.addEntities(Halvard.class);
+			BOSSES.addEntities(Frostmane.class, Rimecrawler.class);
+			NEUTRAL.addEntities(Halvard.class, RimeCrystal.class);
 		}
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class, BabyDragon.class, AdultDragon.class, Mercenary.class, FreedCaptive.class, PactShade.class,

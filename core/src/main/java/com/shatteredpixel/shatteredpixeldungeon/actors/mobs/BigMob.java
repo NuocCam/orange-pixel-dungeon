@@ -23,10 +23,19 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Speed;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 
 import java.util.ArrayList;
@@ -117,6 +126,10 @@ public abstract class BigMob extends Mob {
 			//not while a floor is still loading
 			if (Actor.findById( id() ) == this) Actor.add( part );
 		}
+		//it covers fewer tiles than before, the spare ones go
+		for (int i = tiles.length-1; i < parts.size(); i++) {
+			drop( parts.get( i ), level );
+		}
 	}
 
 	private ArrayList<MobPart> parts( Level level ) {
@@ -131,12 +144,118 @@ public abstract class BigMob extends Mob {
 
 	public void removeParts() {
 		for (MobPart part : parts( Dungeon.level )) {
-			Actor.remove( part );
-			if (part.sprite != null) {
-				part.sprite.killAndErase();
-				part.sprite = null;
+			drop( part, Dungeon.level );
+		}
+	}
+
+	private void drop( MobPart part, Level level ) {
+		Actor.remove( part );
+		if (part.sprite != null) {
+			part.sprite.killAndErase();
+			part.sprite = null;
+		}
+		level.mobs.remove( part );
+	}
+
+	//*** for the bosses, which work on the 2x2 at their anchor whatever else they cover ***
+
+	//frozen or stunned for a while yet
+	public static boolean stunned( Char ch ) {
+		Paralysis paralysis = ch.buff( Paralysis.class );
+		Frost frost = ch.buff( Frost.class );
+		return (paralysis != null && paralysis.cooldown() > 0) || (frost != null && frost.cooldown() > 0);
+	}
+
+	//hit by something which was marked out, that's the boss challenge gone
+	public static void caught( Char ch ) {
+		if (ch == Dungeon.hero) {
+			Statistics.qualifiedForBossChallengeBadge = false;
+			Statistics.bossScores[2] -= 100;
+		}
+	}
+
+	//the same for a 2x2 and margin tiles round it
+	public float warning( Char enemy, int anchor, int margin ) {
+		int[] square = MobPart.square( anchor );
+		ArrayList<Integer> marked = new ArrayList<>();
+		for (int i = 0; i < Dungeon.level.length(); i++) {
+			if (MobPart.gap( square, i ) <= margin) marked.add( i );
+		}
+		//chill isn't counted, which is what makes it dangerous
+		return warning( enemy, marked, false );
+	}
+
+	//turns until something lands there, just enough for the enemy to walk clear. 0 if it can't get out
+	public float warning( Char enemy, ArrayList<Integer> marked, boolean chill ) {
+		int steps = stepsOut( enemy, marked );
+		if (steps == -1) return 0;
+
+		float time = 1f/enemy.speed();
+		if (enemy.buff( Slow.class ) != null) time *= 2;
+		//slowed and chilled don't stack
+		else if (chill && enemy.buff( Chill.class ) != null) time /= enemy.buff( Chill.class ).speedFactor();
+		if (enemy.buff( Speed.class ) != null) time /= 2;
+		//what's left of its own turn, the first step is free after that
+		float left = GameMath.gate( 0, enemy.cooldown(), 3 );
+		return Math.max( 1, (float)Math.ceil( left + (steps-1)*time - 0.01f ) );
+	}
+
+	//fewest steps which get someone off the marked tiles, -1 if there's no way
+	private int stepsOut( Char ch, ArrayList<Integer> marked ) {
+		if (ch.rooted) return -1;
+
+		int[] steps = new int[Dungeon.level.length()];
+		ArrayList<Integer> queue = new ArrayList<>();
+		queue.add( ch.pos );
+		for (int i = 0; i < queue.size(); i++) {
+			int from = queue.get( i );
+			for (int ofs : PathFinder.NEIGHBOURS8) {
+				int step = from + ofs;
+				if (!Dungeon.level.insideMap( step ) || Actor.findChar( step ) != null || DeepWater.blocks( ch, step )
+						|| !(Dungeon.level.passable[step] || (ch.flying && Dungeon.level.avoid[step]))) {
+					continue;
+				}
+				int end = Dungeon.level.stepEnd( ch, from, step );
+				if (end == ch.pos || steps[end] != 0) continue;
+				steps[end] = steps[from] + 1;
+				if (!marked.contains( end )) return steps[end];
+				queue.add( end );
 			}
-			Dungeon.level.mobs.remove( part );
+		}
+		return -1;
+	}
+
+	//the closest free tile off a 2x2, -1 if there's none
+	public int spotOff( Char ch, int anchor ) {
+		int[] square = MobPart.square( anchor );
+		PathFinder.buildDistanceMap( ch.pos, Dungeon.level.passable );
+		int best = -1;
+		for (int i = 0; i < Dungeon.level.length(); i++) {
+			if (PathFinder.distance[i] != Integer.MAX_VALUE && MobPart.gap( square, i ) > 0 && Actor.findChar( i ) == null
+					&& Dungeon.level.passable[i] && !DeepWater.blocks( ch, i )
+					&& (best == -1 || PathFinder.distance[i] < PathFinder.distance[best])) {
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	//whoever is right under it gets out of the way
+	public void clearOut( int anchor ) {
+		for (int tile : MobPart.square( anchor )) {
+			Char ch = Actor.findChar( tile );
+			if (ch == null || mine( ch ) || Char.hasProp( ch, Property.IMMOVABLE )) continue;
+
+			int best = spotOff( ch, anchor );
+			if (best != -1) {
+				if (ch.sprite != null) Actor.add( new Pushing( ch, ch.pos, best ) );
+				ch.pos = best;
+				Dungeon.level.occupyCell( ch );
+				if (ch == Dungeon.hero) {
+					Dungeon.observe();
+					GameScene.updateFog();
+				}
+			}
 		}
 	}
 

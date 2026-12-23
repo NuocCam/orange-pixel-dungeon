@@ -1,0 +1,170 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeCrystalSprite;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
+
+//grows where the rimecrawler roars, and bursts after a while unless broken first
+public class RimeCrystal extends Mob {
+
+	{
+		spriteClass = RimeCrystalSprite.class;
+
+		HP = HT = 1;
+		EXP = 0;
+		defenseSkill = 0;
+		state = PASSIVE;
+
+		properties.add(Property.INORGANIC);
+		properties.add(Property.IMMOVABLE);
+		properties.add(Property.BOSS_MINION);
+		immunities.add(AllyBuff.class);
+	}
+
+	//turns until it goes off
+	private int left = 10;
+
+	public int left(){
+		return left;
+	}
+
+	public static void grow( int cell ){
+		RimeCrystal crystal = new RimeCrystal();
+		crystal.pos = cell;
+		Dungeon.level.mobs.add(crystal);
+		if (ShatteredPixelDungeon.scene() instanceof GameScene) GameScene.addSprite(crystal);
+		Actor.addDelayed(crystal, TICK);
+	}
+
+	@Override
+	protected boolean act() {
+		if (buff(Burning.class) != null || Blob.volumeAt(pos, Fire.class) > 0){
+			shatter();
+			return true;
+		}
+
+		left--;
+		if (left <= 0){
+			burst();
+			return true;
+		}
+		if (left == 1){
+			for (int ofs : PathFinder.NEIGHBOURS9){
+				if (!Dungeon.level.solid[pos + ofs]) GameScene.targetedCell(pos + ofs, TICK);
+			}
+		}
+		if (sprite instanceof RimeCrystalSprite) ((RimeCrystalSprite) sprite).charge(left);
+		spend(TICK);
+		return true;
+	}
+
+	private void burst(){
+		for (int ofs : PathFinder.NEIGHBOURS9){
+			Char ch = MobPart.body(Actor.findChar(pos + ofs));
+			if (ch == null || ch == this || ch instanceof Rimecrawler || !ch.isAlive()) continue;
+
+			int dmg = Math.max(0, Random.NormalIntRange(12, 20) - ch.drRoll());
+			ch.damage(dmg + Bifrost.burst(ch, dmg), this);
+			BigMob.caught(ch);
+			if (ch.isAlive()){
+				Bifrost.add(ch, 6);
+			} else if (ch == Dungeon.hero){
+				Dungeon.fail(this);
+				GLog.n(Messages.get(this, "kill"));
+			}
+		}
+		Sample.INSTANCE.play(Assets.Sounds.SHATTER);
+		if (sprite instanceof RimeCrystalSprite) ((RimeCrystalSprite) sprite).blast();
+		shatter();
+	}
+
+	//breaks without going off
+	public void shatter(){
+		die(null);
+	}
+
+	//no loot, kills or xp for breaking one
+	@Override
+	public void die( Object cause ) {
+		destroy();
+		if (sprite != null) sprite.die();
+	}
+
+	@Override
+	public void destroy() {
+		HP = 0;
+		Actor.remove(this);
+		Dungeon.level.mobs.remove(this);
+	}
+
+	@Override
+	public int drRoll() {
+		return 0;
+	}
+
+	@Override
+	public boolean surprisedBy( Char enemy, boolean attacking ) {
+		return false;
+	}
+
+	@Override
+	public void beckon( int cell ) {
+	}
+
+	@Override
+	public float spawningWeight() {
+		return 0;
+	}
+
+	private static final String LEFT = "left";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( LEFT, left );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		left = bundle.getInt( LEFT );
+	}
+}

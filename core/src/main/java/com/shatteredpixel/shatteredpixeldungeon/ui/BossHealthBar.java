@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimecrawler;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BloodParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -180,7 +181,7 @@ public class BossHealthBar extends Component {
 	public void update() {
 		super.update();
 		if (boss != null){
-			if (!boss.isAlive() || !Dungeon.level.mobs.contains(boss)){
+			if (!boss.isAlive() || gone(boss)){
 				boss = null;
 				visible = active = false;
 				if (buffs != null) {
@@ -284,7 +285,12 @@ public class BossHealthBar extends Component {
 	}
 	
 	public static boolean isAssigned(){
-		return boss != null && boss.isAlive() && Dungeon.level.mobs.contains(boss);
+		return boss != null && boss.isAlive() && !gone(boss);
+	}
+
+	//off the floor, apart from a boss which has only burrowed under it
+	private static boolean gone(Mob mob){
+		return !Dungeon.level.mobs.contains(mob) && !Rimecrawler.under(mob);
 	}
 
 	public static void bleed(boolean value){

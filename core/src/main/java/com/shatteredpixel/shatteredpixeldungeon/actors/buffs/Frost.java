@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -47,6 +48,20 @@ public class Frost extends FlavourBuff {
 		type = buffType.NEGATIVE;
 		announced = true;
 	}
+
+	//leaves the pack alone, and a chill follows it
+	private boolean bare = false;
+
+	public static void freeze( Char ch, float time ){
+		Frost frost = ch.buff( Frost.class );
+		if (frost == null){
+			frost = new Frost();
+			frost.bare = true;
+			if (!frost.attachTo( ch )) return;
+		}
+		frost.bare = true;
+		frost.postpone( time * ch.resist( Frost.class ) );
+	}
 	
 	@Override
 	public boolean attachTo( Char target ) {
@@ -56,6 +71,8 @@ public class Frost extends FlavourBuff {
 			
 			target.paralysed++;
 			Buff.detach( target, Chill.class );
+
+			if (bare) return true;
 
 			//potions don't shatter in the vault level, as hero cannot access bandolier there
 			if (target instanceof Hero && !(Dungeon.level instanceof VaultLevel)) {
@@ -110,6 +127,22 @@ public class Frost extends FlavourBuff {
 			target.paralysed--;
 		if (Dungeon.level.water[target.pos])
 			Buff.prolong(target, Chill.class, Chill.DURATION/2f);
+		if (bare)
+			Buff.prolong(target, Chill.class, 3f);
+	}
+
+	private static final String BARE = "bare";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( BARE, bare );
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		bare = bundle.getBoolean( BARE );
 	}
 	
 	@Override

@@ -91,18 +91,21 @@ public class IcicleFall extends DelayedRockFall {
 		if (ch instanceof MobPart) ch = ((MobPart) ch).whole;
 		if (ch == target) return;
 
-		//a small cut, the harm is in what it sets off
+		if (cut(ch, this)){
+			Dungeon.fail(target);
+			GLog.n(Messages.get(this, "kill"));
+		}
+	}
+
+	//a small cut, the harm is in what it sets off. true if that was the end of the hero
+	public static boolean cut( Char ch, Object src ){
 		if (!ch.isImmune(Bleeding.class)){
 			Buff.affect(ch, Bleeding.class).set(4);
 		}
 		int burst = Bifrost.burst(ch, 4);
-		if (burst > 0){
-			ch.damage(burst, this);
-			if (!ch.isAlive() && ch == Dungeon.hero){
-				Dungeon.fail(target);
-				GLog.n(Messages.get(this, "kill"));
-			}
-		}
+		if (burst <= 0) return false;
+		ch.damage(burst, src);
+		return !ch.isAlive() && ch == Dungeon.hero;
 	}
 
 	@Override

@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostwing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.GlacierGolem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeWarden;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostmane;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimecrawler;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
@@ -395,6 +396,7 @@ public class MobInfo {
 				.drop(MysteryMeat.class, 0.125f);
 		add(Snowman.class, NORMAL, LOW, NORMAL, LOW).can("snowman");
 		add(Frostmane.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("frostmane");
+		add(Rimecrawler.class, VERY_HIGH, HIGH, LOW, HIGH).can("rimecrawler");
 		add(RimeWarden.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("rimewarden");
 		add(GlacierGolem.class, VERY_HIGH, HIGH, NORMAL, HIGH).can("glaciergolem")
 				.drop(WEAPON_ANY, 0.1f).rarer()

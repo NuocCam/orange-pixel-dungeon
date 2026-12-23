@@ -38,11 +38,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Stasis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimecrawler;
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
@@ -853,7 +855,13 @@ public class DriedRose extends Artifact {
 					yell( Messages.get( this, "seen_tengu_" + Random.IntRange(1, 3) ));
 					break;
 				case 2:
-					String boss = Dungeon.level instanceof FrozenBossLevel ? "seen_frostmane_" : "seen_dm300_";
+					String boss = "seen_dm300_";
+					if (Dungeon.level instanceof FrozenBossLevel){
+						//frostmane is only the first half of that fight
+						boolean crawler = Dungeon.level.blobs.get(Rimecrawler.Tunnel.class) != null;
+						for (Mob mob : Dungeon.level.mobs) crawler |= mob instanceof Rimecrawler;
+						boss = crawler ? "seen_rimecrawler_" : "seen_frostmane_";
+					}
 					yell( Messages.get( this, boss + Random.IntRange(1, 3) ));
 					break;
 				case 3:

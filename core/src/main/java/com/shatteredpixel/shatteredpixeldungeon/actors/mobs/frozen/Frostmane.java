@@ -22,29 +22,22 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Speed;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -146,12 +139,6 @@ public class Frostmane extends BigMob {
 		return super.act();
 	}
 
-	private static boolean stunned( Char ch ){
-		Paralysis paralysis = ch.buff(Paralysis.class);
-		Frost frost = ch.buff(Frost.class);
-		return (paralysis != null && paralysis.cooldown() > 0) || (frost != null && frost.cooldown() > 0);
-	}
-
 	private class Hunting extends Mob.Hunting {
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
@@ -251,6 +238,7 @@ public class Frostmane extends BigMob {
 			int aimY = (int)GameMath.gate(0, y + 2*y - (2*(anchor / w) - 1), Dungeon.level.height()-1);
 			Ballistica away = new Ballistica(ch.pos, aimX + aimY*w, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(ch, away, 6, false, true, this, false);
+			caught(ch);
 
 			if (ch == Dungeon.hero){
 				//or the chill would set up a leap
@@ -373,12 +361,12 @@ public class Frostmane extends BigMob {
 					clear = false;
 				}
 			}
-			if (clear && warning(enemy, anchor) > 0) spots.add(anchor);
+			if (clear && warning(enemy, anchor, 1) > 0) spots.add(anchor);
 		}
 		if (spots.isEmpty()) return false;
 
 		leapPos = Random.element(spots);
-		float delay = warning(enemy, leapPos);
+		float delay = warning(enemy, leapPos, 1);
 		leapWait = 8;
 		//the warning is exact, so nothing gets to stretch or shorten it
 		spendConstant(delay);
@@ -392,45 +380,6 @@ public class Frostmane extends BigMob {
 		GLog.w(Messages.get(this, "leap"));
 		Dungeon.hero.interrupt();
 		return true;
-	}
-
-	//turns until it lands, just enough for the enemy to walk clear. 0 if it can't get out
-	private float warning( Char enemy, int anchor ){
-		int steps = stepsOut(enemy, anchor);
-		if (steps == -1) return 0;
-
-		//chill isn't counted, which is what makes it dangerous
-		float time = 1f/enemy.speed();
-		if (enemy.buff(Slow.class) != null) time *= 2;
-		if (enemy.buff(Speed.class) != null) time /= 2;
-		//what's left of its own turn, the first step is free after that
-		float left = GameMath.gate(0, enemy.cooldown(), 3);
-		return Math.max(1, (float)Math.ceil(left + (steps-1)*time - 0.01f));
-	}
-
-	//fewest steps which get someone out of the 4x4 around a landing, -1 if there's no way
-	private int stepsOut( Char ch, int anchor ){
-		if (ch.rooted) return -1;
-
-		int[] steps = new int[Dungeon.level.length()];
-		ArrayList<Integer> queue = new ArrayList<>();
-		queue.add(ch.pos);
-		for (int i = 0; i < queue.size(); i++){
-			int from = queue.get(i);
-			for (int ofs : PathFinder.NEIGHBOURS8){
-				int step = from + ofs;
-				if (!Dungeon.level.insideMap(step) || Actor.findChar(step) != null
-						|| !(Dungeon.level.passable[step] || (ch.flying && Dungeon.level.avoid[step]))){
-					continue;
-				}
-				int end = Dungeon.level.stepEnd(ch, from, step);
-				if (end == ch.pos || steps[end] != 0) continue;
-				steps[end] = steps[from] + 1;
-				if (gap(anchor, end) > 1) return steps[end];
-				queue.add(end);
-			}
-		}
-		return -1;
 	}
 
 	private boolean leap(){
@@ -481,6 +430,7 @@ public class Frostmane extends BigMob {
 			//can't be dodged once you're under it
 			int dmg = Math.max(0, Random.NormalIntRange(20, 32) - ch.drRoll());
 			ch.damage(dmg + Bifrost.burst(ch, dmg), this);
+			caught(ch);
 			if (ch.isAlive()){
 				Paralysis.prolong(ch, Paralysis.class, 1f);
 			} else if (ch == Dungeon.hero){
@@ -489,30 +439,7 @@ public class Frostmane extends BigMob {
 			}
 		}
 
-		//whoever is right under it gets out of the way
-		for (int tile : tiles(to)){
-			Char ch = Actor.findChar(tile);
-			if (ch == null || mine(ch) || Char.hasProp(ch, Property.IMMOVABLE)) continue;
-
-			PathFinder.buildDistanceMap(tile, Dungeon.level.passable);
-			int best = -1;
-			for (int i = 0; i < Dungeon.level.length(); i++){
-				if (PathFinder.distance[i] != Integer.MAX_VALUE && gap(to, i) > 0 && Actor.findChar(i) == null
-						&& Dungeon.level.passable[i] && !DeepWater.blocks(ch, i)
-						&& (best == -1 || PathFinder.distance[i] < PathFinder.distance[best])){
-					best = i;
-				}
-			}
-			if (best != -1){
-				if (ch.sprite != null) Actor.add(new Pushing(ch, ch.pos, best));
-				ch.pos = best;
-				Dungeon.level.occupyCell(ch);
-				if (ch == Dungeon.hero){
-					Dungeon.observe();
-					GameScene.updateFog();
-				}
-			}
-		}
+		clearOut(to);
 
 		pos = to;
 		fillOut(Dungeon.level);
@@ -616,20 +543,16 @@ public class Frostmane extends BigMob {
 
 	@Override
 	public void die( Object cause ) {
+		//or they'd still come down without him
+		for (Buff buff : buffs()){
+			if (buff instanceof IcicleFall || buff instanceof SnowRoll) buff.detach();
+		}
 		super.die( cause );
 
-		GameScene.bossSlain();
-		Dungeon.level.unseal();
-
-		Badges.validateBossSlain();
-		Statistics.bossScores[2] += 3000;
-
-		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
-		if (beacon != null) {
-			beacon.upgrade();
-		}
-
 		yell( Messages.get(this, "defeated") );
+
+		//hes only the first half of it
+		Rimecrawler.Tunnel.rumble();
 	}
 
 	private static final String BALL_WAIT = "ball_wait";
