@@ -404,6 +404,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 							aoeHit /= 2;
 							aoeHit -= ch.drRoll();
 							if (ch.buff(Vulnerable.class) != null) aoeHit *= 1.33f;
+							aoeHit = Bifrost.shatter(ch, aoeHit);
 							if (ch instanceof DwarfKing){
 								//change damage type for DK so that crush AOE doesn't count for DK's challenge badge
 								ch.damage(aoeHit, this);

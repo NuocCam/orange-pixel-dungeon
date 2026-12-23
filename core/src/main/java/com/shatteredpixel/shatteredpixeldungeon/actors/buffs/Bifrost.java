@@ -86,6 +86,13 @@ public class Bifrost extends Buff {
 		return amount;
 	}
 
+	//for physical hits which aren't an attack, like a shockwave
+	public static int shatter( Char ch, int dmg ){
+		if (ch.buff(Bifrost.class) == null || ch.isInvulnerable(Bifrost.class)) return dmg;
+		dmg = Math.max(0, dmg);
+		return dmg + burst(ch, dmg);
+	}
+
 	@Override
 	public boolean act() {
 		if (target.isAlive()){
