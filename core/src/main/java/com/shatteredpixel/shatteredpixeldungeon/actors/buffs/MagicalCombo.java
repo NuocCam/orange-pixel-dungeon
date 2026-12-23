@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBifrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorrosion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfDisintegration;
@@ -262,6 +263,7 @@ public class MagicalCombo extends Buff implements ActionIndicator.Action {
 		effectTypes.put(WandOfBlastWave.class,      MagicMissile.FORCE_CONE);
 		effectTypes.put(WandOfLivingEarth.class,    MagicMissile.EARTH_CONE);
 		effectTypes.put(WandOfFrost.class,          MagicMissile.FROST_CONE);
+		effectTypes.put(WandOfBifrost.class,        MagicMissile.BIFROST_CONE);
 		effectTypes.put(WandOfPrismaticLight.class, MagicMissile.RAINBOW_CONE);
 		effectTypes.put(WandOfWarding.class,        MagicMissile.WARD_CONE);
 		effectTypes.put(WandOfTransfusion.class,    MagicMissile.BLOOD_CONE);
@@ -280,6 +282,7 @@ public class MagicalCombo extends Buff implements ActionIndicator.Action {
 		damageFactors.put(WandOfBlastWave.class,        0.67f);
 		damageFactors.put(WandOfLivingEarth.class,      0.5f);
 		damageFactors.put(WandOfFrost.class,            1f);
+		damageFactors.put(WandOfBifrost.class,          0.5f);
 		damageFactors.put(WandOfPrismaticLight.class,   0.67f);
 		damageFactors.put(WandOfWarding.class,          0f);
 		damageFactors.put(WandOfTransfusion.class,      0f);
@@ -464,6 +467,12 @@ public class MagicalCombo extends Buff implements ActionIndicator.Action {
 								} else if (finalWandCls == WandOfFrost.class){
 									if (mob.isAlive() && mob.alignment != Char.Alignment.ALLY) {
 										Buff.affect( mob, Frost.class, effectMulti*Frost.DURATION );
+									}
+
+									//*** Wand of Bifrost ***
+								} else if (finalWandCls == WandOfBifrost.class){
+									if (mob.isAlive() && mob.alignment != Char.Alignment.ALLY) {
+										Bifrost.add( mob, 4 + 2*hero.belongings.getItem(MagesStaff.class).buffedLvl() );
 									}
 
 									//*** Wand of Prismatic Light ***

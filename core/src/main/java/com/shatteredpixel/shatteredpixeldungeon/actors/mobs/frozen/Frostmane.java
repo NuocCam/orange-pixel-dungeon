@@ -37,7 +37,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.ThawHeart;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -548,6 +550,14 @@ public class Frostmane extends BigMob {
 			if (buff instanceof IcicleFall || buff instanceof SnowRoll) buff.detach();
 		}
 		super.die( cause );
+
+		//somewhere the heart wont fall away
+		int cell = pos;
+		for (int i = 0; i < 8 && (!Dungeon.level.passable[cell] || Dungeon.level.pit[cell]); i++){
+			cell = pos + PathFinder.NEIGHBOURS8[i];
+		}
+		Heap heap = Dungeon.level.drop( new ThawHeart(), cell );
+		if (heap.sprite != null) heap.sprite.drop( pos );
 
 		yell( Messages.get(this, "defeated") );
 

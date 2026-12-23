@@ -57,6 +57,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.PhantomMeat;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.ThawHeart;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
@@ -70,6 +71,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.quest.DwarfToken;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GeckoTail;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GooBlob;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.WolfPelt;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
@@ -395,8 +397,10 @@ public class MobInfo {
 		add(SnowLurker.class, NORMAL, NORMAL, NORMAL, NORMAL).can("snowlurker")
 				.drop(MysteryMeat.class, 0.125f);
 		add(Snowman.class, NORMAL, LOW, NORMAL, LOW).can("snowman");
-		add(Frostmane.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("frostmane");
-		add(Rimecrawler.class, VERY_HIGH, HIGH, LOW, HIGH).can("rimecrawler");
+		add(Frostmane.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("frostmane")
+				.drop(ThawHeart.class, 1f);
+		add(Rimecrawler.class, VERY_HIGH, HIGH, LOW, HIGH).can("rimecrawler")
+				.drop(RimeChitin.class, 1f).pieces("2-4");
 		add(RimeWarden.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("rimewarden");
 		add(GlacierGolem.class, VERY_HIGH, HIGH, NORMAL, HIGH).can("glaciergolem")
 				.drop(WEAPON_ANY, 0.1f).rarer()

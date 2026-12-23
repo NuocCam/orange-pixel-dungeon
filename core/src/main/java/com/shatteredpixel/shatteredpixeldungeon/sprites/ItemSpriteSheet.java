@@ -29,7 +29,7 @@ public class ItemSpriteSheet {
 	public static final int SIZE = 16;
 
 	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 528;
+	private static final int TX_HEIGHT = 544;
 
 	private static final int WIDTH = TX_WIDTH / SIZE;
 
@@ -980,6 +980,24 @@ public class ItemSpriteSheet {
 		assignItemRect(VENOMTAIL,       14, 14);
 		assignItemRect(TEMPEST,         15, 16);
 		assignItemRect(RISING_BLADE,    15, 15);
+	}
+
+	private static final int FROZEN     =                                   xy(1, 34);  //16 slots
+	public static final int THAW_HEART      = FROZEN+0;
+	public static final int RIME_CHITIN     = FROZEN+1;
+	public static final int BIFROST_BOMB    = FROZEN+2;
+	public static final int BREW_RIMEBREATH = FROZEN+3;
+	public static final int BURROW          = FROZEN+4;
+	public static final int SCROLL_RIME     = FROZEN+5;
+	public static final int WAND_BIFROST    = FROZEN+6;
+	static{
+		assignItemRect(THAW_HEART,      15, 16);
+		assignItemRect(RIME_CHITIN,     14, 16);
+		assignItemRect(BIFROST_BOMB,    14, 15);
+		assignItemRect(BREW_RIMEBREATH, 11, 15);
+		assignItemRect(BURROW,          15, 15);
+		assignItemRect(SCROLL_RIME,     15, 15);
+		assignItemRect(WAND_BIFROST,    15, 16);
 	}
 
 	private static final int DOCUMENTS  =                                   xy(1, 32);  //16 slots

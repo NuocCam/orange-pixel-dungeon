@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BifrostParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BloodParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.CorrosionParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
@@ -74,6 +75,7 @@ public class MagicMissile extends Emitter {
 	public static final int ELMO            = 15;
 	public static final int POISON          = 16;
 	public static final int LIGHT_MISSILE   = 17;
+	public static final int BIFROST         = 18;
 
 	public static final int MAGIC_MISS_CONE = 100;
 	public static final int FROST_CONE      = 101;
@@ -89,6 +91,7 @@ public class MagicMissile extends Emitter {
 	public static final int SPARK_CONE      = 112;
 	public static final int BLOOD_CONE      = 113;
 	public static final int POISON_CONE     = 114;
+	public static final int BIFROST_CONE    = 115;
 
 	//use SPECK + the constant of the Speck you want. e.g. MagicMissile.SPECK + Speck.TOXIC
 	public static final int SPECK           = 1000;
@@ -145,6 +148,10 @@ public class MagicMissile extends Emitter {
 				break;
 			case FROST:
 				pour( MagicParticle.FACTORY, 0.01f );
+				break;
+			case BIFROST:
+				size( 4 );
+				pour( BifrostParticle.FACTORY, 0.01f );
 				break;
 			case FIRE:
 				size( 4 );
@@ -264,6 +271,10 @@ public class MagicMissile extends Emitter {
 			case POISON_CONE:
 				size( 10 );
 				pour( PoisonParticle.MISSILE, 0.03f );
+				break;
+			case BIFROST_CONE:
+				size( 10 );
+				pour( BifrostParticle.FACTORY, 0.03f );
 				break;
 		}
 

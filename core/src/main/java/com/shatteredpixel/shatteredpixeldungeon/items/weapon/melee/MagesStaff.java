@@ -58,6 +58,7 @@ import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 
@@ -395,6 +396,21 @@ public class MagesStaff extends MeleeWeapon {
 		emitter.fillTarget = false;
 		emitter.pour(StaffParticleFactory, 0.1f);
 		return emitter;
+	}
+
+	//this staff round another wand, with its upgrades and charges. For the alchemy pot
+	public MagesStaff withWand( Class<? extends Wand> cls ){
+		Bundle held = new Bundle();
+		wand.storeInBundle(held);
+		Wand other = Reflection.newInstance(cls);
+		other.restoreFromBundle(held);
+
+		Bundle bundle = new Bundle();
+		storeInBundle(bundle);
+		bundle.put(WAND, other);
+		MagesStaff staff = new MagesStaff();
+		staff.restoreFromBundle(bundle);
+		return staff;
 	}
 
 	private static final String WAND = "wand";

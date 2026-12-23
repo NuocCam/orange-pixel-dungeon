@@ -57,6 +57,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.CursedWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfDisintegration;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFireblast;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBifrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
@@ -112,6 +113,7 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( WandOfDisintegration.class );
 		RESISTS.add( WandOfFireblast.class );
 		RESISTS.add( WandOfFrost.class );
+		RESISTS.add( WandOfBifrost.class );
 		RESISTS.add( WandOfLightning.class );
 		RESISTS.add( WandOfLivingEarth.class );
 		RESISTS.add( WandOfMagicMissile.class );

@@ -53,6 +53,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.FoodPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.ArcaneBomb;
+import com.shatteredpixel.shatteredpixeldungeon.items.bombs.BifrostBomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Firebomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.FlashBangBomb;
@@ -66,6 +67,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bombs.StampedeBomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.SmokeBomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.WoollyBomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Berry;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.ThawHeart;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.ChargrilledMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
@@ -91,6 +93,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.BlizzardBrew
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.CausticBrew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.FeralBrew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.InfernalBrew;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.RimebreathBrew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.ShockingBrew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.UnstableBrew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfAquaticRejuvenation;
@@ -121,6 +124,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.quest.HearthLantern;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.BeastMarrow;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.ImpStatue;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.VaultBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.BowFragment;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.BrokenHilt;
@@ -128,9 +132,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.remains.BrokenStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.CloakScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.SealShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.TornPage;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRime;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.SealedScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.Alchemize;
+import com.shatteredpixel.shatteredpixeldungeon.items.spells.Burrow;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.CurseInfusion;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.MagicalInfusion;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.PhaseShift;
@@ -144,6 +150,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Spyglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBifrost;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Rimed;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.FihBlade;
@@ -245,6 +253,7 @@ public enum Catalog {
 		ENCHANTMENTS.addItems(Weapon.Enchantment.uncommon);
 		ENCHANTMENTS.addItems(Weapon.Enchantment.rare);
 		ENCHANTMENTS.addItems(Weapon.Enchantment.curses);
+		if (DeviceCompat.isDebug()) ENCHANTMENTS.addItems(Rimed.class); //only from a scroll of rime
 
 		GLYPHS.addItems(Armor.Glyph.common);
 		GLYPHS.addItems(Armor.Glyph.uncommon);
@@ -252,6 +261,7 @@ public enum Catalog {
 		GLYPHS.addItems(Armor.Glyph.curses);
 
 		WANDS.addItems(Generator.Category.WAND.classes);
+		if (DeviceCompat.isDebug()) WANDS.addItems(WandOfBifrost.class);
 
 		RINGS.addItems(Generator.Category.RING.classes);
 
@@ -272,6 +282,7 @@ public enum Catalog {
 		POTIONS.addItems(Generator.Category.POTION.classes);
 
 		SCROLLS.addItems(Generator.Category.SCROLL.classes);
+		if (DeviceCompat.isDebug()) SCROLLS.addItems(ScrollOfRime.class);
 
 		SEEDS.addItems(Generator.Category.SEED.classes);
 
@@ -281,6 +292,7 @@ public enum Catalog {
 				StewedMeat.class, FrozenCarpaccio.class, SmallRation.class, Berry.class,
 				SupplyRation.class, Blandfruit.class, PhantomMeat.class, MeatPie.class, MagicOrange.class,
 				JungleBerry.class, JungleBerryPie.class, JungleBerryPieSlice.class );
+		if (DeviceCompat.isDebug()) FOOD.addItems( ThawHeart.class );
 
 		EXOTIC_POTIONS.addItems(ExoticPotion.exoToReg.keySet().toArray(new Class[0]));
 
@@ -289,6 +301,7 @@ public enum Catalog {
 		BOMBS.addItems( Bomb.class, FrostBomb.class, Firebomb.class, SmokeBomb.class, RegrowthBomb.class,
 				WoollyBomb.class, Noisemaker.class, FlashBangBomb.class, HolyBomb.class, ArcaneBomb.class, ShrapnelBomb.class,
 				StampedeBomb.class, RiftBomb.class);
+		if (DeviceCompat.isDebug()) BOMBS.addItems( BifrostBomb.class );
 
 		TIPPED_DARTS.addItems(TippedDart.types.values().toArray(new Class[0]));
 
@@ -297,14 +310,16 @@ public enum Catalog {
 				ElixirOfAquaticRejuvenation.class, ElixirOfArcaneArmor.class, ElixirOfDragonsBlood.class,
 				ElixirOfIcyTouch.class, ElixirOfToxicEssence.class, ElixirOfMight.class, ElixirOfFeatherFall.class, RevivePotion.class,
 				FeralBrew.class, ElixirOfVerdantRenewal.class, ElixirOfTheHunt.class, ChampionsDraught.class);
+		if (DeviceCompat.isDebug()) BREWS_ELIXIRS.addItems( RimebreathBrew.class );
 
 		SPELLS.addItems( UnstableSpell.class, WildEnergy.class, TelekineticGrab.class, PhaseShift.class,
 				Alchemize.class, CurseInfusion.class, MagicalInfusion.class, Recycle.class,
 				ReclaimTrap.class, SummonElemental.class);
+		if (DeviceCompat.isDebug()) SPELLS.addItems( Burrow.class );
 
 		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class);
-		if (DeviceCompat.isDebug()) MISC_CONSUMABLES.addItems( EmberStone.class, HearthLantern.class );
+		if (DeviceCompat.isDebug()) MISC_CONSUMABLES.addItems( EmberStone.class, HearthLantern.class, RimeChitin.class );
 		MISC_CONSUMABLES.addItems( TrinketCatalyst.class, RelicShard.Fortune.class, RelicShard.Dawn.class,
 				RelicShard.Gale.class, RelicShard.Viper.class, Stylus.class, Torch.class, Honeypot.class, Caltrops.class, Ankh.class, SealedScroll.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class,

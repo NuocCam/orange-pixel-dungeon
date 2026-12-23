@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PurpleParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -97,7 +98,8 @@ public class Bifrost extends Buff {
 	public boolean act() {
 		if (target.isAlive()){
 			spend(TICK);
-			left -= 1;
+			//monsters shake it off fast, so it cant be stockpiled on them
+			left -= target == Dungeon.hero ? 1 : Math.max(1, left/10);
 			if (left <= 0){
 				detach();
 			}

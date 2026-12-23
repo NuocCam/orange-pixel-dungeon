@@ -61,27 +61,7 @@ public class WandOfFrost extends DamageWand {
 	@Override
 	public void onZap(Ballistica bolt) {
 
-		Heap heap = Dungeon.level.heaps.get(bolt.collisionPos);
-		if (heap != null) {
-			heap.freeze();
-		}
-
-		Fire fire = (Fire) Dungeon.level.blobs.get(Fire.class);
-		if (fire != null && fire.volume > 0) {
-			fire.clear( bolt.collisionPos );
-		}
-
-		MagicalFireRoom.EternalFire eternalFire = (MagicalFireRoom.EternalFire)Dungeon.level.blobs.get(MagicalFireRoom.EternalFire.class);
-		if (eternalFire != null && eternalFire.volume > 0) {
-			eternalFire.clear( bolt.collisionPos );
-			//bolt ends 1 tile short of fire, so check next tile too
-			if (bolt.path.size() > bolt.dist+1){
-				eternalFire.clear( bolt.path.get(bolt.dist+1) );
-			}
-
-		}
-
-		LockRunes.chill( bolt.collisionPos );
+		coldOnCell(bolt);
 
 		Char ch = Actor.findChar(bolt.collisionPos);
 		if (ch != null){
@@ -121,9 +101,39 @@ public class WandOfFrost extends DamageWand {
 	private void freezeGround( int pos ){
 		ArrayList<Integer> cells = new ArrayList<>();
 		cells.add(pos);
+		freezeGround(cells, 3+buffedLvl());
+	}
+
+	//water turns to ice, and whatever stands on the joined ice is chilled
+	public static void freezeGround( ArrayList<Integer> cells, float chill ){
 		for (Char ch : Dungeon.level.spreadFrost(cells)){
-			Buff.affect(ch, Chill.class, 3+buffedLvl());
+			Buff.affect(ch, Chill.class, chill);
 		}
+	}
+
+	//what a bolt of cold does to the cell it lands on
+	static void coldOnCell( Ballistica bolt ){
+		Heap heap = Dungeon.level.heaps.get(bolt.collisionPos);
+		if (heap != null) {
+			heap.freeze();
+		}
+
+		Fire fire = (Fire) Dungeon.level.blobs.get(Fire.class);
+		if (fire != null && fire.volume > 0) {
+			fire.clear( bolt.collisionPos );
+		}
+
+		MagicalFireRoom.EternalFire eternalFire = (MagicalFireRoom.EternalFire)Dungeon.level.blobs.get(MagicalFireRoom.EternalFire.class);
+		if (eternalFire != null && eternalFire.volume > 0) {
+			eternalFire.clear( bolt.collisionPos );
+			//bolt ends 1 tile short of fire, so check next tile too
+			if (bolt.path.size() > bolt.dist+1){
+				eternalFire.clear( bolt.path.get(bolt.dist+1) );
+			}
+
+		}
+
+		LockRunes.chill( bolt.collisionPos );
 	}
 
 	@Override

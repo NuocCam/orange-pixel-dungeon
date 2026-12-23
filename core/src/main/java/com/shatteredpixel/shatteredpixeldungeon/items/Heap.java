@@ -301,6 +301,9 @@ public class Heap implements Bundlable {
 
 			for (Item item : items.toArray( new Item[0] )) {
 
+				//a rimebreath brew breaking freezes this same heap, which may have taken it already
+				if (!items.contains(item)) continue;
+
 				//unique items and equipment aren't affect by explosions
 				if (item.unique || item.isUpgradable() || item instanceof EquipableItem){
 					continue;
@@ -344,6 +347,9 @@ public class Heap implements Bundlable {
 		
 		boolean frozen = false;
 		for (Item item : items.toArray( new Item[0] )) {
+			//same as in explode
+			if (!items.contains(item)) continue;
+
 			if (item instanceof MysteryMeat) {
 				replace( item, FrozenCarpaccio.cook( (MysteryMeat)item ) );
 				frozen = true;

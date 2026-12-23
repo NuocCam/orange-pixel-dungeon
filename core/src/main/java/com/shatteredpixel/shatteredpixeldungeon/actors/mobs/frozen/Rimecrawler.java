@@ -42,8 +42,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -751,6 +753,18 @@ public class Rimecrawler extends BigMob {
 		Tunnel.close();
 
 		super.die( cause );
+
+		//shards of its plate land round the head
+		ArrayList<Integer> spots = new ArrayList<>();
+		for (int ofs : PathFinder.NEIGHBOURS9){
+			if (Dungeon.level.passable[pos + ofs] && !Dungeon.level.pit[pos + ofs]) spots.add(pos + ofs);
+		}
+		if (spots.isEmpty()) spots.add(pos);
+		int shards = Random.chances(new float[]{0, 0, 6, 3, 1});
+		for (int i = 0; i < shards; i++){
+			Heap heap = Dungeon.level.drop( new RimeChitin(), Random.element(spots) );
+			if (heap.sprite != null) heap.sprite.drop( pos );
+		}
 
 		GameScene.bossSlain();
 		Dungeon.level.unseal();
