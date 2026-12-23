@@ -92,6 +92,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -567,7 +568,7 @@ public abstract class Char extends Actor {
 				}
 
 				//old bifrost goes off before this hit can add more
-				int burst = Bifrost.burst(enemy);
+				int burst = Bifrost.burst(enemy, effectiveDamage);
 				effectiveDamage = attackProc(enemy, effectiveDamage);
 				effectiveDamage += burst;
 			} else {
@@ -597,19 +598,21 @@ public abstract class Char extends Actor {
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
 
 			if (enemy.isAlive() && enemy.alignment != alignment && prep != null && prep.canKO(enemy)){
-				enemy.HP = 0;
-				for (Buff b : enemy.buffs(Brute.BruteRage.class)){
+				//one tile of a big creature has no health of its own to take
+				Char body = MobPart.body(enemy);
+				body.HP = 0;
+				for (Buff b : body.buffs(Brute.BruteRage.class)){
 					b.detach();
 				}
-				if (!enemy.isAlive()) {
-					enemy.die(this);
+				if (!body.isAlive()) {
+					body.die(this);
 				} else {
 					//helps with triggering any on-damage effects that need to activate
-					enemy.damage(-1, this);
-					DeathMark.processFearTheReaper(enemy);
+					body.damage(-1, this);
+					DeathMark.processFearTheReaper(body);
 				}
-				if (enemy.sprite != null) {
-					enemy.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(Preparation.class, "assassinated"));
+				if (body.sprite != null) {
+					body.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(Preparation.class, "assassinated"));
 				}
 				if (this == Dungeon.hero && Random.Float() < Dungeon.hero.pointsInTalent(Talent.ENERGY_DRAW)/3f) {
 					CloakOfShadows cloak = Dungeon.hero.belongings.getItem(CloakOfShadows.class);

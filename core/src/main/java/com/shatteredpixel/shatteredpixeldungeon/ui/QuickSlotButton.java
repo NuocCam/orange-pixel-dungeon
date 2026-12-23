@@ -28,6 +28,8 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
@@ -323,7 +325,8 @@ public class QuickSlotButton extends Button {
 				lastTarget.isAlive() &&
 				lastTarget.alignment != Char.Alignment.ALLY &&
 				!(lastTarget instanceof Mob && ((Mob) lastTarget).hidden()) &&
-				Dungeon.level.heroFOV[lastTarget.pos]) {
+				(Dungeon.level.heroFOV[lastTarget.pos]
+						|| (lastTarget instanceof BigMob && ((BigMob) lastTarget).inSight(Dungeon.level.heroFOV)))) {
 
 			targetingSlot = slotNum;
 			CharSprite sprite = lastTarget.sprite;
@@ -395,6 +398,7 @@ public class QuickSlotButton extends Button {
 	}
 	
 	public static void target( Char target ) {
+		if (target instanceof MobPart) target = ((MobPart) target).whole;
 		if (target != null
 				&& target.alignment != Char.Alignment.ALLY
 				&& !Char.hasProp(target, Char.Property.OBJECT)) {

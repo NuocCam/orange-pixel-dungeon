@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -55,9 +56,9 @@ public class Shocking extends Weapon.Enchantment {
 			
 			arc(attacker, defender, 2, affected, arcs);
 			
-			affected.remove(defender); //defender isn't hurt by lightning
 			for (Char ch : affected) {
-				if (ch.alignment != attacker.alignment) {
+				//defender isn't hurt by lightning, on any of its tiles if it's a big one
+				if (ch.alignment != attacker.alignment && MobPart.body(ch) != MobPart.body(defender)) {
 					ch.damage(Math.round(damage * 0.5f * powerMulti), this);
 				}
 			}

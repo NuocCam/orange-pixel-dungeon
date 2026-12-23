@@ -38,7 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -350,9 +350,9 @@ public class PrisonBossLevel extends Level {
 		
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
 			if (mob != tengu && (safeArea == null || !safeArea.inside(cellToPoint(mob.pos)))){
-				//any of its tiles outside takes the whole dragon with it
-				if (mob instanceof DragonPart) {
-					mob = ((DragonPart) mob).dragon;
+				//any of its tiles outside takes the whole creature with it
+				if (mob instanceof MobPart) {
+					mob = ((MobPart) mob).whole;
 					if (!Dungeon.level.mobs.contains(mob)) continue;
 				}
 				//the grown dragon goes back to its whistle

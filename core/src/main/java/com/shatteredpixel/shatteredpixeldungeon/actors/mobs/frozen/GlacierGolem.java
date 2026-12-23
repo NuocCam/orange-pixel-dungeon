@@ -89,8 +89,8 @@ public class GlacierGolem extends DM200 {
 		Invisibility.dispel( this );
 
 		Char ch = enemy;
-		int dmg = Random.NormalIntRange( 4, 10 );
-		ch.damage( Math.round(dmg * AscensionChallenge.statModifier(this)) + Bifrost.burst( ch ), new Gust() );
+		int dmg = Math.round(Random.NormalIntRange( 4, 10 ) * AscensionChallenge.statModifier(this));
+		ch.damage( dmg + Bifrost.burst( ch, dmg ), new Gust() );
 		if (!ch.isAlive()){
 			if (ch == Dungeon.hero){
 				Dungeon.fail( this );

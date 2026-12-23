@@ -323,7 +323,7 @@ public class Dungeon {
 	}
 
 	public static boolean inFrozen(int depth){
-		return frozen && branch == 0 && depth >= 11 && depth <= 14; //15 keeps the caves boss for now
+		return frozen && branch == 0 && depth >= 11 && depth <= 15;
 	}
 
 	public static boolean inGraveyard(int depth){
@@ -467,7 +467,8 @@ public class Dungeon {
 					if (level == null) level = new CavesLevel();
 					break;
 				case 15:
-					level = new CavesBossLevel();
+					level = Region.at(depth).newBossLevel();
+					if (level == null) level = new CavesBossLevel();
 					break;
 				case 16:
 				case 17:

@@ -29,7 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -80,7 +80,7 @@ public class WndAllies extends Window {
 	public static ArrayList<Mob> allies() {
 		ArrayList<Mob> found = new ArrayList<>();
 		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
-			if (mob.alignment != Char.Alignment.ALLY || mob instanceof DragonPart
+			if (mob.alignment != Char.Alignment.ALLY || mob instanceof MobPart
 					|| mob instanceof DragonCorpse || mob instanceof DragonCorpse.Part) {
 				continue;
 			}

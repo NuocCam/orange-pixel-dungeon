@@ -27,7 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GoldThief;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -572,6 +572,11 @@ public abstract class Level implements Bundlable {
 		return ch.pos; //see FrozenLevel
 	}
 
+	//where a step would really leave someone, see FrozenLevel
+	public int stepEnd( Char ch, int from, int to ){
+		return to;
+	}
+
 	public int[] slideOn( Char ch, Ballistica path, int dist ){
 		return null; //{path step, 1 if hit}, null for no change
 	}
@@ -685,11 +690,12 @@ public abstract class Level implements Bundlable {
 		collection = bundle.getCollection( MOBS );
 		for (Bundlable m : collection) {
 			Mob mob = (Mob)m;
-			if (mob != null && !(mob instanceof DragonPart)) {
+			if (mob != null && !(mob instanceof MobPart)) {
 				mobs.add( mob );
 			}
 		}
-		//the grown dragons other tiles arent saved, they go back on here
+		//the other tiles of big creatures arent saved, they go back on here.
+		//a BigMob gets its own once its added to the actors, tiles() needs Dungeon.level
 		for (Mob mob : mobs.toArray(new Mob[0])) {
 			if (mob instanceof AdultDragon) ((AdultDragon) mob).fillOut( this );
 		}
@@ -948,6 +954,8 @@ public abstract class Level implements Bundlable {
 			}
 		}
 		for (Mob m : mobs){
+			//a part shows the whole's buffs, its stuck items would be counted again
+			if (m instanceof MobPart) continue;
 			for (PinCushion b : m.buffs(PinCushion.class)){
 				items.addAll(b.getStuckItems());
 			}

@@ -29,7 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 
-//frost damage which hasn't hurt yet. the next hit shatters half of it, the rest melts away
+//frost damage which hasn't hurt yet. the next hit shatters up to half of it, the rest melts away
 public class Bifrost extends Buff {
 
 	{
@@ -48,7 +48,16 @@ public class Bifrost extends Buff {
 		if (ch.isImmune(Bifrost.class) || ch.isInvulnerable(Bifrost.class) || !ch.isAlive()){
 			return dmg;
 		}
-		int amount = (int)(dmg/2 * ch.resist(Bifrost.class));
+		add(ch, dmg/2);
+		return dmg - dmg/2;
+	}
+
+	//puts it on without splitting a hit
+	public static void add( Char ch, int amount ){
+		if (ch.isImmune(Bifrost.class) || ch.isInvulnerable(Bifrost.class) || !ch.isAlive()){
+			return;
+		}
+		amount = (int)(amount * ch.resist(Bifrost.class));
 		if (amount > 0){
 			Bifrost bifrost = Buff.affect(ch, Bifrost.class);
 			if (bifrost.left == 0){
@@ -57,14 +66,15 @@ public class Bifrost extends Buff {
 			}
 			bifrost.left += amount;
 		}
-		return dmg - dmg/2;
 	}
 
-	public static int burst( Char ch ){
+	//hit is what the attack does after armor
+	public static int burst( Char ch, int hit ){
 		Bifrost bifrost = ch.buff(Bifrost.class);
 		if (bifrost == null) return 0;
 
-		int amount = (bifrost.left + 1)/2;
+		//half, no more than twice the hit and no less than a tenth
+		int amount = Math.max(Math.min((bifrost.left + 1)/2, 2*hit), (bifrost.left + 9)/10);
 		bifrost.left -= amount;
 		if (bifrost.left <= 0){
 			bifrost.detach();

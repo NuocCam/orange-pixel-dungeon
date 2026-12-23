@@ -89,7 +89,7 @@ public class Hailcaller extends Shaman {
 				if (ch == null || !ch.isAlive() || Char.hasProp( ch, Property.ICY )) continue;
 
 				int dmg = Math.round(Random.NormalIntRange( 8, 16 ) * AscensionChallenge.statModifier(this));
-				int burst = Bifrost.burst( ch );
+				int burst = Bifrost.burst( ch, dmg );
 				ch.damage( Bifrost.frost( ch, dmg ) + burst, new Hail() );
 				if (!ch.isAlive() && ch == Dungeon.hero){
 					Badges.validateDeathFromEnemyMagic();

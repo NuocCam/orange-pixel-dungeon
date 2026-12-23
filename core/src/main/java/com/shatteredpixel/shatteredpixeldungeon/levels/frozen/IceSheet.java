@@ -67,6 +67,12 @@ public class IceSheet implements Bundlable {
 		if (at(cell)) ice[cell] = false;
 	}
 
+	//for a floor laid out by hand, the cells are plain floor already
+	public void lay( Level level, ArrayList<Integer> cells ){
+		ice = new boolean[level.length()];
+		for (int cell : cells) ice[cell] = true;
+	}
+
 	public void freezeOver( Level level, ArrayList<Room> rooms ){
 		ice = new boolean[level.length()];
 
@@ -223,10 +229,10 @@ public class IceSheet implements Bundlable {
 
 	public int slide( Level level, Char ch, int from, int target ){
 		int pos = ch.pos;
-		if (!at(pos) || !level.adjacent(from, pos) || !slips(ch)) return pos;
+		if (!level.adjacent(from, pos)) return pos;
 
-		int to = pos + (pos - from);
-		if (!room(level, ch, to) || !level.passable[to] || level.avoid[to] || level.pit[to]) return pos;
+		int to = carry(level, ch, from, pos);
+		if (to == pos) return pos;
 
 		//nobody lets the ice carry them out of reach of what they came for
 		if (target != -1 && level.distance(pos, target) <= 1
@@ -243,6 +249,14 @@ public class IceSheet implements Bundlable {
 			if (!taken.add(from * level.length() + pos)) return pos;
 		}
 		return to;
+	}
+
+	//where a step from one cell to the next ends up
+	public int carry( Level level, Char ch, int from, int to ){
+		if (!at(to) || !slips(ch)) return to;
+		int on = to + (to - from);
+		if (!room(level, ch, on) || !level.passable[on] || level.avoid[on] || level.pit[on]) return to;
+		return on;
 	}
 
 	public int[] slideThrown( Level level, Char ch, Ballistica path, int dist ){

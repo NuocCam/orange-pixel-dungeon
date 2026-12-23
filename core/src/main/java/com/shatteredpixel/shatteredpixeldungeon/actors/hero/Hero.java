@@ -93,7 +93,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Smite;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeWarden;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
@@ -819,9 +821,9 @@ public class Hero extends Char {
 		
 		Momentum momentum = buff(Momentum.class);
 		if (momentum != null){
-			((HeroSprite)sprite).sprint( momentum.freerunning() ? 1.5f : 1f );
+			if (sprite instanceof HeroSprite) ((HeroSprite)sprite).sprint( momentum.freerunning() ? 1.5f : 1f );
 			speed *= momentum.speedMultiplier();
-		} else {
+		} else if (sprite instanceof HeroSprite) {
 			((HeroSprite)sprite).sprint( 1f );
 		}
 
@@ -911,8 +913,12 @@ public class Hero extends Char {
 		}
 	}
 
+	//how many he's taken, the clock alone doesn't show it under a time freeze
+	public int turns;
+
 	@Override
 	public void spend( float time ) {
+		turns++;
 		super.spend(time);
 	}
 
@@ -1974,11 +1980,17 @@ public class Hero extends Char {
 				Notes.add(m.landmark());
 			}
 
+			//a big creature is listed once, seeing any of its tiles is seeing it
+			Mob seen = m instanceof MobPart ? ((MobPart) m).whole : m;
 			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY && !m.hidden()) {
-				visible.add(m);
-				if (!visibleEnemies.contains( m )) {
-					newMob = true;
+				if (!visible.contains( seen )) {
+					visible.add(seen);
+					if (!visibleEnemies.contains( seen )) {
+						newMob = true;
+					}
 				}
+
+				//any tile of a big one may be the one which can be shot
 
 				//only do a simple check for mind visioned enemies, better performance
 				if ((!mindVisionEnemies.contains(m) && QuickSlotButton.autoAim(m) != -1)
@@ -2003,7 +2015,8 @@ public class Hero extends Char {
 							!lastTarget.isAlive() || !lastTarget.isActive() ||
 							lastTarget.alignment == Alignment.ALLY ||
 							(lastTarget instanceof Mob && ((Mob) lastTarget).hidden()) ||
-							!fieldOfView[lastTarget.pos])){
+							!(fieldOfView[lastTarget.pos]
+								|| (lastTarget instanceof BigMob && ((BigMob) lastTarget).inSight(fieldOfView))))){
 			QuickSlotButton.target(target);
 		}
 		

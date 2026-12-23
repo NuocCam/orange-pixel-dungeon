@@ -210,7 +210,8 @@ public abstract class Actor implements Bundlable {
 		
 		add( Dungeon.hero );
 		
-		for (Mob mob : Dungeon.level.mobs) {
+		//a copy, big ones may add their parts as they go on
+		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
 			add( mob );
 		}
 

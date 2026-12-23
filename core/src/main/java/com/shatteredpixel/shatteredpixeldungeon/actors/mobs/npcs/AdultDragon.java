@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfKinship;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
@@ -107,8 +108,7 @@ public class AdultDragon extends BabyDragon {
 
 	//its position is the bottom left of the four tiles it fills
 	public int[] tiles( int anchor ) {
-		int w = Dungeon.level.width();
-		return new int[]{ anchor, anchor + 1, anchor - w, anchor - w + 1 };
+		return MobPart.square( anchor );
 	}
 
 	//itself or one of its parts
@@ -118,22 +118,12 @@ public class AdultDragon extends BabyDragon {
 
 	//how far the closest of its tiles would be from a cell, standing there
 	public int gap( int anchor, int cell ) {
-		int best = Integer.MAX_VALUE;
-		for (int tile : tiles( anchor )) {
-			best = Math.min( best, Dungeon.level.distance( tile, cell ) );
-		}
-		return best;
+		return MobPart.gap( tiles( anchor ), cell );
 	}
 
 	//the tile closest to something, it breathes from there
 	public int closestTile( int cell ) {
-		int best = pos;
-		for (int tile : tiles( pos )) {
-			if (Dungeon.level.trueDistance( tile, cell ) < Dungeon.level.trueDistance( best, cell )) {
-				best = tile;
-			}
-		}
-		return best;
+		return MobPart.closest( tiles( pos ), cell );
 	}
 
 	//true if it could stand there
@@ -159,11 +149,9 @@ public class AdultDragon extends BabyDragon {
 		for (Char ch : Actor.chars()) {
 			if (!mine( ch )) open[ch.pos] = false;
 		}
-		int w = level.width();
 		boolean[] room = new boolean[level.length()];
 		for (int i = 0; i < room.length; i++) {
-			room[i] = level.insideMap( i ) && level.insideMap( i - w + 1 )
-					&& open[i] && open[i + 1] && open[i - w] && open[i - w + 1];
+			room[i] = level.insideMap( i ) && MobPart.clear( open, tiles( i ) );
 		}
 		return room;
 	}
@@ -183,7 +171,7 @@ public class AdultDragon extends BabyDragon {
 				}
 			} else {
 				part = new DragonPart();
-				part.dragon = this;
+				part.whole = part.dragon = this;
 				part.pos = others[i];
 				level.mobs.add( part );
 				if (sprite != null && ShatteredPixelDungeon.scene() instanceof GameScene) {

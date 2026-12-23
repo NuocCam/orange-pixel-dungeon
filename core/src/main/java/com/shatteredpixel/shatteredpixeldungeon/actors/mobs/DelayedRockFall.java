@@ -22,12 +22,14 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.EarthParticle;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.audio.Sample;
@@ -55,7 +57,7 @@ public class DelayedRockFall extends FlavourBuff {
 	@Override
 	public boolean act() {
 		for (int i : rockPositions){
-			CellEmitter.get( i ).start( Speck.factory( Speck.ROCK ), 0.07f, 10 );
+			crash(i);
 
 			Char ch = Actor.findChar(i);
 			if (ch != null){
@@ -65,11 +67,24 @@ public class DelayedRockFall extends FlavourBuff {
 			}
 		}
 
-		PixelScene.shake( 3, 0.7f );
-		Sample.INSTANCE.play(Assets.Sounds.ROCKS);
+		rumble();
 
 		detach();
 		return super.act();
+	}
+
+	//what it looks and sounds like
+	protected void crash( int cell ){
+		CellEmitter.get( cell ).start( Speck.factory( Speck.ROCK ), 0.07f, 10 );
+	}
+
+	protected void rumble(){
+		PixelScene.shake( 3, 0.7f );
+		Sample.INSTANCE.play(Assets.Sounds.ROCKS);
+	}
+
+	protected Emitter.Factory falling(){
+		return EarthParticle.FALLING;
 	}
 
 	public void affectChar( Char ch ){
@@ -82,12 +97,12 @@ public class DelayedRockFall extends FlavourBuff {
 
 	@Override
 	public void fx(boolean on) {
-		if (on && rockPositions != null){
+		if (on && rockPositions != null && ShatteredPixelDungeon.scene() instanceof GameScene){
 			for (int i : this.rockPositions){
 				Emitter e = CellEmitter.get(i);
 				e.y -= DungeonTilemap.SIZE*0.2f;
 				e.height *= 0.4f;
-				e.pour(EarthParticle.FALLING, 0.1f);
+				e.pour(falling(), 0.1f);
 				rockEmitters.add(e);
 			}
 		} else {

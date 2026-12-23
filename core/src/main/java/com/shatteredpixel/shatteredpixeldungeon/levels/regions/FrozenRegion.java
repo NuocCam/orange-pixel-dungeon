@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.SnowLurker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
+import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 
@@ -68,6 +69,11 @@ public class FrozenRegion extends Region {
 	@Override
 	public Level newLevel() {
 		return new FrozenLevel();
+	}
+
+	@Override
+	public Level newBossLevel() {
+		return new FrozenBossLevel();
 	}
 
 	@Override

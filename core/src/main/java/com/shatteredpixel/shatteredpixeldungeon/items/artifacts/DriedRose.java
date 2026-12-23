@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
+import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
@@ -852,7 +853,8 @@ public class DriedRose extends Artifact {
 					yell( Messages.get( this, "seen_tengu_" + Random.IntRange(1, 3) ));
 					break;
 				case 2:
-					yell( Messages.get( this, "seen_dm300_" + Random.IntRange(1, 3) ));
+					String boss = Dungeon.level instanceof FrozenBossLevel ? "seen_frostmane_" : "seen_dm300_";
+					yell( Messages.get( this, boss + Random.IntRange(1, 3) ));
 					break;
 				case 3:
 					yell( Messages.get( this, "seen_king_" + Random.IntRange(1, 3) ));

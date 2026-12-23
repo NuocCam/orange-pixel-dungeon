@@ -30,7 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
@@ -80,8 +80,8 @@ public class WandOfTransfusion extends DamageWand {
 		int cell = beam.collisionPos;
 
 		Char ch = Actor.findChar(cell);
-		if (ch instanceof DragonPart && ((DragonPart) ch).dragon != null){
-			ch = ((DragonPart) ch).dragon;
+		if (ch instanceof MobPart && ((MobPart) ch).whole != null){
+			ch = ((MobPart) ch).whole;
 		}
 
 		if (ch instanceof Mob){

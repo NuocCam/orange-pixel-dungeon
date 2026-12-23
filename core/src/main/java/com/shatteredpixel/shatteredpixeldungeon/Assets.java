@@ -347,6 +347,8 @@ public class Assets {
 		public static final String RIME_WARDEN   = "sprites/frozen/rime_warden.png";
 		public static final String HALVARD       = "sprites/frozen/halvard.png";
 		public static final String SNOWMAN       = "sprites/frozen/snowman.png";
+		public static final String FROSTMANE     = "sprites/frozen/frostmane.png";
+		public static final String SNOWBALL      = "sprites/frozen/snowball.png";
 		public static final String CAMPFIRE      = "sprites/frozen/campfire.png";
 		public static final String KEEPER_WINTER = "sprites/frozen/keeper_winter.png";
 		public static final String DM300    = "sprites/dm300.png";

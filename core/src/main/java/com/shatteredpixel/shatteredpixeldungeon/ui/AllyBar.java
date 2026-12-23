@@ -36,7 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -121,7 +121,7 @@ public class AllyBar extends Component {
 			if (!(ch instanceof Mob)) continue;
 			Mob mob = (Mob) ch;
 			if (mob.alignment == Char.Alignment.ALLY && !real( mob ) && mob.buff( SoulJar.SoulBound.class ) == null
-					&& !(mob instanceof BabyDragon) && !(mob instanceof DragonPart)
+					&& !(mob instanceof BabyDragon) && !(mob instanceof MobPart)
 					&& !(mob instanceof DragonCorpse) && !(mob instanceof DragonCorpse.Part)) {
 				n++;
 			}

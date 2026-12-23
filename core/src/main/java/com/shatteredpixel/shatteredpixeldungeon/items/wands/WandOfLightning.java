@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DwarfKing;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
@@ -75,6 +76,16 @@ public class WandOfLightning extends DamageWand {
 				affected.remove(ch);
 			} else if (ch.buff(LightningCharge.class) != null){
 				affected.remove(ch);
+			}
+		}
+
+		//a big creature is one target, however many of its tiles got caught
+		for (int i = affected.size()-1; i > 0; i--){
+			for (int j = 0; j < i; j++){
+				if (MobPart.body(affected.get(j)) == MobPart.body(affected.get(i))){
+					affected.remove(i);
+					break;
+				}
 			}
 		}
 

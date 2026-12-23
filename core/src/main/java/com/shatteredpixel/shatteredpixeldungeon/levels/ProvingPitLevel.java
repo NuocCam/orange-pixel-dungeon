@@ -38,7 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Slime;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snitch;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Swarm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Thief;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PrismaticImage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
@@ -245,7 +245,7 @@ public class ProvingPitLevel extends HiddenLevel {
 	private static boolean follower( Mob mob ) {
 		return !(mob instanceof MirrorImage || mob instanceof PrismaticImage || mob instanceof WandOfWarding.Ward
 				|| mob instanceof WandOfLivingEarth.EarthGuardian || mob instanceof Feint.AfterImage
-				|| mob instanceof DragonPart || mob instanceof SpiritHawk.HawkAlly
+				|| mob instanceof MobPart || mob instanceof SpiritHawk.HawkAlly
 				|| mob instanceof ShadowClone.ShadowAlly || mob instanceof PowerOfMany.LightAlly);
 	}
 

@@ -58,7 +58,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Sheep;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -703,7 +703,7 @@ public class CursedWand {
 					&& !ch.properties().contains(Char.Property.MINIBOSS)
 					&& !(ch instanceof NPC && ch.alignment == Char.Alignment.NEUTRAL)
 					//theres no turning a sheep back, so the baby dragon is safe
-					&& !(ch instanceof BabyDragon) && !(ch instanceof DragonPart) && !(ch instanceof Mercenary)
+					&& !(ch instanceof BabyDragon) && !(ch instanceof MobPart) && !(ch instanceof Mercenary)
 					&& !(ch instanceof DragonCorpse) && !(ch instanceof DragonCorpse.Part)){
 				return true;
 			} else {

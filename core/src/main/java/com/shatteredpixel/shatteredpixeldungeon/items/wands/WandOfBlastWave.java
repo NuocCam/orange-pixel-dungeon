@@ -122,6 +122,12 @@ public class WandOfBlastWave extends DamageWand {
 
 	public static void throwChar(final Char ch, final Ballistica trajectory, int power,
 	                             boolean closeDoors, boolean collideDmg, Object cause){
+		throwChar(ch, trajectory, power, closeDoors, collideDmg, cause, true);
+	}
+
+	//one which doesn't stun does a flat 3-6 on a collision, and the cause names the death
+	public static void throwChar(final Char ch, final Ballistica trajectory, int power,
+	                             boolean closeDoors, boolean collideDmg, Object cause, final boolean stuns){
 		if (ch.properties().contains(Char.Property.BOSS)) {
 			power = (power+1)/2;
 		}
@@ -187,14 +193,15 @@ public class WandOfBlastWave extends DamageWand {
 				int oldPos = ch.pos;
 				ch.pos = newPos;
 				if (finalCollided && ch.isActive()) {
-					ch.damage(Random.NormalIntRange(finalDist, 2*finalDist), new Knockback());
+					ch.damage(stuns ? Random.NormalIntRange(finalDist, 2*finalDist) : Random.NormalIntRange(3, 6), new Knockback());
 					if (ch.isActive()) {
-						Paralysis.prolong(ch, Paralysis.class, 1 + finalDist/2f);
+						if (stuns) Paralysis.prolong(ch, Paralysis.class, 1 + finalDist/2f);
 					} else if (ch == Dungeon.hero){
 						if (cause instanceof Wand || cause instanceof Weapon.Enchantment){
 							Badges.validateDeathFromFriendlyMagic();
 						}
-						GLog.n(Messages.get(WandOfBlastWave.class, "knockback_ondeath"));
+						GLog.n(stuns ? Messages.get(WandOfBlastWave.class, "knockback_ondeath")
+								: Messages.get(cause, "knockback_kill"));
 						Dungeon.fail(cause);
 					}
 				}

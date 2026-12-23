@@ -34,7 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
@@ -144,7 +144,7 @@ public class MedicKit extends Artifact {
 		Char best = null;
 		for (Char ch : Actor.chars()) {
 			int pos = ch.pos;
-			if (ch instanceof DragonPart && ((DragonPart) ch).dragon != null) ch = ((DragonPart) ch).dragon;
+			if (ch instanceof MobPart && ((MobPart) ch).whole != null) ch = ((MobPart) ch).whole;
 			if (ch.alignment == Char.Alignment.ALLY && ch != hero && ch.HP < ch.HT
 					&& Dungeon.level.adjacent(hero.pos, pos)
 					&& (best == null || ch.HP/(float)ch.HT < best.HP/(float)best.HT)) {

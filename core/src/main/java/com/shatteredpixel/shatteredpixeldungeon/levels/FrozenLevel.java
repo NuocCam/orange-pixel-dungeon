@@ -234,6 +234,11 @@ public class FrozenLevel extends CavesLevel {
 	}
 
 	@Override
+	public int stepEnd( Char ch, int from, int to ) {
+		return ice.carry(this, ch, from, to);
+	}
+
+	@Override
 	public int[] slideOn( Char ch, Ballistica path, int dist ) {
 		return ice.slideThrown(this, ch, path, dist);
 	}

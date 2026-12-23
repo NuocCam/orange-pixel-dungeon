@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ijiraq;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -118,7 +120,10 @@ public class AttackIndicator extends Tag {
 		int v = Dungeon.hero.visibleEnemies();
 		for (int i=0; i < v; i++) {
 			Mob mob = Dungeon.hero.visibleEnemy( i );
-			if ( Dungeon.hero.canAttack( mob) ) {
+			Char at = mob;
+			//any tile of a big one will do
+			if (mob instanceof BigMob) at = Actor.findChar( ((BigMob) mob).closestTile( Dungeon.hero.pos ) );
+			if ( at != null && Dungeon.hero.canAttack( at ) ) {
 				candidates.add( mob );
 			}
 		}
@@ -200,7 +205,9 @@ public class AttackIndicator extends Tag {
 	protected void onClick() {
 		super.onClick();
 		if (enabled && Dungeon.hero.ready) {
-			if (Dungeon.hero.handle( lastTarget.pos )) {
+			int cell = lastTarget instanceof BigMob
+					? ((BigMob) lastTarget).closestTile( Dungeon.hero.pos ) : lastTarget.pos;
+			if (Dungeon.hero.handle( cell )) {
 				Dungeon.hero.next();
 			}
 		}
