@@ -226,6 +226,8 @@ public class Blacksmith extends NPC {
 		public static int reforges;
 		public static int hardens;
 		public static int upgrades;
+		public static int enchants;
+		public static int artifacts;
 		public static int smiths;
 
 		//pre-generate these so they are consistent between seeds
@@ -248,6 +250,8 @@ public class Blacksmith extends NPC {
 			reforges    = 0;
 			hardens     = 0;
 			upgrades    = 0;
+			enchants    = 0;
+			artifacts   = 0;
 			smiths      = 0;
 
 			smithRewards = null;
@@ -272,6 +276,8 @@ public class Blacksmith extends NPC {
 		private static final String REFORGES	= "reforges";
 		private static final String HARDENS	    = "hardens";
 		private static final String UPGRADES	= "upgrades";
+		private static final String ENCHANTS	= "enchants";
+		private static final String ARTIFACTS	= "artifacts";
 		private static final String SMITHS	    = "smiths";
 		private static final String SMITH_REWARDS = "smith_rewards";
 		private static final String ENCHANT		= "enchant";
@@ -297,6 +303,8 @@ public class Blacksmith extends NPC {
 				node.put( REFORGES, reforges );
 				node.put( HARDENS, hardens );
 				node.put( UPGRADES, upgrades );
+				node.put( ENCHANTS, enchants );
+				node.put( ARTIFACTS, artifacts );
 				node.put( SMITHS, smiths );
 
 				if (smithRewards != null) {
@@ -335,6 +343,8 @@ public class Blacksmith extends NPC {
 				reforges = node.getInt( REFORGES );
 				hardens = node.getInt( HARDENS );
 				upgrades = node.getInt( UPGRADES );
+				enchants = node.getInt( ENCHANTS );
+				artifacts = node.getInt( ARTIFACTS );
 				smiths = node.getInt( SMITHS );
 
 				if (node.contains( SMITH_REWARDS )){

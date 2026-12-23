@@ -148,6 +148,15 @@ public class Artifact extends KindofMisc {
 		upgrade(Math.round((transferLvl*levelCap)/10f));
 	}
 
+	public boolean maxed(){
+		return level() >= levelCap;
+	}
+
+	//2 levels as shown to the player, never past the cap
+	public void raise(){
+		upgrade(Math.min(Math.round(levelCap/5f), levelCap - level()));
+	}
+
 	public void resetForTrinity(int visibleLevel){
 		level(Math.round((visibleLevel*levelCap)/10f));
 		exp = Integer.MIN_VALUE; //ensures no levelling

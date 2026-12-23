@@ -222,6 +222,9 @@ public class SandalsOfNature extends Artifact {
 
 	@Override
 	public Item upgrade() {
+		//at the last level it would keep refusing these
+		if (level() >= 2)       seeds.clear();
+
 		if (level() < 0)        image = ItemSpriteSheet.ARTIFACT_SANDALS;
 		else if (level() == 0)  image = ItemSpriteSheet.ARTIFACT_SHOES;
 		else if (level() == 1)  image = ItemSpriteSheet.ARTIFACT_BOOTS;

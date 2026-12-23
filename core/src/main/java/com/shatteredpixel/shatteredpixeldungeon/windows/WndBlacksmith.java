@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.items.Masterwork;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -35,8 +36,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -44,6 +47,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
@@ -52,6 +56,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -135,14 +140,33 @@ public class WndBlacksmith extends Window {
 		buttons.add(harden);
 
 		int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
-		ListButton upgrade = new ListButton(Messages.get(this, voice("upgrade"), upgradeCost), 6){
+		ListButton upgrade = new ListButton(Messages.get(this, "upgrade", upgradeCost), 6){
 			@Override
 			protected void onClick() {
 				GameScene.selectItem(new UpgradeSelector());
 			}
 		};
 		upgrade.enable(Blacksmith.Quest.favor >= upgradeCost);
-		buttons.add(upgrade);
+		if (Blacksmith.Quest.Type() != Blacksmith.Quest.FORGE) buttons.add(upgrade);
+
+		int enchantCost = 1000 + 1000*Blacksmith.Quest.enchants;
+		ListButton enchant = new ListButton(Messages.get(this, "enchant", enchantCost), 6){
+			@Override
+			protected void onClick() {
+				GameScene.selectItem(new EnchantSelector(troll));
+			}
+		};
+		enchant.enable(Blacksmith.Quest.favor >= enchantCost);
+		if (Blacksmith.Quest.Type() == Blacksmith.Quest.FORGE) buttons.add(enchant);
+
+		ListButton artifact = new ListButton(Messages.get(this, "artifact", 2000), 6){
+			@Override
+			protected void onClick() {
+				GameScene.selectItem(new ArtifactSelector(troll));
+			}
+		};
+		artifact.enable(Blacksmith.Quest.favor >= 2000 && Blacksmith.Quest.artifacts == 0);
+		if (Blacksmith.Quest.Type() == Blacksmith.Quest.FORGE) buttons.add(artifact);
 
 		ListButton smith = new ListButton(Messages.get(this, voice("smith"), 2000), 6){
 			@Override
@@ -185,7 +209,7 @@ public class WndBlacksmith extends Window {
 			}
 		};
 		masterwork.enable(Masterwork.affordable());
-		buttons.add(masterwork);
+		if (Blacksmith.Quest.Type() != Blacksmith.Quest.FORGE) buttons.add(masterwork);
 
 		ListButton cashOut = new ListButton(Messages.get(this, voice("cashout")), 6){
 			@Override
@@ -251,6 +275,38 @@ public class WndBlacksmith extends Window {
 	private static String voice( String key ){
 		if (Blacksmith.Quest.Type() == Blacksmith.Quest.FORGE) return key + "_halvard";
 		return key;
+	}
+
+	//seeded, so closing the window and trying again shows the same three.
+	// They can be looked at for free, but not rerolled
+	private static Object[] offers( Item item ){
+		Object[] offers = new Object[3];
+		Random.pushGenerator(Dungeon.seedCurDepth() + Blacksmith.Quest.enchants + 1);
+		//common, uncommon, rare. The scroll has 50/40/10
+		int rarity = Random.chances(new float[]{ 40, 45, 15 });
+
+		if (item instanceof Weapon){
+			Class<? extends Weapon.Enchantment> existing = ((Weapon) item).enchantment != null ? ((Weapon) item).enchantment.getClass() : null;
+			Weapon.Enchantment first = Weapon.Enchantment.randomCommon( existing );
+			Weapon.Enchantment second = Weapon.Enchantment.randomUncommon( existing );
+			offers[0] = first;
+			offers[1] = second;
+			if (rarity == 0)        offers[2] = Weapon.Enchantment.randomCommon( existing, first.getClass() );
+			else if (rarity == 1)   offers[2] = Weapon.Enchantment.randomUncommon( existing, second.getClass() );
+			else                    offers[2] = Weapon.Enchantment.randomRare( existing );
+		} else {
+			Class<? extends Armor.Glyph> existing = ((Armor) item).glyph != null ? ((Armor) item).glyph.getClass() : null;
+			Armor.Glyph first = Armor.Glyph.randomCommon( existing );
+			Armor.Glyph second = Armor.Glyph.randomUncommon( existing );
+			offers[0] = first;
+			offers[1] = second;
+			if (rarity == 0)        offers[2] = Armor.Glyph.randomCommon( existing, first.getClass() );
+			else if (rarity == 1)   offers[2] = Armor.Glyph.randomUncommon( existing, second.getClass() );
+			else                    offers[2] = Armor.Glyph.randomRare( existing );
+		}
+
+		Random.popGenerator();
+		return offers;
 	}
 
 	private static class ListButton extends RedButton {
@@ -706,7 +762,7 @@ public class WndBlacksmith extends Window {
 				GameScene.show(new WndOptions(
 						troll.sprite(),
 						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, voice("masterwork_verify"), item.name()),
+						Messages.get(WndBlacksmith.class, "masterwork_verify", item.name()),
 						Messages.get(WndBlacksmith.class, "masterwork_yes"),
 						Messages.get(WndBlacksmith.class, "masterwork_no")
 				){
@@ -714,6 +770,153 @@ public class WndBlacksmith extends Window {
 					protected void onSelect(int index) {
 						if (index == 0){
 							Masterwork.forge(item);
+
+							WndBlacksmith.this.hide();
+
+							Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+							Item.evoke( Dungeon.hero );
+							Item.updateQuickslot();
+
+							if (!Blacksmith.Quest.rewardsAvailable()){
+								Notes.remove( Blacksmith.Quest.landmark() );
+							}
+						}
+					}
+				});
+			}
+		}
+	}
+
+	private class EnchantSelector extends WndBag.ItemSelector {
+
+		private final Blacksmith troll;
+
+		private EnchantSelector( Blacksmith troll ){
+			this.troll = troll;
+		}
+
+		@Override
+		public String textPrompt() {
+			return Messages.get(this, "prompt");
+		}
+
+		@Override
+		public Class<?extends Bag> preferredBag(){
+			return Belongings.Backpack.class;
+		}
+
+		@Override
+		public boolean itemSelectable(Item item) {
+			return ScrollOfEnchantment.enchantable(item) && item.isIdentified() && !item.cursed;
+		}
+
+		@Override
+		public void onSelect(Item item) {
+			if (item != null) {
+				Object[] offers = offers(item);
+				String[] names = new String[3];
+				String[] descs = new String[3];
+				for (int i = 0; i < offers.length; i++){
+					if (item instanceof Weapon){
+						names[i] = Messages.titleCase(((Weapon.Enchantment) offers[i]).name());
+						descs[i] = ((Weapon.Enchantment) offers[i]).desc();
+					} else {
+						names[i] = Messages.titleCase(((Armor.Glyph) offers[i]).name());
+						descs[i] = ((Armor.Glyph) offers[i]).desc();
+					}
+				}
+
+				GameScene.show(new WndOptions(
+						troll.sprite(),
+						Messages.titleCase( troll.name() ),
+						Messages.get(WndBlacksmith.class, "enchant_pick", item.name()),
+						names[0],
+						names[1],
+						names[2],
+						Messages.get(WndBlacksmith.class, "enchant_no")
+				){
+					@Override
+					protected void onSelect(int index) {
+						if (index < 3){
+							if (item instanceof Weapon){
+								((Weapon) item).enchant((Weapon.Enchantment) offers[index]);
+							} else {
+								((Armor) item).inscribe((Armor.Glyph) offers[index]);
+							}
+							Blacksmith.Quest.favor -= 1000 + 1000*Blacksmith.Quest.enchants;
+							Blacksmith.Quest.enchants++;
+
+							WndBlacksmith.this.hide();
+
+							Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+							Item.evoke( Dungeon.hero );
+							Item.updateQuickslot();
+							Enchanting.show(Dungeon.hero, item);
+
+							if (!Blacksmith.Quest.rewardsAvailable()){
+								Notes.remove( Blacksmith.Quest.landmark() );
+							}
+						}
+					}
+
+					@Override
+					protected boolean hasInfo(int index) {
+						return index < 3;
+					}
+
+					@Override
+					protected void onInfo(int index) {
+						GameScene.show(new WndTitledMessage(
+								Icons.get(Icons.INFO),
+								names[index],
+								descs[index]));
+					}
+				});
+			}
+		}
+	}
+
+	private class ArtifactSelector extends WndBag.ItemSelector {
+
+		private final Blacksmith troll;
+
+		private ArtifactSelector( Blacksmith troll ){
+			this.troll = troll;
+		}
+
+		@Override
+		public String textPrompt() {
+			return Messages.get(this, "prompt");
+		}
+
+		@Override
+		public Class<?extends Bag> preferredBag(){
+			return Belongings.Backpack.class;
+		}
+
+		@Override
+		public boolean itemSelectable(Item item) {
+			return item instanceof Artifact && item.isIdentified() && !item.cursed && !((Artifact) item).maxed();
+		}
+
+		@Override
+		public void onSelect(Item item) {
+			if (item != null) {
+				GameScene.show(new WndOptions(
+						troll.sprite(),
+						Messages.titleCase( troll.name() ),
+						Messages.get(WndBlacksmith.class, "artifact_verify", item.name()),
+						Messages.get(WndBlacksmith.class, "artifact_yes"),
+						Messages.get(WndBlacksmith.class, "artifact_no")
+				){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+							((Artifact) item).raise();
+							Blacksmith.Quest.favor -= 2000;
+							Blacksmith.Quest.artifacts++;
+							//an ascendant citrine can be holding a ring of might
+							Dungeon.hero.updateHT(false);
 
 							WndBlacksmith.this.hide();
 
