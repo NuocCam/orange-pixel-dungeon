@@ -63,12 +63,9 @@ public class RimecrawlerSprite extends MobSprite {
 	private final Part body = new Part( 1 );
 	private final Part tail = new Part( 2 );
 
-	//shooting up out of the floor, then half out of it while the rest is under
+	//shooting up out of the floor
 	private final MovieClip burst = new MovieClip( Assets.Sprites.RIME_BURST );
-	private final MovieClip neck = new MovieClip( Assets.Sprites.RIME_HALFOUT );
 	private MovieClip.Animation shootUp;
-	private MovieClip.Animation slam;
-	private MovieClip.Animation peek;
 	private boolean bursting = false;
 
 	//which way the head looks, last step or whatever it bites or breathes at
@@ -83,9 +80,13 @@ public class RimecrawlerSprite extends MobSprite {
 
 	//every view from above or on a diagonal is drawn with these, never linked to anything
 	private final CharSprite turned = new CharSprite();
-	private final Image rising = new Image( Assets.Sprites.RIME_HALFOUT_TURNS );
 	private final TextureFilm turns = new TextureFilm( Assets.Sprites.RIME_TURNS, 44, 50 );
-	private final TextureFilm halves = new TextureFilm( Assets.Sprites.RIME_HALFOUT_TURNS, 44, 84 );
+
+	//whichever part is still in the hole it came up from, and the hole, which never moves
+	private final Image inHole = new Image( Assets.Sprites.RIME_INHOLE );
+	private final TextureFilm holed = new TextureFilm( Assets.Sprites.RIME_INHOLE, 64, 64 );
+	private int den = -1;
+	private float denFade = 0;
 
 	private final RimeGust gust = new RimeGust((float)Math.toRadians(25));
 	//where the breath it has drawn is aimed
@@ -135,18 +136,6 @@ public class RimecrawlerSprite extends MobSprite {
 			@Override
 			public void onComplete( MovieClip.Animation anim ) {
 				bursting = false;
-				neck.play( slam, true );
-			}
-		};
-
-		TextureFilm half = new TextureFilm( neck.texture, 108, 68 );
-		slam = new MovieClip.Animation( 10, false ).frames( half, 0, 1, 2 );
-		peek = new MovieClip.Animation( 4, true ).frames( half, 3, 4, 5, 6 );
-		neck.play( peek );
-		neck.listener = new MovieClip.Listener() {
-			@Override
-			public void onComplete( MovieClip.Animation anim ) {
-				if (anim == slam) neck.play( peek );
 			}
 		};
 
@@ -234,7 +223,7 @@ public class RimecrawlerSprite extends MobSprite {
 	}
 
 	//at something, seen from the middle of the 2x2 rather than its anchor
-	private void lookAt( int cell ){
+	public void lookAt( int cell ){
 		headX = 2*(column(cell) - column(ch.pos)) - 1;
 		headY = 2*(row(cell) - row(ch.pos)) + 1;
 		face( this, headX < 0 );
@@ -288,9 +277,9 @@ public class RimecrawlerSprite extends MobSprite {
 			shiftX = shift.x;
 			shiftY = shift.y;
 		}
-		body.joined = corner || bent( body.fx, body.fy, viewX, viewY, x1, y1 );
+		body.joined = corner || inHole(1) || bent( body.fx, body.fy, viewX, viewY, x1, y1 );
 		body.rises = y1 < 0;
-		tail.joined = corner || bent( tail.fx, tail.fy, body.fx, body.fy, x2, y2 );
+		tail.joined = corner || inHole(2) || bent( tail.fx, tail.fy, body.fx, body.fy, x2, y2 );
 		tail.rises = y2 < 0;
 	}
 
@@ -342,13 +331,14 @@ public class RimecrawlerSprite extends MobSprite {
 	//between the jaws, wherever the head is turned
 	private PointF mouth(){
 		float x = this.x + shiftX, y = this.y + shiftY;
-		int lie = lie(viewX, viewY);
+		int lookX = inHole(0) ? headX : viewX, lookY = inHole(0) ? headY : viewY;
+		int lie = lie(lookX, lookY);
 		if (lie == UPRIGHT){
-			return new PointF( x + 22, y + (viewY > 0 ? 37 : 4) );
+			return new PointF( x + 22, y + (lookY > 0 ? 37 : 4) );
 		} else if (lie == DIAGONAL){
-			return new PointF( x + (viewX < 0 ? 10 : 34), y + (viewY > 0 ? 32 : 22) );
+			return new PointF( x + (lookX < 0 ? 10 : 34), y + (lookY > 0 ? 32 : 22) );
 		}
-		return new PointF( x + (viewX < 0 ? 6 : 38), y + 26 );
+		return new PointF( x + (lookX < 0 ? 6 : 38), y + (inHole(0) ? 18 : 26) );
 	}
 
 	//*** drawing ***
@@ -396,10 +386,18 @@ public class RimecrawlerSprite extends MobSprite {
 		gust.update();
 		if (curAnim == blowing && !gust.blowing()) idle();
 
+		//it closes up again once the tail is clear of it
+		int now = leaving || curAnim == die ? -1 : boss.den();
+		if (now != -1){
+			den = now;
+			denFade = 1;
+		} else if (denFade > 0){
+			denFade -= Game.elapsed;
+		}
+
 		body.update();
 		tail.update();
 		burst.update();
-		neck.update();
 	}
 
 	private float stopped = 0;
@@ -430,17 +428,28 @@ public class RimecrawlerSprite extends MobSprite {
 		show( turned );
 	}
 
-	//half out, going up or down
-	private void showRising( int frame, float x, float y ){
-		rising.frame( halves.get( frame ) );
-		rising.x = PixelScene.align( Camera.main, x );
-		rising.y = PixelScene.align( Camera.main, y - 21 );
-		show( rising );
+	//a frame of rime_inhole, which has a row for each way it can lie
+	private void showInHole( int frame, int lie, boolean up, boolean left, PointF at ){
+		int row = lie == SIDE ? 0 : (lie == UPRIGHT ? 1 : 3) + (up ? 1 : 0);
+		inHole.flipHorizontal = left && lie != UPRIGHT;
+		inHole.frame( holed.get( 28*row + frame ) );
+		inHole.x = PixelScene.align( Camera.main, at.x - 10 );
+		inHole.y = PixelScene.align( Camera.main, at.y - 18 );
+		show( inHole );
+	}
+
+	//its the last part which is out that sits in it
+	private boolean inHole( int k ){
+		return !leaving && boss.den() != -1 && boss.segment(k) == boss.den() && (k == 2 || boss.segment(k+1) == -1);
 	}
 
 	private void showPart( Part part ){
-		//a body coming out with the tail still under, or waiting its turn to go down after the head
-		boolean coming = part.k == 1 && !leaving && !boss.diving() && boss.segment(2) == -1;
+		if (inHole(part.k) && !part.sinking && !part.dying()){
+			showInHole( (part.k == 1 ? 15 : 21) + index(part, 44, 40) % 6, lie(part.fx, part.fy), part.fy < 0, part.fx < 0, part.point() );
+			return;
+		}
+
+		//waiting its turn to go down after the head
 		boolean going = false;
 		if (part.k == 1 && boss.diving() && !part.sinking && curAnim == hole){
 			int dx = column(boss.hole()) - column(part.cell);
@@ -449,21 +458,10 @@ public class RimecrawlerSprite extends MobSprite {
 			going = dx != 0 && dy == 0 && lie(part.fx, part.fy) == SIDE;
 		}
 
-		//the hole is behind it when coming out, ahead of it when going in
-		int x = part.fx, y = part.fy;
 		if (going){
-			x = column(part.cell) - column(boss.hole());
-			y = row(part.cell) - row(boss.hole());
-		}
-
-		if (coming || going){
-			if (lie(x, y) == UPRIGHT){
-				//its frames 7 to 10 are 4 to 7 here
-				showRising( (y < 0 ? 8 : 0) + index(part.neck, 108, 68) - 3, part.x, part.y );
-			} else {
-				face( part.neck, x < 0 );
-				showBig( part.neck, part.point(), x < 0 ? 42 : 66 );
-			}
+			boolean left = column(part.cell) < column(boss.hole());
+			face( part.neck, left );
+			showBig( part.neck, part.point(), left ? 42 : 66 );
 		} else if (lie(part.fx, part.fy) == SIDE){
 			face( part, part.fx < 0 );
 			show( part );
@@ -478,22 +476,10 @@ public class RimecrawlerSprite extends MobSprite {
 	private void showHead( boolean down ){
 		if (!down && bursting) {
 			face( burst, flipHorizontal );
-			PointF at = point();
-			at.x += flipHorizontal ? 10 : -10;
-			showBig( burst, at, 44 );
-		} else if (!down && !boss.diving() && boss.segment(1) == -1) {
-			//no frames of its own for these while half out, so it lunges or rears
-			PointF at = point();
-			if (curAnim == roar) at.y -= 3;
-			if (lie(headX, headY) == UPRIGHT){
-				if (curAnim == attack) at.y += headY < 0 ? -4 : 4;
-				int frame = index(neck, 108, 68);
-				showRising( (headY < 0 ? 8 : 0) + (frame < 3 ? frame : frame - 3), at.x, at.y );
-			} else {
-				face( neck, flipHorizontal );
-				if (curAnim == attack) at.x += flipHorizontal ? -4 : 4;
-				showBig( neck, at, flipHorizontal ? 42 : 66 );
-			}
+			showBig( burst, point(), 44 );
+		} else if (!down && inHole(0) && curAnim != die) {
+			//nothing behind it to fold over yet, so it can look any way
+			showInHole( index(this, 44, 40), lie(headX, headY), headY < 0, headX < 0, point() );
 		} else if (lie(viewX, viewY) != SIDE) {
 			int first = viewY < 0 ? 30 : 0;
 			if (lie(viewX, viewY) == DIAGONAL) first += 210;
@@ -541,6 +527,14 @@ public class RimecrawlerSprite extends MobSprite {
 		if (boss == null) {
 			super.draw();
 			return;
+		}
+
+		if (denFade > 0){
+			PointF at = worldToCamera( den );
+			float a = am;
+			am *= Math.min( 1, denFade );
+			showInHole( 27, SIDE, false, false, at );
+			am = a;
 		}
 
 		//lowest on the screen goes on top. the head is over everything, only the one
@@ -607,9 +601,8 @@ public class RimecrawlerSprite extends MobSprite {
 		tail.destroy();
 		body.neck.destroy();
 		turned.destroy();
-		rising.destroy();
+		inHole.destroy();
 		burst.destroy();
-		neck.destroy();
 		gust.destroy();
 	}
 
@@ -644,7 +637,6 @@ public class RimecrawlerSprite extends MobSprite {
 		private boolean rises = false;
 
 		private final Animation under;
-		private final Animation out;
 
 		private final MovieClip neck = new MovieClip( Assets.Sprites.RIME_HALFOUT );
 
@@ -663,9 +655,6 @@ public class RimecrawlerSprite extends MobSprite {
 
 			under = new Animation( 8, false );
 			under.frames( frames, 6, 7, 8 );
-
-			out = new Animation( 8, false );
-			out.frames( frames, 9, 10 );
 
 			die = new Animation( 8, false );
 			die.frames( frames, 11, 12, 13, 14 );
@@ -705,7 +694,7 @@ public class RimecrawlerSprite extends MobSprite {
 				cell = now;
 				point( RimecrawlerSprite.this.worldToCamera(now) );
 				moved = 1;
-				play( k == 2 && !snap ? out : idle, true );
+				play( idle, true );
 			} else {
 				go( now );
 				play( run );
@@ -753,8 +742,6 @@ public class RimecrawlerSprite extends MobSprite {
 			if (anim == under){
 				cell = -1;
 				sinking = false;
-			} else if (anim == out){
-				idle();
 			}
 		}
 

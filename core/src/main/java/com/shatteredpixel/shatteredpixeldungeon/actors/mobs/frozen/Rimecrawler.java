@@ -129,9 +129,19 @@ public class Rimecrawler extends BigMob {
 
 	//where the head, body or tail is, -1 if it isn't above ground
 	public int segment( int k ){
-		if (k < sunk || trail[2*k] == -1) return -1;
+		if (k < sunk || trail[Math.max(0, 2*k-1)] == -1) return -1;
 		//once the head is in, the rest moves up to the hole
-		return trail[2*k - 2*Math.max(0, sunk-1)];
+		int i = 2*k - 2*Math.max(0, sunk-1);
+		//only just coming out, its still in the hole
+		if (trail[i] == -1) i--;
+		return trail[i];
+	}
+
+	//where it came up, -1 once its all out
+	public int den(){
+		int last = 4;
+		while (last > 0 && trail[last] == -1) last--;
+		return last < 4 && segment((last+1)/2) == trail[last] ? trail[last] : -1;
 	}
 
 	public boolean diving(){
@@ -318,11 +328,8 @@ public class Rimecrawler extends BigMob {
 		return found.isEmpty() ? over : found;
 	}
 
-	@Override
-	protected boolean getCloser( int target ) {
-		if (rooted || diving() || !Dungeon.level.insideMap(target)) return false;
-
-		//where the head fits
+	//where the head fits, starting with one of these steps
+	private boolean[] room( ArrayList<Integer> steps ){
 		boolean[] open = new boolean[Dungeon.level.length()];
 		for (int i = 0; i < open.length; i++) open[i] = Dungeon.level.passable[i];
 		for (Char ch : Actor.chars()){
@@ -333,11 +340,70 @@ public class Rimecrawler extends BigMob {
 			room[i] = Dungeon.level.insideMap(i) && MobPart.clear(open, MobPart.square(i));
 		}
 		//and any way there has to start with a step it may take
-		ArrayList<Integer> steps = steps();
 		for (int ofs : PathFinder.NEIGHBOURS8){
 			if (!steps.contains(pos + ofs)) room[pos + ofs] = false;
 		}
 		room[pos] = true;
+		return room;
+	}
+
+	//its head doesnt turn more than 90 degrees from its neck
+	private static boolean ahead( int head, int body, int target ){
+		if (body == -1) return true;
+		int w = Dungeon.level.width();
+		//doubled, from the middle of the 2x2
+		int x = 2*(target % w - head % w) - 1;
+		int y = 2*(target / w - head / w) + 1;
+		return (head % w - body % w)*x + (head / w - body / w)*y >= 0;
+	}
+
+	//next to the head but out of its reach
+	private boolean behindIt( int target ){
+		return MobPart.gap(MobPart.square(pos), target) == 1 && !ahead(pos, segment(1), target);
+	}
+
+	//the first step of a way round to where it can bite there, without any sharp turns. -1 if it takes too many
+	private int circle( int target, int most ){
+		int w = Dungeon.level.width();
+		boolean[] room = room(steps());
+		boolean[] seen = new boolean[9*room.length];
+		//where the head is, where it was, the first step and how many so far
+		ArrayList<int[]> queue = new ArrayList<>();
+		queue.add(new int[]{ pos, trail[1] == -1 ? pos : trail[1], -1, 0 });
+		for (int i = 0; i < queue.size(); i++){
+			int[] at = queue.get(i);
+			if (at[3] >= most) break;
+			int x = at[0] % w - at[1] % w;
+			int y = at[0] / w - at[1] / w;
+			for (int j = 0; j < 8; j++){
+				int step = at[0] + PathFinder.NEIGHBOURS8[j];
+				if (!Dungeon.level.insideMap(step) || !room[step] || step == pos || seen[9*step + j]
+						|| x*(step % w - at[0] % w) + y*(step / w - at[0] / w) < 0) continue;
+				seen[9*step + j] = true;
+				int first = at[2] == -1 ? step : at[2];
+				if (MobPart.gap(MobPart.square(step), target) == 1 && ahead(step, at[1], target)) return first;
+				queue.add(new int[]{ step, at[0], first, at[3]+1 });
+			}
+		}
+		return -1;
+	}
+
+	@Override
+	protected boolean getCloser( int target ) {
+		if (rooted || diving() || !Dungeon.level.insideMap(target)) return false;
+
+		//close up, it comes in from where it can bite
+		int away = MobPart.gap(MobPart.square(pos), target);
+		if (behindIt(target) || (away > 1 && away <= 3)){
+			int turn = circle(target, 20);
+			if (turn != -1){
+				move(turn);
+				return true;
+			}
+		}
+
+		ArrayList<Integer> steps = steps();
+		boolean[] room = room(steps);
 		PathFinder.buildDistanceMap(pos, room);
 
 		//the nearest the head can get, by the shortest way
@@ -346,10 +412,10 @@ public class Rimecrawler extends BigMob {
 		int bestWalk = 0;
 		for (int i = 0; i < room.length; i++){
 			if (PathFinder.distance[i] == Integer.MAX_VALUE) continue;
-			int away = Math.max(1, MobPart.gap(MobPart.square(i), target));
-			if (away < bestGap || (away == bestGap && PathFinder.distance[i] < bestWalk)){
+			int gap = Math.max(1, MobPart.gap(MobPart.square(i), target));
+			if (gap < bestGap || (gap == bestGap && PathFinder.distance[i] < bestWalk)){
 				best = i;
-				bestGap = away;
+				bestGap = gap;
 				bestWalk = PathFinder.distance[i];
 			}
 		}
@@ -383,7 +449,7 @@ public class Rimecrawler extends BigMob {
 	//only the head bites
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		if (diving() || mine(enemy)) return false;
+		if (diving() || mine(enemy) || !ahead(pos, segment(1), enemy.pos)) return false;
 		for (int tile : MobPart.square(pos)){
 			if (Dungeon.level.adjacent(tile, enemy.pos)) return true;
 		}
@@ -399,11 +465,11 @@ public class Rimecrawler extends BigMob {
 		return super.doAttack(enemy);
 	}
 
-	//still coming out, it hauls itself on in the same turn once the bite has landed or missed
+	//it hauls its body out in the same turn once the bite has landed or missed. the tail only follows on a chase
 	@Override
 	public boolean attack( Char enemy, float dmgMulti, float dmgBonus, float accMulti ) {
 		boolean hit = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
-		if (trail[4] == -1) coil(enemy);
+		if (trail[2] == -1) coil(enemy);
 		return hit;
 	}
 
@@ -417,7 +483,8 @@ public class Rimecrawler extends BigMob {
 		float bestAway = 0;
 		for (int ofs : PathFinder.NEIGHBOURS8){
 			int step = pos + ofs;
-			if (!canStep(step) || MobPart.gap(MobPart.square(step), enemy.pos) != 1) continue;
+			if (!canStep(step) || MobPart.gap(MobPart.square(step), enemy.pos) != 1
+					|| !ahead(step, trail[1] == -1 ? pos : trail[1], enemy.pos)) continue;
 			float away = Random.Float(0.1f);
 			//still coming out it may go over itself, when no clean step will do
 			if (clean.contains(step))  away += 100;
@@ -438,6 +505,7 @@ public class Rimecrawler extends BigMob {
 		move(best);
 		bites = 0;
 		if (sprite != null) moveSprite(from, pos);
+		if (sprite instanceof RimecrawlerSprite) ((RimecrawlerSprite) sprite).lookAt(enemy.pos);
 		return true;
 	}
 
@@ -485,10 +553,15 @@ public class Rimecrawler extends BigMob {
 				if (enemyInFOV && !isCharmedBy(enemy)){
 					enemySeen = true;
 					if (roarWait <= 0 && (bitten || since > 3) && roar()){
-						if (trail[4] == -1) coil(enemy);
+						if (trail[2] == -1) coil(enemy);
 						return true;
 					}
 					if (breathWait <= 0 && since > 3 && inhale(enemy)) return true;
+					//too long a way round to get at it
+					if (behindIt(enemy.pos) && since > 3 && !rooted && HP > 0 && circle(enemy.pos, 3) == -1){
+						dive();
+						return true;
+					}
 				}
 			}
 
@@ -574,7 +647,7 @@ public class Rimecrawler extends BigMob {
 	private boolean inhale( Char enemy ){
 		int[] head = MobPart.square(pos);
 		int from = MobPart.closest(head, enemy.pos);
-		if (MobPart.gap(head, enemy.pos) > 6
+		if (MobPart.gap(head, enemy.pos) > 6 || !ahead(pos, segment(1), enemy.pos)
 				|| new Ballistica(from, enemy.pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID).collisionPos != enemy.pos){
 			return false;
 		}

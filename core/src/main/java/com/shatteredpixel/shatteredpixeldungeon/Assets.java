@@ -355,7 +355,7 @@ public class Assets {
 		public static final String RIME_BODY     = "sprites/frozen/rime_body.png";
 		public static final String RIME_TAIL     = "sprites/frozen/rime_tail.png";
 		public static final String RIME_TURNS    = "sprites/frozen/rime_turns.png";
-		public static final String RIME_HALFOUT_TURNS = "sprites/frozen/rime_halfout_turns.png";
+		public static final String RIME_INHOLE  = "sprites/frozen/rime_inhole.png";
 		public static final String RIME_CRYSTAL  = "sprites/frozen/rime_crystal.png";
 		public static final String RIME_SPIKES   = "sprites/frozen/rime_spikes.png";
 		public static final String RIME_QUAKE    = "sprites/frozen/rime_quake.png";
