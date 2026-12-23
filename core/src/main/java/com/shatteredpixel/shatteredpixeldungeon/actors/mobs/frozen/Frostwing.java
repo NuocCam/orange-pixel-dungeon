@@ -22,8 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Bat;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FrostwingSprite;
 import com.watabou.utils.Random;
@@ -41,8 +40,12 @@ public class Frostwing extends Bat {
 	}
 
 	@Override
+	public int attackProc( Char enemy, int damage ) {
+		return Bifrost.frost( enemy, super.attackProc( enemy, damage ) );
+	}
+
+	@Override
 	protected void bite( Char enemy, int damage ) {
 		//cold blood, it has nothing to drink yours with
-		Buff.prolong( enemy, Chill.class, 3f );
 	}
 }

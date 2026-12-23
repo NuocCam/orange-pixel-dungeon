@@ -109,7 +109,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.RevivePotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
-import com.shatteredpixel.shatteredpixeldungeon.items.EmberStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonGear;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -136,6 +135,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourg
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.EmberStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.HearthLantern;
@@ -1408,7 +1408,7 @@ public class Hero extends Char {
 
 			} else if (door == Terrain.LOCKED_DOOR && Dungeon.level instanceof FrozenLevel) {
 
-				hasKey = belongings.getItem(EmberStone.class) != null;
+				hasKey = Notes.keyCount(new EmberStone(Dungeon.depth)) > 0;
 
 			} else if (door == Terrain.LOCKED_DOOR
 					&& Notes.keyCount(new IronKey(Dungeon.depth)) > 0) {
@@ -2724,13 +2724,9 @@ public class Hero extends Char {
 			SkeletonKey.keyRecharge skele = buff(SkeletonKey.keyRecharge.class);
 			SkeletonKey.KeyReplacementTracker keyUseTrack = buff(SkeletonKey.KeyReplacementTracker.class);
 
-			if (door == Terrain.LOCKED_DOOR && Dungeon.level instanceof FrozenLevel){
-				EmberStone stone = belongings.getItem(EmberStone.class);
-				if (stone != null && Dungeon.level.distance(pos, doorCell) <= 1){
-					stone.open(this, doorCell);
-					spend(Key.TIME_TO_UNLOCK);
-				}
-			} else if (skele != null && skele.isCursed() && Random.Int(6) != 0){
+			boolean trueIce = door == Terrain.LOCKED_DOOR && Dungeon.level instanceof FrozenLevel;
+
+			if (skele != null && skele.isCursed() && !trueIce && Random.Int(6) != 0){
 				GLog.n(Messages.get(this, "key_distracted"));
 				spendAndNext(2*Key.TIME_TO_UNLOCK);
 				Buff.affect(this, Hunger.class).affectHunger(-4);
@@ -2738,6 +2734,13 @@ public class Hero extends Char {
 				boolean hasKey = true;
 				if (Dungeon.branch != 0){
 					hasKey = false; //keys currently do not work in sub-floors
+				} else if (trueIce) {
+					hasKey = Notes.remove(new EmberStone(Dungeon.depth));
+					if (hasKey) {
+						Level.set(doorCell, Terrain.EMPTY);
+						((FrozenLevel) Dungeon.level).crack(doorCell);
+						Dungeon.observe();
+					}
 				} else if (door == Terrain.LOCKED_DOOR) {
 					hasKey = Notes.remove(new IronKey(Dungeon.depth));
 					if (hasKey) {

@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MedicKit;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -101,6 +102,7 @@ public class PotionOfHealing extends Potion {
 		Buff.detach( ch, Weakness.class );
 		Buff.detach( ch, Vulnerable.class );
 		Buff.detach( ch, Bleeding.class );
+		Buff.detach( ch, Bifrost.class );
 		Buff.detach( ch, Blindness.class );
 		Buff.detach( ch, Drowsy.class );
 		Buff.detach( ch, Slow.class );

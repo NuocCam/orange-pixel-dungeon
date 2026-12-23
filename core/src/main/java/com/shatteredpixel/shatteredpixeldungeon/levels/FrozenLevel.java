@@ -34,9 +34,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Halvard;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
-import com.shatteredpixel.shatteredpixeldungeon.items.EmberStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.EmberStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.HearthLantern;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -116,7 +116,7 @@ public class FrozenLevel extends CavesLevel {
 	@Override
 	public void addItemToSpawn( Item item ) {
 		//iron keys open nothing here, only ember stones open true ice
-		if (item instanceof IronKey) item = new EmberStone();
+		if (item instanceof IronKey) item = new EmberStone(Dungeon.depth);
 		super.addItemToSpawn(item);
 	}
 

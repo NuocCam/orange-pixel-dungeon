@@ -423,6 +423,7 @@ public abstract class MayhemAugment extends Buff {
 			immunities.add( Burning.class );
 			immunities.add( Frost.class );
 			immunities.add( Chill.class );
+			immunities.add( Bifrost.class );
 		}
 
 		@Override

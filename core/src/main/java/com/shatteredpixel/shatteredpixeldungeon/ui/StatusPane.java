@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CircleArc;
@@ -72,6 +73,7 @@ public class StatusPane extends Component {
 
 	private Image shieldHP;
 	private Image hp;
+	private Image bifrost;
 	private Image Dot; //a visual darkening over HP and shield that shows total incoming DOT
 	private BitmapText hpText;
 	private Button heroInfoOnBar;
@@ -185,6 +187,11 @@ public class StatusPane extends Component {
 		if (large)  hp = new Image(asset, 0, 103, 128, 9);
 		else        hp = new Image(asset, 0, 40, 50, 4);
 		add( hp );
+
+		if (large)  bifrost = new Image(asset, 0, 103, 128, 9);
+		else        bifrost = new Image(asset, 0, 40, 50, 4);
+		bifrost.tint(0xD95FE0, 0.75f);
+		add( bifrost );
 
 		if (large)  Dot = new Image(asset, 0, 103, 128, 9);
 		else        Dot = new Image(asset, 0, 40, 50, 4);
@@ -340,7 +347,7 @@ public class StatusPane extends Component {
 			exp.y = y + 30;
 
 			hp.x = shieldHP.x = Dot.x = x + 30;
-			hp.y = shieldHP.y = Dot.y = y + 19;
+			hp.y = shieldHP.y = Dot.y = bifrost.y = y + 19;
 
 			hpText.x = hp.x + (128 - hpText.width())/2f;
 			hpText.y = hp.y + 1;
@@ -380,11 +387,12 @@ public class StatusPane extends Component {
 					hpCutout.y = y;
 				}
 				hp.frame(50-hpWidth, 40, 50, 4);
+				bifrost.frame(50-hpWidth, 40, 50, 4);
 				shieldHP.frame(50-hpWidth, 44, 50, 4);
 			}
 
 			hp.x = shieldHP.x = Dot.x = hpleft;
-			hp.y = shieldHP.y = Dot.y = y + 2;
+			hp.y = shieldHP.y = Dot.y = bifrost.y = y + 2;
 
 			hpText.scale.set(PixelScene.align(0.5f));
 			hpText.x = hp.x + 1;
@@ -513,18 +521,24 @@ public class StatusPane extends Component {
 		float healthPercent = health/(float)max;
 		float shieldPercent = shield/(float)max;
 		float DOTPercent    = incomingDOT/(float)max;
+		Bifrost frost = Dungeon.hero.buff(Bifrost.class);
+		float bifrostPercent = frost == null ? 0 : frost.left()/(float)max;
 
 		if (healthPercent + shieldPercent > 1f){
 			float excess = healthPercent + shieldPercent;
 			healthPercent /= excess;
 			shieldPercent /= excess;
 			DOTPercent    /= excess;
+			bifrostPercent /= excess;
 		}
 
 		hp.scale.x = healthPercent;
 		shieldHP.scale.x = healthPercent + shieldPercent;
 		Dot.scale.x = Math.min(DOTPercent, shieldHP.scale.x);
 		Dot.x = shieldHP.x + shieldHP.width() - Dot.width();
+		bifrost.scale.x = Math.min(bifrostPercent, healthPercent);
+		bifrost.x = hp.x + hp.width() - bifrost.width();
+		bifrost.visible = bifrostPercent > 0;
 
 		if (oldHP != health || oldShield != shield || oldMax != max){
 			if (shield <= 0) {
@@ -730,6 +744,7 @@ public class StatusPane extends Component {
 		avatar.alpha(value);
 		shieldHP.alpha(value);
 		hp.alpha(value);
+		bifrost.alpha(value);
 		hpText.alpha(0.6f*value);
 		petBg.alpha(value);
 		if (petAvatar != null) petAvatar.alpha(value);

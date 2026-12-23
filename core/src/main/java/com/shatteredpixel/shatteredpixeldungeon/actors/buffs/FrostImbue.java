@@ -58,6 +58,7 @@ public class FrostImbue extends FlavourBuff {
 	{
 		immunities.add( Frost.class );
 		immunities.add( Chill.class );
+		immunities.add( Bifrost.class );
 	}
 
 	@Override
@@ -65,6 +66,7 @@ public class FrostImbue extends FlavourBuff {
 		if (super.attachTo(target)){
 			Buff.detach(target, Frost.class);
 			Buff.detach(target, Chill.class);
+			Buff.detach(target, Bifrost.class);
 			return true;
 		} else {
 			return false;

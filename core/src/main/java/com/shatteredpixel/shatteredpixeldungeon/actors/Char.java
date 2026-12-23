@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArcaneArmor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.BloodHex;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Implode;
@@ -565,7 +566,10 @@ public abstract class Char extends Actor {
 					effectiveDamage *= 1.33f;
 				}
 
+				//old bifrost goes off before this hit can add more
+				int burst = Bifrost.burst(enemy);
 				effectiveDamage = attackProc(enemy, effectiveDamage);
+				effectiveDamage += burst;
 			} else {
 				Buff.detach(enemy, Phasing.PhasingTracker.class);
 			}
@@ -1620,7 +1624,7 @@ public abstract class Char extends Actor {
 		FIERY ( new HashSet<Class>( Arrays.asList(WandOfFireblast.class, Elemental.FireElemental.class)),
 				new HashSet<Class>( Arrays.asList(Burning.class, Blazing.class))),
 		ICY ( new HashSet<Class>( Arrays.asList(WandOfFrost.class, Elemental.FrostElemental.class)),
-				new HashSet<Class>( Arrays.asList(Frost.class, Chill.class))),
+				new HashSet<Class>( Arrays.asList(Frost.class, Chill.class, Bifrost.class))),
 		ACIDIC ( new HashSet<Class>( Arrays.asList(Corrosion.class)),
 				new HashSet<Class>( Arrays.asList(Ooze.class))),
 		ELECTRIC ( new HashSet<Class>( Arrays.asList(WandOfLightning.class, Shocking.class, Potential.class,
@@ -1635,7 +1639,7 @@ public abstract class Char extends Actor {
 		//A character that acts in an unchanging manner. immune to AI state debuffs or stuns/slows
 		STATIC( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(AllyBuff.class, Dread.class, Terror.class, Amok.class, Charm.class, Sleep.class,
-									Paralysis.class, Frost.class, Chill.class, Slow.class, Speed.class) ));
+									Paralysis.class, Frost.class, Chill.class, Bifrost.class, Slow.class, Speed.class) ));
 
 		private HashSet<Class> resistances;
 		private HashSet<Class> immunities;

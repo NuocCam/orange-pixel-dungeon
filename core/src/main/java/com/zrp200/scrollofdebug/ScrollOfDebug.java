@@ -19,6 +19,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
@@ -680,6 +681,7 @@ public class ScrollOfDebug extends Scroll {
                     return false; // game selectors do not stack well
                 case GIVE: Item item = (Item)o;
                     item.identify();
+                    if (item instanceof Key) ((Key)item).depth = depth;
                     // todo add enchants/glyphs for weapons/armor?
                     // process modifiers left to right (so later ones have higher precedence)
                     boolean collect = false;

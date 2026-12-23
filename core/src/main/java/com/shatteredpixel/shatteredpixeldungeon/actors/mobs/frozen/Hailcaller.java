@@ -27,8 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Shaman;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -89,11 +88,10 @@ public class Hailcaller extends Shaman {
 				Char ch = Actor.findChar( cell );
 				if (ch == null || !ch.isAlive() || Char.hasProp( ch, Property.ICY )) continue;
 
-				int dmg = Random.NormalIntRange( 8, 16 );
-				ch.damage( Math.round(dmg * AscensionChallenge.statModifier(this)), new Hail() );
-				if (ch.isAlive()){
-					Buff.prolong( ch, Chill.class, 2f );
-				} else if (ch == Dungeon.hero){
+				int dmg = Math.round(Random.NormalIntRange( 8, 16 ) * AscensionChallenge.statModifier(this));
+				int burst = Bifrost.burst( ch );
+				ch.damage( Bifrost.frost( ch, dmg ) + burst, new Hail() );
+				if (!ch.isAlive() && ch == Dungeon.hero){
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail( this );
 					GLog.n( Messages.get( this, "hail_kill" ) );

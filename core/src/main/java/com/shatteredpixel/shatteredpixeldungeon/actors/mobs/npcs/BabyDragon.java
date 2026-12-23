@@ -75,6 +75,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
@@ -126,7 +127,7 @@ public class BabyDragon extends DirectableAlly {
 
 	private static final Class[] FIRE_PROOF = { Fire.class, Burning.class, Blazing.class, WandOfFireblast.class,
 			Elemental.FireElemental.class };
-	private static final Class[] FROST_PROOF = { Chill.class, Frost.class, Freezing.class, Chilling.class,
+	private static final Class[] FROST_PROOF = { Chill.class, Bifrost.class, Frost.class, Freezing.class, Chilling.class,
 			WandOfFrost.class, Elemental.FrostElemental.class };
 	private static final Class[] STORM_PROOF = { Electricity.class, Shocking.class, WandOfLightning.class,
 			Elemental.ShockElemental.class };

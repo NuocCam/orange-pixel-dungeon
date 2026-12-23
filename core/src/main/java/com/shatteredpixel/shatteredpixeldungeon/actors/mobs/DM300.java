@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
@@ -679,6 +680,7 @@ public class DM300 extends Mob {
 		resistances.add(Vertigo.class);
 		resistances.add(Cripple.class);
 		resistances.add(Chill.class);
+		resistances.add(Bifrost.class);
 		resistances.add(Frost.class);
 		resistances.add(Roots.class);
 		resistances.add(Slow.class);

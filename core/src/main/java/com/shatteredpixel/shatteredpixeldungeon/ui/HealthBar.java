@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.ui.Component;
 
@@ -31,6 +32,7 @@ public class HealthBar extends Component {
 	private static final int COLOR_HP	= 0xFF00EE00;
 	private static final int COLOR_SHLD = 0xFFFFFFFF;
 	private static final int COLOR_DOT	= 0x66000000;
+	private static final int COLOR_BIF	= 0xFFD95FE0;
 	
 	private static final int HEIGHT	= 2;
 	
@@ -38,10 +40,12 @@ public class HealthBar extends Component {
 	private ColorBlock Shld;
 	private ColorBlock Hp;
 	private ColorBlock Dot;
+	private ColorBlock Bif;
 	
 	private float health;
 	private float shield;
 	private float incomingDOT;
+	private float bifrost;
 	
 	@Override
 	protected void createChildren() {
@@ -54,6 +58,9 @@ public class HealthBar extends Component {
 		Hp = new ColorBlock( 1, 1, COLOR_HP );
 		add( Hp );
 
+		Bif = new ColorBlock( 1, 1, COLOR_BIF );
+		add( Bif );
+
 		Dot = new ColorBlock( 1, 1, COLOR_DOT );
 		add( Dot );
 		
@@ -63,8 +70,8 @@ public class HealthBar extends Component {
 	@Override
 	protected void layout() {
 		
-		Bg.x = Shld.x = Hp.x = Dot.x = x;
-		Bg.y = Shld.y = Hp.y = Dot.y = y;
+		Bg.x = Shld.x = Hp.x = Dot.x = Bif.x = x;
+		Bg.y = Shld.y = Hp.y = Dot.y = Bif.y = y;
 		
 		Bg.size( width, height );
 		
@@ -74,19 +81,23 @@ public class HealthBar extends Component {
 		Shld.size( width * (float)Math.ceil(shield * pixelWidth)/pixelWidth, height );
 		Hp.size( width * (float)Math.ceil(health * pixelWidth)/pixelWidth, height );
 
+		Bif.size( width * (float)Math.ceil(bifrost * pixelWidth)/pixelWidth, height );
+		Bif.x += Hp.width() - Bif.width();
+
 		Dot.size( width * (float)Math.ceil(incomingDOT * pixelWidth)/pixelWidth, height );
 		Dot.scale.x = Math.min(Dot.scale.x, Shld.scale.x); //DOT darken can't go outside of HP bar
 		Dot.x += Shld.width() - Dot.width();
 	}
 	
 	public void level( float value ) {
-		level( value, 0f, 0f );
+		level( value, 0f, 0f, 0f );
 	}
 
-	public void level( float health, float shield, float DOT ){
+	public void level( float health, float shield, float DOT, float bifrost ){
 		this.health = health;
 		this.shield = shield;
 		this.incomingDOT = DOT;
+		this.bifrost = bifrost;
 		layout();
 	}
 
@@ -96,8 +107,10 @@ public class HealthBar extends Component {
 			float shield = c.shielding();
 			float incomingDot = c.incomingDOT();
 			float max = Math.max(health + shield, c.HT);
+			Bifrost buff = c.buff(Bifrost.class);
+			float frost = buff == null ? 0 : Math.min(buff.left(), health);
 
-			level(health / max, (health + shield) / max, incomingDot / max);
+			level(health / max, (health + shield) / max, incomingDot / max, frost / max);
 		}
 	}
 }

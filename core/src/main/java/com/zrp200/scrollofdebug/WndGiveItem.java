@@ -4,6 +4,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.ChampionSpoils;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ChampionsDraught;
@@ -235,6 +236,7 @@ public class WndGiveItem extends Window {
         for (int i = 0; i < copies; i++) {
             Item item = copyOf(sample);
             item.identify();
+            if (item instanceof Key) ((Key) item).depth = Dungeon.depth;
             if (level != 0) item.level(level);
             if (item.stackable) item.quantity(quantity);
             if (first == null) first = item;

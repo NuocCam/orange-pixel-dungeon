@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
@@ -89,7 +90,7 @@ public class GlacierGolem extends DM200 {
 
 		Char ch = enemy;
 		int dmg = Random.NormalIntRange( 4, 10 );
-		ch.damage( Math.round(dmg * AscensionChallenge.statModifier(this)), new Gust() );
+		ch.damage( Math.round(dmg * AscensionChallenge.statModifier(this)) + Bifrost.burst( ch ), new Gust() );
 		if (!ch.isAlive()){
 			if (ch == Dungeon.hero){
 				Dungeon.fail( this );

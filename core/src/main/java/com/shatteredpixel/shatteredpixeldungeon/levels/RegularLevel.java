@@ -41,7 +41,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.OldWyrm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodShrine;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Cartographer;
-import com.shatteredpixel.shatteredpixeldungeon.items.EmberStone;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -962,7 +961,7 @@ public abstract class RegularLevel extends Level {
 				missedRooms.add(room(h.pos));
 			} else {
 				for (Item i : h.items){
-					if (i instanceof Key || i instanceof EmberStone){
+					if (i instanceof Key){
 						missedRooms.add(room(h.pos));
 						break;
 					}
