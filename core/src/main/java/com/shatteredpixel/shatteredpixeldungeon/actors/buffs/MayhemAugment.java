@@ -46,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -569,6 +570,7 @@ public abstract class MayhemAugment extends Buff {
 	public static class Bloodthirst extends MayhemAugment {
 
 		public static void drink( Hero hero, Char enemy, int damage ){
+			enemy = MobPart.body( enemy );
 			if (hero.buff( Bloodthirst.class ) == null || !(enemy instanceof Mob) || ((Mob) enemy).EXP <= 0
 					|| hero.belongings.attackingWeapon() instanceof MissileWeapon) return;
 			int heal = Math.round( 0.2f * Math.min( damage, enemy.HP ) );
