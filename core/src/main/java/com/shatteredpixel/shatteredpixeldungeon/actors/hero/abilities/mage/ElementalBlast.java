@@ -329,7 +329,7 @@ public class ElementalBlast extends ArmorAbility {
 								//*** Wand of Bifrost ***
 								} else if (finalWandCls == WandOfBifrost.class){
 									if (mob.isAlive() && mob.alignment != Char.Alignment.ALLY) {
-										Bifrost.add( mob, 4 + 2*hero.belongings.getItem(MagesStaff.class).buffedLvl() );
+										Bifrost.add( mob, 4 + hero.belongings.getItem(MagesStaff.class).buffedLvl() );
 									}
 
 								//*** Wand of Prismatic Light ***

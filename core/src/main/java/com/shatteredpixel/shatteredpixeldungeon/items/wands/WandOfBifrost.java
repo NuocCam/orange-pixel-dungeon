@@ -61,7 +61,7 @@ public class WandOfBifrost extends DamageWand {
 	}
 
 	private static int frost( int lvl ){
-		return 4+2*lvl;
+		return 4+lvl;
 	}
 
 	@Override
