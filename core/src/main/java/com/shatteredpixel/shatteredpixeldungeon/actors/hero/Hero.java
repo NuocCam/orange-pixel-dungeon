@@ -94,6 +94,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Smite;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeWarden;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodShrine;
@@ -136,6 +138,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.HearthLantern;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChargingHorn;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CrackedSpyglass;
@@ -1920,6 +1923,9 @@ public class Hero extends Char {
 		int effectiveDamage = preHP - postHP;
 
 		if (effectiveDamage <= 0) return;
+
+		//the warden takes his own, much bigger share
+		if (src instanceof Char && !(src instanceof RimeWarden) || src instanceof Hailcaller.Hail) HearthLantern.drain(5);
 
 		if (Dungeon.mayhem) MayhemAugment.LastStand.check(this);
 

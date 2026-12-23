@@ -28,19 +28,30 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Web;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Halvard;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.EmberStone;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.HearthLantern;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.frozen.IceSheet;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.HalvardSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.glwrap.Blending;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Halo;
 import com.watabou.noosa.Image;
@@ -49,6 +60,7 @@ import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 
 import java.util.ArrayList;
@@ -289,13 +301,158 @@ public class FrozenLevel extends CavesLevel {
 		}
 	}
 
+	//the one at halvard's forge never goes out, the foundry has its own say
+	public boolean burningAt( int cell ){
+		return true;
+	}
+
+	@Override
+	public boolean activateTransition( Hero hero, LevelTransition transition ) {
+		if (transition.type != LevelTransition.Type.BRANCH_EXIT
+				|| Blacksmith.Quest.Type() != Blacksmith.Quest.FORGE) {
+			return super.activateTransition(hero, transition);
+		}
+
+		Halvard smith = null;
+		for (Mob m : mobs){
+			if (m instanceof Halvard) smith = (Halvard) m;
+		}
+		if (smith == null || !Blacksmith.Quest.given() || Blacksmith.Quest.completed()) {
+			GLog.w(Messages.get(Blacksmith.class, "entrance_blocked"));
+			return false;
+		}
+
+		//a lantern left lying about is swapped for a new one, so there's only ever one
+		if (hero.belongings.getItem(HearthLantern.class) == null) {
+			for (Heap heap : heaps.valueList()){
+				for (Item item : heap.items.toArray(new Item[0])){
+					if (item instanceof HearthLantern) heap.remove(item);
+				}
+			}
+			HearthLantern lantern = new HearthLantern();
+			if (!lantern.collect(hero.belongings.backpack)) {
+				Heap dropped = drop(lantern, hero.pos);
+				if (dropped.sprite != null) dropped.sprite.drop();
+				GLog.n(Messages.capitalize(Messages.get(hero, "you_cant_have", lantern.name())));
+				return false;
+			}
+		}
+
+		if (Blacksmith.Quest.started()) {
+			return super.activateTransition(hero, transition);
+		}
+
+		Game.runOnRenderThread(new Callback() {
+			@Override
+			public void call() {
+				GameScene.show( new WndOptions( new HalvardSprite(),
+						Messages.titleCase(Messages.get(Halvard.class, "name")),
+						Messages.get(Halvard.class, "quest_start_prompt"),
+						Messages.get(Halvard.class, "enter_yes"),
+						Messages.get(Halvard.class, "enter_no")){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+							Blacksmith.Quest.start();
+							FrozenLevel.super.activateTransition(hero, transition);
+						}
+					}
+				} );
+			}
+		});
+		return false;
+	}
+
 	@Override
 	public Group addVisuals() {
 		super.addVisuals();
 		for (CustomTilemap tile : customTiles){
 			if (tile instanceof Campfire) visuals.add(new Flames(tile.tileX + tile.tileY*width()));
+			if (tile instanceof FurnaceTile) visuals.add(new Furnace(tile.tileX + tile.tileY*width()));
 		}
 		return visuals;
+	}
+
+	//the furnace's cell, for looking at. Furnace draws it
+	public static class FurnaceTile extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.FURNACE;
+		}
+
+		@Override
+		public Tilemap create() {
+			Tilemap v = super.create();
+			v.map(new int[]{ -1 }, 1); //draws nothing
+			return v;
+		}
+
+		protected boolean burning(){
+			return ((FrozenLevel) Dungeon.level).burningAt(tileX + tileY*Dungeon.level.width());
+		}
+
+		@Override
+		public Image image( int tileX, int tileY ) {
+			Image image = new Image(Assets.Environment.FURNACE);
+			image.frame(burning() ? SIZE : 0, 8, SIZE, SIZE);
+			return image;
+		}
+
+		@Override
+		public String name( int tileX, int tileY ) {
+			return Messages.get(DeadFoundryLevel.class, burning() ? "furnace_lit_name" : "furnace_cold_name");
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return Messages.get(DeadFoundryLevel.class, burning() ? "furnace_lit_desc" : "furnace_cold_desc");
+		}
+	}
+
+	//taller than its cell, the chimney covers the wall behind it
+	public static class Furnace extends Group {
+
+		private final int pos;
+		private final MovieClip fire;
+		private final MovieClip.Animation cold;
+		private final MovieClip.Animation lit;
+		private final Halo glow;
+
+		public Furnace( int pos ){
+			this.pos = pos;
+			PointF p = DungeonTilemap.tileToWorld(pos);
+
+			fire = new MovieClip(Assets.Environment.FURNACE);
+			TextureFilm frames = new TextureFilm(fire.texture, 16, 24);
+			cold = new MovieClip.Animation(1, true);
+			cold.frames(frames, 0);
+			lit = new MovieClip.Animation(8, true);
+			lit.frames(frames, 1, 2, 3, 4);
+			fire.play(cold);
+			fire.x = p.x;
+			fire.y = p.y - 8;
+			add(fire);
+
+			glow = new Halo(24, 0xFFAA44, 0.2f){
+				@Override
+				public void draw() {
+					Blending.setLightMode();
+					super.draw();
+					Blending.setNormalMode();
+				}
+			};
+			glow.point(p.x + 8, p.y + 10);
+			add(glow);
+		}
+
+		@Override
+		public void update() {
+			if (visible = Dungeon.level.visited[pos]) {
+				glow.visible = ((FrozenLevel) Dungeon.level).burningAt(pos);
+				fire.play(glow.visible ? lit : cold);
+				super.update();
+			}
+		}
 	}
 
 	public static class Campfire extends CustomTilemap {

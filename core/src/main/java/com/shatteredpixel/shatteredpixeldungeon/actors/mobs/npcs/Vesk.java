@@ -212,10 +212,16 @@ public class Vesk extends NPC {
 				boolean worn = Dungeon.hero.subClass == HeroSubClass.CULTIST;
 				return Messages.get(this, worn ? "after_mask_worn" : "after_mask_waiting");
 			case CLOAK:
-				return Messages.get(this, "after_cloak");
+				return Messages.get(this, words("after_cloak"));
 			default:
 				return Messages.get(this, "after_gear");
 		}
+	}
+
+	//on frozen runs the smith who owes him is halvard
+	public static String words( String key ){
+		if (Dungeon.frozen && key.endsWith("cloak")) return key + "_frozen";
+		return key;
 	}
 
 	//he only takes gear the player already knows is cursed, plus two special things

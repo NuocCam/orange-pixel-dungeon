@@ -115,7 +115,7 @@ public class WndVesk extends WndOptions {
 		Confirm( Item item ){
 			super(new ItemSprite(item),
 					Messages.titleCase(item.name()),
-					Messages.get(Vesk.class, "confirm_" + kind(item), Vesk.goldFor(item)),
+					Messages.get(Vesk.class, Vesk.words("confirm_" + kind(item)), Vesk.goldFor(item)),
 					Messages.get(WndVesk.class, "accept"),
 					Messages.get(WndVesk.class, "back"));
 			this.item = item;
@@ -124,7 +124,7 @@ public class WndVesk extends WndOptions {
 		@Override
 		protected void onSelect( int index ) {
 			if (index == 0){
-				String reply = Messages.get(Vesk.class, "reply_" + kind(item));
+				String reply = Messages.get(Vesk.class, Vesk.words("reply_" + kind(item)));
 				Vesk.makeDeal(Dungeon.hero, item);
 				GameScene.show(new WndQuest(vesk, reply));
 			} else {

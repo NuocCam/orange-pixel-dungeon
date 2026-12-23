@@ -927,6 +927,12 @@ public class ItemSpriteSheet {
 		assignItemRect(FOOD_POUCH,  14, 15);
 	}
 
+	//halvard's lantern: full, two thirds, one third, out
+	public static final int HEARTH_LANTERN = xy(9, 31);   //4 slots
+	static{
+		for (int i = 0; i < 4; i++) assignItemRect(HEARTH_LANTERN+i, 14, 11);
+	}
+
 	//a dropped soul: eyes off, then one frame per eye colour
 	public static final int SOUL            = xy(8, 32);
 	static{

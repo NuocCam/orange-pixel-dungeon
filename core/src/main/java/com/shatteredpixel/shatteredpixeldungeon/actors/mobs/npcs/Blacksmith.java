@@ -30,12 +30,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.DarkGold;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.HearthLantern;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
+import com.shatteredpixel.shatteredpixeldungeon.levels.DeadFoundryLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.BlacksmithRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.ColdForgeRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
@@ -60,17 +63,21 @@ public class Blacksmith extends NPC {
 
 	@Override
 	public Notes.Landmark landmark() {
-		return (!Quest.completed() || Quest.rewardsAvailable()) ? Notes.Landmark.TROLL : null;
+		return (!Quest.completed() || Quest.rewardsAvailable()) ? Quest.landmark() : null;
 	}
 
 	@Override
 	protected boolean act() {
 		if (Dungeon.hero.buff(AscensionChallenge.class) != null){
 			die(null);
-			Notes.remove( landmark() );
+			Notes.remove( Quest.landmark() );
+			//nobody left to do the quest for
+			HearthLantern lantern = Dungeon.hero.belongings.getItem(HearthLantern.class);
+			if (lantern != null) lantern.detachAll(Dungeon.hero.belongings.backpack);
 			return true;
 		} else if (!Quest.rewardsAvailable() && Quest.completed()){
-			Notes.remove( landmark() );
+			//landmark() is already null by now
+			Notes.remove( Quest.landmark() );
 		}
 		return super.act();
 	}
@@ -168,7 +175,7 @@ public class Blacksmith extends NPC {
 		return true;
 	}
 	
-	private void tell( String text ) {
+	protected void tell( String text ) {
 		Game.runOnRenderThread(new Callback() {
 			@Override
 			public void call() {
@@ -203,6 +210,7 @@ public class Blacksmith extends NPC {
 		public static final int CRYSTAL = 1;
 		public static final int GNOLL = 2;
 		public static final int FUNGI = 3; //The fungi quest is not implemented, only exists partially in code
+		public static final int FORGE = 4; //halvard's quest, frozen runs only
 
 		//quest state information
 		private static boolean spawned;
@@ -347,11 +355,14 @@ public class Blacksmith extends NPC {
 		public static ArrayList<Room> spawn( ArrayList<Room> rooms ) {
 			if (!spawned && Dungeon.depth > 11 && Random.Int( 15 - Dungeon.depth ) == 0) {
 				
-				rooms.add(new BlacksmithRoom());
+				boolean frozen = Dungeon.inFrozen(Dungeon.depth);
+				rooms.add(frozen ? new ColdForgeRoom() : new BlacksmithRoom());
 				spawned = true;
 
 				//Currently cannot roll the fungi quest, as it is not fully implemented
 				type = Random.IntRange(1, 2);
+				//rolled either way, so both take the same number of rolls
+				if (frozen) type = FORGE;
 				
 				given = false;
 				generateRewards( true );
@@ -424,6 +435,15 @@ public class Blacksmith extends NPC {
 			return started;
 		}
 
+		public static void give(){
+			given = true;
+			completed = false;
+		}
+
+		public static Notes.Landmark landmark(){
+			return type == FORGE ? Notes.Landmark.HALVARD : Notes.Landmark.TROLL;
+		}
+
 		public static void start(){
 			started = true;
 		}
@@ -444,27 +464,37 @@ public class Blacksmith extends NPC {
 			completed = true;
 
 			favor = 0;
-			DarkGold gold = Dungeon.hero.belongings.getItem(DarkGold.class);
-			if (gold != null){
-				favor += Math.min(2000, gold.quantity()*50);
-				gold.detachAll(Dungeon.hero.belongings.backpack);
-			}
+			if (type == FORGE) {
+				favor = 400 * ((DeadFoundryLevel) Dungeon.level).lit();
+				pickaxe = null;
 
-			Pickaxe pick = Dungeon.hero.belongings.getItem(Pickaxe.class);
-			if (pick.isEquipped(Dungeon.hero)) {
-				boolean wasCursed = pick.cursed;
-				pick.cursed = false; //so that it can always be removed
-				pick.doUnequip(Dungeon.hero, false);
-				pick.cursed = wasCursed;
+				HearthLantern lantern = Dungeon.hero.belongings.getItem(HearthLantern.class);
+				if (lantern != null) lantern.detachAll(Dungeon.hero.belongings.backpack);
+				Buff.detach(Dungeon.hero, HearthLantern.Flame.class);
+
+			} else {
+				DarkGold gold = Dungeon.hero.belongings.getItem(DarkGold.class);
+				if (gold != null){
+					favor += Math.min(2000, gold.quantity()*50);
+					gold.detachAll(Dungeon.hero.belongings.backpack);
+				}
+
+				Pickaxe pick = Dungeon.hero.belongings.getItem(Pickaxe.class);
+				if (pick.isEquipped(Dungeon.hero)) {
+					boolean wasCursed = pick.cursed;
+					pick.cursed = false; //so that it can always be removed
+					pick.doUnequip(Dungeon.hero, false);
+					pick.cursed = wasCursed;
+				}
+				pick.detach(Dungeon.hero.belongings.backpack);
+				Quest.pickaxe = pick;
 			}
-			pick.detach(Dungeon.hero.belongings.backpack);
-			Quest.pickaxe = pick;
 
 			if (bossBeaten) favor += 1000;
 
 			Statistics.questScores[2] += favor;
 
-			if (favor >= 2500){
+			if (favor >= 2500 && type != FORGE){
 				freePickaxe = true;
 			}
 

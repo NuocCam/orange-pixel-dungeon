@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DemonSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Halvard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ImpShopkeeper;
@@ -55,6 +56,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HunterSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.HalvardSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ImpSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -159,7 +161,8 @@ public class Notes {
 		GOLD_RUSH_FLOOR,
 		DROUGHT_FLOOR,
 		ELITE_FLOOR,
-		HOLLOW_FLOOR;
+		HOLLOW_FLOOR,
+		HALVARD;
 	}
 	
 	public static class LandmarkRecord extends Record {
@@ -243,6 +246,8 @@ public class Notes {
 					return new Image(new WardenGhostSprite());
 				case TROLL:
 					return new Image(new BlacksmithSprite());
+				case HALVARD:
+					return new Image(new HalvardSprite());
 				case IMP:
 					return new Image(new ImpSprite());
 
@@ -315,6 +320,7 @@ public class Notes {
 				case WANDMAKER:     return Messages.get(Wandmaker.class, "desc");
 				case WARDEN_GHOST:  return Messages.get(WardenGhost.class, "desc");
 				case TROLL:         return Messages.get(Blacksmith.class, "desc");
+				case HALVARD:       return Messages.get(Halvard.class, "desc");
 				case IMP:           return Messages.get(Imp.class, "desc");
 
 				case DEMON_SPAWNER: return Messages.get(DemonSpawner.class, "desc");

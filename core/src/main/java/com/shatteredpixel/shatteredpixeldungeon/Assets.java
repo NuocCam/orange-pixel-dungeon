@@ -47,6 +47,7 @@ public class Assets {
 		public static final String TILES_FROZEN = "environment/tiles_frozen.png";
 		public static final String WATER_FROZEN = "environment/water_frozen.png";
 		public static final String ICE          = "environment/custom_tiles/ice.png";
+		public static final String FURNACE      = "environment/custom_tiles/furnace.png";
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 		public static final String TILES_CITY   = "environment/tiles_city.png";
 		public static final String TILES_HALLS  = "environment/tiles_halls.png";
@@ -343,6 +344,8 @@ public class Assets {
 		public static final String HAILCALLER    = "sprites/frozen/hailcaller.png";
 		public static final String SNOW_LURKER   = "sprites/frozen/snow_lurker.png";
 		public static final String GLACIER_GOLEM = "sprites/frozen/glacier_golem.png";
+		public static final String RIME_WARDEN   = "sprites/frozen/rime_warden.png";
+		public static final String HALVARD       = "sprites/frozen/halvard.png";
 		public static final String SNOWMAN       = "sprites/frozen/snowman.png";
 		public static final String CAMPFIRE      = "sprites/frozen/campfire.png";
 		public static final String KEEPER_WINTER = "sprites/frozen/keeper_winter.png";

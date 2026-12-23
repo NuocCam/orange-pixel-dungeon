@@ -117,6 +117,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.quest.DwarfToken;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Embers;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.EscapeCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GooBlob;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.HearthLantern;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.BeastMarrow;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.ImpStatue;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
@@ -303,7 +304,7 @@ public enum Catalog {
 
 		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class);
-		if (DeviceCompat.isDebug()) MISC_CONSUMABLES.addItems( EmberStone.class );
+		if (DeviceCompat.isDebug()) MISC_CONSUMABLES.addItems( EmberStone.class, HearthLantern.class );
 		MISC_CONSUMABLES.addItems( TrinketCatalyst.class, RelicShard.Fortune.class, RelicShard.Dawn.class,
 				RelicShard.Gale.class, RelicShard.Viper.class, Stylus.class, Torch.class, Honeypot.class, Caltrops.class, Ankh.class, SealedScroll.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class,

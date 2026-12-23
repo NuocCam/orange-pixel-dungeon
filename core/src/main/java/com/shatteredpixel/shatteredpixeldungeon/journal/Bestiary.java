@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.journal;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostwing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.GlacierGolem;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeWarden;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
@@ -147,6 +148,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ferryman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Halvard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
@@ -320,6 +322,10 @@ public enum Bestiary {
 
 		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class, Ferryman.class, Vesk.class, BloodShrine.class, Cartographer.class, Captive.class,
 				BlackMarketDealer.class, BloodObelisk.class, ShadowSlab.class, IceBlock.class, GasCanister.class);
+		if (DeviceCompat.isDebug()){
+			QUEST.addEntities(RimeWarden.class);
+			NEUTRAL.addEntities(Halvard.class);
+		}
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class, BabyDragon.class, AdultDragon.class, Mercenary.class, FreedCaptive.class, PactShade.class,
 				DriedRose.GhostHero.class,

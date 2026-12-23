@@ -75,6 +75,21 @@ public class BlacksmithRoom extends StandardRoom {
 		Painter.set(level, npc.pos-level.width(), Terrain.CUSTOM_DECO);
 		Painter.set(level, npc.pos-1-level.width(), Terrain.CUSTOM_DECO);
 
+		pedestals(level);
+		ladder(level, new QuestEntrance());
+
+		CustomTilemap vis = new SmithyVisuals();
+		vis.setRect(left+2, top+2, width()-4, height()-4);
+		level.customTiles.add(vis);
+
+		FurnaceOverhang furnace = new FurnaceOverhang();
+		Point p = level.cellToPoint(npc.pos);
+		furnace.setRect(p.x-1, p.y-2, 1, 1);
+		level.customWalls.add(furnace);
+	}
+
+	//the two stands in the bottom corner
+	protected void pedestals( Level level ){
 		int equipPos = right-3 + (bottom-3)*level.width();
 		if (height() == 8){
 			equipPos += level.width();
@@ -91,7 +106,10 @@ public class BlacksmithRoom extends StandardRoom {
 			Painter.set(level, equipPos, Terrain.PEDESTAL);
 			equipPos--;
 		}
+	}
 
+	//the way down, in whichever top corner the doors leave free
+	protected void ladder( Level level, QuestEntrance vis ){
 		boolean entranceOnLeft = Random.Int(2) == 0;
 		for (Door d : connected.values()){
 			if (d.y <= top+2){
@@ -112,18 +130,8 @@ public class BlacksmithRoom extends StandardRoom {
 				LevelTransition.Type.BRANCH_ENTRANCE));
 		Painter.set(level, entrancePos, Terrain.EXIT);
 
-		CustomTilemap vis = new QuestEntrance();
 		vis.pos(entrancePos, level);
 		level.customTiles.add(vis);
-
-		vis = new SmithyVisuals();
-		vis.setRect(left+2, top+2, width()-4, height()-4);
-		level.customTiles.add(vis);
-
-		FurnaceOverhang furnace = new FurnaceOverhang();
-		Point p = level.cellToPoint(npc.pos);
-		furnace.setRect(p.x-1, p.y-2, 1, 1);
-		level.customWalls.add(furnace);
 	}
 
 	@Override

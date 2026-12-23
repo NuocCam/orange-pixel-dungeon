@@ -73,7 +73,7 @@ public class WndBlacksmith extends Window {
 		titlebar.setRect( 0, 0, width, 0 );
 		add( titlebar );
 
-		RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, "prompt", Blacksmith.Quest.favor), 6 );
+		RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, voice("prompt"), Blacksmith.Quest.favor), 6 );
 		message.maxWidth( width );
 		message.setPos(0, titlebar.bottom() + GAP);
 		add( message );
@@ -104,7 +104,7 @@ public class WndBlacksmith extends Window {
 							WndBlacksmith.this.hide();
 
 							if (!Blacksmith.Quest.rewardsAvailable()){
-								Notes.remove( Notes.Landmark.TROLL );
+								Notes.remove( Blacksmith.Quest.landmark() );
 							}
 						}
 					}
@@ -112,7 +112,7 @@ public class WndBlacksmith extends Window {
 			}
 		};
 		pickaxe.enable(Blacksmith.Quest.pickaxe != null && Blacksmith.Quest.favor >= pickaxeCost);
-		buttons.add(pickaxe);
+		if (Blacksmith.Quest.Type() != Blacksmith.Quest.FORGE) buttons.add(pickaxe);
 
 		int reforgecost = 500 + 1000*Blacksmith.Quest.reforges;
 		ListButton reforge = new ListButton(Messages.get(this, "reforge", reforgecost), 6){
@@ -135,7 +135,7 @@ public class WndBlacksmith extends Window {
 		buttons.add(harden);
 
 		int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
-		ListButton upgrade = new ListButton(Messages.get(this, "upgrade", upgradeCost), 6){
+		ListButton upgrade = new ListButton(Messages.get(this, voice("upgrade"), upgradeCost), 6){
 			@Override
 			protected void onClick() {
 				GameScene.selectItem(new UpgradeSelector());
@@ -144,13 +144,13 @@ public class WndBlacksmith extends Window {
 		upgrade.enable(Blacksmith.Quest.favor >= upgradeCost);
 		buttons.add(upgrade);
 
-		ListButton smith = new ListButton(Messages.get(this, "smith", 2000), 6){
+		ListButton smith = new ListButton(Messages.get(this, voice("smith"), 2000), 6){
 			@Override
 			protected void onClick() {
 				GameScene.show(new WndOptions(
 						troll.sprite(),
 						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, "smith_verify"),
+						Messages.get(WndBlacksmith.class, voice("smith_verify")),
 						Messages.get(WndBlacksmith.class, "smith_yes"),
 						Messages.get(WndBlacksmith.class, "smith_no")
 				){
@@ -169,7 +169,7 @@ public class WndBlacksmith extends Window {
 		smith.enable(Blacksmith.Quest.favor >= 2000);
 		buttons.add(smith);
 
-		ListButton relic = new ListButton(Messages.get(this, "relic", WndRelic.COST), 6){
+		ListButton relic = new ListButton(Messages.get(this, voice("relic"), WndRelic.COST), 6){
 			@Override
 			protected void onClick() {
 				GameScene.show(new WndRelic(troll, WndBlacksmith.this));
@@ -187,13 +187,13 @@ public class WndBlacksmith extends Window {
 		masterwork.enable(Masterwork.affordable());
 		buttons.add(masterwork);
 
-		ListButton cashOut = new ListButton(Messages.get(this, "cashout"), 6){
+		ListButton cashOut = new ListButton(Messages.get(this, voice("cashout")), 6){
 			@Override
 			protected void onClick() {
 				GameScene.show(new WndOptions(
 						troll.sprite(),
 						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, "cashout_verify", Blacksmith.Quest.favor),
+						Messages.get(WndBlacksmith.class, voice("cashout_verify"), Blacksmith.Quest.favor),
 						Messages.get(WndBlacksmith.class, "cashout_yes"),
 						Messages.get(WndBlacksmith.class, "cashout_no")
 				){
@@ -245,6 +245,12 @@ public class WndBlacksmith extends Window {
 		add(list);
 		list.setRect(0, top, width, height);
 
+	}
+
+	//halvard says some of it his own way
+	private static String voice( String key ){
+		if (Blacksmith.Quest.Type() == Blacksmith.Quest.FORGE) return key + "_halvard";
+		return key;
 	}
 
 	private static class ListButton extends RedButton {
@@ -353,7 +359,7 @@ public class WndBlacksmith extends Window {
 					Blacksmith.Quest.reforges++;
 
 					if (!Blacksmith.Quest.rewardsAvailable()){
-						Notes.remove( Notes.Landmark.TROLL );
+						Notes.remove( Blacksmith.Quest.landmark() );
 					}
 
 					hide();
@@ -445,7 +451,7 @@ public class WndBlacksmith extends Window {
 			titlebar.setRect( 0, 0, WIDTH, 0 );
 			add( titlebar );
 
-			RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, "message"), 6 );
+			RenderedTextBlock message = PixelScene.renderTextBlock( Messages.get(this, voice("message")), 6 );
 			message.maxWidth( WIDTH );
 			message.setPos(0, titlebar.bottom() + GAP);
 			add( message );
@@ -560,7 +566,7 @@ public class WndBlacksmith extends Window {
 						if (wndParent != null) wndParent.hide();
 
 						if (!Blacksmith.Quest.rewardsAvailable()){
-							Notes.remove( Notes.Landmark.TROLL );
+							Notes.remove( Blacksmith.Quest.landmark() );
 						}
 					}
 				};
@@ -620,7 +626,7 @@ public class WndBlacksmith extends Window {
 				Item.evoke( Dungeon.hero );
 
 				if (!Blacksmith.Quest.rewardsAvailable()){
-					Notes.remove( Notes.Landmark.TROLL );
+					Notes.remove( Blacksmith.Quest.landmark() );
 				}
 			}
 		}
@@ -663,7 +669,7 @@ public class WndBlacksmith extends Window {
 				Badges.validateItemLevelAquired( item );
 
 				if (!Blacksmith.Quest.rewardsAvailable()){
-					Notes.remove( Notes.Landmark.TROLL );
+					Notes.remove( Blacksmith.Quest.landmark() );
 				}
 
 				Catalog.countUse(item.getClass());
@@ -700,7 +706,7 @@ public class WndBlacksmith extends Window {
 				GameScene.show(new WndOptions(
 						troll.sprite(),
 						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, "masterwork_verify", item.name()),
+						Messages.get(WndBlacksmith.class, voice("masterwork_verify"), item.name()),
 						Messages.get(WndBlacksmith.class, "masterwork_yes"),
 						Messages.get(WndBlacksmith.class, "masterwork_no")
 				){
@@ -716,7 +722,7 @@ public class WndBlacksmith extends Window {
 							Item.updateQuickslot();
 
 							if (!Blacksmith.Quest.rewardsAvailable()){
-								Notes.remove( Notes.Landmark.TROLL );
+								Notes.remove( Blacksmith.Quest.landmark() );
 							}
 						}
 					}
@@ -806,7 +812,7 @@ public class WndBlacksmith extends Window {
 						Blacksmith.Quest.smithRewards = null;
 
 						if (!Blacksmith.Quest.rewardsAvailable()){
-							Notes.remove( Notes.Landmark.TROLL );
+							Notes.remove( Blacksmith.Quest.landmark() );
 						}
 					}
 				};

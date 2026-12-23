@@ -69,6 +69,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.CavesBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CavesLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CityBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CityLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.DeadFoundryLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.DeadEndLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.HallsBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.HallsLevel;
@@ -498,7 +499,8 @@ public class Dungeon {
 				case 12:
 				case 13:
 				case 14:
-					level = new MiningLevel();
+					if (Blacksmith.Quest.Type() == Blacksmith.Quest.FORGE) level = new DeadFoundryLevel();
+					else                                                  level = new MiningLevel();
 					break;
 				case 16:
 				case 17:
@@ -601,6 +603,7 @@ public class Dungeon {
 		if (Dungeon.level.locked
 				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
 				|| Dungeon.level instanceof HiddenLevel
+				|| Dungeon.level instanceof DeadFoundryLevel
 				|| (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null)){
 			return false;
 		}
