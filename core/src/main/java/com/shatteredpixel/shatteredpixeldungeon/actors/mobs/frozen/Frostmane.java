@@ -85,6 +85,7 @@ public class Frostmane extends BigMob {
 	private int ballWait = 6;
 	private int leapWait = 8;
 	private int noLeap = 0;
+	private int shoveWait = 0;
 	//where it's about to come down, -1 when not leaping
 	private int leapPos = -1;
 	//something crashed, the roof shakes next turn
@@ -114,6 +115,7 @@ public class Frostmane extends BigMob {
 		if (ballWait > 0) ballWait--;
 		if (leapWait > 0) leapWait--;
 		if (noLeap > 0) noLeap--;
+		if (shoveWait > 0) shoveWait--;
 
 		if (leapPos != -1){
 			if (paralysed > 0 || rooted){
@@ -159,6 +161,8 @@ public class Frostmane extends BigMob {
 				int away = gap(pos, enemy.pos);
 				if (leapWait <= 0 && noLeap <= 0 && !rooted && away >= 4 && crouch(enemy)) return true;
 				if (ballWait <= 0 && away >= 2 && away <= 9 && lift(enemy)) return true;
+				if (shoveWait <= 0 && away == 1 && (ballWait <= 0 || (leapWait <= 0 && noLeap <= 0))
+						&& shove(enemy)) return true;
 			}
 			return super.act(enemyInFOV, justAlerted);
 		}
@@ -522,6 +526,60 @@ public class Frostmane extends BigMob {
 		Sample.INSTANCE.play(Assets.Sounds.ROCKS);
 	}
 
+	//*** shove ***
+
+	//knocks someone who's right next to him back out to where a ball or a leap can get them
+	private boolean shove( Char enemy ){
+		if (enemy.rooted || Char.hasProp(enemy, Property.IMMOVABLE)) return false;
+
+		int w = Dungeon.level.width();
+		int x = enemy.pos % w;
+		int y = enemy.pos / w;
+		//from the middle of his four tiles to the enemy, doubled to stay whole
+		int awayX = 2*x - (2*(pos % w) + 1);
+		int awayY = 2*y - (2*(pos / w) - 1);
+
+		int free = 0;
+		int end = -1;
+		double straight = 0;
+		for (int ofs : PathFinder.NEIGHBOURS8){
+			int cell = enemy.pos;
+			int room = 0;
+			while (room < 4){
+				int next = cell + ofs;
+				if (!Dungeon.level.insideMap(next) || !Dungeon.level.passable[next] || Actor.findChar(next) != null
+						|| DeepWater.blocks(enemy, next) || gap(pos, next) < gap(pos, cell)){
+					break;
+				}
+				cell = next;
+				room++;
+			}
+			if (room < 3 || gap(pos, cell) <= 1) continue;
+
+			int dx = cell % w - x;
+			int dy = cell / w - y;
+			double aim = (dx*awayX + dy*awayY) / Math.sqrt(dx*dx + dy*dy);
+			if (room > free || (room == free && aim > straight)){
+				free = room;
+				end = cell;
+				straight = aim;
+			}
+		}
+		if (end == -1) return false;
+
+		if (sprite instanceof FrostmaneSprite) ((FrostmaneSprite) sprite).shove(enemy.pos);
+		if (Dungeon.level.heroFOV[enemy.pos]) Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
+		if (enemy == Dungeon.hero){
+			Dungeon.hero.interrupt();
+			GLog.w(Messages.get(this, "shove"));
+		}
+		Ballistica away = new Ballistica(enemy.pos, end, Ballistica.MAGIC_BOLT);
+		WandOfBlastWave.throwChar(enemy, away, free, false, false, this, false);
+		shoveWait = 8;
+		spend(TICK);
+		return true;
+	}
+
 	//*** boss bits ***
 
 	@Override
@@ -579,6 +637,7 @@ public class Frostmane extends BigMob {
 	private static final String NO_LEAP = "no_leap";
 	private static final String LEAP_POS = "leap_pos";
 	private static final String SHAKE = "shake";
+	private static final String SHOVE_WAIT = "shove_wait";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -588,6 +647,7 @@ public class Frostmane extends BigMob {
 		bundle.put( NO_LEAP, noLeap );
 		bundle.put( LEAP_POS, leapPos );
 		bundle.put( SHAKE, shake );
+		bundle.put( SHOVE_WAIT, shoveWait );
 	}
 
 	@Override
@@ -598,6 +658,7 @@ public class Frostmane extends BigMob {
 		noLeap = bundle.getInt( NO_LEAP );
 		leapPos = bundle.getInt( LEAP_POS );
 		shake = bundle.getBoolean( SHAKE );
+		shoveWait = bundle.getInt( SHOVE_WAIT );
 		BossHealthBar.assignBoss( this );
 	}
 

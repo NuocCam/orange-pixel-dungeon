@@ -39,6 +39,7 @@ public class FrostmaneSprite extends MobSprite {
 	private Animation prep;
 	private Animation leap;
 	private Animation landing;
+	private Animation shove;
 
 	public FrostmaneSprite() {
 		super();
@@ -55,6 +56,10 @@ public class FrostmaneSprite extends MobSprite {
 
 		attack = new Animation( 12, false );
 		attack.frames( frames, 8, 9, 10 );
+
+		//same swing as the attack, without it landing a hit after
+		shove = new Animation( 12, false );
+		shove.frames( frames, 8, 9, 10 );
 
 		//the ball held up, then thrown
 		lift = new Animation( 6, false );
@@ -110,6 +115,11 @@ public class FrostmaneSprite extends MobSprite {
 		play( prep );
 	}
 
+	public void shove( int cell ) {
+		turnTo( ch.pos, cell );
+		play( shove );
+	}
+
 	public void landed() {
 		play( landing );
 	}
@@ -136,7 +146,7 @@ public class FrostmaneSprite extends MobSprite {
 
 	@Override
 	public void onComplete( Animation anim ) {
-		if (anim == zap || anim == landing) idle();
+		if (anim == zap || anim == landing || anim == shove) idle();
 		super.onComplete( anim );
 	}
 
