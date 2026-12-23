@@ -75,6 +75,9 @@ public class RimecrawlerSprite extends MobSprite {
 	private int headX = 1, headY = 0;
 	//how its drawn, which is turned part of the way back to its neck
 	private int viewX = 1, viewY = 0;
+	//where its neck ends from the middle of the 2x2, and how far the head is moved to meet the body
+	private float neckX = 0, neckY = 0;
+	private float shiftX = 0, shiftY = 0;
 	//the body is in a sharp bend
 	private boolean corner = false;
 
@@ -260,19 +263,30 @@ public class RimecrawlerSprite extends MobSprite {
 
 		corner = (x1 != 0 || y1 != 0) && (x2 != 0 || y2 != 0) && x1*x2 + y1*y2 <= 0;
 
+		neckX = neckY = shiftX = shiftY = 0;
 		viewX = headX;
 		viewY = lie(headX, headY) == DIAGONAL ? 0 : headY;
 		if (x1 != 0 || y1 != 0){
-			double look = Math.atan2(headY, headX);
-			double off = Math.atan2(y1, x1) - look;
+			double neck = Math.atan2(y1, x1);
+			double off = Math.atan2(headY, headX) - neck;
 			if (off > Math.PI) off -= 2*Math.PI;
 			else if (off < -Math.PI) off += 2*Math.PI;
-			//looking straight back at its own body, nothing to turn to
-			if (Math.abs(off) > 2.8) off = 0;
-			//never more than an eighth away from what it looks at
-			look += Math.max(-Math.PI/4, Math.min(Math.PI/4, off*0.55));
-			viewX = (int)Math.round(Math.cos(look)*1.2);
-			viewY = (int)Math.round(Math.sin(look)*1.2);
+			//only an eighth past its neck, or it folds over its own body. a breath has to come out
+			// the right way though
+			double turn = Math.max(-Math.PI/4, Math.min(Math.PI/4, off*0.45));
+			if (curAnim == inhaling || curAnim == blowing) turn = off - turn;
+			viewX = (int)Math.round(Math.cos(neck + turn)*1.2);
+			viewY = (int)Math.round(Math.sin(neck + turn)*1.2);
+
+			if (viewY == 0)      { neckX = -14*viewX; neckY = -1; }
+			else if (viewX == 0) { neckX = 0;         neckY = viewY > 0 ? -11 : 8; }
+			else if (viewY > 0)  { neckX = -10*viewX; neckY = -9; }
+			else                 { neckX = -8*viewX;  neckY = 8; }
+			PointF shift = new PointF().polar( (float)(neck + Math.PI), PointF.distance(new PointF(), new PointF(neckX, neckY)) );
+			shift.offset( -neckX, -neckY );
+			if (shift.length() > 7) shift.scale( 7/shift.length() );
+			shiftX = shift.x;
+			shiftY = shift.y;
 		}
 		body.joined = corner || bent( body.fx, body.fy, viewX, viewY, x1, y1 );
 		body.rises = y1 < 0;
@@ -327,13 +341,14 @@ public class RimecrawlerSprite extends MobSprite {
 
 	//between the jaws, wherever the head is turned
 	private PointF mouth(){
+		float x = this.x + shiftX, y = this.y + shiftY;
 		int lie = lie(viewX, viewY);
 		if (lie == UPRIGHT){
 			return new PointF( x + 22, y + (viewY > 0 ? 37 : 4) );
 		} else if (lie == DIAGONAL){
-			return new PointF( x + (viewX < 0 ? 12 : 32), y + (viewY > 0 ? 32 : 9) );
+			return new PointF( x + (viewX < 0 ? 10 : 34), y + (viewY > 0 ? 32 : 22) );
 		}
-		return new PointF( x + (flipHorizontal ? 6 : 38), y + 26 );
+		return new PointF( x + (viewX < 0 ? 6 : 38), y + 26 );
 	}
 
 	//*** drawing ***
@@ -484,18 +499,21 @@ public class RimecrawlerSprite extends MobSprite {
 			if (lie(viewX, viewY) == DIAGONAL) first += 210;
 			showTurned( first + index(this, 44, 40), x, y, viewX < 0, true );
 		} else {
+			face( this, viewX < 0 );
 			super.draw();
 		}
 	}
 
 	//a plate or two between a part and the one ahead of it, as {height, PLATE, x, y, frame}
-	private void joint( ArrayList<float[]> pieces, Part part, CharSprite ahead ){
+	private void joint( ArrayList<float[]> pieces, Part part, float x, float y ){
 		if (!part.joined || part.cell == -1 || part.sinking) return;
 		//they break up along with the part
 		int frame = (part.rises ? 195 : 120) + (part.dying() ? index(part, 44, 40) : 0);
-		for (float t = 0.36f; t < 1; t += 0.28f){
-			float px = part.x + (ahead.x - part.x)*t;
-			float py = part.y + (ahead.y - part.y)*t;
+		//side on its long enough to only need the one
+		boolean level = lie(part.fx, part.fy) == SIDE && Math.abs(y - part.y) < 12;
+		for (float t = level ? 0.7f : 0.36f; t < 1; t += 0.28f){
+			float px = part.x + (x - part.x)*t;
+			float py = part.y + (y - part.y)*t;
 			pieces.add( new float[]{ py + 20.5f, PLATE, px, py, frame } );
 		}
 	}
@@ -533,15 +551,22 @@ public class RimecrawlerSprite extends MobSprite {
 		if (body.cell != -1){
 			if (corner && !body.sinking){
 				pieces.add( new float[]{ body.y + 20.8f, PLATE, body.x, body.y,
-						(body.fy < 0 ? 195 : 120) + index(body, 44, 40), 1 } );
+						(body.fy < 0 ? 195 : 120) + index(body, 44, 40) } );
 			} else {
 				pieces.add( new float[]{ body.y + 21, BODY } );
 			}
 		}
 		float head = lie(viewX, viewY) != UPRIGHT ? Float.MAX_VALUE : y + 21 + (viewY < 0 ? -2 : 2);
 		pieces.add( new float[]{ down ? -Float.MAX_VALUE : head, HEAD } );
-		if (body.cell != -1 && !body.sinking) joint( pieces, tail, body );
-		if (!down && !bursting) joint( pieces, body, this );
+		if (body.cell != -1 && !body.sinking) joint( pieces, tail, body.x, body.y );
+		if (!down && !bursting){
+			float nx = x + shiftX + neckX, ny = y + shiftY + neckY;
+			joint( pieces, body, nx, ny );
+			//seen from the side its neck is a flat cut, so the last plate goes round that
+			if (viewY == 0 && body.joined && body.cell != -1){
+				pieces.add( new float[]{ Float.MAX_VALUE, PLATE, nx, ny, (body.rises ? 195 : 120) + (curAnim == die ? index(body, 44, 40) : 0) } );
+			}
+		}
 		if (curAnim == hole && boss.diving()) reachHole( pieces );
 
 		Collections.sort( pieces, new Comparator<float[]>() {
@@ -552,10 +577,14 @@ public class RimecrawlerSprite extends MobSprite {
 		} );
 		for (float[] piece : pieces){
 			switch ((int) piece[1]){
-				case HEAD:  showHead( down );                                   break;
+				case HEAD:
+					if (!down){ x += shiftX; y += shiftY; }
+					showHead( down );
+					if (!down){ x -= shiftX; y -= shiftY; }
+					break;
 				case BODY:  showPart( body );                                   break;
 				case TAIL:  showPart( tail );                                   break;
-				default:    showTurned( (int) piece[4], piece[2], piece[3], false, piece.length > 5 );
+				default:    showTurned( (int) piece[4], piece[2], piece[3], false, false );
 			}
 		}
 
