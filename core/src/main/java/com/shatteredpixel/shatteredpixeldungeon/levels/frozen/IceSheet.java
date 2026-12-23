@@ -41,6 +41,8 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTileSheet;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -325,14 +327,35 @@ public class IceSheet implements Bundlable {
 		}
 
 		public int frame( IceSheet sheet, int cell ){
-			if (!sheet.at(cell)) return -1;
-			//16 frames in ice.png: 1 north, 2 east, 4 south, 8 west
-			int frame = 0;
-			if (sheet.at(cell - tileW)) frame += 1;
-			if (sheet.at(cell + 1))     frame += 2;
-			if (sheet.at(cell + tileW)) frame += 4;
-			if (sheet.at(cell - 1))     frame += 8;
-			return frame;
+			int[] map = Dungeon.level.map;
+			if (!sheet.at(cell) && map[cell] != Terrain.WATER) return -1;
+
+			//ice.png starts with 16 frames of ice, by which sides it runs on: 1 north, 2 east, 4 south, 8 west.
+			//then 81 shores for water, 3 for each side: nothing, ground or ice
+			int ice = 0, shore = 0, side = 1;
+			boolean icy = false;
+			for (int i = 0; i < 4; i++){
+				int next = cell + PathFinder.CIRCLE4[i];
+				if (sheet.at(next)){
+					icy = true;
+					ice += 1 << i;
+					shore += 2*side;
+				} else if (DungeonTileSheet.waterStitcheable(map[next])){
+					shore += side;
+				} else {
+					ice += 1 << i;
+				}
+				side *= 3;
+			}
+			if (sheet.at(cell)) return ice;
+			return icy ? 16 + shore : -1;
+		}
+
+		@Override
+		public Image image( int tileX, int tileY ){
+			//water with ice along it is still water
+			if (!((FrozenLevel) Dungeon.level).ice().at(tileX + tileY*tileW)) return null;
+			return super.image(tileX, tileY);
 		}
 
 		@Override
