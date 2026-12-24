@@ -60,8 +60,8 @@ public class WandOfBifrost extends DamageWand {
 		return 4+3*lvl;
 	}
 
-	private static int frost( int lvl ){
-		return 4+lvl;
+	public static int frost( int lvl ){
+		return 6+3*lvl;
 	}
 
 	@Override
@@ -130,7 +130,8 @@ public class WandOfBifrost extends DamageWand {
 
 		//same odds as chilling
 		if (Random.Float() < (level+1f)/(level+4f) * procChanceMultiplier(attacker)) {
-			Bifrost.add(defender, 2 + buffedLvl());
+			//half of what a bolt leaves
+			Bifrost.add(defender, (frost(level) + 1)/2);
 		}
 	}
 

@@ -472,7 +472,7 @@ public class MagicalCombo extends Buff implements ActionIndicator.Action {
 									//*** Wand of Bifrost ***
 								} else if (finalWandCls == WandOfBifrost.class){
 									if (mob.isAlive() && mob.alignment != Char.Alignment.ALLY) {
-										Bifrost.add( mob, 4 + hero.belongings.getItem(MagesStaff.class).buffedLvl() );
+										Bifrost.add( mob, WandOfBifrost.frost( hero.belongings.getItem(MagesStaff.class).buffedLvl() ) );
 									}
 
 									//*** Wand of Prismatic Light ***
