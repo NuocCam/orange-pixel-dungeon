@@ -90,6 +90,8 @@ public class Kamikaze extends GraveMob {
 					//an amok one hurts everyone
 					Alignment side = buff(Amok.class) != null ? null : alignment;
 					float scale = AscensionChallenge.statModifier(this);
+					//armor doesn't help against it, so it can't hit as hard on the way up
+					if (Dungeon.hero.buff(AscensionChallenge.class) != null) scale = Math.min(scale, 3f);
 
 					Sample.INSTANCE.play( Assets.Sounds.BLAST );
 					if (Dungeon.level.heroFOV[centre]){

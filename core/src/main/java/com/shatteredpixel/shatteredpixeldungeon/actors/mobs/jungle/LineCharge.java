@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -182,14 +183,16 @@ public class LineCharge {
 	//a trap where it pulled up may have killed it or sent it elsewhere
 		if (result.hit != null && charger.isAlive() && charger.pos == result.endPos){
 			//no dodging it, getting off the line is how you do that
-			if (charger.attack(result.hit, HIT_DAMAGE, 0f, Char.INFINITE_ACCURACY)
+			//9x damage is plenty while carrying the amulet up, so no bonus and a short knockback
+			boolean ascending = Dungeon.hero.buff(AscensionChallenge.class) != null;
+			if (charger.attack(result.hit, ascending ? 1f : HIT_DAMAGE, 0f, Char.INFINITE_ACCURACY)
 					&& result.hit.isAlive()){
 				//knocked on the way the charge was going, if the map goes any further
 				Ballistica knock = null;
 				int far = line.get(line.size()-1);
 				if (far != result.hit.pos){
 					knock = new Ballistica(result.hit.pos, far, Ballistica.MAGIC_BOLT);
-					WandOfBlastWave.throwChar(result.hit, knock, KNOCKBACK, false, true, cause);
+					WandOfBlastWave.throwChar(result.hit, knock, ascending ? 2 : KNOCKBACK, false, true, cause);
 				}
 				Actor.add(new FollowUp(charger, result.hit, knock));
 			}
