@@ -45,7 +45,12 @@ public class Katana extends MeleeWeapon {
 
 	@Override
 	public int defenseFactor( Char owner ) {
-		return 3;	//3 extra defence
+		return blocking(3);	//3 extra defence
+	}
+
+	@Override
+	public String statsInfo() {
+		return Messages.get(this, "stats_desc", blocking(3));
 	}
 
 	@Override

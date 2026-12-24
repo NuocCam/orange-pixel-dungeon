@@ -60,14 +60,14 @@ public class RoundShield extends MeleeWeapon {
 
 	//4 extra defence, plus 1 per level
 	public int DRMax(int lvl){
-		return 4 + lvl;
+		return blocking(4 + lvl);
 	}
 	
 	public String statsInfo(){
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", 4+buffedLvl());
+			return Messages.get(this, "stats_desc", DRMax());
 		} else {
-			return Messages.get(this, "typical_stats_desc", 4);
+			return Messages.get(this, "typical_stats_desc", DRMax(0));
 		}
 	}
 

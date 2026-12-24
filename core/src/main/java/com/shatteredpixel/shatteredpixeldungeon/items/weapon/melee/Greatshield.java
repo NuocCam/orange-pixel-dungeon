@@ -51,14 +51,14 @@ public class Greatshield extends MeleeWeapon {
 
 	//6 extra defence, plus 2 per level
 	public int DRMax(int lvl){
-		return 6 + 2*lvl;
+		return blocking(6 + 2*lvl);
 	}
 	
 	public String statsInfo(){
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", 6+2*buffedLvl());
+			return Messages.get(this, "stats_desc", DRMax());
 		} else {
-			return Messages.get(this, "typical_stats_desc", 6);
+			return Messages.get(this, "typical_stats_desc", DRMax(0));
 		}
 	}
 

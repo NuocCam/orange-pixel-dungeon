@@ -661,8 +661,11 @@ public class RimeKnight extends BigMob {
 		//fine if the hero was that shut in already
 		boolean roomy = reach(blocked) >= 20;
 
+		int count = hurtBadly() ? 3 : 2;
+		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) count++;
+
 		ArrayList<Integer> found = new ArrayList<>();
-		for (int i = 0; i < cells.size() && found.size() < (hurtBadly() ? 3 : 2); i++){
+		for (int i = 0; i < cells.size() && found.size() < count; i++){
 			int cell = cells.get(i);
 			boolean near = false;
 			for (int other : found){
@@ -836,7 +839,7 @@ public class RimeKnight extends BigMob {
 
 		@Override
 		public void detach() {
-			((RimeKnight) target).mendIn = 25;
+			((RimeKnight) target).mendIn = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 20 : 25;
 			super.detach();
 		}
 	}

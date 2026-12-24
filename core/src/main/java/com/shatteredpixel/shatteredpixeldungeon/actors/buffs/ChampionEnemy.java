@@ -266,7 +266,7 @@ public abstract class ChampionEnemy extends Buff {
 
 		@Override
 		public float damageTakenFactor() {
-			return 0.5f;
+			return 0.65f;
 		}
 
 		{
@@ -298,7 +298,7 @@ public abstract class ChampionEnemy extends Buff {
 
 		@Override
 		public float damageTakenFactor() {
-			return 0.25f;
+			return 0.4f;
 		}
 
 		@Override

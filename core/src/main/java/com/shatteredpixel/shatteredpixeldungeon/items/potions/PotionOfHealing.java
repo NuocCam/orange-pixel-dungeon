@@ -67,7 +67,7 @@ public class PotionOfHealing extends Potion {
 		Char ch = Actor.findChar( cell );
 		if (ch != null && ch != Dungeon.hero && ch.alignment == Char.Alignment.ALLY) {
 			cure( ch );
-			heal( ch );
+			heal( ch, 0.65f );
 			if (Dungeon.level.heroFOV[cell]) {
 				setKnown();
 			}
@@ -75,16 +75,21 @@ public class PotionOfHealing extends Potion {
 	}
 
 	public static void heal( Char ch ){
+		heal( ch, 1f );
+	}
+
+	private static void heal( Char ch, float power ){
+		int amount = (int) (power * (0.8f * ch.HT + 14));
 		if (ch instanceof DriedRose.GhostHero) {
 			return;
 		}
 		if (ch == Dungeon.hero && Dungeon.isChallenged(Challenges.NO_HEALING)){
 			pharmacophobiaProc(Dungeon.hero);
-		} else if (MedicKit.cursedProc(ch, (int) (0.8f * ch.HT + 14))) {
+		} else if (MedicKit.cursedProc(ch, amount)) {
 		} else {
 			//starts out healing 30 hp, equalizes with hero health total at level 11
 			Healing healing = Buff.affect(ch, Healing.class);
-			healing.setHeal((int) (0.8f * ch.HT + 14), 0.25f, 0, true);
+			healing.setHeal(amount, 0.25f, 0, true);
 			if (ch == Dungeon.hero){
 				GLog.p( Messages.get(PotionOfHealing.class, "heal") );
 			}

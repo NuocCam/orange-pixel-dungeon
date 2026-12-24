@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -73,6 +74,7 @@ public class IcicleFall extends DelayedRockFall {
 		}
 		Random.shuffle(cells);
 		int count = Random.IntRange(10, 14);
+		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) count += 4;
 		while (cells.size() > count) cells.remove(cells.size()-1);
 
 		float delay = GameMath.gate(TICK, (float)Math.ceil(at.cooldown()), 3*TICK);

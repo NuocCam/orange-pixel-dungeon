@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -280,6 +281,11 @@ abstract public class KindOfWeapon extends EquipableItem {
 
 	public int defenseFactor( Char owner ) {
 		return 0;
+	}
+
+	//a quarter less with faith is my armor, 1 and 2 stay as they are
+	protected static int blocking( int max ){
+		return Dungeon.isChallenged(Challenges.NO_ARMOR) ? Math.round(0.75f*max) : max;
 	}
 	
 	public int proc( Char attacker, Char defender, int damage ) {

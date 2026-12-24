@@ -185,7 +185,7 @@ public class Frostmane extends BigMob {
 				int[] path = new int[line.size()];
 				for (int i = 0; i < path.length; i++) path[i] = line.get(i);
 				Buff.affect(this, SnowRoll.class).start(path);
-				ballWait = 6;
+				ballWait = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 5 : 6;
 				spend(TICK);
 				if (sprite instanceof FrostmaneSprite) ((FrostmaneSprite) sprite).lift(path[1]);
 				GLog.w(Messages.get(this, "snowball"));
@@ -378,7 +378,7 @@ public class Frostmane extends BigMob {
 
 		leapPos = Random.element(spots);
 		float delay = warning(enemy, leapPos, 1);
-		leapWait = 8;
+		leapWait = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 6 : 8;
 		//the warning is exact, so nothing gets to stretch or shorten it
 		spendConstant(delay);
 

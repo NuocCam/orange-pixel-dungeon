@@ -395,16 +395,16 @@ public class Armor extends EquipableItem {
 	}
 
 	private int plainDRMax(int lvl){
-		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
-			return 1 + tier + lvl + augment.defenseFactor(lvl);
-		}
-
 		int max = tier * (2 + lvl) + augment.defenseFactor(lvl);
 		if (lvl > max){
-			return ((lvl - max)+1)/2;
-		} else {
-			return max;
+			max = ((lvl - max)+1)/2;
 		}
+
+		//never better than without the challenge, or cloth would be
+		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
+			return Math.min(max, Math.round(1.2f*(1 + tier + lvl)) + augment.defenseFactor(lvl));
+		}
+		return max;
 	}
 
 	public final int DRMin(){

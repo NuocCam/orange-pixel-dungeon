@@ -23,7 +23,9 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.ui.Component;
 
 public class WndMessage extends Window {
 
@@ -40,7 +42,6 @@ public class WndMessage extends Window {
 		RenderedTextBlock info = PixelScene.renderTextBlock( text, 6 );
 		info.maxWidth(width - MARGIN * 2);
 		info.setPos(MARGIN, MARGIN);
-		add( info );
 
 		while (PixelScene.landscape()
 				&& info.height() > 120
@@ -49,8 +50,21 @@ public class WndMessage extends Window {
 			info.maxWidth(width - MARGIN * 2);
 		}
 
-		resize(
-			(int)info.width() + MARGIN * 2,
-			(int)info.height() + MARGIN * 2 );
+		int height = (int)info.height() + MARGIN * 2;
+		int maxHeight = PixelScene.uiCamera.height - 20;
+		if (height <= maxHeight) {
+			add( info );
+			resize( (int)info.width() + MARGIN * 2, height );
+			return;
+		}
+
+		//the long ones don't fit on a phone
+		Component content = new Component();
+		content.add( info );
+		content.setSize( width, height );
+		resize( width, maxHeight );
+		ScrollPane pane = new ScrollPane( content );
+		add( pane );
+		pane.setRect( 0, 0, width, maxHeight );
 	}
 }
