@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -102,7 +103,8 @@ public class GrimTrap extends Trap {
 
 					final int finalDmg = damage;
 					if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[target.pos]) {
-						((MagicMissile)finalTarget.sprite.parent.recycle(MagicMissile.class)).reset(
+						MagicMissile missile = (MagicMissile)finalTarget.sprite.parent.recycle(MagicMissile.class);
+						missile.reset(
 								MagicMissile.SHADOW,
 								DungeonTilemap.tileCenterToWorld(pos),
 								finalTarget.sprite.center(),
@@ -122,9 +124,11 @@ public class GrimTrap extends Trap {
 											Sample.INSTANCE.play(Assets.Sounds.BURNING);
 										}
 										finalTarget.sprite.emitter().burst(ShadowParticle.UP, 10);
+										RimeKnightSprite.Flick.show(Assets.Effects.MIND, 48, 64, 1, 0, 10, finalTarget.pos, 24, 44, 0);
 										next();
 									}
 								});
+						missile.solid(0);
 						return false;
 					} else {
 						finalTarget.damage(finalDmg, GrimTrap.this);

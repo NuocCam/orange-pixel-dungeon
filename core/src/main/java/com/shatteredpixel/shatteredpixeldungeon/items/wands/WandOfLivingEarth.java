@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.EarthGuardianSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
@@ -163,6 +164,7 @@ public class WandOfLivingEarth extends DamageWand {
 			}
 
 			guardian.sprite.centerEmitter().burst(MagicMissile.EarthParticle.ATTRACT, 8 + buffedLvl()/2);
+			RimeKnightSprite.Flick.mark(guardian.pos, 1);
 			buff.detach();
 			Sample.INSTANCE.play( Assets.Sounds.HIT_MAGIC, 1, 0.9f * Random.Float(0.87f, 1.15f) );
 
@@ -218,7 +220,7 @@ public class WandOfLivingEarth extends DamageWand {
 				MagicMissile.EARTH,
 				curUser.sprite,
 				bolt.collisionPos,
-				callback);
+				callback).solid(11);
 		Sample.INSTANCE.play(Assets.Sounds.ZAP);
 	}
 	

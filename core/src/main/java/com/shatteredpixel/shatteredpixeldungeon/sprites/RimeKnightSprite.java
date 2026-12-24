@@ -671,6 +671,35 @@ public class RimeKnightSprite extends MobSprite {
 			} );
 		}
 
+		//0 is corrupted, 1 is stones gathering, 2 is ghostly blades, 3 is leaves
+		public static void mark( int cell, int row ){
+			show( Assets.Effects.MARKS, 64, 80, row, 0, 11, cell, 32, 58, 0 );
+		}
+
+		//can be used by actors, does nothing out of sight
+		public static void show( final Object tx, final int w, final int h, final int row, final int first, final int frames, final int cell, final int x, final int y, final float delay ){
+			if (!Dungeon.level.heroFOV[cell]) return;
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					GameScene.effect( new Flick( tx, w, h, row, first, frames, 0, cell, x, y ).after( delay ) );
+				}
+			} );
+		}
+
+		//the same for the big rings on the floor
+		public static void wave( final Object tx, final int row, final int first, final int cell, final int color ){
+			if (!Dungeon.level.heroFOV[cell]) return;
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					Flick wave = new Flick( tx, 224, 224, row, first, 10 - first, 0, cell, 112, 112 );
+					wave.hardlight( color );
+					GameScene.floorEffect( wave );
+				}
+			} );
+		}
+
 		public Flick after( float delay ){
 			time = -delay;
 			visible = false;

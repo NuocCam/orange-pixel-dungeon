@@ -47,6 +47,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Sungrass;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.LotusSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -112,6 +113,7 @@ public class WandOfRegrowth extends Wand {
 					Level.set(cell, Terrain.GRASS);
 					GameScene.updateMap( cell );
 				}
+				RimeKnightSprite.Flick.show(Assets.Effects.SPROUT, 24, 40, cell % 3, 0, 10, cell, 12, 28, 0.05f*Dungeon.level.distance(bolt.sourcePos, cell));
 				Char ch = Actor.findChar(cell);
 				if (ch != null){
 					if (ch instanceof DwarfKing){

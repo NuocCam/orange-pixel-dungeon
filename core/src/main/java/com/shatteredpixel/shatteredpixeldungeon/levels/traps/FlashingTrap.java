@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.noosa.audio.Sample;
 
 public class FlashingTrap extends Trap {
@@ -63,6 +64,7 @@ public class FlashingTrap extends Trap {
 		
 		if (Dungeon.level.heroFOV[pos]) {
 			GameScene.flash(0x80FFFFFF);
+			RimeKnightSprite.Flick.wave(Assets.Effects.NOVA, 0, 0, pos, 0xFFFFFF);
 			Sample.INSTANCE.play( Assets.Sounds.BLAST );
 		}
 		

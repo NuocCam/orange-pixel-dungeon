@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
 
@@ -43,6 +44,7 @@ public class ToxicTrap extends Trap{
 
 		GameScene.add( Blob.seed( pos, 300 + 20 * scalingDepth(), ToxicGas.class ) );
 		Sample.INSTANCE.play(Assets.Sounds.GAS);
+		RimeKnightSprite.Flick.show(Assets.Effects.BOLTS, 48, 48, 7, 4, 7, pos, 24, 24, 0);
 
 		for( int i : PathFinder.NEIGHBOURS9) {
 			if (Actor.findChar(pos+i) instanceof Mob){

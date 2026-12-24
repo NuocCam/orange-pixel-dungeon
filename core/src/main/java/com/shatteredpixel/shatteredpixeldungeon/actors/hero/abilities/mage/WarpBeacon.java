@@ -47,10 +47,13 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.MovieClip;
+import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -256,6 +259,7 @@ public class WarpBeacon extends ArmorAbility {
 		int branch;
 
 		Emitter e;
+		private MovieClip circle;
 
 		public int cellHere(){
 			return depth == Dungeon.depth && branch == Dungeon.branch ? pos : -1;
@@ -263,11 +267,34 @@ public class WarpBeacon extends ArmorAbility {
 
 		@Override
 		public void fx(boolean on) {
-			if (on && depth == Dungeon.depth) {
+			if (on && cellHere() != -1) {
 				e = CellEmitter.center(pos);
 				e.pour(MagicMissile.WardParticle.UP, 0.05f);
+				Game.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						if (!e.on) return;
+						circle = new MovieClip(Assets.Effects.BEACON);
+						circle.play(new MovieClip.Animation(8, true).frames(new TextureFilm(Assets.Effects.BEACON, 48, 40), 0, 1, 2, 3, 4, 5));
+						circle.x = pos % Dungeon.level.width() * 16 + 8 - 24;
+						circle.y = pos / Dungeon.level.width() * 16 + 8 - 26;
+						GameScene.floorEffect(circle);
+					}
+				});
 			}
-			else if (e != null) e.on = false;
+			else if (e != null) {
+				e.on = false;
+				Game.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						//already gone if the floor changed
+						if (circle != null && circle.parent != null) {
+							circle.killAndErase();
+							circle.destroy();
+						}
+					}
+				});
+			}
 		}
 
 		public static final String POS = "pos";

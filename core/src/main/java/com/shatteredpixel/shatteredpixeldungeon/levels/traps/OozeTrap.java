@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.traps;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -28,6 +29,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
+import com.watabou.noosa.Game;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 
 public class OozeTrap extends Trap {
@@ -39,6 +44,15 @@ public class OozeTrap extends Trap {
 
 	@Override
 	public void activate() {
+
+		if (Dungeon.level.heroFOV[pos]) {
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					GameScene.floorEffect( new RimeKnightSprite.Flick( Assets.Effects.PUDDLE, 96, 64, 0, 1, 3f, pos, 48, 32 ) );
+				}
+			} );
+		}
 
 		for( int i : PathFinder.NEIGHBOURS9) {
 			if (!Dungeon.level.solid[pos + i]) {

@@ -31,10 +31,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.DivineIntervention;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.watabou.noosa.audio.Sample;
@@ -52,7 +53,9 @@ public class AscendedForm extends ArmorAbility {
 		Buff.affect(hero, AscendBuff.class).reset();
 		hero.sprite.operate(hero.pos);
 		Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
-		new Flare(6, 48).color(0xFFFF00, true).show(hero.sprite, 2f);
+		GameScene.floorEffect(new RimeKnightSprite.Flick(Assets.Effects.HOLY_WAVE, 224, 224, 0, 9, 0, hero.pos, 112, 112));
+		//wings, so they go behind
+		GameScene.floorEffect(new RimeKnightSprite.Flick(Assets.Effects.MARKS, 64, 80, 4, 11, 0, hero.pos, 32, 58));
 
 		armor.charge -= chargeUse(hero);
 		armor.updateQuickslot();

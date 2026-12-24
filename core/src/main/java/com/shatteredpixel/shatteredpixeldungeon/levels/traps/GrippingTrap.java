@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.traps;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
@@ -28,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Wound;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 
 public class GrippingTrap extends Trap {
 
@@ -42,6 +44,7 @@ public class GrippingTrap extends Trap {
 	@Override
 	public void activate() {
 
+		RimeKnightSprite.Flick.show( Assets.Effects.JAWS, 40, 32, 0, 0, 9, pos, 20, 20, 0 );
 		Char c = Actor.findChar( pos );
 
 		if (c != null && !c.flying) {

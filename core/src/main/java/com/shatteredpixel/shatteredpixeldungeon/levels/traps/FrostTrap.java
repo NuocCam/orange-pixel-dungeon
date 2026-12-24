@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.utils.BArray;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
@@ -46,6 +47,7 @@ public class FrostTrap extends Trap {
 		
 		if (Dungeon.level.heroFOV[ pos ]){
 			Splash.at( pos, 0xFFB2D6FF, 5);
+			RimeKnightSprite.Flick.show( Assets.Effects.FROST_BURST, 64, 72, 0, 0, 11, pos, 32, 46, 0 );
 			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 		}
 		

@@ -28,9 +28,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
+
+import java.util.ArrayList;
 
 public class ShockingTrap extends Trap {
 
@@ -44,6 +47,11 @@ public class ShockingTrap extends Trap {
 		
 		if (Dungeon.level.heroFOV[pos]){
 			Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
+			ArrayList<Lightning.Arc> arcs = new ArrayList<>();
+			for (int i : PathFinder.NEIGHBOURS8) {
+				if (!Dungeon.level.solid[pos + i]) arcs.add(new Lightning.Arc(pos, pos + i));
+			}
+			Dungeon.hero.sprite.parent.add(new Lightning(arcs, null));
 		}
 		
 		for( int i : PathFinder.NEIGHBOURS9) {

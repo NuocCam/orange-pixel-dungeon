@@ -85,7 +85,7 @@ public class WandOfCorrosion extends Wand {
 				MagicMissile.CORROSION,
 				curUser.sprite,
 				bolt.collisionPos,
-				callback);
+				callback).solid(10);
 		Sample.INSTANCE.play(Assets.Sounds.ZAP);
 	}
 

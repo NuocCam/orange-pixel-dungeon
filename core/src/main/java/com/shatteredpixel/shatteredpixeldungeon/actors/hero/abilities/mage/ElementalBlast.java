@@ -80,6 +80,7 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.ConeAOE;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Game;
@@ -110,6 +111,25 @@ public class ElementalBlast extends ArmorAbility {
 		effectTypes.put(WandOfCorruption.class,     MagicMissile.SHADOW_CONE);
 		effectTypes.put(WandOfRegrowth.class,       MagicMissile.FOLIAGE_CONE);
 		effectTypes.put(WandOfImplosion.class,      MagicMissile.FORCE_CONE);
+	}
+
+	private static final HashMap<Class<?extends Wand>, Integer> effectColors = new HashMap<>();
+	static {
+		effectColors.put(WandOfMagicMissile.class,    0xFFFFFF);
+		effectColors.put(WandOfLightning.class,       0x86C8FF);
+		effectColors.put(WandOfDisintegration.class,  0xCF74F2);
+		effectColors.put(WandOfFireblast.class,       0xFF8A3C);
+		effectColors.put(WandOfCorrosion.class,       0xF0A050);
+		effectColors.put(WandOfBlastWave.class,       0xD6ECF7);
+		effectColors.put(WandOfLivingEarth.class,     0xD0B888);
+		effectColors.put(WandOfFrost.class,           0xA4E2FB);
+		effectColors.put(WandOfBifrost.class,         0x5FB4EE);
+		effectColors.put(WandOfPrismaticLight.class,  0xFFE48A);
+		effectColors.put(WandOfWarding.class,         0xA04CE0);
+		effectColors.put(WandOfTransfusion.class,     0xD8322A);
+		effectColors.put(WandOfCorruption.class,      0x8A4FC0);
+		effectColors.put(WandOfRegrowth.class,        0x74C04C);
+		effectColors.put(WandOfImplosion.class,       0xB0B0D0);
 	}
 
 	private static final HashMap<Class<?extends Wand>, Float> damageFactors = new HashMap<>();
@@ -196,6 +216,8 @@ public class ElementalBlast extends ArmorAbility {
 					null
 			);
 		}
+
+		RimeKnightSprite.Flick.wave(Assets.Effects.NOVA, 0, 0, hero.pos, effectColors.get(wandCls));
 
 		final float effectMulti = 1f + 0.25f*hero.pointsInTalent(Talent.ELEMENTAL_POWER);
 

@@ -28,10 +28,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.utils.BArray;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
+
+import java.util.ArrayList;
 
 public class StormTrap extends Trap {
 	
@@ -47,15 +50,17 @@ public class StormTrap extends Trap {
 			Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
 		}
 		
+		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		PathFinder.buildDistanceMap( pos, BArray.not( Dungeon.level.solid, null ), 2 );
 		for (int i = 0; i < PathFinder.distance.length; i++) {
 			if (PathFinder.distance[i] < Integer.MAX_VALUE) {
 				GameScene.add(Blob.seed(i, 20, Electricity.class));
+				if (PathFinder.distance[i] == 2 && Dungeon.level.heroFOV[pos]) arcs.add(new Lightning.Arc(pos, i));
 				if (Actor.findChar(i) instanceof Mob){
 					Buff.prolong(Actor.findChar(i), Trap.HazardAssistTracker.class, HazardAssistTracker.DURATION);
 				}
 			}
 		}
+		if (Dungeon.level.heroFOV[pos]) Dungeon.hero.sprite.parent.add(new Lightning(arcs, null));
 	}
-	
 }

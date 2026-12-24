@@ -57,6 +57,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Bee;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DwarfKing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -70,6 +71,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
@@ -228,6 +230,8 @@ public class WandOfCorruption extends Wand {
 			return;
 		}
 		
+		//big things stand on two tiles, so half a tile over
+		RimeKnightSprite.Flick.show(Assets.Effects.MARKS, 64, 80, 0, 0, 11, enemy.pos, enemy instanceof BigMob ? 24 : 32, 58, 0);
 		if (!enemy.isImmune(Corruption.class)){
 			Corruption.corruptionHeal(enemy);
 
@@ -269,7 +273,7 @@ public class WandOfCorruption extends Wand {
 				MagicMissile.SHADOW,
 				curUser.sprite,
 				bolt.collisionPos,
-				callback);
+				callback).solid(0);
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
 	}
 

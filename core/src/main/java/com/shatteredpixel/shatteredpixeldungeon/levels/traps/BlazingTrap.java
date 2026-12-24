@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.utils.BArray;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
@@ -54,6 +55,7 @@ public class BlazingTrap extends Trap {
 					GameScene.add(Blob.seed(i, 5, Fire.class));
 				}
 				CellEmitter.get(i).burst(FlameParticle.FACTORY, 5);
+				RimeKnightSprite.Flick.show(Assets.Effects.FLAME, 24, 48, i % 3, 0, 9, i, 12, 38, 0.07f*PathFinder.distance[i]);
 				if (Actor.findChar(i) instanceof Mob){
 					Buff.prolong(Actor.findChar(i), Trap.HazardAssistTracker.class, HazardAssistTracker.DURATION);
 				}

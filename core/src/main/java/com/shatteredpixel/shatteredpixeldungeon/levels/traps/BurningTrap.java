@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
 
@@ -48,6 +49,7 @@ public class BurningTrap extends Trap {
 			if (!Dungeon.level.solid[pos + i]) {
 				GameScene.add( Blob.seed( pos+i, 2, Fire.class ) );
 				CellEmitter.get( pos+i ).burst( FlameParticle.FACTORY, 5 );
+				RimeKnightSprite.Flick.show( Assets.Effects.FLAME, 24, 48, (pos+i) % 3, 0, 9, pos+i, 12, 38, i == 0 ? 0 : 0.07f );
 				if (Actor.findChar(pos+i) instanceof Mob){
 					Buff.prolong(Actor.findChar(pos+i), Trap.HazardAssistTracker.class, HazardAssistTracker.DURATION);
 				}
