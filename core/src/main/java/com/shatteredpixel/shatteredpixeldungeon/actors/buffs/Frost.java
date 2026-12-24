@@ -52,6 +52,34 @@ public class Frost extends FlavourBuff {
 	//leaves the pack alone, and a chill follows it
 	private boolean bare = false;
 
+	//lasts until damage breaks it
+	private boolean forever = false;
+
+	public static void freezeForever( Char ch ){
+		freeze( ch, 1f );
+		Frost frost = ch.buff( Frost.class );
+		if (frost != null) frost.forever = true;
+	}
+
+	@Override
+	public boolean act() {
+		if (forever) {
+			spend( TICK );
+			return true;
+		}
+		return super.act();
+	}
+
+	@Override
+	public String desc() {
+		return forever ? Messages.get(this, "desc_forever") : super.desc();
+	}
+
+	@Override
+	public String iconTextDisplay() {
+		return forever ? "" : super.iconTextDisplay();
+	}
+
 	public static void freeze( Char ch, float time ){
 		Frost frost = ch.buff( Frost.class );
 		if (frost == null){
@@ -132,17 +160,20 @@ public class Frost extends FlavourBuff {
 	}
 
 	private static final String BARE = "bare";
+	private static final String FOREVER = "forever";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( BARE, bare );
+		bundle.put( FOREVER, forever );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		bare = bundle.getBoolean( BARE );
+		forever = bundle.getBoolean( FOREVER );
 	}
 	
 	@Override
@@ -157,7 +188,7 @@ public class Frost extends FlavourBuff {
 
 	@Override
 	public float iconFadePercent() {
-		return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+		return forever ? 0 : Math.max(0, (DURATION - visualcooldown()) / DURATION);
 	}
 
 	@Override

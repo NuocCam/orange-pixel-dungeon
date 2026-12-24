@@ -125,6 +125,7 @@ public class Dungeon {
 		ENCH_STONE,
 		INT_STONE,
 		TRINKET_CATA,
+		SACRIFICE_SCROLL,
 		//skull chalice: its own scrolls of upgrade, a bit for each region which had one,
 		// and the second catalyst
 		CHALICE_SOU,

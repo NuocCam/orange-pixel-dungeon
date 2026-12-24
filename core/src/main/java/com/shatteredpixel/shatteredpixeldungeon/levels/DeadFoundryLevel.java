@@ -84,6 +84,8 @@ public class DeadFoundryLevel extends FrozenLevel {
 
 	private int[] furnaces = new int[5];
 	private boolean[] lit = new boolean[5];
+	//turns until a quenched furnace catches again, the ladder's is last
+	private int[] cold = new int[6];
 	//the one by the ladder, always burning and not counted
 	private int wayIn = -1;
 	private boolean greeted;
@@ -253,18 +255,18 @@ public class DeadFoundryLevel extends FrozenLevel {
 
 	@Override
 	public boolean burningAt( int cell ) {
-		if (cell == wayIn) return true;
+		if (cell == wayIn) return cold[5] == 0;
 		for (int i = 0; i < furnaces.length; i++){
-			if (furnaces[i] == cell) return lit[i];
+			if (furnaces[i] == cell) return lit[i] && cold[i] == 0;
 		}
 		return false;
 	}
 
 	private ArrayList<Integer> burning(){
 		ArrayList<Integer> cells = new ArrayList<>();
-		cells.add(wayIn);
+		if (cold[5] == 0) cells.add(wayIn);
 		for (int i = 0; i < furnaces.length; i++){
-			if (lit[i]) cells.add(furnaces[i]);
+			if (lit[i] && cold[i] == 0) cells.add(furnaces[i]);
 		}
 		return cells;
 	}
@@ -279,12 +281,57 @@ public class DeadFoundryLevel extends FrozenLevel {
 	//within 3 of a lit furnace, and no wall in the way
 	public boolean warm( int cell ){
 		for (int furnace : burning()){
-			if (distance(cell, furnace) <= 3
-					&& new Ballistica(furnace, cell, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID).collisionPos == cell){
-				return true;
-			}
+			if (heats(furnace, cell)) return true;
 		}
 		return false;
+	}
+
+	private boolean heats( int furnace, int cell ){
+		return distance(cell, furnace) <= 3
+				&& new Ballistica(furnace, cell, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID).collisionPos == cell;
+	}
+
+	//the warden puts out whatever was warming him. it still counts as lit
+	public void quench( int from ){
+		//9 for 8 turns, the first is counted off on the blast's own turn
+		for (int furnace : burning()){
+			if (!heats(furnace, from)) continue;
+			if (furnace == wayIn) cold[5] = 9;
+			for (int i = 0; i < furnaces.length; i++){
+				if (furnaces[i] == furnace) cold[i] = 9;
+			}
+			flicker(furnace);
+		}
+	}
+
+	public boolean quenched( int cell ){
+		for (int i = 0; i < cold.length; i++){
+			if (cold[i] > 0 && (i < 5 ? furnaces[i] : wayIn) == cell) return true;
+		}
+		return false;
+	}
+
+	//a turn gone by for the quenched ones
+	public void warmUp(){
+		for (int i = 0; i < cold.length; i++){
+			if (cold[i] > 0 && --cold[i] == 0) flicker(i < 5 ? furnaces[i] : wayIn);
+		}
+	}
+
+	public void relight(){
+		for (int i = 0; i < cold.length; i++){
+			if (cold[i] > 0){
+				cold[i] = 0;
+				flicker(i < 5 ? furnaces[i] : wayIn);
+			}
+		}
+	}
+
+	//one went out or came back
+	private void flicker( int furnace ){
+		GameScene.updateMap(furnace);
+		Dungeon.observe();
+		GameScene.updateFog(furnace, 4);
 	}
 
 	@Override
@@ -424,6 +471,7 @@ public class DeadFoundryLevel extends FrozenLevel {
 
 	private static final String FURNACES = "furnaces";
 	private static final String LIT      = "lit";
+	private static final String COLD     = "cold";
 	private static final String WAY_IN   = "way_in";
 	private static final String GREETED  = "greeted";
 
@@ -432,6 +480,7 @@ public class DeadFoundryLevel extends FrozenLevel {
 		super.storeInBundle(bundle);
 		bundle.put(FURNACES, furnaces);
 		bundle.put(LIT, lit);
+		bundle.put(COLD, cold);
 		bundle.put(WAY_IN, wayIn);
 		bundle.put(GREETED, greeted);
 	}
@@ -441,6 +490,7 @@ public class DeadFoundryLevel extends FrozenLevel {
 		super.restoreFromBundle(bundle);
 		furnaces = bundle.getIntArray(FURNACES);
 		lit = bundle.getBooleanArray(LIT);
+		if (bundle.contains(COLD)) cold = bundle.getIntArray(COLD);
 		wayIn = bundle.getInt(WAY_IN);
 		greeted = bundle.getBoolean(GREETED);
 	}

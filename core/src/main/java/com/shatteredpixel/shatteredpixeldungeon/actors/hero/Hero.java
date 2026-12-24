@@ -277,6 +277,8 @@ public class Hero extends Char {
 	public int exp = 0;
 	
 	public int HTBoost = 0;
+	//scrolls of sacrifice read
+	public int sacrificed = 0;
 	
 	private ArrayList<Mob> visibleEnemies;
 
@@ -309,6 +311,7 @@ public class Hero extends Char {
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
 		if (buff(BloodShrine.Debt.class) != null) HT = Math.round(HT * 0.75f);
+		for (int i = 0; i < sacrificed; i++) HT = Math.round(HT * 0.8f);
 		if (Dungeon.isChallenged(Challenges.DRAGON_OATH)) HT = Math.round(HT * 0.75f);
 		if (buff(OathBroken.class) != null) HT = Math.round(HT * 0.75f);
 		
@@ -346,6 +349,7 @@ public class Hero extends Char {
 	private static final String LEVEL		= "lvl";
 	private static final String EXPERIENCE	= "exp";
 	private static final String HTBOOST     = "htboost";
+	private static final String SACRIFICED  = "sacrificed";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -368,6 +372,7 @@ public class Hero extends Char {
 		bundle.put( EXPERIENCE, exp );
 		
 		bundle.put( HTBOOST, HTBoost );
+		bundle.put( SACRIFICED, sacrificed );
 
 		belongings.storeInBundle( bundle );
 	}
@@ -379,6 +384,7 @@ public class Hero extends Char {
 		exp = bundle.getInt( EXPERIENCE );
 
 		HTBoost = bundle.getInt(HTBOOST);
+		sacrificed = bundle.getInt(SACRIFICED);
 
 		super.restoreFromBundle( bundle );
 

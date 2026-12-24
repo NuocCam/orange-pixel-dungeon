@@ -68,6 +68,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotio
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Rimesteel;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRime;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfFrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.Alchemize;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.Burrow;
@@ -371,6 +372,7 @@ public class QuickRecipe extends Component {
 				}
 				result.add(null);
 				result.add(new QuickRecipe( new ScrollOfRime.Recipe() ));
+				result.add(new QuickRecipe( new ScrollOfFrost.Recipe() ));
 				return result;
 			case 5:
 				r = new Bomb.EnhanceBomb();

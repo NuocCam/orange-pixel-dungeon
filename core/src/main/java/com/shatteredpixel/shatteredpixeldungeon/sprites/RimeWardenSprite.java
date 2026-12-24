@@ -32,6 +32,8 @@ import com.watabou.noosa.TextureFilm;
 public class RimeWardenSprite extends MobSprite {
 
 	private final TextureFilm film;
+	//the arm held back before a quench
+	private Animation wind;
 
 	public RimeWardenSprite() {
 		super();
@@ -44,6 +46,7 @@ public class RimeWardenSprite extends MobSprite {
 		run = new Animation( 12, true );
 		attack = new Animation( 10, false );
 		die = new Animation( 15, false );
+		wind = new Animation( 1, true );
 		row( false );
 
 		play( idle );
@@ -57,12 +60,20 @@ public class RimeWardenSprite extends MobSprite {
 		run.frames( film, row+2, row+3, row+4, row+5 );
 		attack.frames( film, row+6, row+7, row+8 );
 		die.frames( film, row+9, row+10, row+11, row+12, row+13 );
+		wind.frames( film, row+6 );
+	}
+
+	@Override
+	public void idle() {
+		if (ch instanceof RimeWarden && ((RimeWarden) ch).winding()) play( wind );
+		else super.idle();
 	}
 
 	@Override
 	public void link( Char ch ) {
 		super.link( ch );
 		stand( ((RimeWarden) ch).thawed() );
+		idle();
 	}
 
 	public void stand( boolean thawed ) {
@@ -81,6 +92,7 @@ public class RimeWardenSprite extends MobSprite {
 
 	public void freeze() {
 		row( false );
+		if (curAnim == wind) play( wind, true );
 		if (visible) Splash.at( center(), blood(), 12 );
 	}
 

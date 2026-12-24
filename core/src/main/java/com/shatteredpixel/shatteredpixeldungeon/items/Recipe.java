@@ -52,6 +52,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfTo
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRime;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfFrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.Alchemize;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.Burrow;
@@ -225,6 +226,7 @@ public abstract class Recipe {
 		new RimebreathBrew.Recipe(),
 		new Burrow.Recipe(),
 		new ScrollOfRime.Recipe(),
+		new ScrollOfFrost.Recipe(),
 		new WandOfBifrost.Recipe(),
 		new UnstableSpell.Recipe(),
 		new Alchemize.Recipe(),

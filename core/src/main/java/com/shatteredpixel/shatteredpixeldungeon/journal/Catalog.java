@@ -133,6 +133,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.remains.CloakScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.SealShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.TornPage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRime;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfSacrifice;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfFrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.SealedScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.Alchemize;
@@ -281,7 +283,7 @@ public enum Catalog {
 		POTIONS.addItems(Generator.Category.POTION.classes);
 
 		SCROLLS.addItems(Generator.Category.SCROLL.classes);
-		SCROLLS.addItems(ScrollOfRime.class);
+		SCROLLS.addItems(ScrollOfRime.class, ScrollOfFrost.class, ScrollOfSacrifice.class);
 
 		SEEDS.addItems(Generator.Category.SEED.classes);
 

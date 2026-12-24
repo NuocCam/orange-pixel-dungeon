@@ -425,6 +425,10 @@ public class FrozenLevel extends CavesLevel {
 
 		@Override
 		public String desc( int tileX, int tileY ) {
+			if (Dungeon.level instanceof DeadFoundryLevel
+					&& ((DeadFoundryLevel) Dungeon.level).quenched(this.tileX + this.tileY*Dungeon.level.width())){
+				return Messages.get(DeadFoundryLevel.class, "furnace_quenched_desc");
+			}
 			return Messages.get(DeadFoundryLevel.class, burning() ? "furnace_lit_desc" : "furnace_cold_desc");
 		}
 	}
