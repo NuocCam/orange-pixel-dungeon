@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Remains;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFireblast;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFrost;
@@ -91,6 +92,7 @@ public class MobSprite extends CharSprite {
 	public void dieFrom( Char ch, Object cause ) {
 		if (!visible || cause == null
 				|| Char.hasProp( ch, Char.Property.BOSS ) || Char.hasProp( ch, Char.Property.MINIBOSS ) || Char.hasProp( ch, Char.Property.IMMOVABLE )
+				|| ch instanceof BabyDragon //its body is already lying there
 				|| (!ch.flying && Dungeon.level.map[ch.pos] == Terrain.CHASM)) {
 			return;
 		}
