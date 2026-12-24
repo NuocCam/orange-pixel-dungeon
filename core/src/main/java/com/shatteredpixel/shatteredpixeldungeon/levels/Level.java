@@ -1442,6 +1442,10 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public Plant plant( Plant.Seed seed, int pos ) {
+		return plant( seed, pos, Dungeon.isChallenged(Challenges.NO_HERBALISM) );
+	}
+
+	public Plant plant( Plant.Seed seed, int pos, boolean barren ) {
 
 		LockRunes.grow( pos );
 
@@ -1460,7 +1464,7 @@ public abstract class Level implements Bundlable {
 		}
 
 		//we have to get this far as grass placement has RNG implications in levelgen
-		if (Dungeon.isChallenged(Challenges.NO_HERBALISM)){
+		if (barren){
 			return null;
 		}
 		

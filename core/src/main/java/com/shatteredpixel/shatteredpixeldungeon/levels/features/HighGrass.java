@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels.features;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -171,7 +172,11 @@ public class HighGrass {
 				if (level instanceof FrozenLevel) lootChance *= 2;
 
 				if (Random.Float() < lootChance) {
-					dropLoot(level, new Dewdrop(), pos, ch);
+					if (!Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
+						dropLoot(level, new Dewdrop(), pos, ch);
+					} else if (ch instanceof Hero) {
+						Dewdrop.fromGrass((Hero) ch);
+					}
 				}
 			}
 

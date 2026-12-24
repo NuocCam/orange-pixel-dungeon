@@ -84,9 +84,7 @@ public class Dewdrop extends Item {
 		//20 drops for a full heal
 		int effect = Math.round( hero.HT * 0.05f * quantity );
 
-		int heal = Math.min( hero.HT - hero.HP, effect );
-
-		heal += hero.pointsInTalent(Talent.HEALING_DEW);
+		int heal = Math.min( hero.HT - hero.HP, effect + hero.pointsInTalent(Talent.HEALING_DEW) );
 
 		if (heal > 0 && MedicKit.cursedProc(hero, heal)) {
 			return true;
@@ -132,6 +130,27 @@ public class Dewdrop extends Item {
 		}
 
 		return true;
+	}
+
+	//with barren land the warden's dew talents come from tall grass, only the bonus and half the shield
+	public static void fromGrass(Hero hero){
+		int heal = Math.min( hero.HT - hero.HP, hero.pointsInTalent(Talent.HEALING_DEW) );
+		if (heal > 0) {
+			if (MedicKit.cursedProc(hero, heal)) return;
+			hero.HP += heal;
+			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
+			return;
+		}
+
+		if (hero.HP == hero.HT && hero.hasTalent(Talent.SHIELDING_DEW)){
+			int shield = Math.round(hero.HT * 0.1f*hero.pointsInTalent(Talent.SHIELDING_DEW));
+			if (hero.buff(Barrier.class) != null) shield -= hero.buff(Barrier.class).shielding();
+			shield = Math.min(shield, Math.round(hero.HT * 0.05f));
+			if (shield > 0) {
+				Buff.affect(hero, Barrier.class).incShield(shield);
+				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING );
+			}
+		}
 	}
 
 	@Override

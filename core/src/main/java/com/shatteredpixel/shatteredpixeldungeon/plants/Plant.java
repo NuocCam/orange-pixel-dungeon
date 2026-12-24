@@ -169,11 +169,11 @@ public abstract class Plant implements Bundlable {
 					|| Dungeon.level.pit[cell]
 					|| Dungeon.level.map[cell] == Terrain.DEEP_WATER
 					|| Dungeon.level.traps.get(cell) != null
-					|| Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
+					|| (Dungeon.isChallenged(Challenges.NO_HERBALISM) && Dungeon.hero.subClass != HeroSubClass.WARDEN)) {
 				super.onThrow( cell );
 			} else {
 				Catalog.countUse(getClass());
-				Dungeon.level.plant( this, cell );
+				Dungeon.level.plant( this, cell, false );
 				if (Dungeon.hero.subClass == HeroSubClass.WARDEN) {
 					for (int i : PathFinder.NEIGHBOURS8) {
 						int c = Dungeon.level.map[cell + i];
