@@ -179,11 +179,13 @@ public class RimeKnightSprite extends MobSprite {
 			}
 			shadow = new Image( TextureCache.get( "rime_shadow" ) );
 			armor = new Image( Assets.Sprites.RIME_ARMOR );
-			armorFrames = new TextureFilm( Assets.Sprites.RIME_ARMOR, 138, 114 );
+			armorFrames = new TextureFilm( Assets.Sprites.RIME_ARMOR, 107, 94 );
+			armor.visible = false;
 			ghost = new Image( Assets.Sprites.RIME_KNIGHT );
 			dot = new ColorBlock( 1, 1, 0xFFFFFFFF );
 		}
 		GameScene.effect( new OverWalls( this, 96 ) );
+		GameScene.effect( new OverWalls( this, armor, 86 ) );
 
 		RimeKnight knight = (RimeKnight) ch;
 		armorWas = knight.armorLeft();
@@ -391,7 +393,11 @@ public class RimeKnightSprite extends MobSprite {
 		growing += Game.elapsed;
 
 		int left = ((RimeKnight) ch).armorLeft();
-		if (left >= 0 && armorWas < 0) growing = 0;
+		if (left >= 0 && armorWas < 0) {
+			growing = 0;
+		} else if (visible && armorWas >= 0 && (left < 0 || left > armorWas)){
+			Shard.burst( x + 69, y + 50, Shard.ICE, left < 0 ? 24 : 14 );
+		}
 		armorWas = left;
 
 		if (curAnim == die) return;
@@ -484,18 +490,18 @@ public class RimeKnightSprite extends MobSprite {
 
 		super.draw();
 
-		int left = armorWas;
-		boolean worn = curAnim == idle || curAnim == run || curAnim == stabReady
-				|| curAnim == sweepReady[0] || curAnim == sweepReady[1] || curAnim == sweepReady[2]
-				|| curAnim == chargeReady[0] || curAnim == chargeReady[1] || curAnim == chargeReady[2];
-		if (worn && left >= 0){
-			int shown = growing < 2*TICK ? 0 : growing < 4*TICK ? 1 : 2 + left;
+		//108 drawings of the ice whole, then cracked, then nearly gone, in the same order as his own
+		armor.visible = armorWas >= 0 && curAnim != die;
+		if (armor.visible){
+			int shown = growing < 2*TICK ? 2 : growing < 4*TICK ? Math.max( 1, armorWas ) : armorWas;
+			int drawing = Math.round( frame().left*texture.width/138 ) + 11*Math.round( frame().top*texture.height/114 );
 			armor.camera = camera();
 			armor.flipHorizontal = flipHorizontal;
-			armor.frame( armorFrames.get( shown ) );
+			armor.frame( armorFrames.get( 108*shown + drawing ) );
 			copyColor( armor, this );
-			armor.x = x;
-			armor.y = y;
+			//the ice is 8px in and 10px down from the corner of his frame
+			armor.x = x + (flipHorizontal ? 23 : 8);
+			armor.y = y + 10;
 			armor.draw();
 		}
 
@@ -787,12 +793,19 @@ public class RimeKnightSprite extends MobSprite {
 	public static class OverWalls extends Image {
 
 		private final CharSprite under;
+		//him, or something he wears
+		private final Image drawn;
 		//from the top of its frame down to the bottom of its tiles
 		private final int foot;
 
 		public OverWalls( CharSprite under, int foot ){
-			super( under.texture );
+			this( under, under, foot );
+		}
+
+		public OverWalls( CharSprite under, Image drawn, int foot ){
+			super( drawn.texture );
 			this.under = under;
+			this.drawn = drawn;
 			this.foot = foot;
 		}
 
@@ -804,7 +817,7 @@ public class RimeKnightSprite extends MobSprite {
 
 		@Override
 		public boolean isVisible() {
-			return under.isVisible();
+			return under.isVisible() && drawn.visible;
 		}
 
 		@Override
@@ -812,8 +825,8 @@ public class RimeKnightSprite extends MobSprite {
 			//he comes out from under the arch
 			if (under.ch instanceof RimeKnight && ((RimeKnight) under.ch).entering) return;
 
-			float ux = Math.round( under.x ), uy = Math.round( under.y );
-			RectF full = under.frame();
+			float ux = Math.round( drawn.x ), uy = Math.round( drawn.y );
+			RectF full = drawn.frame();
 			int w = Dungeon.level.width();
 			//the row its standing on
 			int standing = Math.round( (uy + foot)/16 ) - 1;
@@ -822,10 +835,10 @@ public class RimeKnightSprite extends MobSprite {
 			if (Dungeon.level instanceof FrozenBossLevel) gate = ((FrozenBossLevel) Dungeon.level).gateway();
 
 			camera = under.camera();
-			flipHorizontal = under.flipHorizontal;
-			copyColor( this, under );
-			for (int ty = Math.max( 0, (int)(uy/16) ); ty < standing && ty*16 < uy + under.height; ty++){
-				for (int tx = Math.max( 0, (int)(ux/16) ); tx < w && tx*16 < ux + under.width; tx++){
+			flipHorizontal = drawn.flipHorizontal;
+			copyColor( this, drawn );
+			for (int ty = Math.max( 0, (int)(uy/16) ); ty < standing && ty*16 < uy + drawn.height; ty++){
+				for (int tx = Math.max( 0, (int)(ux/16) ); tx < w && tx*16 < ux + drawn.width; tx++){
 					int cell = tx + ty*w;
 					boolean behind = cell + w < Dungeon.level.length()
 							&& DungeonTileSheet.wallStitcheable( Dungeon.level.map[cell + w] );
@@ -836,10 +849,10 @@ public class RimeKnightSprite extends MobSprite {
 					if (!behind) continue;
 
 					float left = Math.max( ux, tx*16 ) - ux;
-					float right = Math.min( ux + under.width, tx*16 + 16 ) - ux;
+					float right = Math.min( ux + drawn.width, tx*16 + 16 ) - ux;
 					float top = Math.max( uy, ty*16 ) - uy;
-					float bottom = Math.min( uy + under.height, ty*16 + 16 ) - uy;
-					float from = flipHorizontal ? under.width - right : left;
+					float bottom = Math.min( uy + drawn.height, ty*16 + 16 ) - uy;
+					float from = flipHorizontal ? drawn.width - right : left;
 					frame( new RectF(
 							full.left + from/texture.width,
 							full.top + top/texture.height,

@@ -30,8 +30,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Shaman;
-import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HailcallerSprite;
@@ -54,6 +52,7 @@ public class Hailcaller extends Shaman {
 
 	private int wait = 0;
 	private int[] marked = null;
+	private final ArrayList<IcicleFall.Icicle> icicles = new ArrayList<>();
 
 	//so anti magic armor works on it
 	public static class Hail{}
@@ -69,6 +68,7 @@ public class Hailcaller extends Shaman {
 			if (marked != null){
 				marked = null;
 				wait = WAIT;
+				IcicleFall.Icicle.melt( icicles );
 			}
 			return super.act();
 		}
@@ -82,7 +82,7 @@ public class Hailcaller extends Shaman {
 			boolean seen = false;
 			for (int cell : cells){
 				if (Dungeon.level.heroFOV[cell]){
-					CellEmitter.get( cell ).burst( SnowParticle.FACTORY, 8 );
+					IcicleFall.Icicle.drop( icicles, cell );
 					seen = true;
 				}
 				Char ch = Actor.findChar( cell );
@@ -97,6 +97,7 @@ public class Hailcaller extends Shaman {
 					GLog.n( Messages.get( this, "hail_kill" ) );
 				}
 			}
+			IcicleFall.Icicle.melt( icicles );
 			if (seen) Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 			spend( TICK );
 			return true;
@@ -147,6 +148,7 @@ public class Hailcaller extends Shaman {
 
 		for (int cell : marked){
 			if (Dungeon.level.heroFOV[cell]) GameScene.targetedCell( cell, 1f );
+			IcicleFall.Icicle.hang( icicles, cell, this );
 		}
 		if (Dungeon.level.heroFOV[target]){
 			Dungeon.hero.interrupt();

@@ -42,7 +42,7 @@ import java.util.List;
 //used for various enemy attacks to keep track of rocks that will fall after some number of turns
 public class DelayedRockFall extends FlavourBuff {
 
-	private int[] rockPositions;
+	protected int[] rockPositions;
 	private ArrayList<Emitter> rockEmitters = new ArrayList<>();
 
 	public void setRockPositions( List<Integer> rockPositions ) {

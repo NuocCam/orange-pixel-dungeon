@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
@@ -31,17 +32,19 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DelayedRockFall;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
-import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
-import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.BArray;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -49,6 +52,8 @@ import java.util.ArrayList;
 //icicles shaken off the roof by a heavy crash. They sit on the boss which shook them,
 //which they never hurt
 public class IcicleFall extends DelayedRockFall {
+
+	private final ArrayList<Icicle> icicles = new ArrayList<>();
 
 	//marks tiles around someone, the icicles drop on them the turn after
 	public static void shake( Char boss, Char at ){
@@ -112,9 +117,7 @@ public class IcicleFall extends DelayedRockFall {
 
 	@Override
 	protected void crash( int cell ){
-		if (Dungeon.level.heroFOV[cell]){
-			CellEmitter.get(cell).burst(SnowParticle.FACTORY, 8);
-		}
+		Icicle.drop(icicles, cell);
 	}
 
 	@Override
@@ -124,7 +127,102 @@ public class IcicleFall extends DelayedRockFall {
 	}
 
 	@Override
-	protected Emitter.Factory falling(){
-		return SnowParticle.FACTORY;
+	public void fx( boolean on ){
+		Icicle.melt(icicles);
+		if (on && rockPositions != null){
+			for (int cell : rockPositions) Icicle.hang(icicles, cell, target);
+		}
+	}
+
+	//hangs shaking over a tile until its dropped on it
+	public static class Icicle extends Image {
+
+		private final int cell;
+		private final Char owner;
+		private final Image shadow;
+		private float time;
+		//counts up once its let go, -1 until then
+		private float fell = -1;
+		private boolean melting = false;
+
+		private Icicle( int cell, Char owner ){
+			super(Assets.Sprites.ICICLES);
+			this.cell = cell;
+			this.owner = owner;
+			flipHorizontal = cell % 2 == 0;
+			//they dont all come out at once
+			time = -0.07f*(cell*7 % 4);
+			shadow = new Image(Assets.Sprites.ICICLES, 33, 0, 11, 5);
+			visible = false;
+		}
+
+		public static void hang( ArrayList<Icicle> icicles, int cell, Char owner ){
+			if (!(ShatteredPixelDungeon.scene() instanceof GameScene)) return;
+			Icicle icicle = new Icicle(cell, owner);
+			GameScene.effect(icicle);
+			icicles.add(icicle);
+		}
+
+		public static void drop( ArrayList<Icicle> icicles, int cell ){
+			for (Icicle icicle : icicles){
+				if (icicle.cell == cell && icicle.parent != null){
+					icicle.fell = 0;
+					return;
+				}
+			}
+			//none are left up there after loading a save or resizing
+			if (Dungeon.level.heroFOV[cell]){
+				PointF p = DungeonTilemap.tileCenterToWorld(cell);
+				RimeKnightSprite.Shard.burst(p.x, p.y + 3, RimeKnightSprite.Shard.ICE, 8);
+			}
+		}
+
+		//the ones still hanging
+		public static void melt( ArrayList<Icicle> icicles ){
+			for (Icicle icicle : icicles) icicle.melting = icicle.fell < 0;
+			icicles.clear();
+		}
+
+		@Override
+		public void update(){
+			super.update();
+			time += Game.elapsed;
+			//dead, or taken off the floor
+			melting |= fell < 0 && (!owner.isAlive() || Actor.findById(owner.id()) != owner);
+			if (melting && (am -= 3*Game.elapsed) <= 0){
+				killAndErase();
+				return;
+			}
+
+			int w = Dungeon.level.width();
+			visible = time > 0 && Dungeon.level.heroFOV[cell];
+			int tick = (int)(time/0.07f);
+			frame(11*(cell % 3), 0, 11, (int)GameMath.gate(3, 3 + 2*tick, 15));
+			x = cell % w * DungeonTilemap.SIZE + 2;
+			y = cell / w * DungeonTilemap.SIZE - 9;
+			shadow.x = x;
+			shadow.y = y + 18;
+
+			if (fell >= 0){
+				fell += Game.elapsed;
+				y += 11*Math.min(1, fell*fell/0.01f);
+				if (fell > 0.1f){
+					if (visible) RimeKnightSprite.Shard.burst(x + 6, y + 11, RimeKnightSprite.Shard.ICE, 8);
+					killAndErase();
+				}
+			} else if (tick % 14 > 8){
+				x += (tick + cell) % 2;
+			}
+			//so it doesnt hide the hero behind it
+			if (!melting) am = cell == Dungeon.hero.pos || cell - w == Dungeon.hero.pos ? 0.6f : 1;
+		}
+
+		@Override
+		public void draw(){
+			shadow.camera = camera();
+			shadow.am = am;
+			shadow.draw();
+			super.draw();
+		}
 	}
 }

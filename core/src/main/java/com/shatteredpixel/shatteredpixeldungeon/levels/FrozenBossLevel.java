@@ -76,6 +76,7 @@ public class FrozenBossLevel extends FrozenLevel {
 	public Group addVisuals() {
 		//his sheets are big, loading them mid fight stutters
 		TextureCache.get(Assets.Sprites.RIME_KNIGHT);
+		TextureCache.get(Assets.Sprites.RIME_ARMOR);
 		TextureCache.get(Assets.Sprites.RIME_CRASH);
 		TextureCache.get(Assets.Sprites.RIME_QUAKE);
 		return super.addVisuals();
