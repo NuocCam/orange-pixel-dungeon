@@ -83,9 +83,6 @@ public class RimeKnight extends BigMob {
 		immunities.add(Vertigo.class);
 	}
 
-	//the X which follows a stab, the other moves are the sprite's
-	private static final int SECOND = 4;
-
 	//still standing in the gateway
 	public boolean entering = false;
 	//what he has marked out and is about to do, 0 for nothing
@@ -96,7 +93,7 @@ public class RimeKnight extends BigMob {
 	private int dazed = 0;
 	//turns until he can use each again
 	private int crystalWait = 5;
-	private int chargeWait = 4;
+	private int chargeWait = 8;
 	private int stabWait = 6;
 	private int sweepWait = 2;
 	private int skillWait = 0;
@@ -253,7 +250,7 @@ public class RimeKnight extends BigMob {
 		float turns = warning(Dungeon.hero, lane, true);
 		if (turns == 0 || turns > 3) turns = 3;
 		mark(RimeKnightSprite.CHARGE, lane, turns);
-		chargeWait = 8;
+		chargeWait = 14;
 		return true;
 	}
 
@@ -275,7 +272,7 @@ public class RimeKnight extends BigMob {
 						ArrayList<Integer> lane = lane(way);
 						//2 steps or more
 						if (lane.size() >= 4 && lane.contains(enemy.pos) && use(RimeKnightSprite.CHARGE, way, lane)){
-							chargeWait = hurtBadly() ? 6 : 8;
+							chargeWait = hurtBadly() ? 10 : 14;
 							aligned = 0;
 							return true;
 						}
@@ -283,7 +280,7 @@ public class RimeKnight extends BigMob {
 				}
 				if (stabWait <= 0 && gap(pos, enemy.pos) <= 3){
 					int way = enemy.pos % w > pos % w ? 1 : -1;
-					if (use(RimeKnightSprite.STAB, way, plus())){
+					if (use(RimeKnightSprite.STAB, way, star())){
 						stabWait = hurtBadly() ? 7 : 10;
 						return true;
 					}
@@ -353,7 +350,7 @@ public class RimeKnight extends BigMob {
 		spendConstant(turns);
 
 		if (sprite instanceof RimeKnightSprite){
-			((RimeKnightSprite) sprite).ready(Math.min(skill, RimeKnightSprite.STAB), dir);
+			((RimeKnightSprite) sprite).ready(skill, dir);
 		}
 		if (skill == RimeKnightSprite.CHARGE)     GLog.w(Messages.get(this, "charge"));
 		else if (skill == RimeKnightSprite.SWEEP) GLog.w(Messages.get(this, "sweep"));
@@ -407,8 +404,8 @@ public class RimeKnight extends BigMob {
 		return found;
 	}
 
-	//2 wide and 3 long off each of his sides
-	private ArrayList<Integer> plus(){
+	//2 wide and 3 long off each of his sides, and 3 out from each corner
+	private ArrayList<Integer> star(){
 		int w = Dungeon.level.width();
 		ArrayList<Integer> found = new ArrayList<>();
 		for (int way : new int[]{ 1, -1, w, -w }){
@@ -418,15 +415,8 @@ public class RimeKnight extends BigMob {
 				}
 			}
 		}
-		return found;
-	}
-
-	//3 out diagonally from each of his corners
-	private ArrayList<Integer> cross(){
-		int w = Dungeon.level.width();
 		int[] corners = tiles(pos);
 		int[] out = new int[]{ w - 1, w + 1, -w - 1, -w + 1 };
-		ArrayList<Integer> found = new ArrayList<>();
 		for (int i = 0; i < 4; i++){
 			for (int k = 1; k <= 3 && open(corners[i] + k*out[i]); k++){
 				found.add(corners[i] + k*out[i]);
@@ -478,7 +468,7 @@ public class RimeKnight extends BigMob {
 		return false;
 	}
 
-	//the sweep and both halves of the stab come down
+	//the sweep and the stab come down
 	private void land(){
 		int skill = move;
 		move = 0;
@@ -498,11 +488,9 @@ public class RimeKnight extends BigMob {
 			}
 		}
 
-		//the X is marked the moment the + lands
-		if (skill == RimeKnightSprite.STAB && !stunned(Dungeon.hero) && use(SECOND, dir, cross())) return;
-
 		skillWait = 2;
-		spend(TICK);
+		//the sword sticks for another turn if he hit nobody
+		spend(skill == RimeKnightSprite.STAB && found.isEmpty() ? 2*TICK : TICK);
 	}
 
 	private void wound( Char ch, int min, int max, int frost, String kill ){

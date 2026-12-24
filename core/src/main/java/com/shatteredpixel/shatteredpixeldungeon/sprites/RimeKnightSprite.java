@@ -189,7 +189,7 @@ public class RimeKnightSprite extends MobSprite {
 		RimeKnight knight = (RimeKnight) ch;
 		armorWas = knight.armorLeft();
 		if (knight.move() != 0){
-			ready( Math.min(knight.move(), STAB), knight.dir() );
+			ready( knight.move(), knight.dir() );
 		} else if (knight.dazed() > 0){
 			dazed = true;
 			play( crash[face(knight.dir())] );
