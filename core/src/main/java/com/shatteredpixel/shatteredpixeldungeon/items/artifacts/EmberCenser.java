@@ -31,16 +31,20 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.BArray;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-//a brass burner that slowly fills with embers. let it go and the smoke blinds whatever stands close
+//a brass burner that slowly fills with embers. let it go and it blinds and burns whatever stands close
 public class EmberCenser extends Artifact {
 
 	{
@@ -81,30 +85,35 @@ public class EmberCenser extends Artifact {
 		}
 	}
 
-	//3 by 3 up to +4, 5 by 5 from +5, 7 by 7 at +10
+	//5 by 5 up to +4, 7 by 7 from +5, 9 by 9 at +10
 	public int radius(){
-		return level() >= 10 ? 3 : (level() >= 5 ? 2 : 1);
+		return level() >= 10 ? 4 : (level() >= 5 ? 3 : 2);
+	}
+
+	public int min(){
+		return 4 + level();
+	}
+
+	public int max(){
+		return 8 + 2*level();
 	}
 
 	private void release( Hero hero ){
-		int r = radius();
-		int w = Dungeon.level.width();
-		int blinded = 0;
-		for (int dy = -r; dy <= r; dy++){
-			for (int dx = -r; dx <= r; dx++){
-				int cell = hero.pos + dx + dy*w;
-				if (!Dungeon.level.insideMap(cell) || Dungeon.level.solid[cell]) continue;
-				//no smoke wrapping round the edge of the map
-				if (Math.abs(cell % w - hero.pos % w) > r) continue;
+		ArrayList<Char> blinded = new ArrayList<>();
+		PathFinder.buildDistanceMap(hero.pos, BArray.not(Dungeon.level.solid, null), radius());
+		for (int cell = 0; cell < Dungeon.level.length(); cell++){
+			if (PathFinder.distance[cell] == Integer.MAX_VALUE) continue;
 
-				CellEmitter.get(cell).burst(Speck.factory(Speck.SMOKE), 4);
-				Char ch = Actor.findChar(cell);
-				if (ch != null && ch.alignment == Char.Alignment.ENEMY){
-					boolean boss = Char.hasProp(ch, Char.Property.BOSS);
-					Buff.prolong(ch, Blindness.class, boss ? 1f : 4f);
-					blinded++;
-				}
-			}
+			if (Dungeon.level.heroFOV[cell]) CellEmitter.get(cell).burst(Speck.factory(Speck.SMOKE), 4);
+			Char ch = MobPart.body(Actor.findChar(cell));
+			if (ch != null && ch.alignment == Char.Alignment.ENEMY && !blinded.contains(ch)) blinded.add(ch);
+		}
+
+		for (Char ch : blinded){
+			//embers go straight through armor
+			ch.damage(Random.NormalIntRange(min(), max()), this);
+			//4 turns, up to 9 at +10
+			if (ch.isAlive()) Buff.prolong(ch, Blindness.class, Char.hasProp(ch, Char.Property.BOSS) ? 2f : 4 + level()/2);
 		}
 
 		charge = 0;
@@ -114,7 +123,7 @@ public class EmberCenser extends Artifact {
 		Talent.onArtifactUsed(hero);
 
 		//grows with use, like the cloak grows from time spent unseen
-		exp += blinded;
+		exp += blinded.size();
 		while (exp >= level() + 2 && level() < levelCap){
 			exp -= level() + 2;
 			upgrade();
@@ -153,7 +162,7 @@ public class EmberCenser extends Artifact {
 		String desc = super.desc();
 		if (isEquipped( Dungeon.hero )){
 			if (cursed) desc += "\n\n" + Messages.get(this, "desc_cursed");
-			else        desc += "\n\n" + Messages.get(this, "desc_worn", 2*radius()+1);
+			else        desc += "\n\n" + Messages.get(this, "desc_worn", 2*radius()+1, min(), max());
 		}
 		return desc;
 	}
@@ -169,8 +178,8 @@ public class EmberCenser extends Artifact {
 					&& !cursed
 					&& target.buff(MagicImmune.class) == null
 					&& Regeneration.regenOn()) {
-				//fills in 200 turns at +0, down to 100 at +10
-				float chargeGain = 0.5f + 0.05f * level();
+				//fills in 100 turns at +0, down to 50 at +10
+				float chargeGain = 1f + 0.1f * level();
 				chargeGain *= rechargeSpeedMultiplier(target);
 				partialCharge += chargeGain;
 
