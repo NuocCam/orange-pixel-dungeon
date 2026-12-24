@@ -70,7 +70,7 @@ public class FrozenCarpaccio extends Food {
 			case 3:
 				if (ch == Dungeon.hero) GLog.i( Messages.get(FrozenCarpaccio.class, "better") );
 				ch.HP = Math.min( ch.HP + ch.HT / 4, ch.HT );
-				ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(ch.HT / 4), FloatingText.HEALING );
+				if (ch.sprite != null) ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(ch.HT / 4), FloatingText.HEALING );
 				break;
 		}
 	}

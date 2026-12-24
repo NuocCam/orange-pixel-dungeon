@@ -70,6 +70,7 @@ public class WndUseItem extends WndInfoItem {
 				btn.setSize(btn.reqWidth(), BUTTON_HEIGHT);
 				buttons.add(btn);
 				add(btn);
+				btn.enable(item.actionEnabled(action, Dungeon.hero));
 
 				if (action.equals(item.defaultAction())) {
 					btn.textColor(TITLE_COLOR);

@@ -142,6 +142,7 @@ public class RightClickMenu extends Component {
 					buttons[i].textColor(Window.TITLE_COLOR);
 				}
 				buttons[i].text(item.actionName(options[i], Dungeon.hero));
+				buttons[i].enable(item.actionEnabled(options[i], Dungeon.hero));
 			}
 			add(buttons[i]);
 		}

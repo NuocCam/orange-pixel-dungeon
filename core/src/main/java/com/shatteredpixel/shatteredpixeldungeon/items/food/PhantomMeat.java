@@ -54,7 +54,7 @@ public class PhantomMeat extends Food {
 		Barkskin.conditionallyAppend( ch, ch.HT / 4, 1 );
 		Buff.affect( ch, Invisibility.class, Invisibility.DURATION );
 		ch.HP = Math.min( ch.HP + ch.HT / 4, ch.HT );
-		ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(ch.HT / 4), FloatingText.HEALING );
+		if (ch.sprite != null) ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(ch.HT / 4), FloatingText.HEALING );
 		PotionOfHealing.cure(ch);
 
 	}

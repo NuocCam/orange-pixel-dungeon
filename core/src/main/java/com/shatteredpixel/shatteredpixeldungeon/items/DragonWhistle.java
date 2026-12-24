@@ -110,6 +110,7 @@ public class DragonWhistle extends Item {
 		ArrayList<String> actions = new ArrayList<>(); //no dropping or throwing it
 		if (away != null) {
 			actions.add( AC_CALL );
+			actions.add( AC_FEED );
 			actions.add( AC_TALENTS );
 			return actions;
 		}
@@ -142,6 +143,15 @@ public class DragonWhistle extends Item {
 		if (dragon instanceof AdultDragon && dragon.subclass < 0) return "!";
 		int points = dragon.points() + dragon.subPoints();
 		return points > 0 ? Integer.toString( points ) : null;
+	}
+
+	//by hand, so its either next to you or resting in the whistle
+	@Override
+	public boolean actionEnabled( String action, Hero hero ) {
+		if (!action.equals( AC_FEED ) || away != null) return true;
+		BabyDragon dragon = dragon();
+		if (dragon instanceof AdultDragon) return ((AdultDragon) dragon).gap( dragon.pos, hero.pos ) <= 1;
+		return dragon != null && Dungeon.level.adjacent( dragon.pos, hero.pos );
 	}
 
 	@Override
@@ -192,13 +202,13 @@ public class DragonWhistle extends Item {
 		} else if (action.equals( AC_COMMAND ) || action.equals( AC_FEED )
 				|| action.equals( AC_FLY ) || action.equals( AC_LAND )
 				|| action.equals( AC_EVOLVE ) || action.equals( AC_SEND_AWAY )) {
-			final BabyDragon dragon = dragon();
+			final BabyDragon dragon = action.equals( AC_FEED ) && away != null ? away : dragon();
 			if (dragon == null) {
 				GLog.i( Messages.get(this, "cant_hear") );
 			} else if (action.equals( AC_COMMAND )) {
 				GameScene.selectCell( director );
 			} else if (action.equals( AC_FEED )) {
-				GameScene.selectItem( feeder );
+				if (actionEnabled( action, hero )) GameScene.selectItem( feeder );
 			} else if (action.equals( AC_FLY ) || action.equals( AC_LAND )) {
 				//free, like any other order
 				dragon.fly( action.equals( AC_FLY ) );
@@ -540,8 +550,10 @@ public class DragonWhistle extends Item {
 
 		@Override
 		public void onSelect( final Item item ) {
-			final BabyDragon baby = dragon();
+			final BabyDragon baby = away != null ? away : dragon();
 			if (item == null || baby == null) return;
+			//it isnt anywhere in there, some food does things where its eaten
+			if (away != null) away.pos = Dungeon.hero.pos;
 
 			if (!BabyDragon.canEat(item) && !BabyDragon.canFeedUpgrade(item)) {
 				return;

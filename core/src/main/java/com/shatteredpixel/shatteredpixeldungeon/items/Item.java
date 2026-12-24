@@ -114,6 +114,11 @@ public class Item implements Bundlable {
 		return actions;
 	}
 
+	//greyed out and not clickable if false
+	public boolean actionEnabled(String action, Hero hero){
+		return true;
+	}
+
 	public String actionName(String action, Hero hero){
 		return Messages.get(this, "ac_" + action);
 	}

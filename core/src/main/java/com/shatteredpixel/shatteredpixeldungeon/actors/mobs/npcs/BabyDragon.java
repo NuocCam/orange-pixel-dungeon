@@ -578,7 +578,7 @@ public class BabyDragon extends DirectableAlly {
 		hunger = Math.max( 0, hunger - filling/2f );
 		GLog.i( Messages.get(this, "ate") );
 		Sample.INSTANCE.play( Assets.Sounds.EAT );
-		SpellSprite.show( this, SpellSprite.FOOD );
+		if (sprite != null) SpellSprite.show( this, SpellSprite.FOOD );
 
 		//then whatever the food would do for you. raw meat and the nasty cooked fruits do nothing
 		if (food instanceof FrozenCarpaccio) {
@@ -687,7 +687,7 @@ public class BabyDragon extends DirectableAlly {
 		if (item instanceof Potion)          Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		else if (item instanceof DragonBone) Sample.INSTANCE.play( Assets.Sounds.EAT );
 		else                                 Sample.INSTANCE.play( Assets.Sounds.READ );
-		SpellSprite.show( this, SpellSprite.FOOD );
+		if (sprite != null) SpellSprite.show( this, SpellSprite.FOOD );
 		hero.spendAndNext( 1f );
 	}
 
