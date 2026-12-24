@@ -28,7 +28,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeKnight;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
-import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -326,60 +325,26 @@ public class RimeKnightSprite extends MobSprite {
 				GameScene.sortMobSprites();
 
 				//the middle of him and the bottom of his tiles
-				final float cx = end.x + 69;
-				final float by = end.y + 96;
-				final float hitX = cx + (runX != 0 ? 24*runX : (runY > 0 ? 1 : 0));
-				final float hitY = by + (runX != 0 ? -24 : (runY > 0 ? 12 : -36));
+				float cx = end.x + 69;
+				float by = end.y + 96;
+				done.call();
 
-				boolean seen = false;
-				for (int tile : ((RimeKnight) ch).tiles( to )) seen |= Dungeon.level.heroFOV[tile];
-				final ArrayList<TargetedCell> marks = new ArrayList<>();
-				if (seen){
-					//everything stops on white for a tick
-					Flick white = new Flick( TextureCache.createSolid( 0xFFECF8FF ), TICK, 0, false );
-					white.x = Camera.main.scroll.x - 32;
-					white.y = Camera.main.scroll.y - 32;
-					white.scale.set( Camera.main.width + 64, Camera.main.height + 64 );
-					Flick lines = new Flick( Assets.Sprites.RIME_FLASH, TICK, 0, false );
-					lines.x = hitX - 160;
-					lines.y = hitY - 120;
-					Flick shape = new Flick( Assets.Sprites.RIME_KNIGHT, TICK, 0, dir == -1, frames.get( 61 + 16*way ) );
-					shape.x = end.x;
-					shape.y = end.y;
-					shape.color( 0x0C1222 );
-					GameScene.effectOverFog( white );
-					GameScene.effectOverFog( lines );
-					GameScene.effectOverFog( shape );
-					//marks are drawn over everything, so they go for that tick too
-					marks.addAll( TargetedCell.cells.valueList() );
-					for (TargetedCell mark : marks) mark.visible = false;
-				}
+				//where the floor breaks
+				float gx = cx + (runX != 0 ? 24*runX : (runY > 0 ? 1 : 0));
+				float gy = by + (runX != 0 ? -4 : (runY > 0 ? 14 : -32));
+				GameScene.floorEffect( new Heave( gx, gy, dir == -1 ) );
 
-				landingIn = TICK;
-				landing = new Callback() {
-					@Override
-					public void call() {
-						done.call();
-						for (TargetedCell mark : marks) mark.visible = true;
+				TextureFilm film = new TextureFilm( Assets.Sprites.RIME_CRASH, 224, 160 );
+				RectF[] flying = new RectF[14];
+				for (int i = 0; i < 14; i++) flying[i] = film.get( (runX != 0 ? 0 : 14) + i );
+				Flick top = new Flick( Assets.Sprites.RIME_CRASH, 14*TICK, 0, dir == -1, flying );
+				top.x = gx - 112;
+				top.y = gy - 96;
+				GameScene.effect( top );
 
-						//where the floor breaks
-						float gx = runX != 0 ? hitX : cx + (runY > 0 ? 1 : 0);
-						float gy = by + (runX != 0 ? -4 : (runY > 0 ? 14 : -32));
-						GameScene.floorEffect( new Heave( gx, gy, dir == -1 ) );
-
-						TextureFilm film = new TextureFilm( Assets.Sprites.RIME_CRASH, 224, 160 );
-						RectF[] flying = new RectF[14];
-						for (int i = 0; i < 14; i++) flying[i] = film.get( (runX != 0 ? 0 : 14) + i );
-						Flick top = new Flick( Assets.Sprites.RIME_CRASH, 14*TICK, 0, dir == -1, flying );
-						top.x = gx - 112;
-						top.y = gy - 96;
-						GameScene.effect( top );
-
-						PixelScene.shake( 6, 0.8f );
-						Sample.INSTANCE.play( Assets.Sounds.ROCKS );
-						if (SPDSettings.vibration()) Game.vibrate( 200 );
-					}
-				};
+				PixelScene.shake( 6, 0.8f );
+				Sample.INSTANCE.play( Assets.Sounds.ROCKS );
+				if (SPDSettings.vibration()) Game.vibrate( 200 );
 			}
 		} );
 	}

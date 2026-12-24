@@ -358,7 +358,6 @@ public class Assets {
 		public static final String RIME_CRYSTAL  = "sprites/frozen/rime_crystal.png";
 		public static final String RIME_CRASH    = "sprites/frozen/rime_crash.png";
 		public static final String RIME_QUAKE    = "sprites/frozen/rime_quake.png";
-		public static final String RIME_FLASH    = "sprites/frozen/rime_flash.png";
 		public static final String RIME_CRACK    = "sprites/frozen/rime_crack.png";
 		public static final String CAMPFIRE      = "sprites/frozen/campfire.png";
 		public static final String KEEPER_WINTER = "sprites/frozen/keeper_winter.png";
