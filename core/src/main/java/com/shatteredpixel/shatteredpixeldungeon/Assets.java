@@ -479,6 +479,7 @@ public class Assets {
 		public static final String CHANGE_ICONS_CUSTOM = "custom/change_icons_custom.png";
 		public static final String TALENT_ICONS_CUSTOM = "custom/talent_icons_custom.png";
 		public static final String HERO_ICONS_CUSTOM = "custom/hero_icons_custom.png";
+		public static final String HERO_ICONS_DARK_CUSTOM = "custom/hero_icons_dark_custom.png";
 		public static final String BUFFS_SMALL_CUSTOM  = "custom/buffs_custom.png";
 		public static final String BUFFS_LARGE_CUSTOM = "custom/large_buffs_custom.png";
 

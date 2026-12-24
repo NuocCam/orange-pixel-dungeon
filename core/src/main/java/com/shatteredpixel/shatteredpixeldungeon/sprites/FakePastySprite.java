@@ -42,7 +42,7 @@ public class FakePastySprite extends MimicSprite {
 
 		//hidden, it's cut straight from the item sheet, holiday looks and all
 		int image = new Pasty().image;
-		RectF still = ItemSpriteSheet.film.get(image);
+		RectF still = ItemSpriteSheet.getFrame(image);
 		//same spot on the sheet, flipping to it is the twitch
 		twitch = new RectF(still);
 
@@ -58,7 +58,7 @@ public class FakePastySprite extends MimicSprite {
 		boolean disguise = anim == hiding || anim == advancedHiding;
 		if (disguise != disguised){
 			disguised = disguise;
-			texture( disguise ? Assets.Sprites.ITEMS : Assets.Sprites.MIMIC );
+			texture( disguise ? ItemSpriteSheet.getTex(new Pasty().image) : Assets.Sprites.MIMIC );
 			shadowWidth = 1f;
 			shadowOffset = disguise ? 0.5f : -0.4f;
 			flipHorizontal = false;

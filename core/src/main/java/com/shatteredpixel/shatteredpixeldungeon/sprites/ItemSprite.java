@@ -367,7 +367,7 @@ public class ItemSprite extends MovieClip {
 
 		//a dropped soul floats and blinks
 		if (heap != null && dropInterval <= 0 && !heap.items.isEmpty() && heap.peek() instanceof SoulDrop) {
-			frame( ItemSpriteSheet.film.get( heap.peek().image() ) );
+			frame( ItemSpriteSheet.getFrame( heap.peek().image() ) );
 			place( heap.pos );
 			y -= SoulDrop.bob();
 		}

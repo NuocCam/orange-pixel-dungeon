@@ -127,8 +127,8 @@ public class WndBestiaryEntry extends Window {
 			}
 			sprite = new ItemSprite(item.image);
 			if (item.icon != -1){
-				typeIcon = new Image(Assets.Sprites.ITEM_ICONS);
-				typeIcon.frame(ItemSpriteSheet.Icons.film.get(item.icon));
+				typeIcon = new Image(ItemSpriteSheet.Icons.getTex(item.icon));
+				typeIcon.frame(ItemSpriteSheet.Icons.getFrame(item.icon));
 			}
 		}
 

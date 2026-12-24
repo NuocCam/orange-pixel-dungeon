@@ -120,11 +120,11 @@ public class Badges {
 		RESEARCHER_1                ( 22, BadgeType.JOURNAL ),
 		GAMES_PLAYED_1              ( 23, BadgeType.GLOBAL ),
 		HIGH_SCORE_1                ( 24 ),
-		APEX_PREDATOR               ( 25 ),
-		BURNT_BRIDGES               ( 26 ),
-		LAID_TO_REST                ( 27 ),
-		LAST_VIGIL                  ( 28 ),
-		LIGHT_SLEEPER               ( 29 ),
+		APEX_PREDATOR               ( CUST+0 ),
+		BURNT_BRIDGES               ( CUST+1 ),
+		LAID_TO_REST                ( CUST+2 ),
+		LAST_VIGIL                  ( CUST+3 ),
+		LIGHT_SLEEPER               ( CUST+4 ),
 
 		//silver
 		NO_MONSTERS_SLAIN           ( 32 ),
@@ -159,10 +159,10 @@ public class Badges {
 		RESEARCHER_2                ( 55, BadgeType.JOURNAL ),
 		GAMES_PLAYED_2              ( 56, BadgeType.GLOBAL ),
 		HIGH_SCORE_2                ( 57 ),
-		WILD_COMPANION              ( 58, BadgeType.GLOBAL ),
-		STARVE_THE_BEAST            ( 59 ),
-		SHORT_FUSE                  ( 60, BadgeType.GLOBAL ),
-		LAMPLIGHTER                 ( 61 ),
+		WILD_COMPANION              ( CUST+5, BadgeType.GLOBAL ),
+		STARVE_THE_BEAST            ( CUST+6 ),
+		SHORT_FUSE                  ( CUST+7, BadgeType.GLOBAL ),
+		LAMPLIGHTER                 ( CUST+8 ),
 
 		//gold
 		ENEMY_HAZARDS               ( 64 ),
@@ -193,11 +193,11 @@ public class Badges {
 		RESEARCHER_3                ( 85, BadgeType.JOURNAL ),
 		GAMES_PLAYED_3              ( 86, BadgeType.GLOBAL ),
 		HIGH_SCORE_3                ( 87 ),
-		FULL_COURSE                 ( 88 ),
-		HUNT_IS_OVER                ( 89 ),
-		MASTER_TRADER               ( 90, BadgeType.GLOBAL ),
-		NO_SHADOWS                  ( 91 ),
-		RARE_REMAINS                ( 92, BadgeType.GLOBAL ),
+		FULL_COURSE                 ( CUST+9 ),
+		HUNT_IS_OVER                ( CUST+10 ),
+		MASTER_TRADER               ( CUST+11, BadgeType.GLOBAL ),
+		NO_SHADOWS                  ( CUST+12 ),
+		RARE_REMAINS                ( CUST+13, BadgeType.GLOBAL ),
 
 		//platinum
 		MANY_BUFFS                  ( 96 ),

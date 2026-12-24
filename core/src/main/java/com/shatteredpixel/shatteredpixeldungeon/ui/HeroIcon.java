@@ -59,7 +59,7 @@ public class HeroIcon extends Image {
 	public static final int MONK        = 9;
 	public static final int PRIEST      = 10;
 	public static final int PALADIN     = 11;
-	public static final int CULTIST     = 12;
+	public static final int CULTIST     = CUST+0;
 
 	//abilities
 	public static final int HEROIC_LEAP     = 16;
@@ -110,7 +110,7 @@ public class HeroIcon extends Image {
 	public static final int BEAMING_RAY     = 64;
 	public static final int LIFE_LINK       = 65;
 	public static final int STASIS          = 66;
-	public static final int HEX_SPELL       = 67;
+	public static final int HEX_SPELL       = CUST+8;
 
 	//all cleric spells have a separate icon with no background for the action indicator
 	public static final int SPELL_ACTION_OFFSET      = 32;
@@ -123,15 +123,15 @@ public class HeroIcon extends Image {
 	public static final int SNIPERS_MARK    = 108;
 	public static final int WEAPON_SWAP     = 109;
 	public static final int MONK_ABILITIES  = 110;
-	public static final int MAGIC_COMBO     = 111;
+	public static final int MAGIC_COMBO     = CUST+1;
 
-	public static final int DIVINE_BLAST    = 136;
-	public static final int DIVINE_RAY      = 137;
-	public static final int HOLY_BOMB       = 138;
-	public static final int RESURRECTION    = 139;
-	public static final int HOLY_MANTLE     = 140;
-	public static final int POWER_OF_LIFE   = 141;
-	public static final int INDUCE_AGGRO    = 142;
+	public static final int DIVINE_BLAST    = CUST+9;
+	public static final int DIVINE_RAY      = CUST+10;
+	public static final int HOLY_BOMB       = CUST+11;
+	public static final int RESURRECTION    = CUST+12;
+	public static final int HOLY_MANTLE     = CUST+13;
+	public static final int POWER_OF_LIFE   = CUST+14;
+	public static final int INDUCE_AGGRO    = CUST+15;
 
 	private static TextureFilm custFilm;
 
@@ -169,7 +169,7 @@ public class HeroIcon extends Image {
 			}
 			frame(film.get(icon));
 		} else {
-			texture( Assets.Custom.HERO_ICONS_CUSTOM );
+			texture( sheet.equals(Assets.Interfaces.HERO_ICONS_DARK) ? Assets.Custom.HERO_ICONS_DARK_CUSTOM : Assets.Custom.HERO_ICONS_CUSTOM );
 			if (custFilm == null){
 				custFilm = new TextureFilm(texture, SIZE, SIZE);
 			}
