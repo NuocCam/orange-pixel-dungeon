@@ -331,24 +331,29 @@ public class RimeKnightSprite extends MobSprite {
 				final float hitX = cx + (runX != 0 ? 24*runX : (runY > 0 ? 1 : 0));
 				final float hitY = by + (runX != 0 ? -24 : (runY > 0 ? 12 : -36));
 
-				//everything stops on white for a tick
-				final Flick white = new Flick( TextureCache.createSolid( 0xFFECF8FF ), TICK, 0, false );
-				white.x = Camera.main.scroll.x - 32;
-				white.y = Camera.main.scroll.y - 32;
-				white.scale.set( Camera.main.width + 64, Camera.main.height + 64 );
-				Flick lines = new Flick( Assets.Sprites.RIME_FLASH, TICK, 0, false );
-				lines.x = hitX - 160;
-				lines.y = hitY - 120;
-				Flick shape = new Flick( Assets.Sprites.RIME_KNIGHT, TICK, 0, dir == -1, frames.get( 61 + 16*way ) );
-				shape.x = end.x;
-				shape.y = end.y;
-				shape.color( 0x0C1222 );
-				GameScene.effectOverFog( white );
-				GameScene.effectOverFog( lines );
-				GameScene.effectOverFog( shape );
-				//marks are drawn over everything, so they go for that tick too
-				final ArrayList<TargetedCell> marks = new ArrayList<>( TargetedCell.cells.valueList() );
-				for (TargetedCell mark : marks) mark.visible = false;
+				boolean seen = false;
+				for (int tile : ((RimeKnight) ch).tiles( to )) seen |= Dungeon.level.heroFOV[tile];
+				final ArrayList<TargetedCell> marks = new ArrayList<>();
+				if (seen){
+					//everything stops on white for a tick
+					Flick white = new Flick( TextureCache.createSolid( 0xFFECF8FF ), TICK, 0, false );
+					white.x = Camera.main.scroll.x - 32;
+					white.y = Camera.main.scroll.y - 32;
+					white.scale.set( Camera.main.width + 64, Camera.main.height + 64 );
+					Flick lines = new Flick( Assets.Sprites.RIME_FLASH, TICK, 0, false );
+					lines.x = hitX - 160;
+					lines.y = hitY - 120;
+					Flick shape = new Flick( Assets.Sprites.RIME_KNIGHT, TICK, 0, dir == -1, frames.get( 61 + 16*way ) );
+					shape.x = end.x;
+					shape.y = end.y;
+					shape.color( 0x0C1222 );
+					GameScene.effectOverFog( white );
+					GameScene.effectOverFog( lines );
+					GameScene.effectOverFog( shape );
+					//marks are drawn over everything, so they go for that tick too
+					marks.addAll( TargetedCell.cells.valueList() );
+					for (TargetedCell mark : marks) mark.visible = false;
+				}
 
 				landingIn = TICK;
 				landing = new Callback() {
