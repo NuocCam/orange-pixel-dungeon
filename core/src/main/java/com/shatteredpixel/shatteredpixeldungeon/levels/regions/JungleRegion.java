@@ -68,6 +68,11 @@ import java.util.Collections;
 public class JungleRegion extends Region {
 
 	@Override
+	public Class<? extends Mob> captiveKind() {
+		return Wolf.class;
+	}
+
+	@Override
 	public ArrayList<Class<? extends Mob>> mobRotation( int depth ) {
 		switch (depth){
 			case 1:

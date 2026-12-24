@@ -91,6 +91,11 @@ public class Region {
 		return MobSpawner.RARE_ALTS.get(cls);
 	}
 
+	//what the captive of the region is, null for the usual one
+	public Class<? extends Mob> captiveKind(){
+		return null;
+	}
+
 	//level for the regular floors of the region
 	public Level newLevel(){
 		return null;

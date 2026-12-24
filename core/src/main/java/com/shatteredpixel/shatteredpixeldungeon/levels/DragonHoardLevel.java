@@ -216,6 +216,9 @@ public class DragonHoardLevel extends HiddenLevel {
 	//what an unbroken oath is about to lose, nothing once it is broken or the egg is taken
 	private String oathNote() {
 		if (!Dungeon.dragonOath || Dungeon.hero.buff(OathBroken.class) != null) return "";
+		//they already have the one that counts
+		if (Dungeon.hero.belongings.getItem(DragonEgg.class) != null
+				|| Dungeon.hero.belongings.getItem(DragonWhistle.class) != null) return "";
 		return "\n\n" + Messages.get(DragonHoardLevel.class, "oath_warn");
 	}
 

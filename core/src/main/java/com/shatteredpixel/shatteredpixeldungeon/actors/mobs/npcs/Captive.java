@@ -25,15 +25,13 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Brute;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Gnoll;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Skeleton;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Succubus;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Slasher;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.jungle.Wolf;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -69,10 +67,11 @@ public class Captive extends NPC {
 
 	//the region's plain fighter, nothing whose tricks would be lost on our side
 	public static Class<? extends Mob> kindFor( int depth ){
+		if (Region.at(depth).captiveKind() != null) return Region.at(depth).captiveKind();
 		switch ((depth-1)/5){
-			case 0: default:    return Dungeon.jungle ? Wolf.class : Gnoll.class;
-			case 1:             return Dungeon.graveyard ? Slasher.class : Skeleton.class;
-			case 2:             return Dungeon.frozen ? Rimebrute.class : Brute.class;
+			case 0: default:    return Gnoll.class;
+			case 1:             return Skeleton.class;
+			case 2:             return Brute.class;
 			case 3:             return Monk.class;
 			case 4:             return Succubus.class;
 		}

@@ -349,7 +349,7 @@ public class MobInfo {
 		add(Bandit.class, NORMAL, NORMAL, NORMAL, LOW).can("bandit")
 				.drop(RING, 0.5f).rarer()
 				.drop(ARTIFACT, 0.5f).rarer();
-		add(Collector.class, NORMAL, LOW, HIGH, LOW).can("collector")
+		add(Collector.class, FLOOR, FLOOR, HIGH, LOW).can("collector")
 				.drop(Gold.class, 1f).note("collector");
 		add(GoldThief.class, NORMAL, NORMAL, NORMAL, LOW).can("goldthief")
 				.drop(Gold.class, 1f).note("goldthief");

@@ -56,6 +56,11 @@ import java.util.Collections;
 public class GraveyardRegion extends Region {
 
 	@Override
+	public Class<? extends Mob> captiveKind() {
+		return Slasher.class;
+	}
+
+	@Override
 	public String loadingSplash() {
 		return Assets.Splashes.GRAVEYARD;
 	}

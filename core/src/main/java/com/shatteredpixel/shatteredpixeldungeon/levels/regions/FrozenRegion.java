@@ -47,6 +47,11 @@ import java.util.ArrayList;
 public class FrozenRegion extends Region {
 
 	@Override
+	public Class<? extends Mob> captiveKind() {
+		return Rimebrute.class;
+	}
+
+	@Override
 	public ArrayList<Class<? extends Mob>> mobRotation( int depth ) {
 		ArrayList<Class<? extends Mob>> mobs = MobSpawner.standardMobRotation( depth );
 		//same jobs as the caves' mobs
