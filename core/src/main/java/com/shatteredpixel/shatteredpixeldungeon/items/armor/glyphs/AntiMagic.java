@@ -43,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Eye;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Gloom;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard.Kamikaze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Shaman;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.GlacierGolem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Warlock;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist;
@@ -136,6 +137,7 @@ public class AntiMagic extends Armor.Glyph {
 		RESISTS.add( Gloom.DarkMagic.class );
 		RESISTS.add( Shaman.EarthenBolt.class );
 		RESISTS.add( Hailcaller.Hail.class );
+		RESISTS.add( GlacierGolem.Gust.class );
 		RESISTS.add( CrystalWisp.LightBeam.class );
 		RESISTS.add( Warlock.DarkBolt.class );
 		RESISTS.add( Eye.DeathGaze.class );

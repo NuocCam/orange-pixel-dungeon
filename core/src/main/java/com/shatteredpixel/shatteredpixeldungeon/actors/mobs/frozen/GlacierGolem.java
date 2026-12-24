@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
@@ -93,6 +94,7 @@ public class GlacierGolem extends DM200 {
 		ch.damage( dmg + Bifrost.burst( ch, dmg ), new Gust() );
 		if (!ch.isAlive()){
 			if (ch == Dungeon.hero){
+				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail( this );
 				GLog.n( Messages.get( this, "gust_kill" ) );
 			}

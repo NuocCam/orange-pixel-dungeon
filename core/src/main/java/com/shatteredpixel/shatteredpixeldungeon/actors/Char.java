@@ -559,11 +559,6 @@ public abstract class Char extends Actor {
 			if (effectiveDamage >= 0) {
 				effectiveDamage = Math.max(effectiveDamage - dr, 0);
 
-				if (enemy.buff(Phasing.PhasingTracker.class) != null) {
-					effectiveDamage = enemy.buff(Phasing.PhasingTracker.class).phase(effectiveDamage);
-					Buff.detach(enemy, Phasing.PhasingTracker.class);
-				}
-
 				if (enemy.buff(Viscosity.ViscosityTracker.class) != null) {
 					effectiveDamage = enemy.buff(Viscosity.ViscosityTracker.class).deferDamage(effectiveDamage);
 					enemy.buff(Viscosity.ViscosityTracker.class).detach();
@@ -578,6 +573,12 @@ public abstract class Char extends Actor {
 				int burst = Bifrost.burst(enemy, effectiveDamage);
 				effectiveDamage = attackProc(enemy, effectiveDamage);
 				effectiveDamage += burst;
+
+				//after everything that makes a hit worse
+				if (enemy.buff(Phasing.PhasingTracker.class) != null) {
+					effectiveDamage = enemy.buff(Phasing.PhasingTracker.class).phase(effectiveDamage);
+					Buff.detach(enemy, Phasing.PhasingTracker.class);
+				}
 			} else {
 				Buff.detach(enemy, Phasing.PhasingTracker.class);
 			}
