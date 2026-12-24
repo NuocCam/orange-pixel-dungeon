@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -60,6 +61,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
+import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -80,6 +82,15 @@ public class FrozenLevel extends CavesLevel {
 
 	public IceSheet ice(){
 		return ice;
+	}
+
+	@Override
+	public void playLevelMusic() {
+		if (Statistics.amuletObtained){
+			super.playLevelMusic();
+		} else {
+			Music.INSTANCE.play(Assets.Music.FROZEN_1, true);
+		}
 	}
 
 	@Override

@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeKnight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostmane;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -85,7 +86,9 @@ public class FrozenBossLevel extends FrozenLevel {
 	@Override
 	public void playLevelMusic() {
 		if (locked){
-			Music.INSTANCE.play(Assets.Music.CAVES_BOSS, true);
+			boolean knight = false;
+			for (Mob mob : mobs) knight |= mob instanceof RimeKnight && !((RimeKnight) mob).entering;
+			Music.INSTANCE.play(knight ? Assets.Music.FROZEN_BOSS_KNIGHT : Assets.Music.FROZEN_BOSS_FROSTMANE, true);
 		} else if (!started){
 			Music.INSTANCE.end();
 		} else {
@@ -300,7 +303,7 @@ public class FrozenBossLevel extends FrozenLevel {
 			Game.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
-					Music.INSTANCE.play(Assets.Music.CAVES_BOSS, true);
+					Music.INSTANCE.play(Assets.Music.FROZEN_BOSS_FROSTMANE, true);
 				}
 			});
 		}

@@ -176,6 +176,10 @@ public class Assets {
 		public static final String CAVES_BOSS           = "music/caves_boss.ogg";
 		public static final String CAVES_BOSS_FINALE    = "music/caves_boss_finale.ogg";
 
+		public static final String FROZEN_1             = "music/frozen_1.ogg";
+		public static final String FROZEN_BOSS_FROSTMANE = "music/frozen_boss_frostmane.ogg";
+		public static final String FROZEN_BOSS_KNIGHT   = "music/frozen_boss_knight.ogg";
+
 		public static final String CITY_1               = "music/city_1.ogg";
 		public static final String CITY_2               = "music/city_2.ogg";
 		public static final String CITY_3               = "music/city_3.ogg";

@@ -57,6 +57,8 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -531,6 +533,15 @@ public class RimeKnight extends BigMob {
 		boolean crystal = false;
 		for (Char ch : found) crystal |= ch instanceof RimeCrystal;
 		final boolean daze = !entering && (crystal || found.isEmpty());
+
+		if (entering){
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					Music.INSTANCE.play(Assets.Music.FROZEN_BOSS_KNIGHT, true);
+				}
+			});
+		}
 
 		spend(TICK);
 		if (!watched(cells)){
