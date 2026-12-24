@@ -60,9 +60,9 @@ public class RaisedTerrainTilemap extends DungeonTilemap {
 			} else {
 				return regionOffset + 1;
 			}
-		} else if (!Dungeon.level.sheetHasFeatures()
-				&& DungeonTileSheet.doorTile(tile) && wall(pos-1) && wall(pos+1)) {
-			return regionOffset + 4;
+		} else if (DungeonTileSheet.doorTile(tile) && wall(pos-1) && wall(pos+1)) {
+			//FIXME This can cause layering issues with large chars, need a better solution here
+			//return regionOffset + 4;
 		}
 		
 		return -1;

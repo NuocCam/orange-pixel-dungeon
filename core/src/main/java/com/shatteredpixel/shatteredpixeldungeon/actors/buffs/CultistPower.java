@@ -132,6 +132,7 @@ public class CultistPower extends Buff implements ActionIndicator.Action {
 			if (BloodHex.canHex(last) && Actor.chars().contains(last)){
 				aimed = last;
 				crosshair = Icons.TARGET.get();
+				crosshair.hardlight(0xFFD400);
 				last.sprite.parent.addToFront(crosshair);
 				crosshair.point(last.sprite.center(crosshair));
 			}

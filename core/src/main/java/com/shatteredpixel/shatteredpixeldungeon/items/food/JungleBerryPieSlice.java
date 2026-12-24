@@ -53,9 +53,7 @@ public class JungleBerryPieSlice extends Food {
 	}
 
 	@Override
-	protected void satisfy(Hero hero) {
-		super.satisfy( hero );
-
+	protected void onEatFX(Hero hero) {
 		int heal = Math.min( Math.max(1, Math.round(hero.HT * 0.05f)), hero.HT - hero.HP );
 		if (heal > 0) {
 			hero.HP += heal;

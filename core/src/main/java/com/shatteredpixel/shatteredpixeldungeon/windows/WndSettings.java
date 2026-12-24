@@ -48,7 +48,6 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
-import com.watabou.utils.Callback;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Random;
 
@@ -1155,6 +1154,12 @@ public class WndSettings extends WndTabbed {
 			//move the native language to the top.
 			langs.add(0, nativeLang);
 
+			for (Languages lang : Languages.values()){
+				if (!Languages.isLangSupported(lang)){
+					langs.remove(lang);
+				}
+			}
+
 			final Languages currLang = Messages.lang();
 
 			txtLangInfo = PixelScene.renderTextBlock(6);
@@ -1244,7 +1249,13 @@ public class WndSettings extends WndTabbed {
 							index = 4;
 							for (int i = 0; i < reviewers.length; i++){
 								entries[index] = reviewers[i];
-								if (i < reviewers.length-1) entries[index] += ", ";
+								if (i < reviewers.length-1) {
+									if (currLang != Languages.ARABIC){
+										entries[index] += ", ";
+									} else {
+										entries[index] = " ," + entries[index];
+									}
+								}
 								entries[index+1] = " ";
 								index += 2;
 							}
@@ -1262,14 +1273,26 @@ public class WndSettings extends WndTabbed {
 						//reviewers are also shown as translators
 						for (int i = 0; i < reviewers.length; i++){
 							entries[index] = reviewers[i];
-							if (i < reviewers.length-1 || translators.length > 0) entries[index] += ", ";
+							if (i < reviewers.length-1 || translators.length > 0) {
+								if (currLang != Languages.ARABIC){
+									entries[index] += ", ";
+								} else {
+									entries[index] = " ،" + entries[index];
+								}
+							}
 							entries[index+1] = " ";
 							index += 2;
 						}
 
 						for (int i = 0; i < translators.length; i++){
 							entries[index] = translators[i];
-							if (i < translators.length-1) entries[index] += ", ";
+							if (i < translators.length-1) {
+								if (currLang != Languages.ARABIC){
+									entries[index] += ", ";
+								} else {
+									entries[index] = " ," + entries[index];
+								}
+							}
 							entries[index+1] = " ";
 							index += 2;
 						}

@@ -38,9 +38,7 @@ public class MagicOrange extends Food {
 	}
 
 	@Override
-	protected void satisfy(Hero hero) {
-		super.satisfy(hero);
-
+	protected void onEatFX(Hero hero) {
 		//same cleanse as a healing potion or mageroyal
 		PotionOfHealing.cure(hero);
 

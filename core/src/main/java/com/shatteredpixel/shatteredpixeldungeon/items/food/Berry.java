@@ -54,8 +54,7 @@ public class Berry extends Food {
 	}
 
 	@Override
-	protected void satisfy(Hero hero) {
-		super.satisfy(hero);
+	protected void onEatFX(Hero hero) {
 		findSeed(hero, hero.pos);
 	}
 
