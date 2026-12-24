@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -83,7 +84,7 @@ public class FrozenRegion extends Region {
 
 	@Override
 	public int loadingCenter() {
-		return 400;
+		return Random.Int(2) == 0 ? 160 : 662; //blue door or the ice gate
 	}
 
 	@Override
