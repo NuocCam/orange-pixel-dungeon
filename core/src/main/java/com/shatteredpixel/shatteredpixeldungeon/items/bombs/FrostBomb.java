@@ -43,6 +43,11 @@ public class FrostBomb extends Bomb {
 	protected int explosionRange() {
 		return 2;
 	}
+
+	@Override
+	protected int blastRow() {
+		return 2;
+	}
 	
 	@Override
 	public void explode(int cell) {

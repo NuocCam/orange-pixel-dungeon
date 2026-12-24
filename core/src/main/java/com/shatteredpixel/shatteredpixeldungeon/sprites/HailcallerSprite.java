@@ -28,6 +28,7 @@ public class HailcallerSprite extends ShamanSprite {
 
 	{
 		boltType = MagicMissile.FROST;
+		boltRow = 9;
 	}
 
 	public HailcallerSprite() {

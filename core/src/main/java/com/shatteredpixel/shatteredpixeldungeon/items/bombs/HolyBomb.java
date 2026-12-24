@@ -25,12 +25,14 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
-import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -48,11 +50,21 @@ public class HolyBomb extends Bomb {
 	}
 
 	@Override
-	public void explode(int cell) {
+	protected int blastRow() {
+		return 3;
+	}
+
+	@Override
+	public void explode(final int cell) {
 		super.explode(cell);
 		
 		if (Dungeon.level.heroFOV[cell]) {
-			new Flare(10, 64).show(Dungeon.hero.sprite.parent, DungeonTilemap.tileCenterToWorld(cell), 2f);
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					GameScene.floorEffect(new RimeKnightSprite.Flick(Assets.Effects.HOLY_WAVE, 224, 224, 0, 9, 0, cell, 112, 112));
+				}
+			});
 		}
 		
 		ArrayList<Char> affected = new ArrayList<>();

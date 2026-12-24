@@ -31,6 +31,7 @@ import com.watabou.utils.Callback;
 public abstract class ShamanSprite extends MobSprite {
 	
 	protected int boltType;
+	protected int boltRow;
 	
 	protected abstract int texOffset();
 	
@@ -73,7 +74,7 @@ public abstract class ShamanSprite extends MobSprite {
 					public void call() {
 						((Shaman)ch).onZapComplete();
 					}
-				} );
+				} ).solid( boltRow );
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
 	}
 
@@ -88,6 +89,7 @@ public abstract class ShamanSprite extends MobSprite {
 	public static class Red extends ShamanSprite {
 		{
 			boltType = MagicMissile.SHAMAN_RED;
+			boltRow = 1;
 		}
 		
 		@Override
@@ -99,6 +101,7 @@ public abstract class ShamanSprite extends MobSprite {
 	public static class Blue extends ShamanSprite {
 		{
 			boltType = MagicMissile.SHAMAN_BLUE;
+			boltRow = 2;
 		}
 		
 		@Override
@@ -110,6 +113,7 @@ public abstract class ShamanSprite extends MobSprite {
 	public static class Purple extends ShamanSprite {
 		{
 			boltType = MagicMissile.SHAMAN_PURPLE;
+			boltRow = 3;
 		}
 		
 		@Override
@@ -121,6 +125,7 @@ public abstract class ShamanSprite extends MobSprite {
 	public static class Vault extends ShamanSprite {
 		{
 			boltType = MagicMissile.SHAMAN_ELMO;
+			boltRow = 4;
 		}
 
 		@Override

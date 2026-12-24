@@ -54,6 +54,11 @@ public class ArcaneBomb extends Bomb {
 	}
 
 	@Override
+	protected int blastRow() {
+		return 4;
+	}
+
+	@Override
 	protected Fuse createFuse() {
 		return new ArcaneBombFuse();
 	}
@@ -61,6 +66,7 @@ public class ArcaneBomb extends Bomb {
 	@Override
 	public void explode(int cell) {
 		super.explode(cell);
+		if (Dungeon.level.heroFOV[cell]) blast(cell, blastRow());
 		
 		ArrayList<Char> affected = new ArrayList<>();
 		

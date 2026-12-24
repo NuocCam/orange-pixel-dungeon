@@ -28,7 +28,6 @@ import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.SkinnedBlock;
-import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PointF;
 
 public class Beam extends Image {
@@ -38,6 +37,12 @@ public class Beam extends Image {
 	private  float duration;
 	
 	private float timeLeft;
+
+	//some rays have a solid one running along the middle of the glow
+	protected String solid;
+	private SkinnedBlock core;
+	private final PointF end;
+	private final float length;
 
 	private Beam(PointF s, PointF e, Effects.Type asset, float duration) {
 		super( Effects.get( asset ) );
@@ -53,62 +58,22 @@ public class Beam extends Image {
 		scale.x = (float)Math.sqrt( dx * dx + dy * dy ) / width;
 		
 		timeLeft = this.duration = duration;
+		end = e;
+		length = (float)Math.sqrt( dx * dx + dy * dy );
 	}
 
 	public static class DeathRay extends Beam{
 
-		//the glow of the old ray, with a solid one running along the middle
-		private SkinnedBlock core;
-		private final PointF start, end;
-
 		public DeathRay(PointF s, PointF e){
 			super(s, e, Effects.Type.DEATH_RAY, 0.5f);
-			start = s;
-			end = e;
-		}
-
-		@Override
-		public void update() {
-			//not in the constructor, rays get made by actors and repeating textures cant be set up there
-			if (core == null){
-				core = new SkinnedBlock( PointF.distance( start, end ), 16, Assets.Effects.DEATH_RAY );
-				core.autoAdjust = true;
-				core.origin.set( 0, 8 );
-				core.x = start.x;
-				core.y = start.y - 8;
-				core.angle = angle;
-
-				RimeKnightSprite.Flick burst = new RimeKnightSprite.Flick( Assets.Effects.RAY_HIT, 48, 48, 0, 8, 0, 0, 0, 0 );
-				burst.x = end.x - 24;
-				burst.y = end.y - 24;
-				GameScene.effect( burst );
-			}
-			super.update();
-			core.offset( -200*Game.elapsed, 0 );
-			//full for the first half, then it closes up
-			core.scale.y = Math.min( 1, 2*am );
-			core.update();
-			if (!alive) destroy();
-		}
-
-		@Override
-		public void draw() {
-			super.draw();
-			if (core == null) return;
-			core.camera = camera();
-			core.draw();
-		}
-
-		@Override
-		public void destroy() {
-			super.destroy();
-			if (core != null) core.destroy();
+			solid = Assets.Effects.DEATH_RAY;
 		}
 	}
 
 	public static class LightRay extends Beam{
 		public LightRay(PointF s, PointF e){
 			super(s, e, Effects.Type.LIGHT_RAY, 1f);
+			solid = Assets.Effects.LIGHT_RAY;
 		}
 	}
 
@@ -116,6 +81,7 @@ public class Beam extends Image {
 		public SunRay(PointF s, PointF e){
 			super(s, e, Effects.Type.LIGHT_RAY, 1f);
 			tint(1, 1, 0.25f, 1);
+			solid = Assets.Effects.LIGHT_RAY;
 		}
 	}
 
@@ -124,6 +90,7 @@ public class Beam extends Image {
 		public DarkRay(PointF s, PointF e){
 			super(s, e, Effects.Type.LIGHT_RAY, 1f);
 			tint(0.55f, 0.2f, 0.85f, 1);
+			solid = Assets.Effects.DEATH_RAY;
 		}
 	}
 
@@ -140,10 +107,43 @@ public class Beam extends Image {
 		float p = timeLeft / duration;
 		alpha( p );
 		scale.set( scale.x, p );
+
+		//not in the constructor, rays get made by actors and repeating textures cant be set up there
+		if (solid != null && core == null){
+			core = new SkinnedBlock( length, 16, solid );
+			core.autoAdjust = true;
+			core.origin.set( 0, 8 );
+			core.x = x + origin.x;
+			core.y = y + origin.y - 8;
+			core.angle = angle;
+
+			RimeKnightSprite.Flick burst = new RimeKnightSprite.Flick( Assets.Effects.RAY_HIT, 48, 48, solid.equals( Assets.Effects.LIGHT_RAY ) ? 1 : 0, 8, 0, 0, 0, 0 );
+			burst.x = end.x - 24;
+			burst.y = end.y - 24;
+			//a crystal wisp's is in its own color, tinted ones have these at 0
+			if (rm + gm + bm > 0){
+				core.hardlight( rm, gm, bm );
+				burst.hardlight( rm, gm, bm );
+			}
+			GameScene.effect( burst );
+		}
+		if (core != null){
+			core.offset( -200*Game.elapsed, 0 );
+			//full for the first half, then it closes up
+			core.scale.y = Math.min( 1, 2*p );
+			core.update();
+		}
 		
 		if ((timeLeft -= Game.elapsed) <= 0) {
 			killAndErase();
+			destroy();
 		}
+	}
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		if (core != null) core.destroy();
 	}
 	
 	@Override
@@ -151,5 +151,9 @@ public class Beam extends Image {
 		Blending.setLightMode();
 		super.draw();
 		Blending.setNormalMode();
+		if (core != null){
+			core.camera = camera();
+			core.draw();
+		}
 	}
 }

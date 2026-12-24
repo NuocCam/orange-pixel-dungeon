@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -48,6 +49,7 @@ public class ScrollOfPsionicBlast extends ExoticScroll {
 
 		detach(curUser.belongings.backpack);
 		GameScene.flash( 0x80FFFFFF );
+		GameScene.floorEffect( new RimeKnightSprite.Flick( Assets.Effects.SHOUT, 224, 224, 2, 10, 0, curUser.pos, 112, 112 ) );
 		
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 		GLog.i(Messages.get(ScrollOfRetribution.class, "blast"));
@@ -62,6 +64,7 @@ public class ScrollOfPsionicBlast extends ExoticScroll {
 		}
 
 		for (Mob mob : targets){
+			RimeKnightSprite.Flick.mind( mob, 2 );
 			//always kills non-resistant enemies
 			//resistant enemies take 50% current HP at full health, scaling to 75% at 1/2 HP, and 100% at 1/3 hp
 			mob.damage(Math.round(mob.HT/2f + mob.HP/2f), this);

@@ -67,7 +67,7 @@ public class WarlockSprite extends MobSprite {
 					public void call() {
 						((Warlock)ch).onZapComplete();
 					}
-				} );
+				} ).solid( 0 );
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
 	}
 	

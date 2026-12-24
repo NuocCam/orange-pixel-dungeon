@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BifrostParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BloodParticle;
@@ -33,9 +34,13 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PurpleParticle
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.RainbowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
+import com.watabou.noosa.MovieClip;
+import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
@@ -55,6 +60,10 @@ public class MagicMissile extends Emitter {
 	private float sx;
 	private float sy;
 	private float time;
+
+	//a solid bolt in the middle of the particles, and the row it has in its sheet
+	private int solid = -1;
+	private MovieClip bolt;
 
 	//missile types
 	public static final int MAGIC_MISSILE   = 0;
@@ -119,6 +128,7 @@ public class MagicMissile extends Emitter {
 
 	public void reset( int type, PointF from, PointF to, Callback callback ) {
 		this.callback = callback;
+		solid = -1;
 		
 		this.to = to;
 		
@@ -295,6 +305,10 @@ public class MagicMissile extends Emitter {
 		time = d.length() / newSpeed;
 	}
 
+	public void solid( int row ){
+		solid = row;
+	}
+
 	//convenience method for the common case of a bolt going from a character to a tile or enemy
 	public static MagicMissile boltFromChar(Group group, int type, Visual sprite, int to, Callback callback){
 		MagicMissile missile = ((MagicMissile)group.recycle( MagicMissile.class ));
@@ -318,8 +332,30 @@ public class MagicMissile extends Emitter {
 			float d = Game.elapsed;
 			x += sx * d;
 			y += sy * d;
+			if (solid != -1 && bolt == null){
+				bolt = new MovieClip( Assets.Effects.BOLTS );
+				TextureFilm film = new TextureFilm( Assets.Effects.BOLTS, 48, 48 );
+				int first = 11*solid;
+				bolt.play( new MovieClip.Animation( 14, true ).frames( film, first, first+1, first+2, first+3 ) );
+				bolt.origin.set( 24, 24 );
+				bolt.angle = (float)Math.atan2( sy, sx ) / PointF.G2R;
+				GameScene.effect( bolt );
+			}
+			if (bolt != null){
+				bolt.x = x + width/2 - 24;
+				bolt.y = y + height/2 - 24;
+			}
 			if ((time -= d) <= 0) {
 				on = false;
+				if (bolt != null){
+					bolt.killAndErase();
+					bolt.destroy();
+					bolt = null;
+					RimeKnightSprite.Flick burst = new RimeKnightSprite.Flick( Assets.Effects.BOLTS, 48, 48, solid, 4, 7, 0, 0, 0, 0 );
+					burst.x = to.x - 24;
+					burst.y = to.y - 24;
+					GameScene.effect( burst );
+				}
 				if (callback != null ) callback.call();
 			}
 		}

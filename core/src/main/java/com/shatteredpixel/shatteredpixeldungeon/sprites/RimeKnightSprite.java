@@ -26,6 +26,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeKnight;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
@@ -649,6 +651,22 @@ public class RimeKnightSprite extends MobSprite {
 				public void call() {
 					GameScene.floorEffect( new Flick( Assets.Effects.DARK_WAVE, 224, 224, 0, 10, 0, cell, 112, 112 ) );
 					PixelScene.shake( 3, 0.5f );
+				}
+			} );
+		}
+
+		//over the head of someone. 0 is rage, 1 is fear, 2 is a broken mind
+		public static void mind( Mob mob, final int row ){
+			//once for big things, and not for a mantis nobody has seen
+			if (mob instanceof MobPart || mob.hidden() || mob.sprite == null || !mob.sprite.visible) return;
+			final int cell = mob.pos;
+			final float middle = mob.sprite.x + mob.sprite.width()/2;
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					Flick sign = new Flick( Assets.Effects.MIND, 48, 64, row, 10, 0, cell, 24, 44 );
+					sign.x = middle - 24;
+					GameScene.effect( sign );
 				}
 			} );
 		}

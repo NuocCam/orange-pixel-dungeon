@@ -44,6 +44,13 @@ public class Assets {
 		public static final String RAY_HIT      = "effects/ray_hit.png";
 		public static final String SPARK_HIT    = "effects/spark_hit.png";
 		public static final String FROST_BURST  = "effects/frost_burst.png";
+		public static final String LIGHT_RAY    = "effects/light_ray.png";
+		public static final String SHRAPNEL     = "effects/shrapnel.png";
+		public static final String BOLTS        = "effects/bolts.png";
+		public static final String MIND         = "effects/mind.png";
+		public static final String RAGE_AURA    = "effects/rage_aura.png";
+		public static final String SHOUT        = "effects/shout.png";
+		public static final String SKULL        = "effects/skull.png";
 		public static final String SHIELD_HIT   = "effects/shield_hit.png";
 		public static final String SPECKS       = "effects/specks.png";
 		public static final String SPELL_ICONS  = "effects/spell_icons.png";

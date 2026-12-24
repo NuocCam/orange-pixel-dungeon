@@ -27,9 +27,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 
@@ -43,7 +44,8 @@ public class ScrollOfTerror extends Scroll {
 	public void doRead() {
 
 		detach(curUser.belongings.backpack);
-		new Flare( 5, 32 ).color( 0xFF0000, true ).show( curUser.sprite, 2f );
+		GameScene.floorEffect( new RimeKnightSprite.Flick( Assets.Effects.SHOUT, 224, 224, 0, 10, 0, curUser.pos, 112, 112 ) );
+		GameScene.effect( new RimeKnightSprite.Flick( Assets.Effects.SKULL, 72, 72, 0, 10, 0, curUser.pos, 36, 68 ) );
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		
 		int count = 0;
@@ -53,6 +55,7 @@ public class ScrollOfTerror extends Scroll {
 				Buff.affect( mob, Terror.class, Terror.DURATION ).object = curUser.id();
 
 				if (mob.buff(Terror.class) != null){
+					RimeKnightSprite.Flick.mind( mob, 1 );
 					count++;
 					affected = mob;
 				}

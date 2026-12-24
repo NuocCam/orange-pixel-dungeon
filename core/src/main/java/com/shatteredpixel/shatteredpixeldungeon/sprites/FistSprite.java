@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
@@ -32,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.TextureFilm;
@@ -44,6 +46,7 @@ public abstract class FistSprite extends MobSprite {
 	private static final float SLAM_TIME	= 0.33f;
 
 	protected int boltType;
+	protected int boltRow;
 
 	protected abstract int texOffset();
 
@@ -132,7 +135,7 @@ public abstract class FistSprite extends MobSprite {
 					public void call() {
 						((YogFist)ch).onZapComplete();
 					}
-				} );
+				} ).solid( boltRow );
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
 	}
 
@@ -141,6 +144,7 @@ public abstract class FistSprite extends MobSprite {
 		super.onComplete( anim );
 		if (anim == attack) {
 			PixelScene.shake( 4, 0.2f );
+			if (visible) GameScene.floorEffect( new RimeKnightSprite.Heave( (ch.pos % Dungeon.level.width())*16 + 8, (ch.pos / Dungeon.level.width())*16 + 8, 28, null ) );
 		} else if (anim == zap) {
 			idle();
 		}
@@ -150,6 +154,7 @@ public abstract class FistSprite extends MobSprite {
 
 		{
 			boltType = MagicMissile.FIRE;
+			boltRow = 5;
 		}
 
 		@Override
@@ -175,6 +180,7 @@ public abstract class FistSprite extends MobSprite {
 
 		{
 			boltType = MagicMissile.FOLIAGE;
+			boltRow = 6;
 		}
 
 		@Override
@@ -200,6 +206,7 @@ public abstract class FistSprite extends MobSprite {
 
 		{
 			boltType = MagicMissile.SPECK + Speck.TOXIC;
+			boltRow = 7;
 		}
 
 		@Override
@@ -225,6 +232,7 @@ public abstract class FistSprite extends MobSprite {
 
 		{
 			boltType = MagicMissile.CORROSION;
+			boltRow = 8;
 		}
 
 		@Override

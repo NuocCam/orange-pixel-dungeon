@@ -72,6 +72,11 @@ public class StampedeBomb extends ArcaneBomb {
 	}
 
 	@Override
+	protected int blastRow() {
+		return 1;
+	}
+
+	@Override
 	protected Emitter.Factory warnParticle() {
 		return EarthParticle.FACTORY;
 	}

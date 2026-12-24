@@ -101,6 +101,11 @@ public class Bomb extends Item {
 		return 1;
 	}
 
+	//which explosion it looks like
+	protected int blastRow(){
+		return explosionRange() > 1 ? 1 : 0;
+	}
+
 	@Override
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions( hero );
@@ -162,7 +167,7 @@ public class Bomb extends Item {
 		}
 	}
 
-	//0 is small, 1 is big, 2 is icy
+	//0 is small, 1 is big, 2 is icy, 3 is holy, 4 is arcane
 	public static void blast(final int cell, final int row){
 		Game.runOnRenderThread(new Callback() {
 			@Override
@@ -192,7 +197,7 @@ public class Bomb extends Item {
 			ArrayList<Char> affectedChars = new ArrayList<>();
 			
 			if (Dungeon.level.heroFOV[cell]) {
-				blast(cell, this instanceof FrostBomb ? 2 : explosionRange() > 1 ? 1 : 0);
+				blast(cell, blastRow());
 			}
 			
 			boolean terrainAffected = false;

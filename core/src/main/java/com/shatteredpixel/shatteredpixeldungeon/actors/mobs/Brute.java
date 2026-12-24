@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
@@ -31,10 +32,16 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BruteSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.MovieClip;
+import com.watabou.noosa.TextureFilm;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
 public class Brute extends Mob {
@@ -106,6 +113,7 @@ public class Brute extends Mob {
 		sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(HT/2), FloatingText.SHIELDING );
 		if (Dungeon.level.heroFOV[pos]) {
 			SpellSprite.show( this, SpellSprite.BERSERK);
+			RimeKnightSprite.Flick.mind( this, 0 );
 		}
 		spend( TICK );
 		hasRaged = true;
@@ -150,6 +158,38 @@ public class Brute extends Mob {
 			return true;
 		}
 		
+		@Override
+		public void fx( boolean on ) {
+			if (!on) return;
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					MovieClip aura = new MovieClip( Assets.Effects.RAGE_AURA ){
+						//the shield only gets set after this starts
+						private boolean raging = false;
+
+						@Override
+						public void update() {
+							super.update();
+							//no sprite in stasis
+							CharSprite s = target.sprite;
+							if (s == null || !s.alive || (raging && shielding() <= 0)){
+								killAndErase();
+								destroy();
+								return;
+							}
+							if (shielding() > 0) raging = true;
+							visible = raging && s.visible;
+							x = s.x + s.width()/2 - 12;
+							y = s.y + s.height() - 29;
+						}
+					};
+					aura.play( new MovieClip.Animation( 10, true ).frames( new TextureFilm( Assets.Effects.RAGE_AURA, 24, 32 ), 0, 1, 2, 3 ) );
+					GameScene.floorEffect( aura );
+				}
+			} );
+		}
+
 		@Override
 		public void detach() {
 			super.detach();
