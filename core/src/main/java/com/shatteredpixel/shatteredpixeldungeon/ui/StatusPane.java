@@ -71,6 +71,8 @@ public class StatusPane extends Component {
 
 	private int lastTier = 0;
 
+	private Image lostHP;
+	private HealthBar.Drain drain = new HealthBar.Drain();
 	private Image shieldHP;
 	private Image hp;
 	private Image bifrost;
@@ -179,6 +181,10 @@ public class StatusPane extends Component {
 
 		compass = new Compass( Statistics.amuletObtained ? Dungeon.level.entrance() : Dungeon.level.exit() );
 		add( compass );
+
+		if (large)  lostHP = new Image(asset, 0, 103, 128, 9);
+		else        lostHP = new Image(asset, 0, 40, 50, 4);
+		add(lostHP);
 
 		if (large)  shieldHP = new Image(asset, 0, 112, 128, 9);
 		else        shieldHP = new Image(asset, 0, 44, 50, 4);
@@ -346,8 +352,8 @@ public class StatusPane extends Component {
 			exp.x = x + 30;
 			exp.y = y + 30;
 
-			hp.x = shieldHP.x = Dot.x = x + 30;
-			hp.y = shieldHP.y = Dot.y = bifrost.y = y + 19;
+			hp.x = lostHP.x = shieldHP.x = Dot.x = x + 30;
+			hp.y = lostHP.y = shieldHP.y = Dot.y = bifrost.y = y + 19;
 
 			hpText.x = hp.x + (128 - hpText.width())/2f;
 			hpText.y = hp.y + 1;
@@ -387,12 +393,13 @@ public class StatusPane extends Component {
 					hpCutout.y = y;
 				}
 				hp.frame(50-hpWidth, 40, 50, 4);
+				lostHP.frame(50-hpWidth, 40, 50, 4);
 				bifrost.frame(50-hpWidth, 40, 50, 4);
 				shieldHP.frame(50-hpWidth, 44, 50, 4);
 			}
 
-			hp.x = shieldHP.x = Dot.x = hpleft;
-			hp.y = shieldHP.y = Dot.y = bifrost.y = y + 2;
+			hp.x = lostHP.x = shieldHP.x = Dot.x = hpleft;
+			hp.y = lostHP.y = shieldHP.y = Dot.y = bifrost.y = y + 2;
 
 			hpText.scale.set(PixelScene.align(0.5f));
 			hpText.x = hp.x + 1;
@@ -521,6 +528,8 @@ public class StatusPane extends Component {
 		float healthPercent = health/(float)max;
 		float shieldPercent = shield/(float)max;
 		float DOTPercent    = incomingDOT/(float)max;
+		drain.update(health, max);
+		float lostPercent   = (drain.level - health)/max;
 		Bifrost frost = Dungeon.hero.buff(Bifrost.class);
 		float bifrostPercent = frost == null ? 0 : frost.left()/(float)max;
 
@@ -534,6 +543,8 @@ public class StatusPane extends Component {
 
 		hp.scale.x = healthPercent;
 		shieldHP.scale.x = healthPercent + shieldPercent;
+		lostHP.scale.x = Math.min(1, shieldHP.scale.x + lostPercent);
+		lostHP.tint(drain.white() ? 0xFFFFFF : 0xFFC04D, 1);
 		Dot.scale.x = Math.min(DOTPercent, shieldHP.scale.x);
 		Dot.x = shieldHP.x + shieldHP.width() - Dot.width();
 		bifrost.scale.x = Math.min(bifrostPercent, healthPercent);
@@ -743,6 +754,7 @@ public class StatusPane extends Component {
 		hpCutout.alpha(value);
 		avatar.alpha(value);
 		shieldHP.alpha(value);
+		lostHP.alpha(value);
 		hp.alpha(value);
 		bifrost.alpha(value);
 		hpText.alpha(0.6f*value);

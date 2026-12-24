@@ -657,7 +657,7 @@ public abstract class Char extends Actor {
 
 			if (enemy.sprite != null) {
 				enemy.sprite.bloodBurstA(sprite.center(), effectiveDamage);
-				enemy.sprite.flash();
+				if (!enemy.sprite.blocked) enemy.sprite.flash();
 			}
 
 			if (!enemy.isAlive() && visibleFight) {
@@ -1025,7 +1025,8 @@ public abstract class Char extends Actor {
 		if (c != null){
 			c.recover(src);
 		}
-		if (this.buff(Frost.class) != null){
+		iced = this.buff(Frost.class) != null;
+		if (iced){
 			Buff.detach( this, Frost.class );
 		}
 		if (this.buff(MagicalSleep.class) != null){
@@ -1202,7 +1203,12 @@ public abstract class Char extends Actor {
 			}
 			hitMissIcon = -1;
 
-			sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(dmg + shielded), icon);
+			sprite.blocked = shielded > 0 && dmg == 0;
+			if (shielded > 0) {
+				sprite.shieldHit(src instanceof Char && ((Char) src).sprite != null ? ((Char) src).sprite.center() : null, shielding() == 0);
+			}
+			//a third of its health is as big as they get
+			sprite.showDamage(sprite.blocked ? 0xBEE8FF : CharSprite.NEGATIVE, dmg + shielded, icon, Math.min(1, dmg * 3f / HT));
 		}
 
 		//only a staff of implosion cares how far past zero a hit went
@@ -1281,12 +1287,16 @@ public abstract class Char extends Actor {
 		}
 		destroy();
 		if (src != Chasm.class) {
+			if (sprite instanceof MobSprite) ((MobSprite) sprite).dieFrom(this, src);
 			sprite.die();
 			if (!flying && Dungeon.level != null && sprite instanceof MobSprite && Dungeon.level.map[pos] == Terrain.CHASM){
 				((MobSprite) sprite).fall();
 			}
 		}
 	}
+
+	//was frozen solid when the last hit landed
+	public boolean iced = false;
 
 	//we cache this info to prevent having to call buff(...) in isAlive.
 	//This is relevant because we call isAlive during drawing, which has both performance

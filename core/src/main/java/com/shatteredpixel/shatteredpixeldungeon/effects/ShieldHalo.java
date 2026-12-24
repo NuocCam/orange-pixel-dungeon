@@ -21,10 +21,15 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Halo;
+import com.watabou.noosa.MovieClip;
+import com.watabou.noosa.TextureFilm;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 
 public class ShieldHalo extends Halo {
@@ -75,6 +80,44 @@ public class ShieldHalo extends Halo {
 	
 	public void putOut() {
 		phase = 0.999f;
+	}
+
+	//from is null if the damage didn't come from anywhere in particular
+	public static void hit( CharSprite sprite, PointF from, boolean broken ) {
+		Game.runOnRenderThread( new Callback() {
+			@Override
+			public void call() {
+				PointF c = sprite.center();
+				int row = broken ? 4 : 3;
+				float angle = 0;
+				if (from != null) {
+					//eight ways, the other five are mirrored
+					angle = Math.round( PointF.angle( c, from ) / (PointF.PI / 4) ) * (PointF.PI / 4);
+					float dx = Math.abs( (float)Math.cos( angle ) );
+					if (!broken) row = dx > 0.9f ? 0 : dx > 0.5f ? 1 : 2;
+				}
+
+				MovieClip clip = new MovieClip( Assets.Effects.SHIELD_HIT );
+				TextureFilm film = new TextureFilm( clip.texture, 32, 32 );
+				MovieClip.Animation anim = new MovieClip.Animation( 18, false );
+				anim.frames( film, row * 8, row * 8 + 1, row * 8 + 2, row * 8 + 3, row * 8 + 4, row * 8 + 5, row * 8 + 6, row * 8 + 7 );
+				clip.flipHorizontal = from != null && Math.cos( angle ) < -0.1f;
+				clip.flipVertical = !broken && from != null && Math.sin( angle ) < -0.1f;
+				clip.listener = new MovieClip.Listener() {
+					@Override
+					public void onComplete( MovieClip.Animation anim ) {
+						clip.killAndErase();
+						clip.destroy();
+					}
+				};
+				clip.play( anim );
+				//the big ones get a big one
+				if (Math.max( sprite.width(), sprite.height() ) > 24) clip.scale.set( 2 );
+				clip.x = Math.round( c.x - clip.width() / 2 );
+				clip.y = Math.round( c.y - clip.height() / 2 );
+				GameScene.effect( clip );
+			}
+		} );
 	}
 	
 }

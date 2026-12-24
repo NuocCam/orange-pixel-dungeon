@@ -140,6 +140,14 @@ public class FloatingText extends RenderedTextBlock {
 	private boolean iconLeft;
 
 	private float timeLeft;
+
+	//damage numbers pop in and bounce, -1 for all the other texts
+	private float big = -1;
+	private boolean settled;
+	private float hop;
+	private float lastY;
+	private float centerX;
+	private int color;
 	
 	private int key = -1;
 
@@ -159,6 +167,10 @@ public class FloatingText extends RenderedTextBlock {
 				kill();
 			} else {
 				float p = timeLeft / LIFESPAN;
+				if (big >= 0) {
+					bounce();
+					return;
+				}
 				alpha( p > 0.5f ? 1 : p * 2 );
 				
 				float yMove = (DISTANCE / LIFESPAN) * Game.elapsed;
@@ -173,6 +185,41 @@ public class FloatingText extends RenderedTextBlock {
 				}
 			}
 		}
+	}
+
+	private void bounce() {
+		float t = LIFESPAN - timeLeft;
+
+		//overshoots, then settles a bit bigger than other texts if it was a big hit
+		if (!settled) {
+			settled = t >= 0.25f;
+			float size = 1 + big * 0.3f + (float)(Math.exp( -t * 16 ) * Math.cos( t * 28 )) * (0.4f + big * 0.4f);
+			float middle = top() + height() / 2;
+			if (icon != null) icon.scale.set( size );
+			zoom( size / PixelScene.defaultZoom );
+			setPos( PixelScene.align( Camera.main, centerX - width() / 2 ), middle - height() / 2 );
+
+			//white for a moment
+			hardlight( t < 0.07f ? 0xFFFFFF : color );
+		}
+
+		//one hop, then a smaller one, and it ends up clear of the health bar
+		float up;
+		if (t < 0.3f)       up = hop * 4 * (t / 0.3f) * (1 - t / 0.3f);
+		else if (t < 0.48f) up = hop * 1.2f * ((t - 0.3f) / 0.18f) * (1 - (t - 0.3f) / 0.18f);
+		else                up = 0;
+		up += 5 * Math.min( 1, t / 0.3f );
+
+		float p = timeLeft / 0.25f;
+		if (p < 1) {
+			up += 6 * (1 - p) * (1 - p);
+			alpha( p );
+			if (icon != null) icon.alpha( p );
+		}
+		y += lastY - up;
+		for (RenderedText word : words) word.y += lastY - up;
+		if (icon != null) icon.y += lastY - up;
+		lastY = up;
 	}
 
 	@Override
@@ -215,7 +262,7 @@ public class FloatingText extends RenderedTextBlock {
 		super.destroy();
 	}
 	
-	public void reset( float x, float y, String text, int color, int iconIdx, boolean left ) {
+	public void reset( float x, float y, String text, int color, int iconIdx, boolean left, float big ) {
 		
 		revive();
 		
@@ -242,6 +289,13 @@ public class FloatingText extends RenderedTextBlock {
 		);
 		
 		timeLeft = LIFESPAN;
+
+		this.big = big;
+		settled = false;
+		this.color = color;
+		hop = 7 + 6 * Math.max( 0, big );
+		lastY = 0;
+		centerX = x;
 	}
 	
 	/* STATIC METHODS */
@@ -255,12 +309,16 @@ public class FloatingText extends RenderedTextBlock {
 	}
 	
 	public static void show( float x, float y, int key, String text, int color, int iconIdx, boolean left ) {
+		show(x, y, key, text, color, iconIdx, left, -1);
+	}
+
+	public static void show( float x, float y, int key, String text, int color, int iconIdx, boolean left, float big ) {
 		Game.runOnRenderThread(new Callback() {
 			@Override
 			public void call() {
 				FloatingText txt = GameScene.status();
 				if (txt != null){
-					txt.reset(x, y, text, color, iconIdx, left);
+					txt.reset(x, y, text, color, iconIdx, left, big);
 					if (key != -1) push(txt, key);
 				}
 			}
@@ -287,6 +345,9 @@ public class FloatingText extends RenderedTextBlock {
 					FloatingText above = stack.get(aboveIndex);
 					if (above.bottom() + 4 > below.top()) {
 						above.setPos(above.left(), below.top() - above.height() - 4);
+						//stays put from here, so they dont bounce into eachother
+						above.hop = above.lastY = 0;
+						below.hop = 0;
 
 						//reduce remaining time on texts being nudged up, to prevent spam
 						above.timeLeft = Math.min(above.timeLeft, LIFESPAN-(numBelow/5f));

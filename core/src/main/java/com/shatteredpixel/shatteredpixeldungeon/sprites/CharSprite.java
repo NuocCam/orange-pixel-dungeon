@@ -198,6 +198,16 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		showStatusWithIcon(color, text, FloatingText.NO_ICON, args);
 	}
 
+	//big is how much of a dent it made, from 0 to 1
+	public void showDamage( int color, int damage, int icon, float big ) {
+		if (visible) {
+			PointF c = destinationCenter();
+			float y = c.y - height()/2f;
+			int pos = ch == null ? -1 : DungeonTilemap.worldToTile(c.x, y + height(), Dungeon.level.width());
+			FloatingText.show( c.x, y, pos, Integer.toString(damage), color, icon, true, big );
+		}
+	}
+
 	public void showStatusWithIcon( int color, String text, int icon, Object... args ) {
 		if (visible) {
 			if (args.length > 0) {
@@ -347,11 +357,18 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	}
 	
 	public void bloodBurstA( PointF from, int damage ) {
-		if (visible) {
+		if (visible && !blocked) {
 			PointF c = center();
 			int n = (int)Math.min( 9 * Math.sqrt( (double)damage / ch.HT ), 9 );
 			Splash.at( c, PointF.angle( from, c ), 3.1415926f / 2, blood(), n );
 		}
+	}
+
+	//true if the last hit never got past the shielding
+	public boolean blocked = false;
+
+	public void shieldHit( PointF from, boolean broken ) {
+		if (visible) ShieldHalo.hit( this, from, broken );
 	}
 
 	public int blood() {

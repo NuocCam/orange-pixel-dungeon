@@ -42,6 +42,7 @@ public class BossHealthBar extends Component {
 
 	private Image bar;
 
+	private Image lostHP;
 	private Image shieldHP;
 	private Image hp;
 	private Image Dot; //a visual darkening over HP and shield that shows total incoming DOT
@@ -51,6 +52,7 @@ public class BossHealthBar extends Component {
 	private BuffIndicator buffs;
 
 	private static Mob boss;
+	private static HealthBar.Drain drain = new HealthBar.Drain();
 
 	private Image skull;
 	private Emitter blood;
@@ -85,6 +87,9 @@ public class BossHealthBar extends Component {
 
 		width = bar.width;
 		height = bar.height;
+
+		lostHP = large ? new Image(asset, 0, 46, 96, 9) : new Image(asset, 71, 0, 47, 4);
+		add(lostHP);
 
 		shieldHP = large ? new Image(asset, 0, 55, 96, 9) : new Image(asset, 71, 5, 47, 4);
 		add(shieldHP);
@@ -146,8 +151,8 @@ public class BossHealthBar extends Component {
 		bar.x = x;
 		bar.y = y;
 
-		hp.x = shieldHP.x = Dot.x = bar.x+(large ? 30 : 15);
-		hp.y = shieldHP.y = Dot.y = bar.y+(large ? 2 : 3);
+		hp.x = lostHP.x = shieldHP.x = Dot.x = bar.x+(large ? 30 : 15);
+		hp.y = lostHP.y = shieldHP.y = Dot.y = bar.y+(large ? 2 : 3);
 
 		if (!large) hpText.scale.set(PixelScene.align(0.5f));
 		hpText.x = hp.x + (large ? (96-hpText.width())/2f : 1);
@@ -200,6 +205,8 @@ public class BossHealthBar extends Component {
 				float healthPercent = health/(float)max;
 				float shieldPercent = shield/(float)max;
 				float DOTPercent    = incomingDOT/(float)max;
+				drain.update(health, max);
+				float lostPercent   = (drain.level - health)/max;
 
 				if (healthPercent + shieldPercent > 1f){
 					float excess = healthPercent + shieldPercent;
@@ -210,6 +217,8 @@ public class BossHealthBar extends Component {
 
 				hp.scale.x = healthPercent;
 				shieldHP.scale.x = healthPercent + shieldPercent;
+				lostHP.scale.x = Math.min(1, shieldHP.scale.x + lostPercent);
+				lostHP.tint(drain.white() ? 0xFFFFFF : 0xFFC04D, 1);
 				Dot.scale.x = Math.min(DOTPercent, shieldHP.scale.x);
 				Dot.x = shieldHP.x + shieldHP.width() - Dot.width();
 
@@ -255,6 +264,7 @@ public class BossHealthBar extends Component {
 			return;
 		}
 		BossHealthBar.boss = boss;
+		drain.level = -1;
 		bleed(false);
 		if (instance != null) {
 			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
