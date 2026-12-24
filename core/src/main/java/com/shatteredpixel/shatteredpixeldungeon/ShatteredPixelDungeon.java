@@ -47,6 +47,7 @@ public class ShatteredPixelDungeon extends Game {
 
 	//Orange's own releases, numbered above every Shattered version code
 	public static final int orange_v2_0_0 = 1000;
+	public static final int orange_v2_1_0 = 1002;
 	
 	public ShatteredPixelDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
