@@ -40,7 +40,9 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
+import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Sample;
@@ -69,6 +71,15 @@ public class FrozenBossLevel extends FrozenLevel {
 	private boolean started = false;
 	//the picture only, while he comes through it
 	public boolean gateUp = false;
+
+	@Override
+	public Group addVisuals() {
+		//his sheets are big, loading them mid fight stutters
+		TextureCache.get(Assets.Sprites.RIME_KNIGHT);
+		TextureCache.get(Assets.Sprites.RIME_CRASH);
+		TextureCache.get(Assets.Sprites.RIME_QUAKE);
+		return super.addVisuals();
+	}
 
 	@Override
 	public void playLevelMusic() {
