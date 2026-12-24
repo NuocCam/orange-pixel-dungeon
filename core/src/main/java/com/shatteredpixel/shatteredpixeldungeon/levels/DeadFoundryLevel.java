@@ -384,6 +384,10 @@ public class DeadFoundryLevel extends FrozenLevel {
 		if (transition.type != LevelTransition.Type.BRANCH_ENTRANCE || Blacksmith.Quest.completed()) {
 			return super.activateTransition(hero, transition);
 		}
+		if (holdsBackpack()) {
+			GLog.w( Messages.get(HiddenLevel.class, "backpack") );
+			return false;
+		}
 
 		String warn = Messages.get(Halvard.class, "exit_warn", lit());
 		if (!Blacksmith.Quest.bossBeaten()){

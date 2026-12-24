@@ -553,7 +553,11 @@ public class DragonWhistle extends Item {
 			final BabyDragon baby = away != null ? away : dragon();
 			if (item == null || baby == null) return;
 			//it isnt anywhere in there, some food does things where its eaten
-			if (away != null) away.pos = Dungeon.hero.pos;
+			if (away != null) {
+				away.pos = Dungeon.hero.pos;
+				//its buffs count from 0 in there, so the clock has to as well
+				Actor.fixTime();
+			}
 
 			if (!BabyDragon.canEat(item) && !BabyDragon.canFeedUpgrade(item)) {
 				return;

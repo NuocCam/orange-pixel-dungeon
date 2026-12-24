@@ -204,8 +204,8 @@ public abstract class HiddenLevel extends Level {
 			return false;
 		}
 		if (locked) return false;
-		//an ankh left your things somewhere on this floor, and theres no coming back for them
-		if (hero.belongings.lostInventory()) {
+		//theres no coming back for them
+		if (holdsBackpack()) {
 			GLog.w( Messages.get(this, "backpack") );
 			return false;
 		}

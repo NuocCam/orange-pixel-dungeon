@@ -274,7 +274,7 @@ public class MobPart extends Mob {
 			//so hits on a big enemy still show
 			@Override
 			public void flash() {
-				if (whole instanceof BigMob && whole.sprite != null) whole.sprite.flash();
+				if (whole instanceof BigMob && whole.sprite != null && !whole.sprite.blocked) whole.sprite.flash();
 			}
 
 			@Override

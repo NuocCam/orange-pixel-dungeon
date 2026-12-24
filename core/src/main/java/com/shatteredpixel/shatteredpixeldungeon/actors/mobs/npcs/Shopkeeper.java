@@ -317,7 +317,7 @@ public class Shopkeeper extends NPC {
 			case 6: default:
 				return Messages.get(this, "talk_prison_intro") + "\n\n" + Messages.get(this, "talk_prison_" + Dungeon.hero.heroClass.name());
 			case 11:
-				return Messages.get(this, "talk_caves");
+				return Messages.get(this, Dungeon.frozen ? "talk_frozen" : "talk_caves");
 			case 16:
 				return Messages.get(this, "talk_city");
 			case 20:

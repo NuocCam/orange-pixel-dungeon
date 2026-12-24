@@ -741,16 +741,18 @@ public class RimeKnight extends BigMob {
 			notice();
 		}
 
-		int preHP = HP;
+		//his armor counts for half, it grows back
+		float before = HP + shielding()/2f;
 		burnt = src instanceof Burning || src instanceof WandOfFireblast
 				|| src instanceof Firebomb || src instanceof Blazing;
 		super.hurt(tile, dmg, src);
 		burnt = false;
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-		if (lock != null && preHP > HP && !isImmune(src.getClass())){
-			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime((preHP - HP)/2f);
-			else                                                    lock.addTime(preHP - HP);
+		float lost = before - (HP + shielding()/2f);
+		if (lock != null && lost > 0 && !isImmune(src.getClass())){
+			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(lost/2f);
+			else                                                    lock.addTime(lost);
 		}
 	}
 

@@ -87,6 +87,8 @@ public class Hailcaller extends Shaman {
 				}
 				Char ch = Actor.findChar( cell );
 				if (ch == null || !ch.isAlive() || Char.hasProp( ch, Property.ICY )) continue;
+				//one out of a soul jar knows its friends
+				if (alignment == Alignment.ALLY && ch.alignment == alignment) continue;
 
 				int dmg = Math.round(Random.NormalIntRange( 8, 16 ) * AscensionChallenge.statModifier(this));
 				int burst = Bifrost.burst( ch, dmg );

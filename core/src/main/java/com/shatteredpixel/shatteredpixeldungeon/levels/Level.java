@@ -81,6 +81,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Caltrops;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.JungleBerry;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
@@ -1385,6 +1386,17 @@ public abstract class Level implements Bundlable {
 	//what a secret larder gets stocked with here
 	public Food larderFood(){
 		return null;
+	}
+
+	//an ankh left your things on this very floor
+	public boolean holdsBackpack() {
+		if (!Dungeon.hero.belongings.lostInventory()) return false;
+		for (Heap heap : heaps.valueList()) {
+			for (Item item : heap.items) {
+				if (item instanceof LostBackpack) return true;
+			}
+		}
+		return false;
 	}
 
 	public Heap drop( Item item, int cell ) {

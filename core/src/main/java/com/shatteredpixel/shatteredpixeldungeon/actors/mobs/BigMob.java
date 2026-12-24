@@ -150,10 +150,8 @@ public abstract class BigMob extends Mob {
 
 	private void drop( MobPart part, Level level ) {
 		Actor.remove( part );
-		if (part.sprite != null) {
-			part.sprite.killAndErase();
-			part.sprite = null;
-		}
+		//left on the part, whatever killed it may still want to burst something off it
+		if (part.sprite != null) part.sprite.killAndErase();
 		level.mobs.remove( part );
 	}
 
@@ -269,6 +267,7 @@ public abstract class BigMob extends Mob {
 	@Override
 	public void move( int step, boolean travelling ) {
 		super.move( step, travelling );
+		sprite.visible = inSight( Dungeon.level.heroFOV );
 		fillOut( Dungeon.level );
 	}
 

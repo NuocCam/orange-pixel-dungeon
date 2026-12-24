@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeCrystalSprite;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -80,6 +81,8 @@ public class RimeCrystal extends BigMob {
 
 	@Override
 	protected boolean act() {
+		if (inSight(Dungeon.level.heroFOV)) Bestiary.setSeen(getClass());
+
 		for (int tile : tiles(pos)){
 			if (buff(Burning.class) != null || Blob.volumeAt(tile, Fire.class) > 0){
 				shatter();

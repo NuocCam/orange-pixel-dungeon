@@ -198,10 +198,8 @@ public class AdultDragon extends BabyDragon {
 	public void removeParts() {
 		for (DragonPart part : parts( Dungeon.level )) {
 			Actor.remove( part );
-			if (part.sprite != null) {
-				part.sprite.killAndErase();
-				part.sprite = null;
-			}
+			//left on the part, whatever killed it may still want to burst something off it
+			if (part.sprite != null) part.sprite.killAndErase();
 			Dungeon.level.mobs.remove( part );
 		}
 	}
