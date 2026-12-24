@@ -33,6 +33,7 @@ import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
+import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.RectF;
@@ -48,6 +49,8 @@ public class HeroSprite extends CharSprite {
 	
 	private Animation fly;
 	private Animation read;
+
+	private int echoes = 0;
 
 	public HeroSprite() {
 		super();
@@ -109,6 +112,44 @@ public class HeroSprite extends CharSprite {
 
 	@Override
 	public void move( int from, int to ) {
+		//leaves afterimages while time is frozen, whatever froze it
+		if (Emitter.freezeEmitters) {
+			echoes++;
+			Image echo = new Image( this ) {
+				private int number = echoes;
+				private float time = 0;
+
+				@Override
+				public void update() {
+					super.update();
+					//only the newest 6 stay, so a very fast hero doesnt fill the screen
+					time += Game.elapsed * (echoes - number >= 6 ? 6 : 1);
+					//pale sand, gold, then rust
+					if (time < 0.15f) {
+						tint( 1, 0.95f, 0.7f, 0.75f );
+					} else if (time < 0.45f) {
+						tint( 0.95f, 0.65f, 0.2f, 0.65f );
+					} else {
+						tint( 0.6f, 0.3f, 0.15f, 0.7f );
+						am = 0.5f;
+					}
+					if (time > 0.8f) {
+						killAndErase();
+						destroy();
+					}
+				}
+			};
+			echo.x = x;
+			echo.y = y;
+			echo.flipHorizontal = from % Dungeon.level.width() > to % Dungeon.level.width();
+			echo.frame( frame );
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					if (parent != null) parent.addToBack( echo );
+				}
+			} );
+		}
 		super.move( from, to );
 		if (ch != null && ch.flying) {
 			play( fly );

@@ -28,7 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Remains;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -39,14 +39,19 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Camera;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.AlphaTweener;
 import com.watabou.utils.BArray;
+import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -299,8 +304,14 @@ public class ScrollOfTeleportation extends Scroll {
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 		}
 
-		if (Dungeon.level.heroFOV[ch.pos] && ch != Dungeon.hero ) {
-			CellEmitter.get(ch.pos).start(Speck.factory(Speck.LIGHT), 0.2f, 3);
+		//things that get summoned are already standing there
+		PointF dest = ch.sprite.worldToCamera(pos);
+		if (ch.invisible == 0 && ch.sprite.visible && PointF.distance(ch.sprite.point(), dest) > 4) {
+			Remains gone = new Remains(ch.sprite, Remains.VANISH);
+			if (Dungeon.level.heroFOV[pos] && PointF.distance(ch.sprite.point(), dest) < 8 * DungeonTilemap.SIZE) {
+				gone.to = dest;
+			}
+			show(ch.sprite, gone);
 		}
 
 		ch.move( pos, false );
@@ -309,13 +320,8 @@ public class ScrollOfTeleportation extends Scroll {
 			ch.sprite.place(pos);
 		}
 
-		if (ch.invisible == 0) {
-			ch.sprite.alpha( 0 );
-			ch.sprite.parent.add( new AlphaTweener( ch.sprite, 1, 0.4f ) );
-		}
-
 		if (Dungeon.level.heroFOV[pos] || ch == Dungeon.hero ) {
-			ch.sprite.emitter().start(Speck.factory(Speck.LIGHT), 0.2f, 3);
+			blinkIn(ch);
 		} else {
 			if (Camera.main.followTarget() == ch.sprite){
 				//clear the follow in this case as the teleport target is going out of vision
@@ -332,14 +338,38 @@ public class ScrollOfTeleportation extends Scroll {
 
 		Dungeon.level.occupyCell(ch);
 
-		if (ch.invisible == 0) {
-			ch.sprite.alpha( 0 );
-			ch.sprite.parent.add( new AlphaTweener( ch.sprite, 1, 0.4f ) );
+		if (Dungeon.level.heroFOV[ch.pos]) {
+			blinkIn(ch);
+		}
+	}
+
+	private static void blinkIn( Char ch ){
+		if (ch.invisible > 0) {
+			ch.sprite.emitter().start(Speck.factory(Speck.LIGHT), 0.2f, 3);
+			return;
 		}
 
-		if (Dungeon.level.heroFOV[ch.pos]) {
-			ch.sprite.emitter().start(Speck.factory(Speck.LIGHT), 0.2f, 3);
-		}
+		Remains blink = new Remains(ch.sprite, Remains.APPEAR);
+		blink.follow = ch.sprite;
+		show(ch.sprite, blink);
+
+		ch.sprite.alpha( 0 );
+		ch.sprite.parent.add( new AlphaTweener( ch.sprite, 1, 0.4f ) {
+			@Override
+			protected void updateValues( float progress ) {
+				//pops in once the light has gathered
+				image.alpha( progress < 0.75f ? 0 : 1 );
+			}
+		} );
+	}
+
+	private static void show( CharSprite sprite, Remains effect ){
+		Game.runOnRenderThread( new Callback() {
+			@Override
+			public void call() {
+				if (sprite.parent != null) sprite.parent.add( effect );
+			}
+		} );
 	}
 	
 	@Override
