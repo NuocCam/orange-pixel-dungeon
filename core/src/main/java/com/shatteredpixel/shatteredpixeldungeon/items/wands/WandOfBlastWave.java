@@ -31,7 +31,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Effects;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -264,27 +263,28 @@ public class WandOfBlastWave extends DamageWand {
 
 	public static class BlastWave extends Image {
 
-		private static final float TIME_TO_FADE = 0.2f;
+		private static final float TIME_TO_FADE = 0.56f;
 
 		private float time;
-		private float size;
 
 		public BlastWave(){
-			super(Effects.get(Effects.Type.RIPPLE));
-			origin.set(width / 2, height / 2);
+			super(Assets.Effects.BLAST_WAVE);
+			frame(0, 0, 96, 96);
+			//the middle of the ring
+			origin.set(48, 52);
 		}
 
 		public void reset(int pos, float size) {
 			revive();
 
-			x = (pos % Dungeon.level.width()) * DungeonTilemap.SIZE + (DungeonTilemap.SIZE - width) / 2;
-			y = (pos / Dungeon.level.width()) * DungeonTilemap.SIZE + (DungeonTilemap.SIZE - height) / 2;
+			x = (pos % Dungeon.level.width()) * DungeonTilemap.SIZE + DungeonTilemap.SIZE / 2f - origin.x;
+			y = (pos / Dungeon.level.width()) * DungeonTilemap.SIZE + DungeonTilemap.SIZE / 2f - origin.y;
 
 			resetColor();
-			scale.set(0);
+			frame(0, 0, 96, 96);
+			scale.set(size / 3);
 
 			time = TIME_TO_FADE;
-			this.size = size;
 		}
 
 		@Override
@@ -294,9 +294,7 @@ public class WandOfBlastWave extends DamageWand {
 			if ((time -= Game.elapsed) <= 0) {
 				kill();
 			} else {
-				float p = time / TIME_TO_FADE;
-				alpha(p);
-				scale.y = scale.x = (1-p)*size;
+				frame(96 * (int)((1 - time / TIME_TO_FADE) * 8), 0, 96, 96);
 			}
 		}
 

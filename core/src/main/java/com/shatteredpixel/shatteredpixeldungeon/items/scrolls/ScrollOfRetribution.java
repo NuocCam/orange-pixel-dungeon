@@ -29,7 +29,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 
@@ -62,6 +64,12 @@ public class ScrollOfRetribution extends Scroll {
 				targets.add(mob);
 			}
 		}
+
+		GameScene.floorEffect(new RimeKnightSprite.Flick(Assets.Effects.HOLY_WAVE, 224, 224, 0, 9, 0, curUser.pos, 112, 112));
+		for (int i = 0; i < targets.size(); i++){
+			GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.SMITE, 48, 144, 0, 11, 0, targets.get(i).pos, 24, 124).after(0.1f + 0.04f*Math.min(i, 8)));
+		}
+		PixelScene.shake(3, 0.4f);
 
 		for (Mob mob : targets){
 			//deals 10%HT, plus 0-90%HP based on scaling

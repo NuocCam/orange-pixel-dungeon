@@ -56,6 +56,7 @@ import com.watabou.utils.Random;
 import com.watabou.utils.RectF;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class RimeKnightSprite extends MobSprite {
 
@@ -622,10 +623,31 @@ public class RimeKnightSprite extends MobSprite {
 			else                  frame( frame() );
 		}
 
+		//one row of a sheet, 14 a second, with x and y of its frames put on the middle of a cell
+		public Flick( Object tx, int w, int h, int row, int frames, float fade, int cell, int x, int y ){
+			super( tx );
+			length = frames*TICK;
+			this.fade = fade;
+			TextureFilm film = new TextureFilm( tx, w, h );
+			shown = new RectF[frames];
+			for (int i = 0; i < frames; i++) shown[i] = film.get( row*(texture.width/w) + i );
+			frame( shown[0] );
+			this.x = (cell % Dungeon.level.width())*DungeonTilemap.SIZE + 8 - x;
+			this.y = (cell / Dungeon.level.width())*DungeonTilemap.SIZE + 8 - y;
+		}
+
+		public Flick after( float delay ){
+			time = -delay;
+			visible = false;
+			return this;
+		}
+
 		@Override
 		public void update() {
 			super.update();
 			time += Game.elapsed;
+			if (time < 0) return;
+			visible = true;
 			if (shown.length > 0){
 				frame( shown[Math.min( shown.length - 1, (int)(time/length*shown.length) )] );
 			}
@@ -643,9 +665,23 @@ public class RimeKnightSprite extends MobSprite {
 		private final float gx, gy;
 		private final ArrayList<Image> floor = new ArrayList<>();
 		private final ArrayList<Integer> cells = new ArrayList<>();
+		private final ArrayList<Image> slabs = new ArrayList<>();
 		private float time = 0;
 
 		public Heave( float gx, float gy, boolean flip ){
+			this( gx, gy, 96, null );
+
+			TextureFilm film = new TextureFilm( Assets.Sprites.RIME_QUAKE, 224, 160 );
+			RectF[] rolling = new RectF[14];
+			for (int i = 0; i < 14; i++) rolling[i] = film.get( i );
+			Flick quake = new Flick( Assets.Sprites.RIME_QUAKE, 14*TICK, 3f, flip, rolling );
+			quake.x = gx - 112;
+			quake.y = gy - 96;
+			add( quake );
+		}
+
+		//if its only some cells then slabs of the floor break out of them too
+		public Heave( float gx, float gy, float reach, HashSet<Integer> only ){
 			super();
 			this.gx = gx;
 			this.gy = gy;
@@ -654,8 +690,8 @@ public class RimeKnightSprite extends MobSprite {
 			for (int cell = 0; cell < Dungeon.level.length(); cell++){
 				float dx = (cell % w)*16 + 8 - gx;
 				float dy = (cell / w)*16 + 8 - gy;
-				if (Math.hypot( dx, dy*1.5f ) > 96) continue;
-				if (Dungeon.level.solid[cell] || Dungeon.level.water[cell]
+				if (only == null ? Math.hypot( dx, dy*1.5f ) > reach : !only.contains( cell )) continue;
+				if (Dungeon.level.solid[cell] || Dungeon.level.water[cell] || Dungeon.level.pit[cell]
 						|| Dungeon.level.plants.get( cell ) != null || Dungeon.level.traps.get( cell ) != null
 						|| (Dungeon.level instanceof FrozenLevel && ((FrozenLevel) Dungeon.level).ice().at( cell ))) continue;
 				Image tile = DungeonTerrainTilemap.tile( cell, Dungeon.level.map[cell] );
@@ -667,13 +703,17 @@ public class RimeKnightSprite extends MobSprite {
 				cells.add( cell );
 			}
 
-			TextureFilm film = new TextureFilm( Assets.Sprites.RIME_QUAKE, 224, 160 );
-			RectF[] rolling = new RectF[14];
-			for (int i = 0; i < 14; i++) rolling[i] = film.get( i );
-			Flick quake = new Flick( Assets.Sprites.RIME_QUAKE, 14*TICK, 3f, flip, rolling );
-			quake.x = gx - 112;
-			quake.y = gy - 96;
-			add( quake );
+			if (only == null) return;
+			for (int cell : cells){
+				Image slab = new Image( Assets.Effects.RUBBLE );
+				int shape = ((cell % w)*5 + (cell / w)*3 + (cell % w)*(cell / w)) % 8;
+				slab.frame( 16*(shape % 4), 0, 16, 20 );
+				slab.flipHorizontal = shape >= 4;
+				slab.x = (cell % w)*16 + shape % 5 - 2;
+				slab.visible = false;
+				add( slab );
+				slabs.add( slab );
+			}
 		}
 
 		@Override
@@ -693,6 +733,19 @@ public class RimeKnightSprite extends MobSprite {
 				tile.visible = lift > 0 && Dungeon.level.heroFOV[cell];
 				tile.y = (cell / w)*16 - lift;
 				tile.brightness( r > reached ? 1.25f : 0.8f );
+
+				if (slabs.isEmpty()) continue;
+				//ticks since the shock got here, it shoots up and sinks back
+				float t = (reached - r)/19;
+				float out = t < 2 ? t/2 : t < 6 ? 1 : 1 - (t - 6)/4;
+				int high = Math.round( 20*out );
+				Image slab = slabs.get( i );
+				slab.visible = high > 0 && Dungeon.level.heroFOV[cell];
+				if (!slab.visible) continue;
+				RectF full = slab.frame();
+				full.bottom = high/20f;
+				slab.frame( full );
+				slab.y = (cell / w)*16 + 13 - high;
 			}
 			if (time > 14*TICK + 3) killAndErase();
 		}

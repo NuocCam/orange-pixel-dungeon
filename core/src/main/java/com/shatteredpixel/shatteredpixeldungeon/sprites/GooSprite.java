@@ -25,8 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -129,7 +129,13 @@ public class GooSprite extends MobSprite {
 
 	public void triggerEmitters(){
 		for (Emitter e : pumpUpEmitters){
-			e.burst(ElmoParticle.FACTORY, 10);
+			e.burst(GooParticle.FACTORY, 10);
+		}
+		if (visible && ch != null) {
+			if (!Dungeon.level.water[ch.pos]) {
+				GameScene.floorEffect( new RimeKnightSprite.Flick( Assets.Effects.PUDDLE, 96, 64, 0, 1, 3f, ch.pos, 48, 32 ).after( 0.3f ) );
+			}
+			GameScene.effect( new RimeKnightSprite.Flick( Assets.Effects.GOO_SLAM, 128, 128, 0, 10, 0, ch.pos, 64, 76 ) );
 		}
 		Sample.INSTANCE.play( Assets.Sounds.BURNING );
 		pumpUpEmitterDist = 0;

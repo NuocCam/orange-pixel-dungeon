@@ -29,7 +29,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SmokeParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -52,12 +51,16 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -174,7 +177,19 @@ public class Bomb extends Item {
 			ArrayList<Char> affectedChars = new ArrayList<>();
 			
 			if (Dungeon.level.heroFOV[cell]) {
-				CellEmitter.center(cell).burst(BlastParticle.FACTORY, 30);
+				//small, big or icy
+				final int row = this instanceof FrostBomb ? 2 : explosionRange() > 1 ? 1 : 0;
+				Game.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						if (!Dungeon.level.water[cell] && !Dungeon.level.pit[cell]) {
+							GameScene.floorEffect(new RimeKnightSprite.Flick(Assets.Effects.SCORCH, 96, 64, row, 4, 3f, cell, 48, 32));
+						}
+						GameScene.floorEffect(new RimeKnightSprite.Heave(cell % Dungeon.level.width() * 16 + 8, cell / Dungeon.level.width() * 16 + 8, row == 0 ? 40 : 56, null));
+						GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.EXPLOSION, 144, 144, row, 10, 0, cell, 72, 80));
+						PixelScene.shake(row == 0 ? 3 : 4, 0.3f);
+					}
+				});
 			}
 			
 			boolean terrainAffected = false;

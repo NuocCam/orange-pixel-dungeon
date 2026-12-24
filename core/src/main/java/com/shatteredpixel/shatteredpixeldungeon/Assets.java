@@ -26,6 +26,16 @@ public class Assets {
 	public static class Effects {
 		public static final String EFFECTS      = "effects/effects.png";
 		public static final String FIREBALL     = "effects/fireball.png";
+		public static final String EXPLOSION    = "effects/explosion.png";
+		public static final String SCORCH       = "effects/scorch.png";
+		public static final String BLAST_WAVE   = "effects/blast_wave.png";
+		public static final String LANDING      = "effects/landing.png";
+		public static final String CRATER       = "effects/crater.png";
+		public static final String RUBBLE       = "effects/rubble.png";
+		public static final String GOO_SLAM     = "effects/goo_slam.png";
+		public static final String PUDDLE       = "effects/puddle.png";
+		public static final String SMITE        = "effects/smite.png";
+		public static final String HOLY_WAVE    = "effects/holy_wave.png";
 		public static final String SHIELD_HIT   = "effects/shield_hit.png";
 		public static final String SPECKS       = "effects/specks.png";
 		public static final String SPELL_ICONS  = "effects/spell_icons.png";
