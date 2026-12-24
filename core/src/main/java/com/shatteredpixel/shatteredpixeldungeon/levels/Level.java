@@ -28,7 +28,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimecrawler;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -958,13 +957,6 @@ public abstract class Level implements Bundlable {
 			//a part shows the whole's buffs, its stuck items would be counted again
 			if (m instanceof MobPart) continue;
 			for (PinCushion b : m.buffs(PinCushion.class)){
-				items.addAll(b.getStuckItems());
-			}
-		}
-		//one under the floor carries its own
-		Rimecrawler.Tunnel tunnel = (Rimecrawler.Tunnel) blobs.get(Rimecrawler.Tunnel.class);
-		if (tunnel != null && tunnel.boss != null){
-			for (PinCushion b : tunnel.boss.buffs(PinCushion.class)){
 				items.addAll(b.getStuckItems());
 			}
 		}

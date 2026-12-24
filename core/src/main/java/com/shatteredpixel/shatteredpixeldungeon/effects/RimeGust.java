@@ -31,10 +31,10 @@ import com.watabou.utils.PointF;
 import java.util.ArrayList;
 import java.util.Random;
 
-//the freezing wind out of the rimecrawler's jaws, and out of a rimebreath brew
+//the freezing wind out of a rimebreath brew
 public class RimeGust extends Group {
 
-	//drawn in whole pixels, after docs/superpowers/art/rimecrawler_gust.py
+	//drawn in whole pixels
 	private static final int WHITE = 0xF1FEFF, ICE = 0x9BE4FB, BLUE = 0x4FA3E0,
 			DEEP = 0x2D5FAE, VIOLET = 0x7A56C8, LILAC = 0xB592F0, SNOW = 0xE2EAF2;
 	//half the width of the cone, in radians

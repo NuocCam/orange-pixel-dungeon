@@ -39,11 +39,12 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeCrystalSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
-//grows where the rimecrawler roars, and bursts after a while unless broken first
-public class RimeCrystal extends Mob {
+import java.util.ArrayList;
+
+//grows where the rime knight drives his sword in, and bursts after a while unless broken first
+public class RimeCrystal extends BigMob {
 
 	{
 		spriteClass = RimeCrystalSprite.class;
@@ -54,7 +55,6 @@ public class RimeCrystal extends Mob {
 		state = PASSIVE;
 
 		properties.add(Property.INORGANIC);
-		properties.add(Property.IMMOVABLE);
 		properties.add(Property.BOSS_MINION);
 		immunities.add(AllyBuff.class);
 	}
@@ -66,19 +66,25 @@ public class RimeCrystal extends Mob {
 		return left;
 	}
 
-	public static void grow( int cell ){
+	public static void grow( int anchor ){
 		RimeCrystal crystal = new RimeCrystal();
-		crystal.pos = cell;
+		crystal.pos = anchor;
 		Dungeon.level.mobs.add(crystal);
-		if (ShatteredPixelDungeon.scene() instanceof GameScene) GameScene.addSprite(crystal);
+		if (ShatteredPixelDungeon.scene() instanceof GameScene){
+			GameScene.addSprite(crystal);
+			//not from inside Actor.add, same as GameScene.add
+			crystal.fillOut(Dungeon.level);
+		}
 		Actor.addDelayed(crystal, TICK);
 	}
 
 	@Override
 	protected boolean act() {
-		if (buff(Burning.class) != null || Blob.volumeAt(pos, Fire.class) > 0){
-			shatter();
-			return true;
+		for (int tile : tiles(pos)){
+			if (buff(Burning.class) != null || Blob.volumeAt(tile, Fire.class) > 0){
+				shatter();
+				return true;
+			}
 		}
 
 		left--;
@@ -87,23 +93,34 @@ public class RimeCrystal extends Mob {
 			return true;
 		}
 		if (left == 1){
-			for (int ofs : PathFinder.NEIGHBOURS9){
-				if (!Dungeon.level.solid[pos + ofs]) GameScene.targetedCell(pos + ofs, TICK);
-			}
+			for (int cell : around()) GameScene.targetedCell(cell, TICK);
 		}
 		if (sprite instanceof RimeCrystalSprite) ((RimeCrystalSprite) sprite).charge(left);
 		spend(TICK);
 		return true;
 	}
 
+	//the 4x4 it goes off over
+	public ArrayList<Integer> around(){
+		ArrayList<Integer> found = new ArrayList<>();
+		for (int cell = 0; cell < Dungeon.level.length(); cell++){
+			if (!Dungeon.level.solid[cell] && gap(pos, cell) <= 1) found.add(cell);
+		}
+		return found;
+	}
+
 	private void burst(){
-		for (int ofs : PathFinder.NEIGHBOURS9){
-			Char ch = MobPart.body(Actor.findChar(pos + ofs));
-			if (ch == null || ch == this || ch instanceof Rimecrawler || !ch.isAlive()) continue;
+		ArrayList<Char> found = new ArrayList<>();
+		for (int cell : around()){
+			Char ch = MobPart.body(Actor.findChar(cell));
+			if (ch != null && !(ch instanceof RimeKnight) && !(ch instanceof RimeCrystal) && !found.contains(ch)) found.add(ch);
+		}
+		for (Char ch : found){
+			if (!ch.isAlive()) continue;
 
 			int dmg = Math.max(0, Random.NormalIntRange(20, 30) - ch.drRoll());
 			ch.damage(dmg + Bifrost.burst(ch, dmg), this);
-			BigMob.caught(ch);
+			caught(ch);
 			if (ch.isAlive()){
 				Bifrost.add(ch, 15);
 			} else if (ch == Dungeon.hero){
@@ -130,6 +147,7 @@ public class RimeCrystal extends Mob {
 
 	@Override
 	public void destroy() {
+		removeParts();
 		HP = 0;
 		Actor.remove(this);
 		Dungeon.level.mobs.remove(this);

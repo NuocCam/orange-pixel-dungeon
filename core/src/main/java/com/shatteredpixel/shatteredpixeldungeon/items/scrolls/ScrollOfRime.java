@@ -24,7 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Rimesteel;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -79,7 +79,7 @@ public class ScrollOfRime extends InventoryScroll {
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
 
 		{
-			inputs =  new Class[]{ScrollOfRecharging.class, RimeChitin.class};
+			inputs =  new Class[]{ScrollOfRecharging.class, Rimesteel.class};
 			inQuantity = new int[]{1, 1};
 
 			cost = 12;
@@ -90,7 +90,7 @@ public class ScrollOfRime extends InventoryScroll {
 
 		@Override
 		public Item brew( ArrayList<Item> ingredients ) {
-			Catalog.countUse(RimeChitin.class);
+			Catalog.countUse(Rimesteel.class);
 			return super.brew(ingredients);
 		}
 

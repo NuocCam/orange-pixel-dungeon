@@ -571,7 +571,7 @@ public class Frostmane extends BigMob {
 		yell( Messages.get(this, "defeated") );
 
 		//hes only the first half of it
-		Rimecrawler.Tunnel.rumble();
+		RimeKnight.arrive();
 	}
 
 	private static final String BALL_WAIT = "ball_wait";

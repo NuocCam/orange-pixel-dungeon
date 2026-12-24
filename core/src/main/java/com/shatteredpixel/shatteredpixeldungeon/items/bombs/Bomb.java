@@ -41,7 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlam
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.BeastMarrow;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GooBlob;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Rimesteel;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
@@ -402,7 +402,7 @@ public class Bomb extends Item {
 
 		validIngredients.put(BeastMarrow.class,             StampedeBomb.class);
 			validIngredients.put(ScrollOfTeleportation.class,   RiftBomb.class);
-			validIngredients.put(RimeChitin.class,              BifrostBomb.class);
+			validIngredients.put(Rimesteel.class,              BifrostBomb.class);
 		}
 		
 		private static final HashMap<Class<?extends Bomb>, Integer> bombCosts = new HashMap<>();
@@ -471,7 +471,7 @@ public class Bomb extends Item {
 			} else if (result instanceof ShrapnelBomb){
 				Catalog.countUse(MetalShard.class);
 			} else if (result instanceof BifrostBomb){
-				Catalog.countUse(RimeChitin.class);
+				Catalog.countUse(Rimesteel.class);
 			}
 
 			return result;

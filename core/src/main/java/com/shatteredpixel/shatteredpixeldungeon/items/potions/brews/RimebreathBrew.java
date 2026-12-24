@@ -36,7 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.RimeGust;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Rimesteel;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -180,7 +180,7 @@ public class RimebreathBrew extends Brew {
 		private static final int OUT_QUANTITY = 3;
 
 		{
-			inputs =  new Class[]{PotionOfFrost.class, RimeChitin.class};
+			inputs =  new Class[]{PotionOfFrost.class, Rimesteel.class};
 			inQuantity = new int[]{1, 1};
 
 			cost = 8;
@@ -191,7 +191,7 @@ public class RimebreathBrew extends Brew {
 
 		@Override
 		public Item brew( ArrayList<Item> ingredients ) {
-			Catalog.countUse(RimeChitin.class);
+			Catalog.countUse(Rimesteel.class);
 			return super.brew(ingredients);
 		}
 

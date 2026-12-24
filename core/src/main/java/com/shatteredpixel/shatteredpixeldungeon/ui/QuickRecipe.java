@@ -65,7 +65,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfTh
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfVerdantRenewal;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfToxicEssence;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Rimesteel;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRime;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
@@ -379,7 +379,7 @@ public class QuickRecipe extends Component {
 				r = new Bomb.EnhanceBomb();
 				int i = 0;
 				for (Class<?> cls : Bomb.EnhanceBomb.validIngredients.keySet()){
-					if (cls == RimeChitin.class && !DeviceCompat.isDebug()) continue;
+					if (cls == Rimesteel.class && !DeviceCompat.isDebug()) continue;
 					if (i == 2){
 						result.add(null);
 						i = 0;
@@ -398,7 +398,7 @@ public class QuickRecipe extends Component {
 						new ArrayList<Item>(Arrays.asList(new Wand.PlaceHolder())),
 						new ArcaneResin()));
 				if (DeviceCompat.isDebug()) result.add(new QuickRecipe( new WandOfBifrost.Recipe(),
-						new ArrayList<Item>(Arrays.asList(new WandOfFrost(), new RimeChitin())),
+						new ArrayList<Item>(Arrays.asList(new WandOfFrost(), new Rimesteel())),
 						new WandOfBifrost()));
 				result.add(null);
 				result.add(new QuickRecipe( new DragonEgg.ShadowRecipe() ));

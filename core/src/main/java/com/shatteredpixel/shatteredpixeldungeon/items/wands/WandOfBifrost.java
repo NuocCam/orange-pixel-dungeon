@@ -31,7 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Rimesteel;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -150,7 +150,7 @@ public class WandOfBifrost extends DamageWand {
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
 
 		{
-			inputs =  new Class[]{WandOfFrost.class, RimeChitin.class};
+			inputs =  new Class[]{WandOfFrost.class, Rimesteel.class};
 			inQuantity = new int[]{1, 1};
 
 			cost = 24;
@@ -166,17 +166,17 @@ public class WandOfBifrost extends DamageWand {
 		@Override
 		public boolean testIngredients( ArrayList<Item> ingredients ) {
 			boolean frost = false;
-			boolean chitin = false;
+			boolean steel = false;
 			for (Item i : ingredients){
 				if (!i.isIdentified()) return false;
-				if (i.getClass() == RimeChitin.class) {
-					chitin |= i.quantity() > 0;
+				if (i.getClass() == Rimesteel.class) {
+					steel |= i.quantity() > 0;
 				//an equipped staff can't leave the bag, so the pot would double it
 				} else if (i.getClass() == WandOfFrost.class || (frostStaff(i) && !i.isEquipped(Dungeon.hero))){
 					frost |= i.quantity() > 0;
 				}
 			}
-			return frost && chitin;
+			return frost && steel;
 		}
 
 		@Override
@@ -187,7 +187,7 @@ public class WandOfBifrost extends DamageWand {
 			for (Item i : ingredients){
 				i.quantity(i.quantity() - 1);
 			}
-			Catalog.countUse(RimeChitin.class);
+			Catalog.countUse(Rimesteel.class);
 			return result;
 		}
 

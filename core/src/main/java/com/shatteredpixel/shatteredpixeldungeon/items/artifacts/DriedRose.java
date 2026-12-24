@@ -44,7 +44,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimecrawler;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeKnight;
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
@@ -858,9 +858,9 @@ public class DriedRose extends Artifact {
 					String boss = "seen_dm300_";
 					if (Dungeon.level instanceof FrozenBossLevel){
 						//frostmane is only the first half of that fight
-						boolean crawler = Dungeon.level.blobs.get(Rimecrawler.Tunnel.class) != null;
-						for (Mob mob : Dungeon.level.mobs) crawler |= mob instanceof Rimecrawler;
-						boss = crawler ? "seen_rimecrawler_" : "seen_frostmane_";
+						boolean knight = false;
+						for (Mob mob : Dungeon.level.mobs) knight |= mob instanceof RimeKnight;
+						boss = knight ? "seen_rime_knight_" : "seen_frostmane_";
 					}
 					yell( Messages.get( this, boss + Random.IntRange(1, 3) ));
 					break;

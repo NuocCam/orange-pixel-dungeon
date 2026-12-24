@@ -36,8 +36,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.frozen.IceSheet;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.TextureFilm;
+import com.watabou.noosa.Tilemap;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -50,15 +56,19 @@ import java.util.ArrayList;
 //floor 15 of the frozen deep, an open hall of ice and water where frostmane waits
 public class FrozenBossLevel extends FrozenLevel {
 
-	private static final Rect HALL = new Rect(3, 2, 24, 21);
-	private static final Rect WAY_IN = new Rect(10, 22, 17, 28);
+	private static final Rect HALL = new Rect(3, 5, 24, 24);
+	private static final Rect WAY_IN = new Rect(10, 25, 17, 31);
 	//a gap in the wall, ice closes it behind the hero
-	private static final Point DOOR = new Point(13, 21);
-	private static final Point EXIT = new Point(13, 3);
+	private static final Point DOOR = new Point(13, 24);
+	//left of the 3 tiles of the city gate, the stairs are behind it
+	private static final Point GATE = new Point(12, 4);
+	private static final Point EXIT = new Point(13, 1);
 	//bottom left tile of where he waits
-	private static final Point LAIR = new Point(12, 12);
+	private static final Point LAIR = new Point(12, 15);
 
 	private boolean started = false;
+	//the picture only, while he comes through it
+	public boolean gateUp = false;
 
 	@Override
 	public void playLevelMusic() {
@@ -73,7 +83,7 @@ public class FrozenBossLevel extends FrozenLevel {
 
 	@Override
 	protected boolean build() {
-		setSize(27, 30);
+		setSize(27, 33);
 		rooms = new ArrayList<>();
 
 		Painter.fillEllipse(this, HALL, Terrain.EMPTY);
@@ -82,7 +92,9 @@ public class FrozenBossLevel extends FrozenLevel {
 		int pillars = Random.IntRange(5, 6);
 		for (int i = 0; i < 1000 && pillars > 0; i++){
 			int cell = Random.IntRange(HALL.left, HALL.right-1) + Random.IntRange(HALL.top, HALL.bottom-1)*width();
-			boolean clear = distance(cell, pointToCell(EXIT)) > 2
+			//none where hed charge out of the gate
+			boolean clear = Math.abs(cell % width() - EXIT.x) > 1
+					&& (Math.abs(cell % width() - EXIT.x) > 3 || cell / width() > GATE.y + 2)
 					&& distance(cell, pointToCell(LAIR)) > 3
 					&& distance(cell, pointToCell(DOOR)) > 2;
 			for (int y = -2; y <= 2; y++){
@@ -97,8 +109,8 @@ public class FrozenBossLevel extends FrozenLevel {
 		}
 		if (pillars > 0) return false;
 
+		//its stairs show once the gate opens
 		int exit = pointToCell(EXIT);
-		Painter.set(this, exit, Terrain.EXIT);
 		transitions.add(new LevelTransition(this, exit, LevelTransition.Type.REGULAR_EXIT));
 
 		//about a quarter ice and a sixth water
@@ -119,12 +131,15 @@ public class FrozenBossLevel extends FrozenLevel {
 			}
 		}
 
+		//the gate and all thats behind it, solid so nothing gets in there
+		Painter.fill(this, GATE.x, 1, 3, GATE.y, Terrain.CUSTOM_DECO);
+
 		Painter.fill(this, WAY_IN, Terrain.EMPTY);
 		Painter.set(this, DOOR, Terrain.EMPTY);
-		Painter.set(this, 11, HALL.top-1, Terrain.WALL_DECO);
-		Painter.set(this, 15, HALL.top-1, Terrain.WALL_DECO);
+		Painter.set(this, 9, HALL.top-1, Terrain.WALL_DECO);
+		Painter.set(this, 17, HALL.top-1, Terrain.WALL_DECO);
 
-		int entrance = 13 + 26*width();
+		int entrance = 13 + 29*width();
 		Painter.set(this, entrance, Terrain.ENTRANCE);
 		transitions.add(new LevelTransition(this, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
 
@@ -133,7 +148,40 @@ public class FrozenBossLevel extends FrozenLevel {
 		tiles.setRect(0, 0, width(), height());
 		customTiles.add(tiles);
 
+		Gate gate = new Gate();
+		gate.setRect(GATE.x - 1, 0, 5, 5);
+		customWalls.add(gate);
+
 		return true;
+	}
+
+	//bottom left tile of where the knight stands in the gate
+	public int gateway(){
+		return pointToCell(GATE);
+	}
+
+	//where crystals may come up, not right in front of the gate
+	public boolean crystalGround( int cell ){
+		Point p = cellToPoint(cell);
+		return HALL.inside(p) && (p.y >= HALL.top + 2 || p.x < GATE.x || p.x > GATE.x + 2);
+	}
+
+	//the fog would hide the top of it
+	@Override
+	public void updateFieldOfView( Char c, boolean[] fieldOfView ) {
+		super.updateFieldOfView(c, fieldOfView);
+		if (c != Dungeon.hero) return;
+
+		int gate = gateway();
+		if (fieldOfView[gate] || fieldOfView[gate+1] || fieldOfView[gate+2]){
+			for (int y = 0; y < 5; y++){
+				for (int x = GATE.x - 1; x < GATE.x + 4; x++){
+					fieldOfView[x + y*width()] = visited[x + y*width()] = true;
+				}
+			}
+		}
+		//it reaches past what gets redrawn after looking around
+		GameScene.updateFog(GATE.x - 1, 0, 5, 5);
 	}
 
 	@Override
@@ -253,7 +301,18 @@ public class FrozenBossLevel extends FrozenLevel {
 			super.unseal();
 
 			set(pointToCell(DOOR), Terrain.EMPTY);
-			GameScene.updateMap(pointToCell(DOOR));
+			//and the gate stays open for good
+			for (int y = 1; y <= GATE.y; y++){
+				for (int x = GATE.x; x < GATE.x + 3; x++){
+					set(x + y*width(), Terrain.EMPTY);
+				}
+			}
+			set(pointToCell(EXIT), Terrain.EXIT);
+			GameScene.updateMap();
+			Dungeon.observe();
+
+			PixelScene.shake(3, 0.7f);
+			Sample.INSTANCE.play(Assets.Sounds.ROCKS);
 
 			Game.runOnRenderThread(new Callback() {
 				@Override
@@ -269,17 +328,78 @@ public class FrozenBossLevel extends FrozenLevel {
 		}
 	}
 
+	//the city gate, drawn over whoever is coming through it
+	public static class Gate extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.FROZEN_GATE;
+			tileW = tileH = 5;
+		}
+
+		//0 shut to 4 open
+		private float shown;
+
+		//drawn every frame, so it mustn't go through the mobs
+		private boolean open(){
+			FrozenBossLevel level = (FrozenBossLevel) Dungeon.level;
+			return level.gateUp || level.map[level.gateway()] != Terrain.CUSTOM_DECO;
+		}
+
+		@Override
+		public Tilemap create() {
+			shown = open() ? 4 : 0;
+			vis = new Tilemap(texture, new TextureFilm( texture, SIZE, SIZE )){
+				private int drawn = (int)shown;
+
+				//the game hands this level cells, which run off a 5x5
+				@Override
+				public void updateMapCell(int cell) {
+				}
+
+				@Override
+				public void update() {
+					super.update();
+					//a drawing every 0.1s
+					if (open()) shown = Math.min(4, shown + 10*Game.elapsed);
+					else        shown = Math.max(0, shown - 10*Game.elapsed);
+					if ((int)shown != drawn){
+						drawn = (int)shown;
+						map( mapSimpleImage(5*drawn, 0, 400), tileW );
+					}
+				}
+			};
+			vis.x = tileX*SIZE;
+			vis.y = tileY*SIZE;
+			vis.map( mapSimpleImage(5*(int)shown, 0, 400), tileW );
+			return vis;
+		}
+
+		@Override
+		public String name(int tileX, int tileY) {
+			return Messages.get(FrozenBossLevel.class, "gate_name");
+		}
+
+		@Override
+		public String desc(int tileX, int tileY) {
+			if (open()) return Messages.get(FrozenBossLevel.class, "gate_desc_open");
+			return Messages.get(FrozenBossLevel.class, "gate_desc");
+		}
+	}
+
 	private static final String STARTED = "started";
+	private static final String GATE_UP = "gate_up";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( STARTED, started );
+		bundle.put( GATE_UP, gateUp );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		started = bundle.getBoolean( STARTED );
+		gateUp = bundle.getBoolean( GATE_UP );
 	}
 }

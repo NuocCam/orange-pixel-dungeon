@@ -98,8 +98,10 @@ public class Bifrost extends Buff {
 	public boolean act() {
 		if (target.isAlive()){
 			spend(TICK);
-			//monsters shake it off fast, so it cant be stockpiled on them
-			left -= target == Dungeon.hero ? 1 : Math.max(1, left/10);
+			//a big one melts faster, but nothing does while its this cold
+			if (target.buff(Chill.class) == null && target.buff(Frost.class) == null){
+				left -= Math.max(1, left/10);
+			}
 			if (left <= 0){
 				detach();
 			}

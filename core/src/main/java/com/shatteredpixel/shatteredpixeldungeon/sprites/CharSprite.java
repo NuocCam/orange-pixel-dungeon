@@ -249,6 +249,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		moveInterval = interval;
 	}
 	
+	//emo icons hang off the top right
+	public PointF emoPoint(){
+		return new PointF(x + width(), y);
+	}
+
 	//returns where the center of this sprite will be after it completes any motion in progress
 	public PointF destinationCenter(){
 		PosTweener motion = this.motion;

@@ -24,10 +24,10 @@ package com.shatteredpixel.shatteredpixeldungeon.items.quest;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
-public class RimeChitin extends Item {
+public class Rimesteel extends Item {
 
 	{
-		image = ItemSpriteSheet.RIME_CHITIN;
+		image = ItemSpriteSheet.RIMESTEEL;
 
 		stackable = true;
 	}

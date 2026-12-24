@@ -65,8 +65,9 @@ public class EmoIcon extends Image {
 
 			if (camera != null) {
 				PointF center = centerPoint();
-				x = PixelScene.align(camera, owner.x + owner.width() - center.x);
-				y = PixelScene.align(camera, owner.y - center.y);
+				PointF at = owner.emoPoint();
+				x = PixelScene.align(camera, at.x - center.x);
+				y = PixelScene.align(camera, at.y - center.y);
 			}
 		}
 	}

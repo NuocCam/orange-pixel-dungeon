@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 
 public class TargetHealthIndicator extends HealthBar {
 	
@@ -46,6 +47,12 @@ public class TargetHealthIndicator extends HealthBar {
 			width = sprite.width();
 			x = sprite.x;
 			y = sprite.y - 3;
+			//his frame is far wider than he is, just over his head
+			if (sprite instanceof RimeKnightSprite){
+				width = 32;
+				x = sprite.x + sprite.width()/2f - 16;
+				y = sprite.y + 11;
+			}
 			level( target );
 			visible = true;
 		} else {

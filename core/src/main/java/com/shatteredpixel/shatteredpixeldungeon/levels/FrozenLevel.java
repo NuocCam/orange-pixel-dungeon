@@ -30,8 +30,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Web;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeCrystal;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimecrawler;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Halvard;
@@ -191,12 +191,11 @@ public class FrozenLevel extends CavesLevel {
 		//a snowman knocked into the wall doesnt trample himself
 		if (!ch.flying && ch.isActive()) scorch(ch.pos);
 		super.occupyCell(ch);
-		Rimecrawler.Tunnel.walkedOn(ch);
 	}
 
 	@Override
 	public void heat( int cell ) {
-		Char warm = Actor.findChar(cell);
+		Char warm = MobPart.body(Actor.findChar(cell));
 		if (warm instanceof RimeCrystal) ((RimeCrystal) warm).shatter();
 		if (ice.at(cell)){
 			ice.melt(this, cell);

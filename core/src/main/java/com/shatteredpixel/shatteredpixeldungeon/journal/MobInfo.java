@@ -25,7 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostwing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.GlacierGolem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeWarden;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Frostmane;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimecrawler;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeKnight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Hailcaller;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Snowman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.Rimebrute;
@@ -71,7 +71,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.quest.DwarfToken;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GeckoTail;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GooBlob;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Rimesteel;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.WolfPelt;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
@@ -399,8 +399,8 @@ public class MobInfo {
 		add(Snowman.class, NORMAL, LOW, NORMAL, LOW).can("snowman");
 		add(Frostmane.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("frostmane")
 				.drop(ThawHeart.class, 1f);
-		add(Rimecrawler.class, VERY_HIGH, HIGH, LOW, HIGH).can("rimecrawler")
-				.drop(RimeChitin.class, 1f).pieces("2-4");
+		add(RimeKnight.class, VERY_HIGH, HIGH, LOW, HIGH).can("rimeknight")
+				.drop(Rimesteel.class, 1f).pieces("2-4");
 		add(RimeWarden.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("rimewarden");
 		add(GlacierGolem.class, VERY_HIGH, HIGH, NORMAL, HIGH).can("glaciergolem")
 				.drop(WEAPON_ANY, 0.1f).rarer()

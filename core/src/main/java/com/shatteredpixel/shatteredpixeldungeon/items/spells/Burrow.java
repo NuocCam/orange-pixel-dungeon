@@ -32,7 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.RimeChitin;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.Rimesteel;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -178,7 +178,7 @@ public class Burrow extends Spell {
 		private static final int OUT_QUANTITY = 4;
 
 		{
-			inputs =  new Class[]{ScrollOfMagicMapping.class, RimeChitin.class};
+			inputs =  new Class[]{ScrollOfMagicMapping.class, Rimesteel.class};
 			inQuantity = new int[]{1, 1};
 
 			cost = 8;
@@ -189,7 +189,7 @@ public class Burrow extends Spell {
 
 		@Override
 		public Item brew( ArrayList<Item> ingredients ) {
-			Catalog.countUse(RimeChitin.class);
+			Catalog.countUse(Rimesteel.class);
 			return super.brew(ingredients);
 		}
 
