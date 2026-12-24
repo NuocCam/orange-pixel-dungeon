@@ -66,10 +66,12 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.TenguSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.BArray;
@@ -662,6 +664,7 @@ public class Tengu extends Mob {
 						}
 					}
 				}
+				Bomb.blast(bombPos, 1);
 				Sample.INSTANCE.play(Assets.Sounds.BLAST);
 				detach();
 				return true;
@@ -899,6 +902,13 @@ public class Tengu extends Mob {
 							
 							burned = true;
 							CellEmitter.get(cell).start(FlameParticle.FACTORY, 0.03f, 10);
+							final int c = cell;
+							Game.runOnRenderThread(new Callback() {
+								@Override
+								public void call() {
+									GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.FLAME, 24, 48, c % 3, 9, 0, c, 12, 38));
+								}
+							});
 						}
 					}
 				}

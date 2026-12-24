@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM300;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
@@ -119,6 +120,7 @@ public class DM300Sprite extends MobSprite {
 		}
 
 		if (anim == slam){
+			if (Dungeon.level.heroFOV[ch.pos]) RimeKnightSprite.Heave.land( ch.pos );
 			((DM300)ch).onSlamComplete();
 		}
 

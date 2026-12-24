@@ -29,7 +29,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeKnight;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.CavesBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTerrainTilemap;
@@ -625,15 +627,30 @@ public class RimeKnightSprite extends MobSprite {
 
 		//one row of a sheet, 14 a second, with x and y of its frames put on the middle of a cell
 		public Flick( Object tx, int w, int h, int row, int frames, float fade, int cell, int x, int y ){
+			this( tx, w, h, row, 0, frames, fade, cell, x, y );
+		}
+
+		public Flick( Object tx, int w, int h, int row, int first, int frames, float fade, int cell, int x, int y ){
 			super( tx );
 			length = frames*TICK;
 			this.fade = fade;
 			TextureFilm film = new TextureFilm( tx, w, h );
 			shown = new RectF[frames];
-			for (int i = 0; i < frames; i++) shown[i] = film.get( row*(texture.width/w) + i );
+			for (int i = 0; i < frames; i++) shown[i] = film.get( row*(texture.width/w) + first + i );
 			frame( shown[0] );
 			this.x = (cell % Dungeon.level.width())*DungeonTilemap.SIZE + 8 - x;
 			this.y = (cell / Dungeon.level.width())*DungeonTilemap.SIZE + 8 - y;
+		}
+
+		//a boss changing phase
+		public static void roar( final int cell ){
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					GameScene.floorEffect( new Flick( Assets.Effects.DARK_WAVE, 224, 224, 0, 10, 0, cell, 112, 112 ) );
+					PixelScene.shake( 3, 0.5f );
+				}
+			} );
 		}
 
 		public Flick after( float delay ){
@@ -653,6 +670,7 @@ public class RimeKnightSprite extends MobSprite {
 			}
 			if (time > length + fade){
 				killAndErase();
+				destroy();
 			} else if (time > length && fade > 0){
 				alpha( 1 - (time - length)/fade );
 			}
@@ -680,6 +698,14 @@ public class RimeKnightSprite extends MobSprite {
 			add( quake );
 		}
 
+		public static void land( int cell ){
+			if (!Dungeon.level.water[cell] && !Dungeon.level.pit[cell]) {
+				GameScene.floorEffect( new Flick( Assets.Effects.CRATER, 96, 64, 0, 1, 3f, cell, 48, 32 ) );
+			}
+			GameScene.floorEffect( new Heave( (cell % Dungeon.level.width())*16 + 8, (cell / Dungeon.level.width())*16 + 8, 64, null ) );
+			GameScene.effect( new Flick( Assets.Effects.LANDING, 112, 112, 0, 10, 0, cell, 56, 68 ) );
+		}
+
 		//if its only some cells then slabs of the floor break out of them too
 		public Heave( float gx, float gy, float reach, HashSet<Integer> only ){
 			super();
@@ -693,7 +719,9 @@ public class RimeKnightSprite extends MobSprite {
 				if (only == null ? Math.hypot( dx, dy*1.5f ) > reach : !only.contains( cell )) continue;
 				if (Dungeon.level.solid[cell] || Dungeon.level.water[cell] || Dungeon.level.pit[cell]
 						|| Dungeon.level.plants.get( cell ) != null || Dungeon.level.traps.get( cell ) != null
-						|| (Dungeon.level instanceof FrozenLevel && ((FrozenLevel) Dungeon.level).ice().at( cell ))) continue;
+						|| (Dungeon.level instanceof FrozenLevel && ((FrozenLevel) Dungeon.level).ice().at( cell ))
+						//wires and pylons are drawn on top of the floor there
+						|| (Dungeon.level instanceof CavesBossLevel && (Dungeon.level.map[cell] == Terrain.INACTIVE_TRAP || Dungeon.level.map[cell] == Terrain.EMPTY_SP))) continue;
 				Image tile = DungeonTerrainTilemap.tile( cell, Dungeon.level.map[cell] );
 				tile.x = (cell % w)*16;
 				tile.y = (cell / w)*16;
@@ -747,7 +775,10 @@ public class RimeKnightSprite extends MobSprite {
 				slab.frame( full );
 				slab.y = (cell / w)*16 + 13 - high;
 			}
-			if (time > 14*TICK + 3) killAndErase();
+			if (time > 14*TICK + 3){
+				killAndErase();
+				destroy();
+			}
 		}
 	}
 

@@ -36,6 +36,14 @@ public class Assets {
 		public static final String PUDDLE       = "effects/puddle.png";
 		public static final String SMITE        = "effects/smite.png";
 		public static final String HOLY_WAVE    = "effects/holy_wave.png";
+		public static final String ROCKFALL     = "effects/rockfall.png";
+		public static final String FLAME        = "effects/flame.png";
+		public static final String SUMMON       = "effects/summon.png";
+		public static final String DARK_WAVE    = "effects/dark_wave.png";
+		public static final String DEATH_RAY    = "effects/death_ray.png";
+		public static final String RAY_HIT      = "effects/ray_hit.png";
+		public static final String SPARK_HIT    = "effects/spark_hit.png";
+		public static final String FROST_BURST  = "effects/frost_burst.png";
 		public static final String SHIELD_HIT   = "effects/shield_hit.png";
 		public static final String SPECKS       = "effects/specks.png";
 		public static final String SPELL_ICONS  = "effects/spell_icons.png";

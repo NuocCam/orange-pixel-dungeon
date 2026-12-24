@@ -35,8 +35,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WildMagic;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SmokeParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.ConeAOE;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.GameMath;
@@ -91,6 +92,12 @@ public class WandOfFireblast extends DamageWand {
 			//ignore caster cell
 			if (cell == bolt.sourcePos){
 				continue;
+			}
+
+			//rolls outwards
+			if (Dungeon.level.heroFOV[cell] && !Dungeon.level.solid[cell]) {
+				GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.FLAME, 24, 48, cell % 3, 9, 0, cell, 12, 38)
+						.after(0.05f*(Dungeon.level.distance(bolt.sourcePos, cell)-1)));
 			}
 
 			//knock doors open
@@ -187,7 +194,7 @@ public class WandOfFireblast extends DamageWand {
 			Blob fire = Dungeon.level.blobs.get(Fire.class);
 
 			//explode, dealing damage to enemies in 3x3, and clearing all fire
-			CellEmitter.center(defender.pos).burst(BlastParticle.FACTORY, 30);
+			Bomb.blast(defender.pos, 0);
 			if (fire != null) {
 				for (int i : PathFinder.NEIGHBOURS9) {
 					CellEmitter.get(defender.pos + i).burst(SmokeParticle.FACTORY, 4);

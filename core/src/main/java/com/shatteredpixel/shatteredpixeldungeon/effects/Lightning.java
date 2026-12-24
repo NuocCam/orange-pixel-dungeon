@@ -21,7 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -30,6 +32,7 @@ import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -79,6 +82,8 @@ public class Lightning extends Group {
 		if ((life -= Game.elapsed) < 0) {
 			
 			killAndErase();
+			//a bolt is a lot of small images, dont keep them all until the next floor
+			destroy();
 			if (callback != null) {
 				callback.call();
 			}
@@ -106,14 +111,18 @@ public class Lightning extends Group {
 	//these act as a means of easily expressing lighting between two points.
 	public static class Arc extends Group {
 
-		private Image arc1, arc2;
+		//thin white bits, each with a wider blue one behind it
+		private ArrayList<Image> bits = new ArrayList<>();
+		private Image spark;
+		private float bend = 0;
 
 		//starting and ending x/y values
 		private PointF start, end;
 
+		//these cross over something instead of hitting it, so no spark at the end
 		public Arc(int from, int to){
 			this( DungeonTilemap.tileCenterToWorld(from),
-					DungeonTilemap.tileCenterToWorld(to));
+					DungeonTilemap.tileCenterToWorld(to), false );
 		}
 
 		public Arc(PointF from, int to){
@@ -125,42 +134,70 @@ public class Lightning extends Group {
 		}
 
 		public Arc(PointF from, PointF to){
+			this( from, to, true );
+		}
+
+		public Arc(PointF from, PointF to, boolean hits){
 			start = from;
 			end = to;
 
-			arc1 = new Image(Effects.get(Effects.Type.LIGHTNING));
-			arc1.x = start.x - arc1.origin.x;
-			arc1.y = start.y - arc1.origin.y;
-			arc1.origin.set( 0, arc1.height()/2 );
-			add( arc1 );
+			int count = 2*Math.max( 3, Math.round( PointF.distance( start, end )/9 ) ) + 4;
+			for (int i = 0; i < count; i++){
+				Image bit = new Image( TextureCache.createSolid( 0xFFFFFFFF ) );
+				if (i % 2 == 0) bit.hardlight( 0x4A86E8 );
+				bit.origin.set( 0, 0.5f );
+				bits.add( bit );
+				add( bit );
+			}
 
-			arc2 = new Image(Effects.get(Effects.Type.LIGHTNING));
-			arc2.origin.set( 0, arc2.height()/2 );
-			add( arc2 );
+			spark = new Image( Assets.Effects.SPARK_HIT );
+			spark.frame( 0, 0, 48, 48 );
+			spark.x = end.x - 24;
+			spark.y = end.y - 24;
+			spark.visible = hits;
+			add( spark );
 
 			update();
 		}
 
 		public void alpha(float alpha) {
-			arc1.am = arc2.am = alpha;
+			for (Image bit : bits) bit.am = alpha;
+			spark.frame( 48*Math.min( 5, (int)(6*(1 - alpha)) ), 0, 48, 48 );
 		}
 
 		@Override
 		public void update() {
-			float x2 = (start.x + end.x) / 2 + Random.Float( -4, +4 );
-			float y2 = (start.y + end.y) / 2 + Random.Float( -4, +4 );
+			super.update();
+			if ((bend -= Game.elapsed) > 0) return;
+			bend = 0.05f;
 
-			float dx = x2 - start.x;
-			float dy = y2 - start.y;
-			arc1.angle = (float)(Math.atan2( dy, dx ) * A);
-			arc1.scale.x = (float)Math.sqrt( dx * dx + dy * dy ) / arc1.width;
+			//the last 2 are small forks, off the first joints
+			int steps = bits.size()/2 - 2;
+			float fromX = start.x, fromY = start.y;
+			for (int i = 0; i < steps; i++){
+				float toX = start.x + (end.x - start.x)*(i+1)/steps;
+				float toY = start.y + (end.y - start.y)*(i+1)/steps;
+				if (i < steps-1){
+					toX += Random.Float( -5, 5 );
+					toY += Random.Float( -5, 5 );
+				}
+				stretch( i, fromX, fromY, toX, toY );
+				if (i < 2){
+					stretch( steps + i, toX, toY, toX + Random.Float( -10, 10 ), toY + Random.Float( -10, 10 ) );
+				}
+				fromX = toX;
+				fromY = toY;
+			}
+		}
 
-			dx = end.x - x2;
-			dy = end.y - y2;
-			arc2.angle = (float)(Math.atan2( dy, dx ) * A);
-			arc2.scale.x = (float)Math.sqrt( dx * dx + dy * dy ) / arc2.width;
-			arc2.x = x2 - arc2.origin.x;
-			arc2.y = y2 - arc2.origin.x;
+		private void stretch( int i, float fromX, float fromY, float toX, float toY ){
+			for (int j = 2*i; j < 2*i + 2; j++){
+				Image bit = bits.get( j );
+				bit.x = fromX;
+				bit.y = fromY - 0.5f;
+				bit.angle = (float)(Math.atan2( toY - fromY, toX - fromX ) * A);
+				bit.scale.set( (float)Math.hypot( toX - fromX, toY - fromY ) + 0.5f, j % 2 == 0 ? 3 : 1 );
+			}
 		}
 	}
 }

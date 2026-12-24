@@ -22,19 +22,22 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.EarthParticle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,8 +77,15 @@ public class DelayedRockFall extends FlavourBuff {
 	}
 
 	//what it looks and sounds like
-	protected void crash( int cell ){
-		CellEmitter.get( cell ).start( Speck.factory( Speck.ROCK ), 0.07f, 10 );
+	protected void crash( final int cell ){
+		if (!Dungeon.level.heroFOV[cell]) return;
+		Game.runOnRenderThread( new Callback() {
+			@Override
+			public void call() {
+				//not all at the very same moment
+				GameScene.effect( new RimeKnightSprite.Flick( Assets.Effects.ROCKFALL, 40, 96, cell % 2, 10, 0, cell, 20, 80 ).after( 0.04f*(cell*7 % 4) ) );
+			}
+		} );
 	}
 
 	protected void rumble(){

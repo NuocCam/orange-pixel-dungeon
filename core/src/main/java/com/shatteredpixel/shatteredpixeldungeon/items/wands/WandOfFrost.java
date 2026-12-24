@@ -36,7 +36,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PointF;
@@ -62,6 +64,10 @@ public class WandOfFrost extends DamageWand {
 	public void onZap(Ballistica bolt) {
 
 		coldOnCell(bolt);
+
+		if (Dungeon.level.heroFOV[bolt.collisionPos]) {
+			GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.FROST_BURST, 64, 72, 0, 11, 0, bolt.collisionPos, 32, 46));
+		}
 
 		Char ch = Actor.findChar(bolt.collisionPos);
 		if (ch != null){

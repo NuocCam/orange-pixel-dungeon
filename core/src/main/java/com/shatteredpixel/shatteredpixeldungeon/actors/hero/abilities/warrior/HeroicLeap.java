@@ -21,7 +21,6 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior;
 
-import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -128,11 +127,7 @@ public class HeroicLeap extends ArmorAbility {
 						}
 					}
 
-					if (!Dungeon.level.water[dest] && !Dungeon.level.pit[dest]) {
-						GameScene.floorEffect(new RimeKnightSprite.Flick(Assets.Effects.CRATER, 96, 64, 0, 1, 3f, dest, 48, 32));
-					}
-					GameScene.floorEffect(new RimeKnightSprite.Heave(dest % Dungeon.level.width() * 16 + 8, dest / Dungeon.level.width() * 16 + 8, 64, null));
-					GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.LANDING, 112, 112, 0, 10, 0, dest, 56, 68));
+					RimeKnightSprite.Heave.land(dest);
 					PixelScene.shake(3, 0.5f);
 
 					Invisibility.dispel();

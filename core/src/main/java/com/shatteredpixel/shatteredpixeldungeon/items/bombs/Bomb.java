@@ -162,6 +162,21 @@ public class Bomb extends Item {
 		}
 	}
 
+	//0 is small, 1 is big, 2 is icy
+	public static void blast(final int cell, final int row){
+		Game.runOnRenderThread(new Callback() {
+			@Override
+			public void call() {
+				if (!Dungeon.level.water[cell] && !Dungeon.level.pit[cell]) {
+					GameScene.floorEffect(new RimeKnightSprite.Flick(Assets.Effects.SCORCH, 96, 64, row, 4, 3f, cell, 48, 32));
+				}
+				GameScene.floorEffect(new RimeKnightSprite.Heave(cell % Dungeon.level.width() * 16 + 8, cell / Dungeon.level.width() * 16 + 8, row == 0 ? 40 : 56, null));
+				GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.EXPLOSION, 144, 144, row, 10, 0, cell, 72, 80));
+				PixelScene.shake(row == 0 ? 3 : 4, 0.3f);
+			}
+		});
+	}
+
 	public void explode(int cell){
 		//We're blowing up, so no need for a fuse anymore.
 		if (fuse != null) {
@@ -177,19 +192,7 @@ public class Bomb extends Item {
 			ArrayList<Char> affectedChars = new ArrayList<>();
 			
 			if (Dungeon.level.heroFOV[cell]) {
-				//small, big or icy
-				final int row = this instanceof FrostBomb ? 2 : explosionRange() > 1 ? 1 : 0;
-				Game.runOnRenderThread(new Callback() {
-					@Override
-					public void call() {
-						if (!Dungeon.level.water[cell] && !Dungeon.level.pit[cell]) {
-							GameScene.floorEffect(new RimeKnightSprite.Flick(Assets.Effects.SCORCH, 96, 64, row, 4, 3f, cell, 48, 32));
-						}
-						GameScene.floorEffect(new RimeKnightSprite.Heave(cell % Dungeon.level.width() * 16 + 8, cell / Dungeon.level.width() * 16 + 8, row == 0 ? 40 : 56, null));
-						GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.EXPLOSION, 144, 144, row, 10, 0, cell, 72, 80));
-						PixelScene.shake(row == 0 ? 3 : 4, 0.3f);
-					}
-				});
+				blast(cell, this instanceof FrostBomb ? 2 : explosionRange() > 1 ? 1 : 0);
 			}
 			
 			boolean terrainAffected = false;

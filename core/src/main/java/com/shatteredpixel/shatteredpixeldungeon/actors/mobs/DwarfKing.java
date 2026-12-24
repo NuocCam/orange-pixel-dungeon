@@ -61,10 +61,13 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.KingSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.MovieClip;
+import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -213,6 +216,7 @@ public class DwarfKing extends Mob {
 				if (summonsMade == 0) {
 					sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
 					Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+					RimeKnightSprite.Flick.roar(pos);
 					yell(Messages.get(this, "wave_1"));
 				}
 				summonSubject(3, DKGhoul.class);
@@ -229,6 +233,7 @@ public class DwarfKing extends Mob {
 				if (summonsMade == totalSummons/3) {
 					sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
 					Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+					RimeKnightSprite.Flick.roar(pos);
 					yell(Messages.get(this, "wave_2"));
 				}
 
@@ -262,6 +267,7 @@ public class DwarfKing extends Mob {
 				if (summonsMade == 2*totalSummons/3) {
 					sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
 					Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+					RimeKnightSprite.Flick.roar(pos);
 					yell(Messages.get(this, "wave_3"));
 				}
 
@@ -548,6 +554,7 @@ public class DwarfKing extends Mob {
 			summonsMade = 1; //monk/warlock on 3rd summon
 			sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.4f, 2 );
 			Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
+			RimeKnightSprite.Flick.roar(pos);
 			yell(  Messages.get(this, "enraged", Dungeon.hero.name()) );
 			BossHealthBar.bleed(true);
 			Game.runOnRenderThread(new Callback() {
@@ -677,6 +684,7 @@ public class DwarfKing extends Mob {
 		private Class<?extends Mob> summon;
 
 		private Emitter particles;
+		private MovieClip circle;
 
 		public int getPos() {
 			return pos;
@@ -702,6 +710,16 @@ public class DwarfKing extends Mob {
 					Sample.INSTANCE.play(Assets.Sounds.BONES);
 				}
 				particles = null;
+				if (Dungeon.level.heroFOV[pos]) {
+					final int from = pos;
+					Game.runOnRenderThread(new Callback() {
+						@Override
+						public void call() {
+							//4 frames of circle at the start of each row
+							GameScene.effect(new RimeKnightSprite.Flick(Assets.Effects.SUMMON, 48, 80, kind(), 4, 9, 0, from, 24, 66));
+						}
+					});
+				}
 
 				if (Actor.findChar(pos) != null){
 					ArrayList<Integer> candidates = new ArrayList<>();
@@ -753,8 +771,16 @@ public class DwarfKing extends Mob {
 			return true;
 		}
 
+		private int kind() {
+			if (summon == DKMonk.class)     return 1;
+			if (summon == DKWarlock.class)  return 2;
+			if (summon == DKGolem.class)    return 3;
+			return 0;
+		}
+
 		@Override
 		public void fx(boolean on) {
+			if (!on && circle != null) circle.kill();
 			if (on && (particles == null || particles.parent == null)) {
 				particles = CellEmitter.get(pos);
 
@@ -767,6 +793,20 @@ public class DwarfKing extends Mob {
 				} else {
 					particles.pour(Speck.factory(Speck.RATTLE), 0.1f);
 				}
+
+				Game.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						if (particles == null || !particles.on) return;
+						circle = new MovieClip(Assets.Effects.SUMMON);
+						TextureFilm film = new TextureFilm(Assets.Effects.SUMMON, 48, 80);
+						int row = 13*kind();
+						circle.play(new MovieClip.Animation(8, true).frames(film, row, row+1, row+2, row+3));
+						circle.x = pos % Dungeon.level.width() * 16 + 8 - 24;
+						circle.y = pos / Dungeon.level.width() * 16 + 8 - 66;
+						GameScene.floorEffect(circle);
+					}
+				});
 
 			} else if (!on && particles != null) {
 				particles.on = false;
