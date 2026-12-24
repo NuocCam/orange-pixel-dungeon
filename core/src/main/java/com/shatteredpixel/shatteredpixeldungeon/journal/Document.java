@@ -326,7 +326,7 @@ public enum Document {
 		//must stay at the end, the pages above go by region number
 		INTROS.pagesStates.put(INTRO_JUNGLE,                    debug ? READ : NOT_FOUND);
 		INTROS.pagesStates.put(INTRO_GRAVEYARD,                 debug ? READ : NOT_FOUND);
-		if (debug) INTROS.pagesStates.put(INTRO_FROZEN,         READ);
+		INTROS.pagesStates.put(INTRO_FROZEN,                    debug ? READ : NOT_FOUND);
 
 		SEWERS_GUARD.pagesStates.put("new_position",            debug ? READ : NOT_FOUND);
 		SEWERS_GUARD.pagesStates.put("dangerous",               debug ? READ : NOT_FOUND);

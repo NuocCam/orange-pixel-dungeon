@@ -311,11 +311,11 @@ public class Dungeon {
 	}
 
 	public static boolean rollFrozen(long seed){
-		//unfinished, players don't get it yet
-		if (!DeviceCompat.isDebug()) return false;
-		String forced = System.getenv("OPD_THIRD");
-		if ("frozen".equals(forced)) return true;
-		if ("caves".equals(forced)) return false;
+		if (DeviceCompat.isDebug()){
+			String forced = System.getenv("OPD_THIRD");
+			if ("frozen".equals(forced)) return true;
+			if ("caves".equals(forced)) return false;
+		}
 		Random.pushGenerator( seed + 0x46524F5A454EL );
 			boolean result = Random.Int(2) == 0;
 		Random.popGenerator();

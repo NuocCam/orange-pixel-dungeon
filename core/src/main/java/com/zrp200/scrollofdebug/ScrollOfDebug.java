@@ -9,7 +9,6 @@ import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 // Commands
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -116,7 +115,7 @@ public class ScrollOfDebug extends Scroll {
                 "If you set a variable from this command, the return value of the method will be stored into the variable."),
         INSPECT(Object.class, "<object>", "Gives a list of supported methods for the indicated class."),
         GOTO(null, "<depth>", "Sends your character to the indicated depth."),
-        HIDDEN(null, "<woolgate|hoard|gallery|ferryman|proving|forge>", "Sends your character to a brand new hidden floor, as if the stairs on this depth led there. forge goes to Halvard's floor."),
+        HIDDEN(null, "<woolgate|hoard|gallery|ferryman|proving>", "Sends your character to a brand new hidden floor, as if the stairs on this depth led there."),
         WARP(null, "[<cell>]", "Targeted teleportation. Optionally takes a cell location, most easily assigned by variable"),
         MACRO(null, "<name>",
                 "Store a sequence of scroll of debug commands to a single name",
@@ -475,16 +474,6 @@ public class ScrollOfDebug extends Scroll {
             }
 
             if(command == Command.HIDDEN) {
-                if (input[1].equalsIgnoreCase("forge")) {
-                    if (!Dungeon.frozen || Blacksmith.Quest.Type() != 0) {
-                        GLog.w("Only on a frozen run, before the forge has been made.");
-                        return false;
-                    }
-                    forgeSearch = true;
-                    gotoDepth(14);
-                    forgeSearch = false;
-                    return true;
-                }
                 HiddenLevel.Kind kind = null;
                 for (HiddenLevel.Kind k : HiddenLevel.Kind.values()) {
                     if (k.name().toLowerCase().contains(input[1].toLowerCase())) kind = k;
@@ -852,9 +841,6 @@ public class ScrollOfDebug extends Scroll {
         Game.switchScene(GameScene.class);
     }
 
-    //stops the way down as soon as halvard's floor has been made
-    private static boolean forgeSearch;
-
     // force sends you to the corresponding depth.
     private static void gotoDepth(int targetDepth) {
             Mob.holdAllies( Dungeon.level );
@@ -889,7 +875,6 @@ public class ScrollOfDebug extends Scroll {
                         // generating a new level before the feature rework incremented the level automatically.
                         if (before1_3_0) depth--;
                         level = newLevel();
-                        if (forgeSearch && Blacksmith.Quest.Type() == Blacksmith.Quest.FORGE) targetDepth = depth;
                         if (depth != targetDepth) try {
                             // need to overwrite Dungeon.level to save a level's generation
                             Dungeon.level = level;

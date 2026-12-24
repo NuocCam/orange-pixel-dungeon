@@ -162,7 +162,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Venomtail;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RunicHammer;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -253,7 +252,7 @@ public enum Catalog {
 		ENCHANTMENTS.addItems(Weapon.Enchantment.uncommon);
 		ENCHANTMENTS.addItems(Weapon.Enchantment.rare);
 		ENCHANTMENTS.addItems(Weapon.Enchantment.curses);
-		if (DeviceCompat.isDebug()) ENCHANTMENTS.addItems(Rimed.class); //only from a scroll of rime
+		ENCHANTMENTS.addItems(Rimed.class); //only from a scroll of rime
 
 		GLYPHS.addItems(Armor.Glyph.common);
 		GLYPHS.addItems(Armor.Glyph.uncommon);
@@ -261,7 +260,7 @@ public enum Catalog {
 		GLYPHS.addItems(Armor.Glyph.curses);
 
 		WANDS.addItems(Generator.Category.WAND.classes);
-		if (DeviceCompat.isDebug()) WANDS.addItems(WandOfBifrost.class);
+		WANDS.addItems(WandOfBifrost.class);
 
 		RINGS.addItems(Generator.Category.RING.classes);
 
@@ -282,7 +281,7 @@ public enum Catalog {
 		POTIONS.addItems(Generator.Category.POTION.classes);
 
 		SCROLLS.addItems(Generator.Category.SCROLL.classes);
-		if (DeviceCompat.isDebug()) SCROLLS.addItems(ScrollOfRime.class);
+		SCROLLS.addItems(ScrollOfRime.class);
 
 		SEEDS.addItems(Generator.Category.SEED.classes);
 
@@ -292,7 +291,7 @@ public enum Catalog {
 				StewedMeat.class, FrozenCarpaccio.class, SmallRation.class, Berry.class,
 				SupplyRation.class, Blandfruit.class, PhantomMeat.class, MeatPie.class, MagicOrange.class,
 				JungleBerry.class, JungleBerryPie.class, JungleBerryPieSlice.class );
-		if (DeviceCompat.isDebug()) FOOD.addItems( ThawHeart.class );
+		FOOD.addItems( ThawHeart.class );
 
 		EXOTIC_POTIONS.addItems(ExoticPotion.exoToReg.keySet().toArray(new Class[0]));
 
@@ -301,7 +300,7 @@ public enum Catalog {
 		BOMBS.addItems( Bomb.class, FrostBomb.class, Firebomb.class, SmokeBomb.class, RegrowthBomb.class,
 				WoollyBomb.class, Noisemaker.class, FlashBangBomb.class, HolyBomb.class, ArcaneBomb.class, ShrapnelBomb.class,
 				StampedeBomb.class, RiftBomb.class);
-		if (DeviceCompat.isDebug()) BOMBS.addItems( BifrostBomb.class );
+		BOMBS.addItems( BifrostBomb.class );
 
 		TIPPED_DARTS.addItems(TippedDart.types.values().toArray(new Class[0]));
 
@@ -310,16 +309,16 @@ public enum Catalog {
 				ElixirOfAquaticRejuvenation.class, ElixirOfArcaneArmor.class, ElixirOfDragonsBlood.class,
 				ElixirOfIcyTouch.class, ElixirOfToxicEssence.class, ElixirOfMight.class, ElixirOfFeatherFall.class, RevivePotion.class,
 				FeralBrew.class, ElixirOfVerdantRenewal.class, ElixirOfTheHunt.class, ChampionsDraught.class);
-		if (DeviceCompat.isDebug()) BREWS_ELIXIRS.addItems( RimebreathBrew.class );
+		BREWS_ELIXIRS.addItems( RimebreathBrew.class );
 
 		SPELLS.addItems( UnstableSpell.class, WildEnergy.class, TelekineticGrab.class, PhaseShift.class,
 				Alchemize.class, CurseInfusion.class, MagicalInfusion.class, Recycle.class,
 				ReclaimTrap.class, SummonElemental.class);
-		if (DeviceCompat.isDebug()) SPELLS.addItems( Burrow.class );
+		SPELLS.addItems( Burrow.class );
 
 		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class);
-		if (DeviceCompat.isDebug()) MISC_CONSUMABLES.addItems( EmberStone.class, HearthLantern.class, Rimesteel.class );
+		MISC_CONSUMABLES.addItems( EmberStone.class, HearthLantern.class, Rimesteel.class );
 		MISC_CONSUMABLES.addItems( TrinketCatalyst.class, RelicShard.Fortune.class, RelicShard.Dawn.class,
 				RelicShard.Gale.class, RelicShard.Viper.class, Stylus.class, Torch.class, Honeypot.class, Caltrops.class, Ankh.class, SealedScroll.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class,

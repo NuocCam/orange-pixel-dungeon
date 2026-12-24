@@ -98,7 +98,6 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
-import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
@@ -370,16 +369,13 @@ public class QuickRecipe extends Component {
 					ArrayList<Item> in = new ArrayList<>(Arrays.asList(scroll));
 					result.add(new QuickRecipe( r, in, r.sampleOutput(in)));
 				}
-				if (DeviceCompat.isDebug()){
-					result.add(null);
-					result.add(new QuickRecipe( new ScrollOfRime.Recipe() ));
-				}
+				result.add(null);
+				result.add(new QuickRecipe( new ScrollOfRime.Recipe() ));
 				return result;
 			case 5:
 				r = new Bomb.EnhanceBomb();
 				int i = 0;
 				for (Class<?> cls : Bomb.EnhanceBomb.validIngredients.keySet()){
-					if (cls == Rimesteel.class && !DeviceCompat.isDebug()) continue;
 					if (i == 2){
 						result.add(null);
 						i = 0;
@@ -397,7 +393,7 @@ public class QuickRecipe extends Component {
 				result.add(new QuickRecipe( new ArcaneResin.Recipe(),
 						new ArrayList<Item>(Arrays.asList(new Wand.PlaceHolder())),
 						new ArcaneResin()));
-				if (DeviceCompat.isDebug()) result.add(new QuickRecipe( new WandOfBifrost.Recipe(),
+				result.add(new QuickRecipe( new WandOfBifrost.Recipe(),
 						new ArrayList<Item>(Arrays.asList(new WandOfFrost(), new Rimesteel())),
 						new WandOfBifrost()));
 				result.add(null);
@@ -418,7 +414,7 @@ public class QuickRecipe extends Component {
 				result.add(new QuickRecipe(new ShockingBrew.Recipe()));
 				result.add(new QuickRecipe(new InfernalBrew.Recipe()));
 				result.add(new QuickRecipe(new AquaBrew.Recipe()));
-				if (DeviceCompat.isDebug()) result.add(new QuickRecipe(new RimebreathBrew.Recipe()));
+				result.add(new QuickRecipe(new RimebreathBrew.Recipe()));
 				result.add(null);
 				result.add(null);
 				result.add(new QuickRecipe(new ElixirOfHoneyedHealing.Recipe()));
@@ -450,7 +446,7 @@ public class QuickRecipe extends Component {
 				result.add(new QuickRecipe(new ReclaimTrap.Recipe()));
 				result.add(new QuickRecipe(new SummonElemental.Recipe()));
 				result.add(new QuickRecipe(new Caltrops.Recipe()));
-				if (DeviceCompat.isDebug()) result.add(new QuickRecipe(new Burrow.Recipe()));
+				result.add(new QuickRecipe(new Burrow.Recipe()));
 				return result;
 		}
 	}

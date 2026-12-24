@@ -231,7 +231,6 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Stormvine;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Sungrass;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -292,16 +291,15 @@ public enum Bestiary {
 				Skeleton.class, Thief.class, Snitch.class, DM100.class, Guard.class, Necromancer.class,
 				Slasher.class, CarrionRat.class, Kamikaze.class, Pallbearer.class,
 				Snuffer.class, DeadArcher.class, Mourner.class, DeadKeeper.class, BellRinger.class, Mummy.class,
-				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, RustMite.class, DM200.class);
-		if (DeviceCompat.isDebug()){
-			REGIONAL.addEntities(Frostwing.class, Rimebrute.class, Hailcaller.class, SnowLurker.class, Snowman.class, GlacierGolem.class);
-		}
-		REGIONAL.addEntities(Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Wardsmith.class, Monk.class, Golem.class,
+				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, RustMite.class, DM200.class,
+				Frostwing.class, Rimebrute.class, Hailcaller.class, SnowLurker.class, Snowman.class, GlacierGolem.class,
+				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Wardsmith.class, Monk.class, Golem.class,
 				RipperDemon.class, DemonSpawner.class, Succubus.class, AshImp.class, Eye.class, Scorpio.class);
 
 		BOSSES.addEntities(Goo.class, Amalgam.class,
 				Tengu.class, Gravekeeper.class,
 				Pylon.class, DM300.class,
+				Frostmane.class, RimeKnight.class,
 				DwarfKing.class,
 				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
 
@@ -320,16 +318,11 @@ public enum Bestiary {
 
 		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
 				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
-				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
+				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class, RimeWarden.class,
 				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
 
-		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class, Ferryman.class, Vesk.class, BloodShrine.class, Cartographer.class, Captive.class,
-				BlackMarketDealer.class, BloodObelisk.class, ShadowSlab.class, IceBlock.class, GasCanister.class);
-		if (DeviceCompat.isDebug()){
-			QUEST.addEntities(RimeWarden.class);
-			BOSSES.addEntities(Frostmane.class, RimeKnight.class);
-			NEUTRAL.addEntities(Halvard.class, RimeCrystal.class);
-		}
+		NEUTRAL.addEntities(Ghost.class, Hunter.class, RatKing.class, Shopkeeper.class, Wandmaker.class, WardenGhost.class, Blacksmith.class, Halvard.class, Imp.class, Sheep.class, Bee.class, StrayLamb.class, Ferryman.class, Vesk.class, BloodShrine.class, Cartographer.class, Captive.class,
+				BlackMarketDealer.class, BloodObelisk.class, ShadowSlab.class, IceBlock.class, RimeCrystal.class, GasCanister.class);
 
 		ALLY.addEntities(MirrorImage.class, PrismaticImage.class, BabyDragon.class, AdultDragon.class, Mercenary.class, FreedCaptive.class, PactShade.class,
 				DriedRose.GhostHero.class,
