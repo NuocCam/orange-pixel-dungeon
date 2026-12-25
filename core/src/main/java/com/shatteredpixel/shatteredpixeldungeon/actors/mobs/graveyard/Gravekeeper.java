@@ -41,6 +41,8 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.items.graveyard.DeathMask;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Vorpal;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sickle;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.graveyard.Candlelight;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -109,6 +111,7 @@ public class Gravekeeper extends GraveMob {
 	//called whenever a candle catches, from a tap, a beam, a bomb or anything else
 	public static void onCandleLit(){
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
+			if (mob instanceof Gravekeeper)     ((Gravekeeper) mob).sawCandle = true;
 			if (mob instanceof Gravekeeper && ((Gravekeeper) mob).guarded){
 				Candlelight candles = Dungeon.level.candles();
 				int dark = candles.cells().length - candles.litCells().size();
@@ -257,7 +260,11 @@ public class Gravekeeper extends GraveMob {
 	@Override
 	public void damage( int dmg, Object src ) {
 		if (!isInvulnerable(src.getClass()) && guarded){
-			dmg = Math.round(dmg/5f);
+			//hits that turn into bleeding get cut when they bleed instead
+			if (!(src instanceof Char) || (((Char) src).buff(Sickle.HarvestBleedTracker.class) == null
+					&& ((Char) src).buff(Vorpal.VorpalTracker.class) == null)){
+				dmg = Math.round(dmg/5f);
+			}
 			if (dmg > 0 && !isImmune(src.getClass())) hitInDark = true;
 		}
 
@@ -380,7 +387,7 @@ public class Gravekeeper extends GraveMob {
 		guarded = !bundle.contains( GUARDED ) || bundle.getBoolean( GUARDED );
 		blewOut = bundle.getBoolean( BLEW_OUT );
 		hitInDark = bundle.getBoolean( HIT_IN_DARK );
-		sawCandle = bundle.getBoolean( SAW_CANDLE );
+		sawCandle = !bundle.contains( SAW_CANDLE ) || bundle.getBoolean( SAW_CANDLE );
 
 		BossHealthBar.assignBoss(this);
 		if (phase == 3) BossHealthBar.bleed(true);
