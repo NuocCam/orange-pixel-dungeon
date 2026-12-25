@@ -394,7 +394,7 @@ public class MobInfo {
 				.drop(Gold.class, 0.5f);
 		add(Hailcaller.class, NORMAL, LOW, NORMAL, NORMAL).can("hailcaller")
 				.drop(WAND, 0.03f).rarer();
-		add(SnowLurker.class, NORMAL, NORMAL, NORMAL, NORMAL).can("snowlurker")
+		add(SnowLurker.class, HIGH, HIGH, NORMAL, NORMAL).can("snowlurker")
 				.drop(MysteryMeat.class, 0.125f);
 		add(Snowman.class, NORMAL, LOW, NORMAL, LOW).can("snowman");
 		add(Frostmane.class, VERY_HIGH, NORMAL, NORMAL, HIGH).can("frostmane")

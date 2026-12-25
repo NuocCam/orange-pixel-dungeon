@@ -37,7 +37,7 @@ public class SnowLurker extends Mob {
 	{
 		spriteClass = SnowLurkerSprite.class;
 
-		HP = HT = 50;
+		HP = HT = 60;
 		defenseSkill = 17;
 
 		EXP = 9;
@@ -51,7 +51,7 @@ public class SnowLurker extends Mob {
 
 	@Override
 	public int damageRoll() {
-		return Random.NormalIntRange( 11, 23 );
+		return Random.NormalIntRange( 13, 25 );
 	}
 
 	@Override
