@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MireLurkerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.OldWyrmSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeWardenSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SnufferSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
@@ -76,9 +77,30 @@ public class Orange_v2_X_Changes {
 
 	public static void add_v2_1_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v2.1");
+		release(changeInfos, "v2.1.1");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.RITUAL_DAGGER), Messages.get(Orange_v2_X_Changes.class, "v211_dagger_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v211_dagger_text")));
+
+		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.SCROLL_FROST), Messages.get(Orange_v2_X_Changes.class, "v211_scrolls_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v211_scrolls_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.DISPLAY), Messages.get(Orange_v2_X_Changes.class, "v211_effects_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v211_effects_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new RimeWardenSprite(), Messages.get(Orange_v2_X_Changes.class, "v211_warden_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v211_warden_text")));
+
+		changes.addButton( new ChangeButton( ChangeIcons.V081_MISC, Messages.get(ChangesScene.class, "misc"),
+				Messages.get(Orange_v2_X_Changes.class, "v211_misc_text")));
+
+		release(changeInfos, "v2.1");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new FrostwingSprite(), Messages.get(Orange_v2_X_Changes.class, "v210_frozen_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v210_frozen_text")));
