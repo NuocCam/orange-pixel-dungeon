@@ -198,6 +198,7 @@ public class Badges {
 		MASTER_TRADER               ( CUST+11, BadgeType.GLOBAL ),
 		NO_SHADOWS                  ( CUST+12 ),
 		RARE_REMAINS                ( CUST+13, BadgeType.GLOBAL ),
+		LIGHTS_OUT                  ( CUST+14 ),
 
 		//platinum
 		MANY_BUFFS                  ( 96 ),
@@ -1155,9 +1156,10 @@ public class Badges {
 		}
 	}
 
-	public static void validateGravekeeperSlain( boolean hitInDark ) {
+	public static void validateGravekeeperSlain( boolean hitInDark, boolean sawCandle ) {
 		earnedThisRun( Badge.LAID_TO_REST );
 		if (!hitInDark) earnedThisRun( Badge.NO_SHADOWS );
+		if (!sawCandle) earnedThisRun( Badge.LIGHTS_OUT );
 	}
 
 	public static void validateLastVigil() {

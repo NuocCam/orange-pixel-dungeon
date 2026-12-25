@@ -130,7 +130,7 @@ public class Candlelight implements Bundlable {
 		if (i == -1 || lit[i]) return false;
 		lit[i] = true;
 		if (vigils[i]) WardenGhost.Quest.candleLit(cell);
-		if (Dungeon.level != null && Dungeon.level.candles() == this) Gravekeeper.onCandleLit(cell);
+		if (Dungeon.level != null && Dungeon.level.candles() == this) Gravekeeper.onCandleLit();
 		redraw();
 		//the boss room's six dont count
 		if (!Dungeon.bossLevel() && allLit()) Badges.validateLamplighter();

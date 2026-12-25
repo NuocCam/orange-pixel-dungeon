@@ -32,10 +32,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonWhistle;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
@@ -44,9 +45,11 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.graveyard.Candlelight;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GravekeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RisenDeadSprite;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -59,26 +62,22 @@ import java.util.ArrayList;
 
 public class Gravekeeper extends GraveMob {
 
-	private static final int SNUFF_WAIT = 6;
 	private static final int RAISE_WAIT = 16;
 	private static final int FASTER_RAISE_WAIT = 12;
 	private static final int GRAVE_WAIT = 7;
-	//in the last phase the candles gutter out on their own as well
-	private static final int BURN_WAIT = 8;
 
-	//lighting a candle this close to him leaves him exposed for a few turns
-	public static final int EXPOSE_RANGE = 3;
-	private static final float EXPOSE_TURNS = 5f;
+	private static final float STUN_TURNS = 8f;
 
 	private int phase = 1;
-	private int snuffLeft = SNUFF_WAIT;
 	private int raiseLeft = RAISE_WAIT;
 	private int graveLeft = GRAVE_WAIT;
-	private int burnLeft = BURN_WAIT;
-	//marked now, happens a turn later
-	private int[] markedCandles = new int[0];
-	private int markedGrave = -1;
+	//marked now, opens a turn later
+	private int[] markedGraves = new int[0];
+	//until every candle in the hall burns
+	private boolean guarded = true;
+	private boolean blewOut = false;
 	private boolean hitInDark = false;
+	private boolean sawCandle = false;
 
 	{
 		spriteClass = GravekeeperSprite.class;
@@ -99,23 +98,42 @@ public class Gravekeeper extends GraveMob {
 		return hitInDark;
 	}
 
-	public boolean exposed(){
-		return buff(Exposed.class) != null;
+	public boolean guarded(){
+		return guarded;
+	}
+
+	public boolean sawCandle(){
+		return sawCandle;
 	}
 
 	//called whenever a candle catches, from a tap, a beam, a bomb or anything else
-	public static void onCandleLit( int cell ){
+	public static void onCandleLit(){
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
-			if (mob instanceof Gravekeeper && Dungeon.level.distance(cell, mob.pos) <= EXPOSE_RANGE){
-				((Gravekeeper) mob).expose();
+			if (mob instanceof Gravekeeper && ((Gravekeeper) mob).guarded){
+				Candlelight candles = Dungeon.level.candles();
+				int dark = candles.cells().length - candles.litCells().size();
+				if (dark == 0)  ((Gravekeeper) mob).strike();
+				else            GLog.i(Messages.get(Gravekeeper.class, "candles_left", dark));
 			}
 		}
 	}
 
-	private void expose(){
-		float turns = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? EXPOSE_TURNS - 1 : EXPOSE_TURNS;
+	//all of the candles turn on him at once
+	private void strike(){
+		guarded = false;
+		if (sprite != null && sprite.parent != null){
+			for (int cell : candles().litCells()){
+				sprite.parent.add(new Beam.LightRay(DungeonTilemap.raisedTileCenterToWorld(cell), sprite.center()));
+			}
+			sprite.flash();
+			PixelScene.shake(2, 0.5f);
+		}
+		Sample.INSTANCE.play(Assets.Sounds.RAY);
+		//the second time he's half ready for it
+		float turns = blewOut ? STUN_TURNS/2 : STUN_TURNS;
+		Buff.prolong(this, Vulnerable.class, turns);
 		Buff.prolong(this, Exposed.class, turns);
-		if (sprite != null) sprite.showStatus(CharSprite.WARNING, Messages.get(this, "exposed"));
+		GLog.p(Messages.get(this, "struck"));
 	}
 
 	private boolean candleLit(){
@@ -126,7 +144,7 @@ public class Gravekeeper extends GraveMob {
 
 	@Override
 	public int damageRoll() {
-		if (candleLit()) return Random.NormalIntRange( 8, 11 );
+		if (guarded && candleLit()) return Random.NormalIntRange( 8, 11 );
 		else             return Random.NormalIntRange( 13, 21 );
 	}
 
@@ -150,97 +168,47 @@ public class Gravekeeper extends GraveMob {
 		return super.act();
 	}
 
-	//he keeps to the dark when there's a dark way round, and only crosses the light if he must
-	@Override
-	protected boolean getCloser( int target ) {
-		Candlelight candles = candles();
-		if (candles != null && !rooted && target != pos){
-			boolean[] lit = candles.candleLitMap();
-			boolean[] dark = new boolean[Dungeon.level.length()];
-			for (int i = 0; i < dark.length; i++){
-				dark[i] = Dungeon.level.passable[i] && (!lit[i] || i == target);
-			}
-			int step = Dungeon.findStep(this, target, dark, fieldOfView, true);
-			if (step != -1){
-				move(step);
-				return true;
-			}
-		}
-		return super.getCloser( target );
-	}
-
 	private void rite(){
 		Candlelight candles = candles();
 		if (candles == null) return;
 
-		for (int cell : markedCandles){
-			candles.snuff(cell);
-		}
-		markedCandles = new int[0];
+		if (!candles.litCells().isEmpty()) sawCandle = true;
+		//they could all be burning before he even shows up
+		if (guarded && candles.allLit()) strike();
 
-		if (markedGrave != -1){
-			Hero hero = Dungeon.hero;
-			if (hero.pos == markedGrave && hero.isAlive() && !hero.flying){
-				Buff.prolong(hero, Roots.class, 2f);
+		Hero hero = Dungeon.hero;
+		for (int cell : markedGraves){
+			if (hero.pos == cell && hero.isAlive() && !hero.flying){
+				Buff.prolong(hero, Roots.class, 3f);
 				Statistics.qualifiedForBossChallengeBadge = false;
 				Statistics.bossScores[1] -= 100;
 				GLog.n(Messages.get(this, "trapped"));
 				Sample.INSTANCE.play(Assets.Sounds.ROCKS);
 			}
-			markedGrave = -1;
 		}
-
-		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) && HP < HT && !candleLit()){
-			int heal = Math.min(2, HT - HP);
-			HP += heal;
-			if (sprite != null) {
-				sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
-			}
-			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-			if (lock != null) lock.removeTime(heal);
-		}
+		markedGraves = new int[0];
 
 		//stunned or frozen, he starts nothing new
 		if (paralysed > 0) return;
-
-		if (--snuffLeft <= 0){
-			snuffLeft = SNUFF_WAIT;
-
-			//the ones nearest the hero go first, so standing by a candle never lasts
-			ArrayList<Integer> lit = candles.litCells();
-			int wanted = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2 : 1;
-			markedCandles = new int[Math.min(wanted, lit.size())];
-			for (int i = 0; i < markedCandles.length; i++){
-				int best = 0;
-				for (int j = 1; j < lit.size(); j++){
-					if (Dungeon.level.distance(lit.get(j), Dungeon.hero.pos)
-							< Dungeon.level.distance(lit.get(best), Dungeon.hero.pos)) best = j;
-				}
-				markedCandles[i] = lit.remove(best);
-				GameScene.targetedCell(markedCandles[i], 1f);
-			}
-			if (markedCandles.length > 0){
-				GLog.w(Messages.get(this, "candle_marked"));
-			}
-		}
 
 		if (--raiseLeft <= 0){
 			raise();
 		}
 
-		if (phase == 3 && --graveLeft <= 0){
-			graveLeft = GRAVE_WAIT;
-			markedGrave = Dungeon.hero.pos;
-			GameScene.targetedCell(markedGrave, 1f);
-			GLog.w(Messages.get(this, "grave_marked"));
-		}
-
-		if (phase == 3 && --burnLeft <= 0){
-			burnLeft = BURN_WAIT;
-			ArrayList<Integer> lit = candles.litCells();
-			if (!lit.isEmpty() && candles.snuff(Random.element(lit))){
-				GLog.w(Messages.get(this, "burnt_down"));
+		if (--graveLeft <= 0){
+			graveLeft = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? GRAVE_WAIT - 2 : GRAVE_WAIT;
+			//a cross, so walking straight on isn't enough
+			ArrayList<Integer> cells = new ArrayList<>();
+			cells.add(hero.pos);
+			for (int n : PathFinder.NEIGHBOURS4){
+				if (Dungeon.level.passable[hero.pos + n]) cells.add(hero.pos + n);
 			}
+			markedGraves = new int[cells.size()];
+			for (int i = 0; i < markedGraves.length; i++){
+				markedGraves[i] = cells.get(i);
+				GameScene.targetedCell(markedGraves[i], 1f);
+			}
+			GLog.w(Messages.get(this, "grave_marked"));
 		}
 	}
 
@@ -288,9 +256,8 @@ public class Gravekeeper extends GraveMob {
 
 	@Override
 	public void damage( int dmg, Object src ) {
-		if (!isInvulnerable(src.getClass()) && !exposed()){
-			//1/4 damage unless a fresh flame has caught him out
-			dmg = Math.round(dmg/4f);
+		if (!isInvulnerable(src.getClass()) && guarded){
+			dmg = Math.round(dmg/5f);
 			if (dmg > 0 && !isImmune(src.getClass())) hitInDark = true;
 		}
 
@@ -309,23 +276,31 @@ public class Gravekeeper extends GraveMob {
 
 		if (!isAlive()) return;
 
+		//half health shakes him out of it, or a quarter if he's been struck twice
+		Exposed stun = buff(Exposed.class);
+		if (stun != null && HP <= HT*(blewOut ? 0.25f : 0.5f)){
+			stun.detach();
+		}
+
+		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) && !blewOut && HP*2 <= HT){
+			blewOut = true;
+			guarded = true;
+			Candlelight candles = candles();
+			if (candles != null && !candles.litCells().isEmpty()){
+				for (int cell : candles.litCells()){
+					candles.snuff(cell);
+				}
+				GLog.w(Messages.get(this, "candles_out"));
+			}
+		}
+
 		//a big hit can skip a phase, and they never go back
 		int reached = 1;
 		if (HP*3 < HT)          reached = 3;
 		else if (HP*3 <= HT*2)  reached = 2;
 		if (reached <= phase) return;
 
-		if (phase == 1){
-			Candlelight candles = candles();
-			if (candles != null){
-				for (int cell : candles.litCells()){
-					candles.snuff(cell);
-				}
-			}
-			markedCandles = new int[0];
-			raiseLeft = Math.min(raiseLeft, FASTER_RAISE_WAIT);
-			GLog.w(Messages.get(this, "candles_out"));
-		}
+		if (phase == 1) raiseLeft = Math.min(raiseLeft, FASTER_RAISE_WAIT);
 		phase = reached;
 		if (phase == 3) BossHealthBar.bleed(true);
 	}
@@ -357,7 +332,7 @@ public class Gravekeeper extends GraveMob {
 		Dungeon.level.unseal();
 
 		Badges.validateBossSlain();
-		Badges.validateGravekeeperSlain(hitInDark);
+		Badges.validateGravekeeperSlain(hitInDark, sawCandle);
 		if (Statistics.qualifiedForBossChallengeBadge){
 			Badges.validateBossChallengeCompleted();
 		}
@@ -373,38 +348,39 @@ public class Gravekeeper extends GraveMob {
 	}
 
 	private static final String PHASE			= "phase";
-	private static final String SNUFF_LEFT		= "snuff_left";
 	private static final String RAISE_LEFT		= "raise_left";
 	private static final String GRAVE_LEFT		= "grave_left";
-	private static final String BURN_LEFT		= "burn_left";
-	private static final String MARKED_CANDLES	= "marked_candles";
-	private static final String MARKED_GRAVE	= "marked_grave";
+	private static final String MARKED_GRAVES	= "marked_graves";
+	private static final String GUARDED			= "guarded";
+	private static final String BLEW_OUT		= "blew_out";
 	private static final String HIT_IN_DARK		= "hit_in_dark";
+	private static final String SAW_CANDLE		= "saw_candle";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( PHASE, phase );
-		bundle.put( SNUFF_LEFT, snuffLeft );
 		bundle.put( RAISE_LEFT, raiseLeft );
 		bundle.put( GRAVE_LEFT, graveLeft );
-		bundle.put( BURN_LEFT, burnLeft );
-		bundle.put( MARKED_CANDLES, markedCandles );
-		bundle.put( MARKED_GRAVE, markedGrave );
+		bundle.put( MARKED_GRAVES, markedGraves );
+		bundle.put( GUARDED, guarded );
+		bundle.put( BLEW_OUT, blewOut );
 		bundle.put( HIT_IN_DARK, hitInDark );
+		bundle.put( SAW_CANDLE, sawCandle );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		phase = bundle.getInt( PHASE );
-		snuffLeft = bundle.getInt( SNUFF_LEFT );
 		raiseLeft = bundle.getInt( RAISE_LEFT );
 		graveLeft = bundle.getInt( GRAVE_LEFT );
-		if (bundle.contains( BURN_LEFT )) burnLeft = bundle.getInt( BURN_LEFT );
-		markedCandles = bundle.getIntArray( MARKED_CANDLES );
-		markedGrave = bundle.getInt( MARKED_GRAVE );
+		if (bundle.contains( MARKED_GRAVES )) markedGraves = bundle.getIntArray( MARKED_GRAVES );
+		//saves from before 2.1.2
+		guarded = !bundle.contains( GUARDED ) || bundle.getBoolean( GUARDED );
+		blewOut = bundle.getBoolean( BLEW_OUT );
 		hitInDark = bundle.getBoolean( HIT_IN_DARK );
+		sawCandle = bundle.getBoolean( SAW_CANDLE );
 
 		BossHealthBar.assignBoss(this);
 		if (phase == 3) BossHealthBar.bleed(true);
@@ -430,7 +406,7 @@ public class Gravekeeper extends GraveMob {
 		}
 	}
 
-	//a fresh flame close by has caught him out, he takes full damage until it passes
+	//stunned by the candles, damage wont shake him out of it early like it can with paralysis
 	public static class Exposed extends FlavourBuff {
 
 		{
@@ -439,19 +415,39 @@ public class Gravekeeper extends GraveMob {
 		}
 
 		@Override
+		public boolean attachTo( Char target ) {
+			if (super.attachTo( target )){
+				target.paralysed++;
+				return true;
+			}
+			return false;
+		}
+
+		@Override
+		public void detach() {
+			super.detach();
+			if (target.paralysed > 0) target.paralysed--;
+		}
+
+		@Override
 		public int icon() {
-			return BuffIndicator.VULNERABLE;
+			return BuffIndicator.PARALYSIS;
 		}
 
 		@Override
 		public float iconFadePercent() {
-			return Math.max(0, (EXPOSE_TURNS - visualcooldown()) / EXPOSE_TURNS);
+			return Math.max(0, (STUN_TURNS - visualcooldown()) / STUN_TURNS);
 		}
 
 		@Override
 		public void fx(boolean on) {
-			if (on) target.sprite.add(CharSprite.State.ILLUMINATED);
-			else    target.sprite.remove(CharSprite.State.ILLUMINATED);
+			if (on){
+				target.sprite.add(CharSprite.State.ILLUMINATED);
+				target.sprite.add(CharSprite.State.PARALYSED);
+			} else {
+				target.sprite.remove(CharSprite.State.ILLUMINATED);
+				if (target.paralysed <= 1) target.sprite.remove(CharSprite.State.PARALYSED);
+			}
 		}
 	}
 
@@ -506,13 +502,8 @@ public class Gravekeeper extends GraveMob {
 		}
 	}
 
-	//veils the other dead, and every so often puts out the candle nearest it
+	//veils the other dead
 	public static class RisenMourner extends Mourner {
-
-		private static final int SNUFF_WAIT = 8;
-		private static final int SNUFF_RANGE = 4;
-
-		private int snuffLeft = SNUFF_WAIT;
 
 		{
 			HP = HT = 20;
@@ -524,37 +515,6 @@ public class Gravekeeper extends GraveMob {
 			state = HUNTING;
 
 			properties.add(Property.BOSS_MINION);
-		}
-
-		@Override
-		protected boolean act() {
-			Candlelight candles = candles();
-			if (candles != null && --snuffLeft <= 0){
-				snuffLeft = SNUFF_WAIT;
-				int best = -1;
-				for (int cell : candles.litCells()){
-					int d = Dungeon.level.distance(pos, cell);
-					if (d <= SNUFF_RANGE && (best == -1 || d < Dungeon.level.distance(pos, best))) best = cell;
-				}
-				if (best != -1 && candles.snuff(best)){
-					GLog.w(Messages.get(Gravekeeper.class, "mourner_snuff"));
-				}
-			}
-			return super.act();
-		}
-
-		private static final String SNUFF_LEFT = "snuff_left";
-
-		@Override
-		public void storeInBundle( Bundle bundle ) {
-			super.storeInBundle( bundle );
-			bundle.put( SNUFF_LEFT, snuffLeft );
-		}
-
-		@Override
-		public void restoreFromBundle( Bundle bundle ) {
-			super.restoreFromBundle( bundle );
-			snuffLeft = bundle.getInt( SNUFF_LEFT );
 		}
 	}
 }
