@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui.changelist;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.effects.BadgeBanner;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.ChangesScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BabyDragonSprite;
@@ -39,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MireLurkerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.OldWyrmSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeWardenSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.SnowLurkerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SnufferSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
@@ -77,9 +80,30 @@ public class Orange_v2_X_Changes {
 
 	public static void add_v2_1_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v2.1.1");
+		release(changeInfos, "v2.1.2");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v2_X_Changes.class, "v212_region_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v212_region_text")));
+
+		changes.addButton( new ChangeButton( BadgeBanner.image(Badges.Badge.LIGHTS_OUT.image), Messages.get(Orange_v2_X_Changes.class, "v212_badge_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v212_badge_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( new GravekeeperSprite(), Messages.get(Orange_v2_X_Changes.class, "v212_keeper_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v212_keeper_text")));
+
+		changes.addButton( new ChangeButton( new SnowLurkerSprite(), Messages.get(Orange_v2_X_Changes.class, "v212_lurker_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v212_lurker_text")));
+
+		changes.addButton( new ChangeButton( ChangeIcons.V081_MISC, Messages.get(ChangesScene.class, "misc"),
+				Messages.get(Orange_v2_X_Changes.class, "v212_misc_text")));
+
+		release(changeInfos, "v2.1.1");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new ItemSprite(ItemSpriteSheet.RITUAL_DAGGER), Messages.get(Orange_v2_X_Changes.class, "v211_dagger_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v211_dagger_text")));

@@ -11,7 +11,7 @@ Orange Pixel Dungeon is a fork of [Shattered Pixel Dungeon](https://github.com/0
 ## What's new
 
 ### Three new regions
-Each one takes the place of a normal region in about half of all runs, with its own enemies, rooms and boss.
+Each one is an alternative to a normal region, with its own enemies, rooms and boss. You choose where to go before floors 1, 6 and 11.
 
 | Jungle, floors 1-5 | Graveyard, floors 6-10 | Frozen Deep, floors 11-15 |
 |---|---|---|
