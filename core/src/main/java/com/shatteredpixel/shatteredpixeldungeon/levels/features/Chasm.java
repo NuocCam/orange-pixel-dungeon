@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.RegionScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
@@ -119,7 +120,9 @@ public class Chasm implements Hero.Doom {
 			} else {
 				InterlevelScene.fallIntoPit = false;
 			}
-			Game.switchScene( InterlevelScene.class );
+			//falling off a boss floor can be the first time into a region too
+			if (RegionScene.needed(Dungeon.depth+1))    RegionScene.open(Dungeon.depth+1);
+			else                                        Game.switchScene( InterlevelScene.class );
 		} else {
 			Dungeon.hero.sprite.visible = false;
 		}

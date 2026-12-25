@@ -278,13 +278,14 @@ public class Dungeon {
 			customSeedText = "";
 			seed = DungeonSeed.randomSeed();
 		}
-		//picked here as well, the loading screen needs it before init() runs
+		//picked here as well, the loading screen needs it before init() runs.
+		// The region screen can change these, so a replayed seed also needs the same picks
 		jungle = rollJungle(seed);
 		graveyard = rollGraveyard(seed);
 		frozen = rollFrozen(seed);
 	}
 
-	//decides the first region from the seed alone, so replaying a seed gives the same one.
+	//the seed's own pick for the first region, for dailies and for letting fate decide.
 	//Uses its own generator so the rest of levelgen isn't shifted
 	public static boolean rollJungle(long seed){
 		if (DeviceCompat.isDebug()){

@@ -162,8 +162,9 @@ public class InterlevelScene extends PixelScene {
 				}
 				break;
 			case FALL:
-				//not accurate, but you can't ever fall into a new region
+				//off a boss floor it may be a new region, anywhere else the art is the same
 				loadingDepth = Dungeon.depth;
+				if (Dungeon.branch == 0 && Dungeon.bossLevel())  loadingDepth++;
 				break;
 			case ASCEND:
 				fadeTime = FAST_FADE;

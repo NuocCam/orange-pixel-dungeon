@@ -124,6 +124,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.RegionScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -885,7 +886,12 @@ public abstract class Level implements Bundlable {
 		} else {
 			InterlevelScene.mode = InterlevelScene.Mode.ASCEND;
 		}
-		Game.switchScene(InterlevelScene.class);
+		if (InterlevelScene.mode == InterlevelScene.Mode.DESCEND && transition.destBranch == 0
+				&& !HiddenLevel.leadsHere(transition) && RegionScene.needed(transition.destDepth)){
+			RegionScene.open(transition.destDepth);
+		} else {
+			Game.switchScene(InterlevelScene.class);
+		}
 		return true;
 	}
 

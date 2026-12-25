@@ -171,7 +171,8 @@ public class HeroSelectScene extends PixelScene {
 				ActionIndicator.clearAction();
 				InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 
-				Game.switchScene( InterlevelScene.class );
+				if (RegionScene.needed(1))  RegionScene.open(1);
+				else                        Game.switchScene( InterlevelScene.class );
 			}
 		};
 		startBtn.icon(Icons.get(Icons.ENTER));
