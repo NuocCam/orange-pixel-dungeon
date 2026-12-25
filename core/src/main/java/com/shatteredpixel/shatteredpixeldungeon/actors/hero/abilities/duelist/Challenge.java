@@ -44,6 +44,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -51,6 +52,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
+import com.watabou.utils.PointF;
 
 public class Challenge extends ArmorAbility {
 
@@ -177,7 +179,12 @@ public class Challenge extends ArmorAbility {
 			((Mob) targetCh).aggro(hero);
 		}
 
-		GameScene.flash(0x80FFFFFF);
+		RimeKnightSprite.Flick ring = new RimeKnightSprite.Flick(Assets.Effects.DUEL, 192, 128, 0, 12, 0, hero.pos, 96, 64);
+		//around the middle of the two
+		PointF gap = PointF.diff(targetCh.sprite.center(), hero.sprite.center());
+		ring.x += gap.x/2;
+		ring.y += gap.y/2;
+		GameScene.floorEffect(ring);
 		Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 
 		armor.charge -= chargeUse( hero );

@@ -104,11 +104,14 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.ConeAOE;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -214,6 +217,16 @@ public class ElementalStrike extends ArmorAbility {
 		hero.sprite.attack(target, new Callback() {
 			@Override
 			public void call() {
+
+				RimeKnightSprite.Flick slash = new RimeKnightSprite.Flick(Assets.Effects.CLEAVE, 88, 128, 0, 8, 0, hero.pos, 8, 64);
+				slash.origin.set(8, 64);
+				slash.angle = PointF.angle(DungeonTilemap.tileCenterToWorld(hero.pos), DungeonTilemap.tileCenterToWorld(target)) / PointF.G2R;
+				if (finalEnchantment != null) {
+					int color = finalEnchantment.glowing().color;
+					//curses and grim are black, and eldritch isnt far off
+					slash.hardlight(color == 0 || color == 0x222222 ? 0x8A4FC0 : color);
+				}
+				GameScene.effect(slash);
 
 				Char enemy = Actor.findChar(target);
 

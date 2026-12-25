@@ -26,9 +26,11 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.BigMob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen.RimeKnight;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AdultDragon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CavesBossLevel;
@@ -674,6 +676,24 @@ public class RimeKnightSprite extends MobSprite {
 		//0 is corrupted, 1 is stones gathering, 2 is ghostly blades, 3 is leaves
 		public static void mark( int cell, int row ){
 			show( Assets.Effects.MARKS, 64, 80, row, 0, 11, cell, 32, 58, 0 );
+		}
+
+		//0 is smoke, 1 and 2 a death mark and its end, 3 is shadow, 4 is splinters, 5 and 6 a stone shell and its end, 7 is wind
+		public static void trick( Char ch, int row ){
+			over( ch, Assets.Effects.TRICKS, 64, 80, row, 11, 58 );
+		}
+
+		//0 is healing, 1 strength, 2 experience, 3 haste, 4 an upgrade, 5 broken chains, 6 a lullaby, 7 every color
+		public static void boon( Char ch, int row ){
+			over( ch, Assets.Effects.BOONS, 48, 64, row, 10, 46 );
+		}
+
+		private static void over( Char ch, Object tx, int w, int h, int row, int frames, int y ){
+			ch = MobPart.body( ch );
+			//not for a dragon in its whistle, or a mantis nobody has seen
+			if (ch.sprite == null || (ch instanceof Mob && ch.isAlive() && ((Mob) ch).hidden())) return;
+			//the big ones stand on two tiles, so half a tile over
+			show( tx, w, h, row, 0, frames, ch.pos, ch instanceof BigMob || ch instanceof AdultDragon ? w/2 - 8 : w/2, y, 0 );
 		}
 
 		//can be used by actors, does nothing out of sight

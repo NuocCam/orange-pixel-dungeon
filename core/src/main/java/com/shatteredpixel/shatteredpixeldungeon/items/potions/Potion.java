@@ -65,12 +65,16 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
+import com.watabou.utils.ColorMath;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -442,6 +446,15 @@ public class Potion extends Item {
 			} else {
 				Splash.at(cell, splashColor(), 5);
 			}
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					RimeKnightSprite.Flick flask = new RimeKnightSprite.Flick(Assets.Effects.FLASK, 64, 56, 0, 9, 0, cell, 32, 32);
+					//a lot of them are too dark on their own
+					flask.hardlight(ColorMath.interpolate(0xFFFFFF, splashColor() & 0xFFFFFF, 0.55f));
+					GameScene.effect(flask);
+				}
+			});
 		}
 	}
 	

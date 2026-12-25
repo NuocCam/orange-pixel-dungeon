@@ -433,8 +433,6 @@ public class WndUpgrade extends Window {
 			protected void onClick() {
 				super.onClick();
 
-				ScrollOfUpgrade.upgrade(Dungeon.hero);
-
 				Item upgraded = toUpgrade;
 				if (upgrader instanceof ScrollOfUpgrade){
 					((ScrollOfUpgrade) upgrader).readAnimation();

@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -90,6 +91,7 @@ public class DeathMark extends ArmorAbility {
 
 		if (ch != null){
 			Buff.affect(ch, DeathMarkTracker.class, DeathMarkTracker.DURATION).setInitialHP(ch.HP);
+			RimeKnightSprite.Flick.trick(ch, 1);
 		}
 
 		armor.charge -= chargeUse( hero );
@@ -194,6 +196,7 @@ public class DeathMark extends ArmorAbility {
 			target.deathMarked = false;
 			if (!target.isAlive()){
 				target.sprite.flash();
+				RimeKnightSprite.Flick.trick(target, 2);
 				target.sprite.bloodBurstA(target.sprite.center(), target.HT*2);
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STAB);
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
@@ -213,6 +216,7 @@ public class DeathMark extends ArmorAbility {
 			//trigger death mark vfx and deathly durability if the target would have died with death mark ending normally
 			if (!target.isAlive()){
 				target.sprite.flash();
+				RimeKnightSprite.Flick.trick(target, 2);
 				target.sprite.bloodBurstA(target.sprite.center(), target.HT*2);
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STAB);
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);

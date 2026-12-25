@@ -30,7 +30,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.TormentedSpirit;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonBone;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -41,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Callback;
@@ -72,7 +72,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			Sample.INSTANCE.play( Assets.Sounds.READ );
 			readAnimation();
 
-			new Flare( 6, 32 ).show( curUser.sprite, 2f );
+			RimeKnightSprite.Flick.boon( curUser, 5 );
 
 			if (curUser.buff(Degrade.class) != null) {
 				Degrade.detach(curUser, Degrade.class);
@@ -128,7 +128,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 						protected void onSelect(int index) {
 							if (index == 0) {
 								goAhead(seal);
-								new Flare( 6, 32 ).show( curUser.sprite, 2f );
+								RimeKnightSprite.Flick.boon( curUser, 5 );
 								((ScrollOfRemoveCurse) curItem).readAnimation();
 								Sample.INSTANCE.play( Assets.Sounds.READ );
 							} else if (identifiedByUse) {
@@ -147,7 +147,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			return;
 		}
 
-		new Flare( 6, 32 ).show( curUser.sprite, 2f );
+		RimeKnightSprite.Flick.boon( curUser, 5 );
 
 		//dragon treasure needs two scrolls, nothing else opens it
 		if (item instanceof SealedTreasure) {

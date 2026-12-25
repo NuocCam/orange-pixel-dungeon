@@ -57,6 +57,12 @@ public class Assets {
 		public static final String BEACON       = "effects/beacon.png";
 		public static final String JAWS         = "effects/jaws.png";
 		public static final String GEYSER       = "effects/geyser.png";
+		public static final String TRICKS       = "effects/tricks.png";
+		public static final String BOONS        = "effects/boons.png";
+		public static final String FLASK        = "effects/flask.png";
+		public static final String CLEAVE       = "effects/cleave.png";
+		public static final String DUEL         = "effects/duel.png";
+		public static final String CHART        = "effects/chart.png";
 		public static final String SHIELD_HIT   = "effects/shield_hit.png";
 		public static final String SPECKS       = "effects/specks.png";
 		public static final String SPELL_ICONS  = "effects/spell_icons.png";

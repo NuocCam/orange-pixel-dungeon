@@ -40,8 +40,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
 public class PotionOfHealing extends Potion {
@@ -88,6 +90,8 @@ public class PotionOfHealing extends Potion {
 		} else if (MedicKit.cursedProc(ch, amount)) {
 		} else {
 			//starts out healing 30 hp, equalizes with hero health total at level 11
+			//a bomb heals every tile of a big dragon, but one glow is enough
+			if (ch == Dungeon.hero || MobPart.body(ch).buff(Healing.class) == null) RimeKnightSprite.Flick.boon(ch, 0);
 			Healing healing = Buff.affect(ch, Healing.class);
 			healing.setHeal(amount, 0.25f, 0, true);
 			if (ch == Dungeon.hero){

@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Camera;
@@ -359,6 +360,7 @@ public class ShadowClone extends ArmorAbility {
 
 			if (Dungeon.level.heroFOV[pos] || ch == Dungeon.hero ) {
 				ch.sprite.emitter().burst(SmokeParticle.FACTORY, 10);
+				RimeKnightSprite.Flick.trick(ch, 3);
 			}
 		}
 

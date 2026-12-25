@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 
@@ -78,6 +79,7 @@ public class ScrollOfMagicMapping extends Scroll {
 		}
 		
 		SpellSprite.show( curUser, SpellSprite.MAP );
+		RimeKnightSprite.Flick.wave( Assets.Effects.CHART, 0, 0, curUser.pos, 0xFFFFFF );
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 
 		identify();

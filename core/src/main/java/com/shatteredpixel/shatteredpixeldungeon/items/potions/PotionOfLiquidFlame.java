@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
 
@@ -51,6 +52,7 @@ public class PotionOfLiquidFlame extends Potion {
 			if (!Dungeon.level.solid[cell+offset]) {
 
 				GameScene.add(Blob.seed(cell + offset, 2, Fire.class));
+				RimeKnightSprite.Flick.show(Assets.Effects.FLAME, 24, 48, (cell + offset) % 3, 0, 9, cell + offset, 12, 38, offset == 0 ? 0 : 0.07f);
 
 			}
 		}

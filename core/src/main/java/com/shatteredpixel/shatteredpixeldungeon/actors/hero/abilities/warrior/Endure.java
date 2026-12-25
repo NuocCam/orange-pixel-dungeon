@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.watabou.noosa.Image;
@@ -61,6 +62,7 @@ public class Endure extends ArmorAbility {
 			combo.addTime(3f);
 		}
 		hero.sprite.operate(hero.pos);
+		RimeKnightSprite.Flick.trick(hero, 5);
 
 		armor.charge -= chargeUse(hero);
 		armor.updateQuickslot();
@@ -144,6 +146,7 @@ public class Endure extends ArmorAbility {
 				target.sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.3f, 3 );
 				Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
 				SpellSprite.show(target, SpellSprite.BERSERK);
+				RimeKnightSprite.Flick.trick(target, 6);
 			} else {
 				detach();
 			}

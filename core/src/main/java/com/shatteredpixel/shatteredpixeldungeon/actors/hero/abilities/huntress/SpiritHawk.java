@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportat
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Camera;
@@ -124,6 +125,7 @@ public class SpiritHawk extends ArmorAbility {
 				GameScene.add(ally);
 
 				ScrollOfTeleportation.appear(ally, ally.pos);
+				RimeKnightSprite.Flick.trick(ally, 7);
 				Dungeon.observe();
 
 				Invisibility.dispel();

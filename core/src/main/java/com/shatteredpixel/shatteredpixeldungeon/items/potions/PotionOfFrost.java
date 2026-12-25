@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Freezing;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.PathFinder;
 
@@ -40,6 +41,7 @@ public class PotionOfFrost extends Potion {
 	public void shatter( int cell ) {
 
 		splash( cell );
+		RimeKnightSprite.Flick.show( Assets.Effects.FROST_BURST, 64, 72, 0, 0, 11, cell, 32, 46, 0 );
 		if (Dungeon.level.heroFOV[cell]) {
 			identify();
 

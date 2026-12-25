@@ -50,6 +50,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.TextureFilm;
@@ -127,6 +128,8 @@ public class SmokeBomb extends ArmorAbility {
 			}
 
 			CellEmitter.get( hero.pos ).burst( Speck.factory( Speck.WOOL ), 10 );
+			RimeKnightSprite.Flick.trick( hero, 0 );
+			if (target != hero.pos) RimeKnightSprite.Flick.show( Assets.Effects.TRICKS, 64, 80, 0, 5, 6, target, 32, 58, 0 );
 			int from = hero.pos;
 			ScrollOfTeleportation.appear( hero, target );
 

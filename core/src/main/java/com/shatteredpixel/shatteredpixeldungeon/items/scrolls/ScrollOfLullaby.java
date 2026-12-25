@@ -26,9 +26,11 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Drowsy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 
@@ -49,10 +51,12 @@ public class ScrollOfLullaby extends Scroll {
 			if (Dungeon.level.heroFOV[mob.pos]) {
 				Buff.affect( mob, Drowsy.class, Drowsy.DURATION );
 				mob.sprite.centerEmitter().start( Speck.factory( Speck.NOTE ), 0.3f, 5 );
+				if (!(mob instanceof MobPart) && !mob.hidden()) RimeKnightSprite.Flick.boon( mob, 6 );
 			}
 		}
 
 		Buff.affect( curUser, Drowsy.class, Drowsy.DURATION );
+		RimeKnightSprite.Flick.boon( curUser, 6 );
 
 		GLog.i( Messages.get(this, "sooth") );
 
