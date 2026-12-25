@@ -79,35 +79,8 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  ios:
-    runs-on: macos-15
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Build ipa
-        run: ./gradlew ios:createIPA --no-daemon -Probovm.iosSkipSigning=true
-
-      - name: Copy ipa
-        run: |
-          VERSION="${TAG#v}"
-          mkdir -p dist
-          cp "$(find ios/build -name '*.ipa' | head -1)" "dist/OrangePixelDungeon-v${VERSION}-iOS-unsigned.ipa"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-ios
-          path: dist/*.ipa
-          if-no-files-found: error
-
   publish:
-    needs: [android-desktop, ios]
-    if: ${{ !cancelled() && needs.android-desktop.result == 'success' }}
+    needs: android-desktop
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

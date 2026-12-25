@@ -1,0 +1,42 @@
+# builds the iphone version, github often has no free mac for us
+workflows:
+  ios:
+    name: iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      groups:
+        - github
+      # same one as github's macos-15
+      xcode: 16.4
+      java: 17
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
+    scripts:
+      - name: Build ipa
+        script: ./gradlew ios:createIPA --no-daemon -Probovm.iosSkipSigning=true
+      - name: Name it
+        script: |
+          set -e
+          VERSION=$(sed -n "s/.*appVersionName = '\(.*\)'.*/\1/p" build.gradle)
+          mkdir -p dist
+          cp "$(find ios/build -name '*.ipa' | head -1)" "dist/OrangePixelDungeon-v${VERSION}-iOS-unsigned.ipa"
+      - name: Add to the release
+        script: |
+          set -e
+          if [ -z "$CM_TAG" ]; then
+            echo "not a tag, nothing to publish"
+            exit 0
+          fi
+          # github makes the release, it can still be busy
+          for i in $(seq 15); do
+            gh release view "$CM_TAG" -R "$CM_REPO_SLUG" > /dev/null 2>&1 && break
+            sleep 30
+          done
+          gh release upload "$CM_TAG" dist/*.ipa -R "$CM_REPO_SLUG" --clobber
+    artifacts:
+      - dist/*.ipa
