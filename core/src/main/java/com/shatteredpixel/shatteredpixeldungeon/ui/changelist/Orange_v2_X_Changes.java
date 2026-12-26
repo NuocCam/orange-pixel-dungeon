@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MireLurkerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.OldWyrmSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeWardenSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.SheepSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SnowLurkerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SnufferSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -80,9 +81,19 @@ public class Orange_v2_X_Changes {
 
 	public static void add_v2_1_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v2.1.2");
+		release(changeInfos, "v2.1.3");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( new SheepSprite(), Messages.get(Orange_v2_X_Changes.class, "v213_floors_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v213_floors_text")));
+
+		changes.addButton( new ChangeButton( new Image(Assets.Environment.ORANGE_ROOMS, 0, 0, 16, 16), Messages.get(Orange_v2_X_Changes.class, "v213_rooms_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v213_rooms_text")));
+
+		release(changeInfos, "v2.1.2");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v2_X_Changes.class, "v212_region_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v212_region_text")));
