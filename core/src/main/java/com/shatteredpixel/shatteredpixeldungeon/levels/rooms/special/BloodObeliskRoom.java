@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BloodObelisk;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
 
@@ -49,7 +50,7 @@ public class BloodObeliskRoom extends SpecialRoom {
 		Painter.fill( level, this, 1, Terrain.EMPTY_SP );
 
 		Point c = center();
-		Painter.fill( level, c.x - 1, c.y - 1, 3, 3, Terrain.EMBERS );
+		RoomDecor.addBig( level, level.pointToCell( c ), RoomDecor.BLOOD_CIRCLE );
 
 		entrance().set( Door.Type.REGULAR );
 

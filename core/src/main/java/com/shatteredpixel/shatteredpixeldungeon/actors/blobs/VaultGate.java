@@ -27,11 +27,12 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 
-//a gate of light over the mouth of an orange vault. It holds until its room's puzzle opens it,
+//a golden gate over the mouth of an orange vault. It holds until its room's puzzle opens it,
 // and like the cleric's wall you can see straight through it
 public class VaultGate extends Blob {
 
@@ -56,8 +57,10 @@ public class VaultGate extends Blob {
 		VaultGate gate = (VaultGate) level.blobs.get( VaultGate.class );
 		if (gate == null || gate.volume <= 0) return;
 		for (int cell = 0; cell < level.length(); cell++){
-			if (gate.cur[cell] > 0 && level.heroFOV[cell]){
-				CellEmitter.get( cell ).burst( Speck.factory( Speck.LIGHT ), 4 );
+			if (gate.cur[cell] > 0){
+				RoomDecor decor = RoomDecor.at( level, cell );
+				if (decor != null) decor.open();
+				if (level.heroFOV[cell]) CellEmitter.get( cell ).burst( Speck.factory( Speck.LIGHT ), 4 );
 			}
 		}
 		gate.fullyClear();
@@ -95,7 +98,8 @@ public class VaultGate extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( GLOW, 0.03f );
+		//fewer sparkles over the gate's picture, so it can be seen
+		emitter.pour( GLOW, RoomDecor.has( Dungeon.level, RoomDecor.GATE, RoomDecor.GATE+3 ) ? 0.25f : 0.03f );
 	}
 
 	@Override

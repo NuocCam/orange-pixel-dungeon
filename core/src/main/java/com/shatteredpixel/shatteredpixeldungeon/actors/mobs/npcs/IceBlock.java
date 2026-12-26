@@ -61,6 +61,10 @@ public class IceBlock extends NPC {
 		return this;
 	}
 
+	public Item item(){
+		return item;
+	}
+
 	@Override
 	protected boolean act() {
 		Blob fire = Dungeon.level.blobs.get( Fire.class );

@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
@@ -61,6 +62,13 @@ public class FrozenCacheRoom extends SpecialRoom {
 		Painter.fill( level, this, Terrain.WALL );
 		Painter.fill( level, this, 1, Terrain.EMPTY_SP );
 		entrance().set( Door.Type.REGULAR );
+
+		for (int y = top+1; y < bottom; y++){
+			for (int x = left+1; x < right; x++){
+				int hash = RoomDecor.hash( x, y );
+				if (hash % 2 == 0) RoomDecor.add( level, x + y*level.width(), RoomDecor.FROST + (hash/2) % 2 );
+			}
+		}
 
 		Point c = center();
 		freeze( level, c, Generator.random( Random.oneOf( Generator.Category.WAND, Generator.Category.RING ) ) );

@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfStormClouds;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Firebloom;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Icecap;
@@ -50,8 +51,9 @@ public class ElementalLockRoom extends OrangeVaultRoom {
 		int v = halfAcross() - 1;
 		Point[] spots = { at( u, -v ), at( u, v ), at( u + 1, 0 ) };
 		for (int i = 0; i < 3; i++){
-			Painter.set( level, spots[i], Terrain.EMPTY_DECO );
+			Painter.set( level, spots[i], Terrain.EMPTY_DECO ); //so a wand of regrowth works on it
 			Blob.seed( level.pointToCell( spots[i] ), runes.get( i ), LockRunes.class, level );
+			RoomDecor.add( level, level.pointToCell( spots[i] ), RoomDecor.RUNE + runes.get( i ) - 1 );
 		}
 
 		//the hint answers the first rune that has a seed for it, a plain seed always wakes the bloom rune

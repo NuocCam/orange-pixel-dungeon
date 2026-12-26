@@ -30,9 +30,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.RelicShard;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.particles.Emitter;
+import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.PointF;
+import com.watabou.utils.Random;
 
 //a bridge over a chasm, a gate at the far end and a ferryman who wants gold to open it
 public class FerrymanLevel extends HiddenLevel {
@@ -71,12 +77,17 @@ public class FerrymanLevel extends HiddenLevel {
 
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_HALLS;
+		return Assets.Environment.TILES_FERRYMAN;
 	}
 
 	@Override
 	public String waterTex() {
 		return Assets.Environment.WATER_HALLS;
+	}
+
+	@Override
+	public boolean sheetHasFeatures() {
+		return true;
 	}
 
 	public static char at( int cell ) {
@@ -152,6 +163,15 @@ public class FerrymanLevel extends HiddenLevel {
 		}
 	}
 
+	@Override
+	public Group addVisuals() {
+		super.addVisuals();
+		for (int i = 0; i < length(); i++) {
+			if (map[i] == Terrain.CHASM) visuals.add( new Fog( i ) );
+		}
+		return visuals;
+	}
+
 	//the gate can also be opened by a key, not just the toll
 	public boolean isOpen() {
 		return map[GATE] != Terrain.CRYSTAL_DOOR;
@@ -191,5 +211,61 @@ public class FerrymanLevel extends HiddenLevel {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		paid = bundle.getBoolean( PAID );
+	}
+
+	//pale fog over the drop
+	public static class Fog extends Emitter {
+
+		private int pos;
+
+		public Fog( int pos ) {
+			super();
+
+			this.pos = pos;
+			PointF p = DungeonTilemap.tileToWorld( pos );
+			pos(p.x, p.y, DungeonTilemap.SIZE, DungeonTilemap.SIZE);
+
+			pour(Mist.FACTORY, 3f);
+		}
+
+		@Override
+		public void update() {
+			if (visible = (pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos])) {
+				super.update();
+			}
+		}
+	}
+
+	public static class Mist extends PixelParticle {
+
+		public static final Emitter.Factory FACTORY = new Emitter.Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				((Mist) emitter.recycle( Mist.class )).reset( x, y );
+			}
+		};
+
+		public Mist() {
+			super();
+			color( 0xAAB6CC );
+			lifespan = 4f;
+		}
+
+		public void reset( float x, float y ) {
+			revive();
+			this.x = x - 6;
+			this.y = y;
+			speed.set( Random.Float( 2, 4 ), 0 );
+			scale.set( Random.IntRange( 8, 18 ), Random.IntRange( 1, 2 ) );
+			left = lifespan;
+			am = 0;
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			float p = left / lifespan;
+			am = 0.4f * Math.min( p, 1 - p );
+		}
 	}
 }

@@ -24,6 +24,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BlackMarketDealer;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
 
@@ -61,13 +62,29 @@ public class BlackMarketRoom extends SecretRoom {
 		Painter.fill( level, this, 1, Terrain.EMPTY_SP );
 
 		Point c = center();
-		Painter.set( level, c.x, c.y - 1, Terrain.EMPTY_DECO );
+		RoomDecor.addBig( level, level.pointToCell( c ), RoomDecor.RUG );
 
 		BlackMarketDealer dealer = new BlackMarketDealer();
 		dealer.pos = level.pointToCell( c );
 		dealer.stock();
 		level.mobs.add( dealer );
 
-		entrance().set( Door.Type.HIDDEN );
+		Door door = entrance();
+		door.set( Door.Type.HIDDEN );
+
+		//goods stacked in whichever corners the rug and the door leave free
+		Point[] corners = { new Point(left+1, top+1), new Point(right-1, top+1),
+				new Point(left+1, bottom-1), new Point(right-1, bottom-1) };
+		int goods = 0;
+		for (Point p : corners){
+			//the bottom wall would hide most of it, so one row up when the rug leaves room
+			if (p.y == bottom-1 && (Math.abs(p.x - c.x) > 1 || Math.abs(bottom-2 - c.y) > 1)) p.y = bottom-2;
+			if (Math.max( Math.abs(p.x - c.x), Math.abs(p.y - c.y) ) <= 1
+					|| Math.max( Math.abs(p.x - door.x), Math.abs(p.y - door.y) ) <= 1) continue;
+			if (goods < 2) Painter.set( level, p, Terrain.CUSTOM_DECO );
+			RoomDecor.add( level, level.pointToCell( p ),
+					goods == 0 ? RoomDecor.CRATE : goods == 1 ? RoomDecor.SACKS : RoomDecor.CANDLES );
+			goods++;
+		}
 	}
 }

@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
@@ -76,10 +77,17 @@ public class BellowsGalleryRoom extends SpecialRoom {
 		int farX = dx > 0 ? right - 1 : left + 1;
 		int nearX = dx > 0 ? left + 1 : right - 1;
 
+		//the old bellows stands in the upwind corner, or beside it if the door is there
+		Point bellows = new Point( nearX, top + 1 );
+		if (Math.abs( door.x - nearX ) + Math.abs( door.y - bellows.y ) == 1) bellows.x += dx;
+		Painter.set( level, bellows, Terrain.CUSTOM_DECO );
+		RoomDecor.add( level, level.pointToCell( bellows ), RoomDecor.BELLOWS );
+
 		BellowsWind wind = null;
 		for (int x = left + 1; x < right; x++){
 			for (int y = top + 1; y < bottom; y++){
-				wind = Blob.seed( level.pointToCell( new Point( x, y ) ), 1, BellowsWind.class, level );
+				Point p = new Point( x, y );
+				if (!p.equals( bellows )) wind = Blob.seed( level.pointToCell( p ), 1, BellowsWind.class, level );
 			}
 		}
 		if (wind != null) wind.blowing( dx, 0 );
@@ -99,7 +107,7 @@ public class BellowsGalleryRoom extends SpecialRoom {
 		}
 
 		GasCanister canister = new GasCanister();
-		int canY = door.y == top ? c.y + 1 : c.y - 1;
+		int canY = door.y <= top + 1 ? c.y + 1 : c.y - 1;
 		canister.pos = level.pointToCell( new Point( nearX + dx, canY ) );
 		level.mobs.add( canister );
 	}

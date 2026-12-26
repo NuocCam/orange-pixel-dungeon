@@ -21,16 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret;
 
-import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Vesk;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
-import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
-import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 
 //the forgotten cell vesk walled himself into. It's added on top of the normal secret
@@ -107,18 +104,10 @@ public class VeskRoom extends SecretRoom {
 		level.mobs.add( vesk );
 	}
 
-	//uses the candle item's picture, there's no candle tile
-	public static class Candle extends CustomTilemap {
+	public static class Candle extends RoomDecor {
 
 		{
-			texture = Assets.Sprites.ITEMS;
-		}
-
-		@Override
-		public Tilemap create() {
-			Tilemap v = super.create();
-			v.map(new int[]{ ItemSpriteSheet.CANDLE }, 1);
-			return v;
+			cell = CANDLES;
 		}
 
 		@Override

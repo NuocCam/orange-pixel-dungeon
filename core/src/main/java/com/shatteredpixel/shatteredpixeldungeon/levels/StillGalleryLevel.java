@@ -90,12 +90,17 @@ public class StillGalleryLevel extends HiddenLevel {
 
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_CITY;
+		return Assets.Environment.TILES_GALLERY;
 	}
 
 	@Override
 	public String waterTex() {
 		return Assets.Environment.WATER_CITY;
+	}
+
+	@Override
+	public boolean sheetHasFeatures() {
+		return true;
 	}
 
 	public static char at( int cell ) {

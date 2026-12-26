@@ -36,13 +36,16 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
@@ -120,6 +123,16 @@ public class CollapsingVaultRoom extends SpecialRoom {
 			c = Blob.seed( cell, 1, Collapse.class, level );
 		}
 		c.set( left+1, top+1, right-1, bottom-1, prizes, kinds );
+
+		for (int y = top+1; y < bottom; y++){
+			for (int x = left+1; x < right; x++){
+				int cell = x + y*level.width();
+				int hash = RoomDecor.hash( x, y );
+				if (hash % 5 == 0 && level.map[cell] != Terrain.PEDESTAL){
+					RoomDecor.add( level, cell, RoomDecor.CRACK + (hash/5) % 2 );
+				}
+			}
+		}
 	}
 
 	//one floor per chapter at most, from the seed so it doesnt disturb level generation.
@@ -205,6 +218,7 @@ public class CollapsingVaultRoom extends SpecialRoom {
 					}
 					off[prizes[i]] = 0;
 				}
+				rubble( l );
 				if (buried) GLog.n( Messages.get(this, "buried") );
 				return;
 			}
@@ -215,11 +229,42 @@ public class CollapsingVaultRoom extends SpecialRoom {
 				rock.branch = Dungeon.branch;
 				rock.setRockPositions( wave( TURNS - turnsLeft, hit, Dungeon.hero.pos ) );
 				turnsLeft--;
+
+				//grit shakes loose all over
+				for (int y = top; y <= bottom; y++){
+					for (int x = left; x <= right; x++){
+						int cell = x + y*l.width();
+						if (l.heroFOV[cell] && RoomDecor.hash( x + 7*turnsLeft, y ) % 12 == 0){
+							Emitter grit = CellEmitter.get( cell );
+							grit.y -= 6;
+							grit.height = 4;
+							grit.burst( Speck.factory( Speck.DUST ), 2 );
+						}
+					}
+				}
 			}
 
 			for (int cell : prizes){
 				off[cell] = cur[cell];
 				volume += off[cell];
+			}
+		}
+
+		//the cracked floor is left covered in stones, only to look at
+		private void rubble( Level l ){
+			for (int y = top; y <= bottom; y++){
+				for (int x = left; x <= right; x++){
+					int cell = x + y*l.width();
+					int hash = RoomDecor.hash( x, y );
+					RoomDecor decor = RoomDecor.at( l, cell );
+					if (decor != null){
+						if (decor.cell == RoomDecor.CRACK || decor.cell == RoomDecor.CRACK+1){
+							decor.set( RoomDecor.RUBBLE + hash % 2 );
+						}
+					} else if (hash % 3 == 0 && l.heaps.get( cell ) == null && l.map[cell] != Terrain.PEDESTAL){
+						GameScene.add( RoomDecor.add( l, cell, RoomDecor.RUBBLE + (hash/3) % 2 ), false );
+					}
+				}
 			}
 		}
 

@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.Pow
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Feint;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.SpiritHawk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -59,10 +60,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -78,12 +81,12 @@ public class ProvingPitLevel extends HiddenLevel {
 		color2 = 0xc9b27a;
 	}
 
-	//# wall, P a pedestal for a prize, l the lever, < in, > out
+	//# wall, b a wall with a banner, P a pedestal for a prize, l the lever, < in, > out
 	public static final String[] MAP = {
-		"###############",
+		"######b#b######",
 		"#####     #####",
 		"###         ###",
-		"##           ##",
+		"#b           b#",
 		"#             #",
 		"#             #",
 		"#    P P P    #",
@@ -119,12 +122,17 @@ public class ProvingPitLevel extends HiddenLevel {
 
 	@Override
 	public String tilesTex() {
-		return Assets.Environment.TILES_CAVES;
+		return Assets.Environment.TILES_PIT;
 	}
 
 	@Override
 	public String waterTex() {
 		return Assets.Environment.WATER_CAVES;
+	}
+
+	@Override
+	public boolean sheetHasFeatures() {
+		return true;
 	}
 
 	public static char at( int cell ) {
@@ -141,6 +149,9 @@ public class ProvingPitLevel extends HiddenLevel {
 			switch (at(cell)) {
 				case '#':
 					map[cell] = Terrain.WALL;
+					break;
+				case 'b':
+					map[cell] = Terrain.WALL_DECO;
 					break;
 				case 'P':
 					map[cell] = Terrain.PEDESTAL;
@@ -203,7 +214,8 @@ public class ProvingPitLevel extends HiddenLevel {
 
 	@Override
 	public void useSpot( Hero hero, int cell ) {
-		Level.set( LEVER, Terrain.EMPTY );
+		//the thrown lever
+		Level.set( LEVER, Terrain.EMPTY_DECO );
 		GameScene.updateMap( LEVER );
 		Sample.INSTANCE.play( Assets.Sounds.ALERT );
 		GLog.i( Messages.get(this, "lever_pulled") );
@@ -336,6 +348,7 @@ public class ProvingPitLevel extends HiddenLevel {
 			if (mob.pos == -1) continue;
 			mob.state = mob.HUNTING;
 			GameScene.add( mob );
+			if (heroFOV[mob.pos]) Splash.at( DungeonTilemap.tileCenterToWorld( mob.pos ).offset( 0, 5 ), -PointF.PI/2, PointF.PI, 0xFFC9B27A, 8 );
 			left++;
 		}
 
@@ -403,7 +416,10 @@ public class ProvingPitLevel extends HiddenLevel {
 	public String tileName( int tile ) {
 		switch (tile) {
 			case Terrain.EMPTY_WELL:
+			case Terrain.EMPTY_DECO:
 				return Messages.get(this, "lever_name");
+			case Terrain.WALL_DECO:
+				return Messages.get(this, "banner_name");
 			case Terrain.PEDESTAL:
 				return Messages.get(this, "pedestal_name");
 		}
@@ -415,6 +431,10 @@ public class ProvingPitLevel extends HiddenLevel {
 		switch (tile) {
 			case Terrain.EMPTY_WELL:
 				return Messages.get(this, "lever_desc");
+			case Terrain.EMPTY_DECO:
+				return Messages.get(this, "lever_down_desc");
+			case Terrain.WALL_DECO:
+				return Messages.get(this, "banner_desc");
 			case Terrain.PEDESTAL:
 				return Messages.get(this, "pedestal_desc");
 		}

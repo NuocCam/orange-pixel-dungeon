@@ -21,9 +21,14 @@
 package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.IceBlock;
 import com.watabou.noosa.TextureFilm;
 
 public class IceBlockSprite extends MobSprite {
+
+	//what is frozen inside
+	private ItemSprite held;
 
 	public IceBlockSprite() {
 		super();
@@ -41,5 +46,32 @@ public class IceBlockSprite extends MobSprite {
 		die.frames( frames, 2, 3, 4 );
 
 		play( idle );
+	}
+
+	@Override
+	public void link( Char ch ) {
+		super.link( ch );
+		if (ch instanceof IceBlock && ((IceBlock) ch).item() != null){
+			held = new ItemSprite( ((IceBlock) ch).item().image() );
+		}
+	}
+
+	@Override
+	public void draw() {
+		super.draw();
+		if (held != null && curAnim != die){
+			held.camera = camera();
+			//whole pixels only
+			held.x = x + (int)((width() - held.width()) / 2);
+			held.y = y + (int)((height() - held.height()) / 2);
+			held.am = 0.55f;
+			held.draw();
+		}
+	}
+
+	@Override
+	public void destroy() {
+		super.destroy();
+		if (held != null) held.destroy();
 	}
 }

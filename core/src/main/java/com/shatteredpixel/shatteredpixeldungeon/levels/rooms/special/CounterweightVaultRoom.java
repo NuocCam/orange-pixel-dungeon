@@ -24,6 +24,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Counterweight;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
 
@@ -37,6 +38,7 @@ public class CounterweightVaultRoom extends OrangeVaultRoom {
 		for (Point p : new Point[]{ at( u, -v ), at( u, v ) }){
 			Painter.set( level, p, Terrain.PEDESTAL );
 			Blob.seed( level.pointToCell( p ), 1, Counterweight.class, level );
+			RoomDecor.add( level, level.pointToCell( p ), RoomDecor.PLATE );
 		}
 	}
 }

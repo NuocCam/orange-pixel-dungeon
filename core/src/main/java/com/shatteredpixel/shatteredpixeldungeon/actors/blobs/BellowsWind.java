@@ -22,10 +22,12 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.blobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.watabou.noosa.particles.Emitter;
+import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
 
 //a bellows gallery's draught. Gas drifts with it and piles up at the far wall,
 // and thrown weapons fly harder with it than against it
@@ -96,7 +98,43 @@ public class BellowsWind extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Speck.factory( Speck.DUST ), 0.9f );
+		//emits for every tile at once, so most are skipped to spread them out
+		emitter.pour( streaks, 0.15f );
+	}
+
+	private final Emitter.Factory streaks = new Emitter.Factory() {
+		@Override
+		public void emit( Emitter emitter, int index, float x, float y ) {
+			if (Random.Int( 10 ) == 0){
+				((Streak) emitter.recycle( Streak.class )).reset( x, y, dx, dy );
+			}
+		}
+	};
+
+	public static class Streak extends PixelParticle {
+
+		public Streak() {
+			super();
+			color( 0xE4EEF6 );
+			lifespan = 0.6f;
+		}
+
+		public void reset( float x, float y, int dx, int dy ){
+			revive();
+			this.x = x;
+			this.y = y;
+			speed.set( dx, dy ).scale( Random.Float( 30, 45 ) );
+			scale.set( dx != 0 ? 4 : 1, dx != 0 ? 1 : 4 );
+			left = lifespan;
+			am = 0;
+		}
+
+		@Override
+		public void update() {
+			super.update();
+			float p = left / lifespan;
+			am = 0.7f * Math.min( p, 1 - p );
+		}
 	}
 
 	@Override

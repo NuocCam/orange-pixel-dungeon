@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -92,6 +93,8 @@ public class LockRunes extends Blob {
 	private void wake( Level l, int cell ){
 		cur[cell] += WOKEN;
 		if (off != null) off[cell] = cur[cell];
+		RoomDecor rune = RoomDecor.at( l, cell );
+		if (rune != null) rune.set( RoomDecor.RUNE_LIT + cur[cell] - WOKEN - 1 );
 		if (l.heroFOV[cell]){
 			CellEmitter.get( cell ).burst( Speck.factory( Speck.LIGHT ), 6 );
 			Sample.INSTANCE.play( Assets.Sounds.CHARGEUP, 0.6f );
@@ -106,7 +109,7 @@ public class LockRunes extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( GLOW, 0.1f );
+		emitter.pour( GLOW, RoomDecor.has( Dungeon.level, RoomDecor.RUNE, RoomDecor.RUNE_LIT+3 ) ? 0.25f : 0.1f );
 	}
 
 	@Override

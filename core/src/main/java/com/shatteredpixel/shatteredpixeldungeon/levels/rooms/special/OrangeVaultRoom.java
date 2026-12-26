@@ -29,12 +29,13 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
 //the shared shape of orange's puzzle vaults: a one tile chamber against the far wall, a chest
-// inside, and a gate of light in front of it. Positions are given as (u, v): u counts in from
+// inside, and a golden gate in front of it. Positions are given as (u, v): u counts in from
 // the far wall, v across from the middle
 public abstract class OrangeVaultRoom extends SpecialRoom {
 
@@ -114,6 +115,7 @@ public abstract class OrangeVaultRoom extends SpecialRoom {
 		Painter.set( level, chest, Terrain.EMPTY_SP );
 		level.drop( prize(), level.pointToCell( chest ) ).type = Heap.Type.CHEST;
 		Blob.seed( level.pointToCell( at( 1, 0 ) ), 1, VaultGate.class, level );
+		RoomDecor.add( level, level.pointToCell( at( 1, 0 ) ), RoomDecor.GATE );
 
 		paintPuzzle( level );
 	}

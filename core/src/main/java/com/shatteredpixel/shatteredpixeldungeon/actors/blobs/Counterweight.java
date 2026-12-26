@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
@@ -47,7 +48,10 @@ public class Counterweight extends Blob {
 				volume += off[cell];
 				if (cur[cell] > 0){
 					plates++;
-					if (Actor.findChar( cell ) != null || l.heaps.get( cell ) != null) pressed++;
+					boolean down = Actor.findChar( cell ) != null || l.heaps.get( cell ) != null;
+					if (down) pressed++;
+					RoomDecor plate = RoomDecor.at( l, cell );
+					if (plate != null) plate.set( down ? RoomDecor.PLATE_DOWN : RoomDecor.PLATE );
 				}
 			}
 		}
@@ -65,7 +69,10 @@ public class Counterweight extends Blob {
 	@Override
 	public void use( BlobEmitter emitter ) {
 		super.use( emitter );
-		emitter.pour( Speck.factory( Speck.DUST ), 0.6f );
+		//the plate's picture says enough, old floors have none
+		if (!RoomDecor.has( Dungeon.level, RoomDecor.PLATE, RoomDecor.PLATE_DOWN )){
+			emitter.pour( Speck.factory( Speck.DUST ), 0.6f );
+		}
 	}
 
 	@Override

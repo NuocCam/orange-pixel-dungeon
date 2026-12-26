@@ -34,7 +34,7 @@ public class BloodObeliskSprite extends MobSprite {
 		super();
 
 		texture( Assets.Sprites.BLOOD_OBELISK );
-		TextureFilm frames = new TextureFilm( texture, 12, 16 );
+		TextureFilm frames = new TextureFilm( texture, 16, 24 );
 
 		idle = new Animation( 6, true );
 		idle.frames( frames, 0, 1, 2, 3, 2, 1 );

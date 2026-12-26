@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.StrayLamb;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -129,6 +130,11 @@ public class WoolgateLevel extends HiddenLevel {
 	@Override
 	public String waterTex() {
 		return Assets.Environment.WATER_SEWERS;
+	}
+
+	@Override
+	public boolean sheetHasFeatures() {
+		return true;
 	}
 
 	public char at( int cell ) {
@@ -260,7 +266,8 @@ public class WoolgateLevel extends HiddenLevel {
 				if (at(cell) == "abc".charAt(pen)) {
 					Level.set(cell, Terrain.EMPTY);
 					GameScene.updateMap(cell);
-					if (heroFOV[cell]) CellEmitter.get(cell).start(Speck.factory(Speck.DISCOVER), 0.025f, 20);
+					//splinters
+					if (heroFOV[cell]) Splash.at(cell, 0xFF8A5A2E, 14);
 				}
 			}
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
