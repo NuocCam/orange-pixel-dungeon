@@ -22,15 +22,23 @@
 package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit;
@@ -50,11 +58,20 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.UnstableSpellboo
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.DeviceCompat;
+import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 
-//keeps the rules of a room: what walking in and each kill give, and the healing limit
+//keeps the rules of a room: what walking in and each kill give, the healing limit and the picks
 public class RoomTracker extends Buff {
 
 	{
@@ -72,15 +89,30 @@ public class RoomTracker extends Buff {
 	};
 
 	//healing and shields this room, and the parts of a point not paid yet
-	private float given;
+	private float healed;
+	private float shielded;
 	private float healPart;
 	private float shieldPart;
 	//the limit is lower while you walk in
 	public boolean entering;
 
-	public static void enter( Hero hero ){
+	//your next hit is stronger, from the long hunt set
+	public boolean primed;
+	//the blood debt shield was used in this room
+	private boolean rescued;
+
+	public int pending;
+	public int picks;
+	public int rerolls = 1;
+	public int rerolled;
+	//the pick window was put away
+	public boolean hidden;
+	public int[] offer;
+
+	public static void enter( Hero hero, Level level ){
 		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
-		tracker.given = tracker.healPart = tracker.shieldPart = 0;
+		tracker.healed = tracker.shielded = tracker.healPart = tracker.shieldPart = 0;
+		tracker.rescued = false;
 		tracker.entering = true;
 
 		Hunger hunger = Buff.affect( hero, Hunger.class );
@@ -94,6 +126,13 @@ public class RoomTracker extends Buff {
 			hero.HP = Math.min( hero.HT, hero.HP + Math.round( hero.HT * share ) );
 		}
 		chargeTurns( hero, 200 );
+
+		//level is the new room, it may not be switched to yet
+		//backwards, so a champion is there before the bounty looks for someone plain
+		ArrayList<Augment> augments = augments( hero );
+		for (int i = augments.size()-1; i >= 0; i--){
+			augments.get( i ).onEnter( hero, level );
+		}
 
 		tracker.entering = false;
 	}
@@ -112,6 +151,8 @@ public class RoomTracker extends Buff {
 
 	public static void chargeTurns( Hero hero, int turns ){
 		//gives what that many turns of waiting would in a normal run
+		//a blast can kill while this runs, so its put back as it was
+		boolean wasCharging = Regeneration.charging;
 		Regeneration.charging = true;
 		for (Buff buff : hero.buffs()) {
 			if (!fills( hero, buff )) continue;
@@ -121,7 +162,7 @@ public class RoomTracker extends Buff {
 			//these turns never passed, so its clock goes back
 			buff.fixTime( buff.cooldown() - before );
 		}
-		Regeneration.charging = false;
+		Regeneration.charging = wasCharging;
 
 		//its own act would drop a live shield
 		BrokenSeal.WarriorShield seal = hero.buff( BrokenSeal.WarriorShield.class );
@@ -153,14 +194,249 @@ public class RoomTracker extends Buff {
 	}
 
 	public static void onKill( Mob mob, Object cause ){
+		Hero hero = Dungeon.hero;
+		//a blast can take you with it, nothing more for you then
+		if (!hero.isAlive()) return;
+
 		//summoned ones dont count
-		if (mob.EXP > 0 && mob.maxLvl >= 0) chargeTurns( Dungeon.hero, 10 );
+		boolean real = mob.EXP > 0 && mob.maxLvl >= 0;
+		if (real) chargeTurns( hero, 10 );
+
+		LongHunt.Bounty.Mark.claim( mob );
+
+		if (real && !mob.buffs( ChampionEnemy.class ).isEmpty()){
+			LongHunt.Gladiator gladiator = hero.buff( LongHunt.Gladiator.class );
+			if (gladiator != null){
+				gladiator.health += gladiator.value( gladiator.rank );
+				hero.updateHT( true );
+			}
+			LongHunt.CrownOfThorns crown = hero.buff( LongHunt.CrownOfThorns.class );
+			//a bounty that got away pays nothing
+			if (crown != null && mob.buff( LongHunt.Bounty.Mark.class ) == null
+					&& Random.Int( 100 ) < crown.value( crown.rank )){
+				Item item = Generator.random();
+				if (item.isUpgradable() && item.level() > 1) item.level( 1 );
+				Heap heap = Dungeon.level.drop( item, mob.pos );
+				if (heap.sprite != null) heap.sprite.drop();
+			}
+		}
+
+		if (!real) return;
+
+		if (AugmentSet.LONG_HUNT.has( hero, 2 )) Buff.affect( hero, RoomTracker.class ).primed = true;
+		if (AugmentSet.LONG_HUNT.has( hero, 4 )) Buff.prolong( hero, Haste.class, 3f );
+		if (mob.buff( Burning.class ) != null && AugmentSet.WILDFIRE.has( hero, 4 )){
+			Wildfire.Flame.leave( mob.pos );
+		}
+
+		//last, it can kill the next one
+		Wildfire.ChainReaction chain = hero.buff( Wildfire.ChainReaction.class );
+		if (chain != null && !Char.hasProp( mob, Char.Property.BOSS )) chain.blast( mob );
+	}
+
+	public static void onHit( Hero hero, Char enemy ){
+		if (enemy.alignment != Char.Alignment.ENEMY) return;
+		Buff.affect( hero, RoomTracker.class ).primed = false;
+
+		if (hero.HP < hero.HT/2f){
+			if (AugmentSet.BLOOD_DEBT.has( hero, 3 ))       grantHeal( hero, 2 );
+			else if (AugmentSet.BLOOD_DEBT.has( hero, 2 ))  grantHeal( hero, 1 );
+		}
+
+		Char body = MobPart.body( enemy );
+		Wildfire.KindledBlade blade = hero.buff( Wildfire.KindledBlade.class );
+		if (blade != null && !Dungeon.level.water[body.pos] && Random.Int( 100 ) < blade.value( blade.rank )){
+			Buff.affect( body, Burning.class ).reignite( body );
+		}
+
+		spread( hero, enemy );
+	}
+
+	public static void spread( Hero hero, Char enemy ){
+		Char body = MobPart.body( enemy );
+		if (enemy.alignment != Char.Alignment.ENEMY || body.buff( Burning.class ) == null
+				|| !AugmentSet.WILDFIRE.has( hero, 2 )) return;
+
+		//to the closest other one
+		Mob next = null;
+		for (Mob mob : Dungeon.level.mobs){
+			if (mob != body && !(mob instanceof MobPart) && mob.alignment == Char.Alignment.ENEMY
+					&& !Dungeon.level.water[mob.pos] && Dungeon.level.distance( body.pos, mob.pos ) <= 2
+					&& (next == null || Dungeon.level.trueDistance( body.pos, mob.pos )
+							< Dungeon.level.trueDistance( body.pos, next.pos ))){
+				next = mob;
+			}
+		}
+		if (next != null) Buff.affect( next, Burning.class ).reignite( next );
+	}
+
+	public static void onHurt( Hero hero ){
+		if (!hero.isAlive()) return;
+
+		BloodDebt.LastStand stand = hero.buff( BloodDebt.LastStand.class );
+		if (stand != null && !stand.used && hero.HP*10 < hero.HT*3){
+			stand.used = true;
+			//reset adds a turn and the one which runs out is free too, so 2 less
+			Buff.affect( hero, Swiftthistle.TimeBubble.class ).reset( stand.value( stand.rank ) - 2 );
+		}
+
+		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
+		if (!tracker.rescued && hero.HP*4 < hero.HT && AugmentSet.BLOOD_DEBT.has( hero, 4 )){
+			tracker.rescued = true;
+			//past the shield limit, its once a room anyway
+			Buff.affect( hero, Barrier.class ).incShield( Math.max( 1, Math.round( hero.HT*0.08f ) ) );
+		}
+	}
+
+	public static void onDamage( Mob mob, int lost, Object src ){
+		Hero hero = Dungeon.hero;
+		//not your flame or a corrupted one
+		if (mob.alignment != Char.Alignment.ENEMY || (src != hero && !(src instanceof Wand))) return;
+
+		BloodDebt.Bloodthirst thirst = hero.buff( BloodDebt.Bloodthirst.class );
+		if (thirst != null && mob.EXP > 0 && mob.maxLvl >= 0){
+			grantHeal( hero, lost * thirst.value( thirst.rank ) / 100f );
+		}
+
+		//after the damage, or the same hit would wake it
+		LongHunt.OpenDoor door = hero.buff( LongHunt.OpenDoor.class );
+		if (door != null && !door.used){
+			door.used = true;
+			if (mob.isAlive()){
+				int turns = Char.hasProp( mob, Char.Property.BOSS ) ? 1 : door.value( door.rank );
+				Buff.prolong( mob, Paralysis.class, turns );
+			}
+		}
+	}
+
+	public static ArrayList<Augment> augments( Hero hero ){
+		ArrayList<Augment> result = new ArrayList<>();
+		for (Class c : Augment.ALL){
+			Augment augment = (Augment) hero.buff( c );
+			if (augment != null) result.add( augment );
+		}
+		return result;
+	}
+
+	public static int[] roll( boolean[] can, int[] tiers, boolean[] started, long seed ){
+		//mixed up, or close seeds would all start on the same card
+		java.util.Random random = new java.util.Random( seed * 0x9E3779B97F4A7C15L );
+		boolean[] left = can.clone();
+		int[] cards = new int[3];
+		int count = 0;
+		while (count < cards.length){
+			//a tier first, then a card of it
+			float[] odds = new float[3];
+			for (int i = 0; i < left.length; i++){
+				if (left[i]) odds[tiers[i]] = tiers[i] == Augment.IRON ? 60 : tiers[i] == Augment.GOLD ? 35 : 5;
+			}
+			float at = random.nextFloat() * (odds[0] + odds[1] + odds[2]);
+			if (odds[0] + odds[1] + odds[2] == 0) break;
+			int tier = 0;
+			while (at >= odds[tier]) at -= odds[tier++];
+
+			//a set you started comes up more often
+			float total = 0;
+			for (int i = 0; i < left.length; i++){
+				if (left[i] && tiers[i] == tier) total += started[i] ? 1.5f : 1;
+			}
+			at = random.nextFloat() * total;
+			int card = 0;
+			for (int i = 0; i < left.length && at >= 0; i++){
+				if (left[i] && tiers[i] == tier){
+					card = i;
+					at -= started[i] ? 1.5f : 1;
+				}
+			}
+			left[card] = false;
+			cards[count++] = card;
+		}
+		return Arrays.copyOf( cards, count );
+	}
+
+	public int[] offer(){
+		//kept until a pick or a reroll, and seeded, so loading cant change it
+		if (offer == null){
+			Hero hero = (Hero) target;
+			boolean[] can = new boolean[Augment.ALL.length];
+			int[] tiers = new int[can.length];
+			boolean[] started = new boolean[can.length];
+			int owned = augments( hero ).size();
+			for (int i = 0; i < can.length; i++){
+				Augment augment = (Augment) hero.buff( Augment.ALL[i] );
+				if (augment != null){
+					can[i] = augment.rank < 3;
+				} else {
+					augment = (Augment) Reflection.newInstance( Augment.ALL[i] );
+					can[i] = owned < 10;
+					if (augment.halves() != null){
+						for (Class half : augment.halves()) can[i] &= hero.buff( half ) != null;
+					}
+				}
+				tiers[i] = augment.tier();
+				started[i] = augment.set().has( hero, 1 );
+			}
+			offer = roll( can, tiers, started, RoomRun.id + 7919L*picks + 104729L*rerolled );
+		}
+		if (offer.length == 0){
+			//nothing left to take, not kept so later picks end the same way
+			pending = 0;
+			offer = null;
+			return new int[0];
+		}
+		return offer;
+	}
+
+	public void reroll(){
+		if (rerolls <= 0 || offer == null) return;
+		rerolls--;
+		rerolled++;
+		offer = null;
+	}
+
+	public boolean pick( int[] shown, int slot ){
+		//the window passes the offer it shows, so a second tap cant take another
+		return shown == offer && pick( slot );
+	}
+
+	public boolean pick( int slot ){
+		if (pending <= 0 || offer == null || slot < 0 || slot >= offer.length) return false;
+
+		Hero hero = (Hero) target;
+		Class c = Augment.ALL[offer[slot]];
+		Augment augment = (Augment) hero.buff( c );
+		if (augment == null) augment = (Augment) Buff.affect( hero, c );
+		else                 augment.rank++;
+		augment.onPick( hero );
+		hero.updateHT( true );
+
+		pending--;
+		picks++;
+		offer = null;
+		hidden = false;
+		return true;
+	}
+
+	public void lose( Augment augment ){
+		Hero hero = (Hero) target;
+		augment.detach();
+		augment.onLose( hero );
+		hero.updateHT( false );
+		pending += augment.rank;
+		offer = null;
+	}
+
+	public static void give( int picks ){
+		//for the debug scroll: use RoomTracker give 3
+		if (DeviceCompat.isDebug()) Buff.affect( Dungeon.hero, RoomTracker.class ).pending += picks;
 	}
 
 	public static int grantHeal( Hero hero, float amount ){
 		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
 		//a full hero doesnt use up the limit
-		tracker.healPart += tracker.take( hero, Math.min( amount, hero.HT - hero.HP ) );
+		amount = Math.max( 0, Math.min( Math.min( amount, hero.HT - hero.HP ), tracker.limit( hero ) - tracker.healed ) );
+		tracker.healed += amount;
+		tracker.healPart += amount;
 		int heal = (int)(tracker.healPart + 0.001f);
 		tracker.healPart -= heal;
 
@@ -171,7 +447,9 @@ public class RoomTracker extends Buff {
 
 	public static int grantShield( Hero hero, float amount ){
 		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
-		tracker.shieldPart += tracker.take( hero, amount );
+		amount = Math.max( 0, Math.min( amount, tracker.limit( hero ) - tracker.shielded ) );
+		tracker.shielded += amount;
+		tracker.shieldPart += amount;
 		int shield = (int)(tracker.shieldPart + 0.001f);
 		tracker.shieldPart -= shield;
 
@@ -179,31 +457,55 @@ public class RoomTracker extends Buff {
 		return shield;
 	}
 
-	private float take( Hero hero, float amount ){
-		//8% of max health a room or 4, and only 5% or 3 of it on entering
-		float limit = entering ? Math.max( 3, hero.HT * 0.05f ) : Math.max( 4, hero.HT * 0.08f );
-		amount = Math.max( 0, Math.min( amount, limit - given ) );
-		given += amount;
-		return amount;
+	private float limit( Hero hero ){
+		//8% of max health or 4, and only 5% or 3 on entering
+		return entering ? Math.max( 3, hero.HT * 0.05f ) : Math.max( 4, hero.HT * 0.08f );
 	}
 
-	private static final String GIVEN		= "given";
+	private static final String HEALED		= "healed";
+	private static final String SHIELDED	= "shielded";
 	private static final String HEAL_PART	= "heal_part";
 	private static final String SHIELD_PART	= "shield_part";
+	private static final String PRIMED		= "primed";
+	private static final String RESCUED		= "rescued";
+	private static final String PENDING		= "pending";
+	private static final String PICKS		= "picks";
+	private static final String REROLLS		= "rerolls";
+	private static final String REROLLED	= "rerolled";
+	private static final String HIDDEN		= "hidden";
+	private static final String OFFER		= "offer";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
-		bundle.put( GIVEN, given );
+		bundle.put( HEALED, healed );
+		bundle.put( SHIELDED, shielded );
 		bundle.put( HEAL_PART, healPart );
 		bundle.put( SHIELD_PART, shieldPart );
+		bundle.put( PRIMED, primed );
+		bundle.put( RESCUED, rescued );
+		bundle.put( PENDING, pending );
+		bundle.put( PICKS, picks );
+		bundle.put( REROLLS, rerolls );
+		bundle.put( REROLLED, rerolled );
+		bundle.put( HIDDEN, hidden );
+		if (offer != null) bundle.put( OFFER, offer );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
-		given = bundle.getFloat( GIVEN );
+		healed = bundle.getFloat( HEALED );
+		shielded = bundle.getFloat( SHIELDED );
 		healPart = bundle.getFloat( HEAL_PART );
 		shieldPart = bundle.getFloat( SHIELD_PART );
+		primed = bundle.getBoolean( PRIMED );
+		rescued = bundle.getBoolean( RESCUED );
+		pending = bundle.getInt( PENDING );
+		picks = bundle.getInt( PICKS );
+		rerolls = bundle.getInt( REROLLS );
+		rerolled = bundle.getInt( REROLLED );
+		hidden = bundle.getBoolean( HIDDEN );
+		if (bundle.contains( OFFER )) offer = bundle.getIntArray( OFFER );
 	}
 }

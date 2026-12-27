@@ -56,6 +56,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CultistPower;
@@ -199,10 +200,13 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.IdolRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.WeakFloorRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bonus;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Augment;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -309,6 +313,7 @@ public class Hero extends Char {
 		}
 		float multiplier = RingOfMight.HTMultiplier(this);
 		HT = Math.round(multiplier * HT);
+		if (Dungeon.rooms) HT = Bonus.health(this, HT);
 		
 		if (buff(ElixirOfMight.HTBoost.class) != null){
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
@@ -753,6 +758,7 @@ public class Hero extends Char {
 		if (buff(HoldFast.class) != null){
 			dr += buff(HoldFast.class).armorBonus();
 		}
+		if (Dungeon.rooms) dr += Bonus.armor(this, dr);
 		
 		return dr;
 	}
@@ -1702,6 +1708,9 @@ public class Hero extends Char {
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
 		if (Dungeon.mayhem) MayhemAugment.Bloodthirst.drink( this, enemy, damage );
+		if (Dungeon.rooms) RoomTracker.onHit( this, enemy );
+		//a blazing weapon only sets its fire further down
+		boolean lit = enemy.buff( Burning.class ) != null;
 		damage = ChargingHorn.gore(this, enemy, damage);
 
 		KindOfWeapon wep;
@@ -1803,6 +1812,8 @@ public class Hero extends Char {
 		if (damage > 0 && buff(ElixirOfTheHunt.HuntBuff.class) != null){
 			Buff.affect(enemy, Bleeding.class).set(damage/4f);
 		}
+
+		if (Dungeon.rooms && !lit) RoomTracker.spread( this, enemy );
 		
 		return damage;
 	}
@@ -1951,6 +1962,7 @@ public class Hero extends Char {
 		if (src instanceof Char && !(src instanceof RimeWarden) || src instanceof Hailcaller.Hail) HearthLantern.drain(5);
 
 		if (Dungeon.mayhem) MayhemAugment.LastStand.check(this);
+		if (Dungeon.rooms && !(src instanceof Hunger)) RoomTracker.onHurt(this);
 
 		//an egg in your bag gets hit just as hard, by whatever got past your shield
 		DragonEgg egg = belongings.getItem(DragonEgg.class);
@@ -2401,6 +2413,8 @@ public class Hero extends Char {
 				}
 				
 				updateHT( true );
+				//a pick for every level up to 12, then every second one
+				if (Dungeon.rooms && (lvl <= 12 || lvl % 2 == 0)) Buff.affect(this, RoomTracker.class).pending++;
 				AscendantCitrine.onHeroLevelUp(this);
 				attackSkill++;
 				defenseSkill++;
@@ -2489,7 +2503,8 @@ public class Hero extends Char {
 	protected synchronized void onRemove() {
 		//same as super, except we retain charger and mayhem augments for rankings purposes
 		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger || buff instanceof MayhemAugment || buff instanceof RoomTracker){
+			if (buff instanceof MeleeWeapon.Charger || buff instanceof MayhemAugment || buff instanceof RoomTracker
+					|| buff instanceof Augment){
 				Actor.remove(buff);
 			} else {
 				buff.detach();
@@ -2688,6 +2703,7 @@ public class Hero extends Char {
 		if (travelling && pos != from) ChargingHorn.onStep(this, pos - from);
 		if (travelling && pos != from) Lance.onStep(this);
 		if (Dungeon.mayhem && travelling && pos != from) MayhemAugment.EmberTrail.step(this, from);
+		if (Dungeon.rooms && travelling && pos != from) Wildfire.EmberTrail.step(this, from);
 		
 		if (!flying && travelling) {
 			if (Dungeon.level.water[pos]) {

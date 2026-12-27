@@ -23,22 +23,28 @@ package com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Transmuting;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Augment;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentsPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
@@ -57,6 +63,11 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 	protected static boolean identifiedByUse = false;
 	
 	@Override
+	public String desc() {
+		return Dungeon.rooms && isKnown() ? Messages.get(this, "rooms_desc") : super.desc();
+	}
+
+	@Override
 	public void doRead() {
 		if (!isKnown()) {
 			identify();
@@ -64,6 +75,58 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 			identifiedByUse = true;
 		} else {
 			identifiedByUse = false;
+		}
+		//no talents in rooms, it swaps an augment instead
+		if (Dungeon.rooms){
+			final ArrayList<Augment> augments = RoomTracker.augments(curUser);
+			if (augments.isEmpty()){
+				GLog.w(Messages.get(ScrollOfMetamorphosis.class, "rooms_none"));
+				if (identifiedByUse) curUser.spendAndNext(TIME_TO_READ);
+				identifiedByUse = false;
+				return;
+			}
+			String[] names = new String[augments.size()];
+			for (int i = 0; i < names.length; i++){
+				names[i] = Messages.titleCase(augments.get(i).name());
+			}
+			GameScene.show(new WndOptions(new ItemSprite(this), Messages.titleCase(name()),
+					Messages.get(ScrollOfMetamorphosis.class, "rooms_choose"), names){
+				@Override
+				protected void layoutBody(float pos, String message, String... options) {
+					super.layoutBody(pos, message, options);
+					if (options.length <= 5) return;
+
+					//two columns, ten in one run off a small screen
+					int i = 0;
+					float top = 0;
+					for (Gizmo g : members){
+						if (!(g instanceof RedButton)) continue;
+						RedButton btn = (RedButton) g;
+						if (i == 0) top = btn.top();
+						btn.setRect(i%2 * (width+MARGIN)/2f, top + i/2 * (BUTTON_HEIGHT+MARGIN),
+								(width-MARGIN)/2f, BUTTON_HEIGHT);
+						i++;
+					}
+					resize(width, (int)(top + (i+1)/2 * (BUTTON_HEIGHT+MARGIN) - MARGIN));
+				}
+
+				@Override
+				protected void onSelect(int index) {
+					if (!identifiedByUse) curItem.detach(curUser.belongings.backpack);
+					identifiedByUse = false;
+					Buff.affect(curUser, RoomTracker.class).lose(augments.get(index));
+					((ScrollOfMetamorphosis) curItem).readAnimation();
+					Sample.INSTANCE.play(Assets.Sounds.READ);
+				}
+
+				@Override
+				public void onBackPressed() {
+					//an unknown scroll is already used, so ask before wasting it
+					if (identifiedByUse) confirmCancelation(this, true);
+					else                 super.onBackPressed();
+				}
+			});
+			return;
 		}
 		GameScene.show(new WndMetamorphChoose());
 	}

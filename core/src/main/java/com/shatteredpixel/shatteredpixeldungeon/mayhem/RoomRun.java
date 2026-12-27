@@ -316,7 +316,7 @@ public class RoomRun {
 		}
 
 		//switching saves, so the price and the gains go in together with the new room
-		RoomTracker.enter( Dungeon.hero );
+		RoomTracker.enter( Dungeon.hero, level );
 		Dungeon.switchLevel( level, -1 );
 
 		//only once the game file really is in the new room, a failed save mustnt cost the run

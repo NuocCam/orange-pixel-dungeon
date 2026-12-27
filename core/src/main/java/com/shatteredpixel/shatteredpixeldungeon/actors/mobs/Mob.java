@@ -107,6 +107,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -1023,7 +1024,9 @@ public abstract class Mob extends Char {
 			}
 		}
 		
+		int hp = HP;
 		super.damage( dmg, src );
+		if (Dungeon.rooms && HP < hp) RoomTracker.onDamage( this, hp - Math.max( 0, HP ), src );
 	}
 	
 	
@@ -1210,14 +1213,16 @@ public abstract class Mob extends Char {
 		for (ChampionEnemy champion : buffs(ChampionEnemy.class)){
 			if (this instanceof Swarm && ((Swarm)this).generation > 0) break;
 			//a bounty that got away, or letting it go would pay better
-			if (buff( MayhemAugment.BountyMark.class ) != null) break;
+			if (buff( MayhemAugment.BountyMark.class ) != null
+					|| (Dungeon.rooms && buff( LongHunt.Bounty.Mark.class ) != null)) break;
 			spoils = true;
 			//the challenge makes far more champions, so they drop spoils only 1 in 4 times
 			if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES) && Random.Int(4) != 0) continue;
 			Dungeon.level.drop(new ChampionSpoils().kind(ChampionForm.kindOf(champion)), pos).sprite.drop();
 		}
 		//a bounty that got away takes its shard with it
-		if (buff( MayhemAugment.BountyMark.class ) == null) RelicShard.rareKill( this );
+		if (buff( MayhemAugment.BountyMark.class ) == null
+				&& !(Dungeon.rooms && buff( LongHunt.Bounty.Mark.class ) != null)) RelicShard.rareKill( this );
 
 		//laurel: its own loot, else a potion or scroll
 		if (spoils && ChampionLaurel.rewards()){

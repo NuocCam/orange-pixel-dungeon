@@ -169,6 +169,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GeyserTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GnollRockfallTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrimTrap;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bonus;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Earthroot;
@@ -513,6 +514,12 @@ public abstract class Char extends Actor {
 			}
 
 			dmg *= AscensionChallenge.statModifier(this);
+
+			if (Dungeon.rooms && this instanceof Hero){
+				float share = Bonus.damage((Hero) this, enemy);
+				//only with something to add, so a plain hit rolls as before
+				if (share > 0) dmg = Bonus.round(dmg * (1 + share));
+			}
 
 			//friendly endure
 			Endure.EndureTracker endure = buff(Endure.EndureTracker.class);

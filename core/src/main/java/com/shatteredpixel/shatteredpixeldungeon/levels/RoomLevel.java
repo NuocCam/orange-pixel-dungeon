@@ -724,7 +724,10 @@ public class RoomLevel extends Level {
 		} else if (fight()) {
 			boolean elite = RoomRun.type == RoomRun.ELITE;
 			RoomRun.purse += (elite ? 3 : 1) + (RoomRun.omen == RoomRun.HUNGRY ? 1 : 0);
-			if (elite) RoomRun.elites++;
+			if (elite) {
+				RoomRun.elites++;
+				Buff.affect(Dungeon.hero, RoomTracker.class).rerolls++;
+			}
 		}
 
 		int room = (Dungeon.room-1) % 10 + 1;

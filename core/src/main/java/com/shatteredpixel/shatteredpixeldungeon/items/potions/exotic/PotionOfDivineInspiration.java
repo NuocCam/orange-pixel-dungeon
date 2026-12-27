@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -59,6 +60,11 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 	}
 
 	@Override
+	public String desc() {
+		return Dungeon.rooms && isKnown() ? Messages.get(this, "rooms_desc") : super.desc();
+	}
+
+	@Override
 	//need to override drink so that time isn't spent right away
 	protected void drink(final Hero hero) {
 
@@ -68,6 +74,20 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 			identifiedByUse = true;
 		} else {
 			identifiedByUse = false;
+		}
+
+		//no talents in rooms, you get an augment pick
+		if (Dungeon.rooms){
+			if (!identifiedByUse) {
+				curItem.detach( hero.belongings.backpack );
+			}
+			identifiedByUse = false;
+			Buff.affect(hero, RoomTracker.class).pending++;
+			hero.busy();
+			hero.sprite.operate(hero.pos);
+			hero.spendAndNext(1f);
+			Sample.INSTANCE.play( Assets.Sounds.DRINK );
+			return;
 		}
 
 		boolean[] enabled = new boolean[5];
