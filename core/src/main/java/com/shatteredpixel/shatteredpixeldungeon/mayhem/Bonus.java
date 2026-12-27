@@ -72,7 +72,12 @@ public class Bonus {
 
 		//faster hits have less room left, damage a turn stops at 60% more too
 		if (enemy != null) share = Math.min( 1.6f / (1 + speed( hero, hero.belongings.attackingWeapon() )) - 1, share );
-		return Math.min( 0.6f, share );
+		share = Math.min( 0.6f, share );
+		//the class level is on top of the limit
+		if (enemy != null && !(hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+			share += ClassLevel.melee( RoomRun.classLevel );
+		}
+		return share;
 	}
 
 	//what is there whatever you hit
@@ -124,16 +129,19 @@ public class Bonus {
 			}
 		}
 
-		//at most 30% of what you rolled or 4
-		return round( Math.min( armor, Math.max( 4, Math.round( dr*0.3f ) ) ) );
+		if (hero.buff( ShieldCharge.StandFast.class ) != null) armor += dr * 0.2f;
+
+		//at most 30% of what you rolled or 4, the class level on top
+		return round( Math.min( armor, Math.max( 4, Math.round( dr*0.3f ) ) ) + dr * ClassLevel.armor( RoomRun.classLevel ) );
 	}
 
 	public static int health( Hero hero, int HT ){
-		int more = round( Web.sum( RoomRun.web, "health" ) );
+		//never rolled, it has to come out the same every time
+		float more = Web.sum( RoomRun.web, "health" );
 		LongHunt.Gladiator gladiator = hero.buff( LongHunt.Gladiator.class );
 		if (gladiator != null) more += gladiator.health;
-		//at most 10% or 10
-		HT += Math.min( more, Math.max( 10, Math.round( HT*0.1f ) ) );
+		//at most 10% or 10, the class level on top
+		HT += Math.round( Math.min( more, Math.max( 10, Math.round( HT*0.1f ) ) ) + HT * ClassLevel.health( RoomRun.classLevel ) );
 		if (hero.buff( BloodDebt.GlassFang.class ) != null) HT = Math.round( HT*0.8f );
 		return Math.max( 10, HT );
 	}

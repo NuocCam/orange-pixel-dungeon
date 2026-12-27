@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedLargeArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SuperNovaTracker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -130,6 +131,9 @@ public class RoomRun {
 	public static ArrayList<Class> locked = new ArrayList<>();
 	//the talents you came through the gate with, by their keys
 	public static HashSet<String> web = new HashSet<>();
+	//class level and ability picks you came through the gate with. 0 on the shore
+	public static int classLevel;
+	public static int ability;
 
 	//the last room which gave its obols and experience
 	public static int paid;
@@ -173,6 +177,10 @@ public class RoomRun {
 		for (String set : Bank.fresh) fresh.add( WEAPON_SETS[Arrays.asList( SET_NAMES ).indexOf( set )][0] );
 		web = new HashSet<>();
 		for (int talent : Web.owned( GamesInProgress.selectedClass )) web.add( Web.key[talent] );
+		//only the warrior has a class so far
+		boolean warrior = GamesInProgress.selectedClass == HeroClass.WARRIOR;
+		classLevel = warrior ? Bank.classLevel( HeroClass.WARRIOR ) : 0;
+		ability = warrior ? ClassLevel.picks( HeroClass.WARRIOR ) : 0;
 		omen = gate;
 		gate = NONE;
 		unsaved = omen != NONE || !fresh.isEmpty();
@@ -213,6 +221,7 @@ public class RoomRun {
 		GamesInProgress.curSlot = 0;
 		GamesInProgress.selectedShore = true;
 		web = new HashSet<>();
+		classLevel = ability = 0;
 		descend();
 	}
 
@@ -484,6 +493,8 @@ public class RoomRun {
 	private static final String CRYSTALS	= "crystals";
 	private static final String FRESH		= "fresh_weapons";
 	private static final String WEB			= "web";
+	private static final String CLASS_LEVEL	= "class_level";
+	private static final String ABILITY		= "ability";
 
 	public static void store( Bundle bundle ){
 		Bundle run = new Bundle();
@@ -508,6 +519,8 @@ public class RoomRun {
 		run.put( CRYSTALS, crystals );
 		run.put( FRESH, fresh.toArray( new Class[0] ) );
 		run.put( WEB, web.toArray( new String[0] ) );
+		run.put( CLASS_LEVEL, classLevel );
+		run.put( ABILITY, ability );
 		bundle.put( ROOM_RUN, run );
 	}
 
@@ -536,6 +549,8 @@ public class RoomRun {
 		if (run.contains( FRESH )) fresh.addAll( Arrays.asList( run.getClassArray( FRESH ) ) );
 		web = new HashSet<>();
 		if (run.contains( WEB )) web.addAll( Arrays.asList( run.getStringArray( WEB ) ) );
+		classLevel = run.contains( CLASS_LEVEL ) ? run.getInt( CLASS_LEVEL ) : 1;
+		ability = run.getInt( ABILITY );
 		over = false;
 		unsaved = false;
 	}

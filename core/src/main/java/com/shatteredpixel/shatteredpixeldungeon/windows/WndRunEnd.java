@@ -87,6 +87,9 @@ public class WndRunEnd extends Window {
 			row("exp", "+" + run.exp, false);
 			boolean up = run.level > run.levelBefore;
 			row("level", up ? run.levelBefore + " > " + run.level : "" + run.level, up);
+			//every third level gives one
+			int points = run.level/3 - run.levelBefore/3;
+			if (points > 0) row("point", "+" + points, true);
 		}
 
 		RedButton shore = new RedButton(Messages.get(this, "shore")) {

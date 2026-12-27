@@ -82,6 +82,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.ShieldCharge;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -99,6 +100,7 @@ import com.shatteredpixel.shatteredpixeldungeon.tiles.RaisedTerrainTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.TerrainFeaturesTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.WallBlockingTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.WallOcclusionTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.ui.AbilityTag;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Banner;
@@ -230,6 +232,8 @@ public class GameScene extends PixelScene {
 	private AttackIndicator attack;
 	private LootIndicator loot;
 	private ActionIndicator action;
+	//only there when the hero has one, in a room run
+	private AbilityTag ability;
 	private ResumeIndicator resume;
 
 	{
@@ -563,6 +567,12 @@ public class GameScene extends PixelScene {
 		action = new ActionIndicator();
 		action.camera = uiCamera;
 		add( action );
+
+		if (ShieldCharge.has( Dungeon.hero )) {
+			ability = new AbilityTag();
+			ability.camera = uiCamera;
+			add( ability );
+		}
 
 		loot = new LootIndicator();
 		loot.camera = uiCamera;
@@ -1125,6 +1135,7 @@ public class GameScene extends PixelScene {
 			pos = statusTop;
 		}
 
+		float bottom = pos;
 		if (scene.tagAttack){
 			scene.attack.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
 			scene.attack.flip(tagsOnLeft);
@@ -1141,6 +1152,25 @@ public class GameScene extends PixelScene {
 			scene.action.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
 			scene.action.flip(tagsOnLeft);
 			pos = scene.action.top();
+		}
+
+		if (scene.ability != null) {
+			int tags = 1;
+			if (scene.tagAttack)    tags++;
+			if (scene.tagLoot)      tags++;
+			if (scene.tagAction)    tags++;
+			if (scene.tagResume)    tags++;
+			//the menu and the danger sign end at 38. With no room left under them it sits beside the column
+			if (tags*Tag.SIZE <= bottom - 38){
+				scene.ability.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
+				pos = scene.ability.top();
+			} else {
+				scene.ability.setRect( tagsOnLeft ? tagWidth : tagLeft - Tag.SIZE, bottom - Tag.SIZE, Tag.SIZE, Tag.SIZE );
+				if (SPDSettings.interfaceSize() == 0){
+					scene.log.setRect( tagsOnLeft ? tagWidth + Tag.SIZE : insets.left, y, uiCamera.width - tagWidth - Tag.SIZE - (tagsOnLeft ? insets.right : insets.left), 0 );
+				}
+			}
+			scene.ability.flip(tagsOnLeft);
 		}
 
 		if (scene.tagResume) {

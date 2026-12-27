@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
@@ -33,6 +34,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.ClassLevel;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -94,7 +98,10 @@ public class BrokenSeal extends Item {
 
 	public int maxShield( int armTier, int armLvl ){
 		// 5-15, based on equip tier and iron will
-		return 3 + 2*armTier + Dungeon.hero.pointsInTalent(Talent.IRON_WILL);
+		int shield = 3 + 2*armTier + Dungeon.hero.pointsInTalent(Talent.IRON_WILL);
+		//class ranks, outside the limits
+		if (Dungeon.rooms) shield += ClassLevel.rank(RoomRun.ability, ClassLevel.SEAL);
+		return shield;
 	}
 
 	@Override
@@ -257,6 +264,8 @@ public class BrokenSeal extends Item {
 		private int cooldown = 0;
 		private float turnsSinceEnemies = 0;
 		private int initialShield = 0;
+		//this one came with no cooldown, from the second seal
+		private boolean second;
 
 		private static int COOLDOWN_START = 150;
 
@@ -351,13 +360,22 @@ public class BrokenSeal extends Item {
 
 		public synchronized void activate() {
 			incShield(maxShield());
-			cooldown = Math.max(0, cooldown+COOLDOWN_START);
+			second = false;
+			if (Dungeon.rooms && ClassLevel.has(RoomRun.ability, ClassLevel.SEAL, ClassLevel.SECOND_SEAL)){
+				//once a region
+				RoomTracker tracker = Buff.affect(target, RoomTracker.class);
+				int region = (Dungeon.room-1)/10 + 1;
+				second = tracker.sealRegion != region;
+				tracker.sealRegion = region;
+			}
+			if (!second) cooldown = Math.max(0, cooldown+COOLDOWN_START);
 			turnsSinceEnemies = 0;
 			initialShield = maxShield();
 		}
 
 		public boolean coolingDown(){
-			return cooldown > 0;
+			//or the next hit would stack a new one on a free one
+			return cooldown > 0 || (second && shielding() > 0);
 		}
 
 		public void reduceCooldown(float percentage){
@@ -385,6 +403,7 @@ public class BrokenSeal extends Item {
 		public static final String COOLDOWN = "cooldown";
 		public static final String TURNS_SINCE_ENEMIES = "turns_since_enemies";
 		public static final String INITIAL_SHIELD = "initial_shield";
+		private static final String SECOND = "second_seal";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
@@ -392,11 +411,13 @@ public class BrokenSeal extends Item {
 			bundle.put(COOLDOWN, cooldown);
 			bundle.put(TURNS_SINCE_ENEMIES, turnsSinceEnemies);
 			bundle.put(INITIAL_SHIELD, initialShield);
+			bundle.put(SECOND, second);
 		}
 
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
+			second = bundle.getBoolean(SECOND);
 			if (bundle.contains(COOLDOWN)) {
 				cooldown = bundle.getInt(COOLDOWN);
 				turnsSinceEnemies = bundle.getFloat(TURNS_SINCE_ENEMIES);

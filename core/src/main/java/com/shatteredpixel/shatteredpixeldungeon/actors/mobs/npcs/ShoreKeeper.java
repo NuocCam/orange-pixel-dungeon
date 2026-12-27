@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MonkSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WandmakerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndClassLevel;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndWeb;
 import com.watabou.noosa.Game;
@@ -157,6 +158,28 @@ public abstract class ShoreKeeper extends NPC {
 		}
 	}
 
+	//for the ones with a screen. The first time they say who they are, and show it when you close that
+	protected void greetAndShow( final Callback show ) {
+		Game.runOnRenderThread(new Callback() {
+			@Override
+			public void call() {
+				if (!(ShatteredPixelDungeon.scene() instanceof GameScene)) return;
+				if (met()){
+					yell(greet());
+					show.call();
+					return;
+				}
+				GameScene.show(new WndKeeper(ShoreKeeper.this){
+					@Override
+					public void hide() {
+						super.hide();
+						show.call();
+					}
+				});
+			}
+		});
+	}
+
 	public static class Ivar extends ShoreKeeper {
 
 		{
@@ -171,23 +194,10 @@ public abstract class ShoreKeeper extends NPC {
 				super.open();
 				return;
 			}
-			Game.runOnRenderThread(new Callback() {
+			greetAndShow(new Callback() {
 				@Override
 				public void call() {
-					if (!(ShatteredPixelDungeon.scene() instanceof GameScene)) return;
-					if (met()){
-						yell(greet());
-						GameScene.show(new WndWeb());
-						return;
-					}
-					//the first time he says who he is, and shows you when you close that
-					GameScene.show(new WndKeeper(Ivar.this){
-						@Override
-						public void hide() {
-							super.hide();
-							GameScene.show(new WndWeb());
-						}
-					});
+					GameScene.show(new WndWeb());
 				}
 			});
 		}
@@ -201,8 +211,12 @@ public abstract class ShoreKeeper extends NPC {
 
 		@Override
 		public void open() {
-			//the class window will open from here, for now she only talks
-			super.open();
+			greetAndShow(new Callback() {
+				@Override
+				public void call() {
+					GameScene.show(new WndClassLevel());
+				}
+			});
 		}
 	}
 

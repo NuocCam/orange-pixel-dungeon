@@ -104,6 +104,8 @@ public class RoomTracker extends Buff {
 	public boolean primed;
 	//the blood debt shield was used in this room
 	private boolean rescued;
+	//the last region the second seal was used in
+	public int sealRegion;
 
 	//talents. Your next hit after a dodge
 	public boolean riposte;
@@ -128,6 +130,7 @@ public class RoomTracker extends Buff {
 		tracker.healed = tracker.shielded = tracker.healPart = tracker.shieldPart = 0;
 		tracker.rescued = tracker.bled = false;
 		tracker.entering = true;
+		Buff.detach( hero, ShieldCharge.Used.class );
 
 		Hunger hunger = Buff.affect( hero, Hunger.class );
 		hunger.affectHunger( -hungerCost() );
@@ -544,6 +547,11 @@ public class RoomTracker extends Buff {
 		return shield;
 	}
 
+	//the healing and shield limits of a room start over
+	public void refill(){
+		healed = shielded = 0;
+	}
+
 	private float limit( Hero hero ){
 		//8% of max health or 4, and only 5% or 3 on entering
 		return entering ? Math.max( 3, hero.HT * 0.05f ) : Math.max( 4, hero.HT * 0.08f );
@@ -565,6 +573,7 @@ public class RoomTracker extends Buff {
 	private static final String RIPOSTE		= "riposte";
 	private static final String BLED		= "bled";
 	private static final String STOMACH		= "stomach";
+	private static final String SEAL_REGION	= "seal_region";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -585,6 +594,7 @@ public class RoomTracker extends Buff {
 		bundle.put( RIPOSTE, riposte );
 		bundle.put( BLED, bled );
 		bundle.put( STOMACH, stomach );
+		bundle.put( SEAL_REGION, sealRegion );
 	}
 
 	@Override
@@ -606,5 +616,6 @@ public class RoomTracker extends Buff {
 		riposte = bundle.getBoolean( RIPOSTE );
 		bled = bundle.getBoolean( BLED );
 		stomach = bundle.getBoolean( STOMACH );
+		sealRegion = bundle.getInt( SEAL_REGION );
 	}
 }

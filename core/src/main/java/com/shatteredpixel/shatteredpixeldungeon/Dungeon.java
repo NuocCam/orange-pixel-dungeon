@@ -91,6 +91,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.ClassLevel;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -440,6 +441,7 @@ public class Dungeon {
 			new ScrollOfUpgrade().identify();
 			//the first room is walked into here, the shore has no talents
 			if (!GamesInProgress.selectedShore) {
+				ClassLevel.startItem( hero );
 				hero.updateHT( true );
 				RoomTracker.webEnter( hero );
 			}

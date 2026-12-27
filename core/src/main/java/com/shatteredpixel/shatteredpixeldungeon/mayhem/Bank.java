@@ -50,6 +50,8 @@ public class Bank {
 	public static int[] classExp;
 	public static int[] ability;
 	public static HeroClass last;
+	//the last weapon asked for at the gate, by its place in ClassLevel.BLADES
+	public static int blade;
 	public static int lastOmen;
 	//the one waiting at the gate
 	public static int nextOmen;
@@ -127,7 +129,7 @@ public class Bank {
 	}
 
 	private static void clear(){
-		obols = points = lastOmen = nextOmen = 0;
+		obols = points = lastOmen = nextOmen = blade = 0;
 		owned = new HashSet<>();
 		web = new HashMap<>();
 		for (HeroClass cls : HeroClass.values()) web.put( cls, new HashSet<String>() );
@@ -148,6 +150,7 @@ public class Bank {
 	private static final String CLASS_EXP	= "class_exp_";
 	private static final String ABILITY		= "ability_";
 	private static final String LAST		= "last";
+	private static final String BLADE		= "blade";
 	private static final String LAST_OMEN	= "last_omen";
 	private static final String NEXT_OMEN	= "next_omen";
 	private static final String FRESH		= "fresh_sets";
@@ -169,6 +172,7 @@ public class Bank {
 			bundle.put( ABILITY + cls.name(), ability[cls.ordinal()] );
 		}
 		bundle.put( LAST, last );
+		bundle.put( BLADE, blade );
 		bundle.put( LAST_OMEN, lastOmen );
 		bundle.put( NEXT_OMEN, nextOmen );
 		bundle.put( FRESH, fresh.toArray( new String[0] ) );
@@ -199,6 +203,7 @@ public class Bank {
 			ability[cls.ordinal()] = bundle.getInt( ABILITY + cls.name() );
 		}
 		last = bundle.getEnum( LAST, HeroClass.class );
+		blade = Math.max( 0, Math.min( bundle.getInt( BLADE ), ClassLevel.BLADES.length-1 ) );
 		lastOmen = bundle.getInt( LAST_OMEN );
 		nextOmen = bundle.getInt( NEXT_OMEN );
 		if (bundle.contains( FRESH )) fresh.addAll( Arrays.asList( bundle.getStringArray( FRESH ) ) );
