@@ -71,6 +71,8 @@ public class RoomRun {
 	public static final int SHOP		= 2;
 	public static final int BLESSING	= 3;
 	public static final int BOSS		= 4;
+	public static final int SMITH		= 5;
+	public static final int MASTER		= 6;
 
 	//omens
 	public static final int NONE		= 0;
@@ -98,6 +100,8 @@ public class RoomRun {
 	//offers in a row without a fight, and if a shop was offered in rooms 6-9
 	public static int dry;
 	public static boolean shopOffered;
+	//one smith door a region, of either kind
+	public static boolean smithOffered;
 	//rooms of this region with a fixed find: two strength potions, the armor, the healing potion
 	public static int[] finds;
 	public static Class weapon;
@@ -118,7 +122,7 @@ public class RoomRun {
 		over = false;
 		locked = new ArrayList<>();
 		paid = dry = crystals = 0;
-		shopOffered = false;
+		shopOffered = smithOffered = false;
 		rollFinds();
 		doors = rollDoors( 2 );
 	}
@@ -181,14 +185,15 @@ public class RoomRun {
 			return new int[]{BOSS};
 		}
 		if (room <= 2) {
-			if (room == 1) shopOffered = false;
+			if (room == 1) shopOffered = smithOffered = false;
 			dry = 0;
 			return new int[]{BATTLE};
 		}
 
 		Random.pushGenerator( id + nextRoom );
 		try {
-			float[] weights = {40, room >= 4 ? 14 : 0, 8, 7};
+			float smith = room >= 4 && !smithOffered ? 1 : 0;
+			float[] weights = {40, room >= 4 ? 14 : 0, 8, 7, 0, 2*smith, smith};
 			//the same quiet room is never entered twice in a row
 			if (type == SHOP || type == BLESSING) weights[type] = 0;
 
@@ -196,6 +201,7 @@ public class RoomRun {
 			int[] offer = {first};
 			if (Random.Int( 3 ) != 0 || omen == FORKED) {
 				weights[first] = 0;
+				if (first == SMITH || first == MASTER) weights[SMITH] = weights[MASTER] = 0;
 				offer = new int[]{first, Random.chances( weights )};
 			}
 
@@ -210,6 +216,7 @@ public class RoomRun {
 			}
 
 			if (room >= 6 && offers( offer, SHOP )) shopOffered = true;
+			if (offers( offer, SMITH ) || offers( offer, MASTER )) smithOffered = true;
 			dry = offers( offer, BATTLE ) || offers( offer, ELITE ) ? 0 : dry+1;
 			return offer;
 		} finally {
@@ -222,11 +229,13 @@ public class RoomRun {
 		int wasType = type;
 		int wasDry = dry;
 		boolean wasOffered = shopOffered;
+		boolean wasSmith = smithOffered;
 		type = doors[door];
 		int[] ahead = rollDoors( Dungeon.room + 2 );
 		type = wasType;
 		dry = wasDry;
 		shopOffered = wasOffered;
+		smithOffered = wasSmith;
 		return ahead;
 	}
 
@@ -333,6 +342,7 @@ public class RoomRun {
 	private static final String PAID		= "paid";
 	private static final String DRY			= "dry";
 	private static final String SHOP_OFFERED	= "shop_offered";
+	private static final String SMITH_OFFERED	= "smith_offered";
 	private static final String FINDS		= "finds";
 	private static final String WEAPON		= "weapon";
 	private static final String CRYSTALS	= "crystals";
@@ -354,6 +364,7 @@ public class RoomRun {
 		run.put( PAID, paid );
 		run.put( DRY, dry );
 		run.put( SHOP_OFFERED, shopOffered );
+		run.put( SMITH_OFFERED, smithOffered );
 		run.put( FINDS, finds );
 		run.put( WEAPON, weapon );
 		run.put( CRYSTALS, crystals );
@@ -376,6 +387,7 @@ public class RoomRun {
 		paid = run.getInt( PAID );
 		dry = run.getInt( DRY );
 		shopOffered = run.getBoolean( SHOP_OFFERED );
+		smithOffered = run.getBoolean( SMITH_OFFERED );
 		finds = run.getIntArray( FINDS );
 		weapon = run.getClass( WEAPON );
 		crystals = run.getInt( CRYSTALS );

@@ -119,12 +119,16 @@ public class Masterwork {
 	}
 
 	//expects an allowed item
-	public static void forge( Item item ){
+	public static void mark( Item item ){
 		if (item instanceof Armor){
 			((Armor) item).masterwork = true;
 		} else {
 			((Weapon) item).masterwork = true;
 		}
+	}
+
+	public static void forge( Item item ){
+		mark( item );
 		Blacksmith.Quest.favor -= COST;
 	}
 

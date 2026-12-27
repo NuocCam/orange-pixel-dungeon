@@ -472,7 +472,8 @@ public class FrozenLevel extends CavesLevel {
 		@Override
 		public void update() {
 			if (visible = Dungeon.level.visited[pos]) {
-				glow.visible = ((FrozenLevel) Dungeon.level).burningAt(pos);
+				//a smith in the room mode never lets his go out
+				glow.visible = Dungeon.rooms || ((FrozenLevel) Dungeon.level).burningAt(pos);
 				fire.play(glow.visible ? lit : cold);
 				super.update();
 			}

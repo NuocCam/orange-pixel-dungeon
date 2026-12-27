@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Alchemy;
@@ -30,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bifrost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Drowsy;
@@ -41,7 +43,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobSpawner;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
@@ -49,6 +55,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.Masterwork;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
@@ -58,6 +65,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurs
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
@@ -66,13 +74,16 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndBlacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndQuest;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Group;
@@ -87,6 +98,7 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -244,6 +256,33 @@ public class RoomLevel extends Level {
 			"#############"
 	};
 
+	//F the furnace, k the smith, _ a laid floor, S a statue
+	private static final String[] SMITH_MAP = {
+			"#############",
+			"##b#######b##",
+			"#...kF......#",
+			"#...__......#",
+			"#...........#",
+			"#...........#",
+			"#.~~.....,,.#",
+			"#.~~........#",
+			"#,....<....,#",
+			"#############"
+	};
+
+	private static final String[] MASTER_MAP = {
+			"#############",
+			"##b#b###b#b##",
+			"#.S_kF____S.#",
+			"#._________.#",
+			"#.S_______S.#",
+			"#....___....#",
+			"#.~~.___.~~.#",
+			"#.~~.___.~~.#",
+			"#,....<....,#",
+			"#############"
+	};
+
 	//what a font can offer, in the same order as the art on the sheet
 	public static final int HEALTH = 0, SIGHT = 1, STORM = 2, FORGE = 3;
 	private static final String[] BLESSINGS = {"health", "sight", "storm", "forge"};
@@ -252,6 +291,9 @@ public class RoomLevel extends Level {
 	public int[] blessings;
 	public int font = -1;
 	public boolean dry;
+
+	//the smith works once, and a master's work may come out a masterwork
+	public boolean forged, masterwork;
 
 	//where the shop puts its things, only needed while it is built
 	private ArrayList<Integer> stalls = new ArrayList<>();
@@ -281,7 +323,7 @@ public class RoomLevel extends Level {
 		Music.INSTANCE.playTracks(SewerLevel.SEWER_TRACK_LIST, SewerLevel.SEWER_TRACK_CHANCES, false);
 	}
 
-	//whether this room has a fight, the shop and the blessing have none
+	//whether this room has a fight, the shop, the blessing and the smiths have none
 	public boolean fight() {
 		return RoomRun.type == RoomRun.BATTLE || RoomRun.type == RoomRun.ELITE || RoomRun.type == RoomRun.BOSS;
 	}
@@ -289,6 +331,8 @@ public class RoomLevel extends Level {
 	protected String[] layout() {
 		if (RoomRun.type == RoomRun.SHOP)       return SHOP_MAP;
 		if (RoomRun.type == RoomRun.BLESSING)   return FONT_MAP;
+		if (RoomRun.type == RoomRun.SMITH)      return SMITH_MAP;
+		if (RoomRun.type == RoomRun.MASTER)     return MASTER_MAP;
 		return MAPS[RoomRun.type == RoomRun.ELITE ? MAPS.length-2 + Random.Int(2) : Random.Int(MAPS.length-2)];
 	}
 
@@ -298,7 +342,8 @@ public class RoomLevel extends Level {
 		String[] layout = layout();
 		setSize(layout[0].length(), layout.length);
 
-		boolean mirrored = Random.Int(2) == 0;
+		//a smith isnt mirrored, or the troll would have his back to the fire
+		boolean mirrored = Random.Int(2) == 0 && layout != SMITH_MAP && layout != MASTER_MAP;
 		int entrance = 0;
 		for (int cell = 0; cell < length(); cell++) {
 			int x = cell % width();
@@ -345,6 +390,18 @@ public class RoomLevel extends Level {
 					map[cell] = Terrain.PEDESTAL;
 					font = cell;
 					break;
+				case '_':
+					map[cell] = Terrain.EMPTY_SP;
+					break;
+				case 'S':
+					map[cell] = Terrain.STATUE_SP;
+					break;
+				case 'F':
+					map[cell] = Terrain.CUSTOM_DECO;
+					SmithFurnace furnace = new SmithFurnace();
+					furnace.pos(cell, this);
+					customTiles.add(furnace);
+					break;
 			}
 		}
 		transitions.add(new LevelTransition(this, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
@@ -373,6 +430,8 @@ public class RoomLevel extends Level {
 			customTiles.add(art);
 		}
 
+		if (RoomRun.type == RoomRun.MASTER) masterwork = Random.Int(10) < 6;
+
 		//a room is one screen, you take it in as you walk in
 		if (RoomRun.omen == RoomRun.LIGHTLESS) viewDistance = 4;
 		else                                   Arrays.fill(visited, true);
@@ -386,6 +445,11 @@ public class RoomLevel extends Level {
 			Mob shopkeeper = new Shopkeeper();
 			shopkeeper.pos = keeper;
 			mobs.add(shopkeeper);
+		}
+		if (RoomRun.type == RoomRun.SMITH || RoomRun.type == RoomRun.MASTER) {
+			Mob smith = new Smith();
+			smith.pos = keeper;
+			mobs.add(smith);
 		}
 		if (cleared) return;
 
@@ -857,6 +921,77 @@ public class RoomLevel extends Level {
 		drain();
 	}
 
+	public final WndBag.ItemSelector anvil = new WndBag.ItemSelector() {
+		@Override
+		public String textPrompt() {
+			return Messages.get(Smith.class, "pick");
+		}
+
+		@Override
+		public boolean itemSelectable( Item item ) {
+			return item.isUpgradable() && item.isIdentified() && !item.cursed;
+		}
+
+		@Override
+		public void onSelect( final Item item ) {
+			//a second window could still be open
+			if (item == null || forged) return;
+			//the master says so before you spend him on one that can't
+			if (RoomRun.type == RoomRun.MASTER && !Masterwork.allowed(item)) {
+				GameScene.show(new WndOptions(new BlacksmithSprite(),
+						Messages.titleCase(Messages.get(Blacksmith.class, "name")),
+						Messages.capitalize(Messages.get(Smith.class, "only_up", item.name())),
+						Messages.get(WndBlacksmith.class, "masterwork_yes"),
+						Messages.get(WndBlacksmith.class, "masterwork_no")) {
+					@Override
+					protected void onSelect( int index ) {
+						if (index == 0 && !forged) hammer(item);
+					}
+				});
+			} else {
+				hammer(item);
+			}
+		}
+	};
+
+	public void hammer( Item item ) {
+		forged = true;
+		//a plain upgrade can lose the enchantment or glyph from +4 on
+		if (item instanceof Weapon && ((Weapon) item).hasGoodEnchant()) {
+			Weapon w = (Weapon) item;
+			w.upgrade(true);
+			//upgrade(true) skips the repair a scroll would do
+			if (w.enchantment instanceof Crystal) ((Crystal) w.enchantment).repair(w, false, 100);
+		} else if (item instanceof Armor && ((Armor) item).hasGoodGlyph()) {
+			((Armor) item).upgrade(true);
+		} else {
+			item.upgrade();
+		}
+
+		Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+		ScrollOfUpgrade.upgrade(Dungeon.hero);
+		Item.evoke(Dungeon.hero);
+		Item.updateQuickslot();
+
+		if (masterwork && Masterwork.allowed(item)) {
+			Masterwork.mark(item);
+			Enchanting.show(Dungeon.hero, item);
+			if (Dungeon.hero.sprite.visible) {
+				new Flare(6, 32).color(0xE46222, true).show(Dungeon.hero.sprite, 3f);
+			}
+			GLog.p(Messages.capitalize(Messages.get(Smith.class, "masterworked", item.name())));
+		} else {
+			GLog.i(Messages.capitalize(Messages.get(Smith.class, "upped", item.name())));
+		}
+
+		//saved at once, or killing the game would show the master's roll for free
+		try {
+			Dungeon.saveAll();
+		} catch (IOException e) {
+			ShatteredPixelDungeon.reportException(e);
+		}
+	}
+
 	private void drain() {
 		dry = true;
 		Sample.INSTANCE.play(Assets.Sounds.DRINK);
@@ -873,6 +1008,9 @@ public class RoomLevel extends Level {
 	public Group addVisuals() {
 		super.addVisuals();
 		SewerLevel.addSewerVisuals(this, visuals);
+		for (CustomTilemap tile : customTiles) {
+			if (tile instanceof SmithFurnace) visuals.add(new FrozenLevel.Furnace(tile.tileX + tile.tileY*width()));
+		}
 		if (font != -1) {
 			//draws nothing itself, it only moves the light on the font
 			visuals.add(new Gizmo() {
@@ -948,6 +1086,8 @@ public class RoomLevel extends Level {
 	private static final String FONT		= "font";
 	private static final String BLESSING		= "blessings";
 	private static final String DRY			= "dry";
+	private static final String FORGED		= "forged";
+	private static final String MASTERWORK	= "masterwork";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -955,6 +1095,8 @@ public class RoomLevel extends Level {
 		bundle.put( DOOR_CELLS, doorCells );
 		bundle.put( CLEARED, cleared );
 		bundle.put( WAVE, wave );
+		bundle.put( FORGED, forged );
+		bundle.put( MASTERWORK, masterwork );
 		if (font != -1) {
 			bundle.put( FONT, font );
 			bundle.put( BLESSING, blessings );
@@ -968,6 +1110,8 @@ public class RoomLevel extends Level {
 		doorCells = bundle.getIntArray( DOOR_CELLS );
 		cleared = bundle.getBoolean( CLEARED );
 		wave = bundle.getInt( WAVE );
+		forged = bundle.getBoolean( FORGED );
+		masterwork = bundle.getBoolean( MASTERWORK );
 		if (bundle.contains( FONT )) {
 			font = bundle.getInt( FONT );
 			blessings = bundle.getIntArray( BLESSING );
@@ -1006,11 +1150,98 @@ public class RoomLevel extends Level {
 		}
 	}
 
+	//the troll from the caves, with none of his quest or favor
+	public static class Smith extends NPC {
+
+		{
+			spriteClass = BlacksmithSprite.class;
+
+			properties.add(Property.IMMOVABLE);
+		}
+
+		@Override
+		public String name() {
+			return Messages.get(Blacksmith.class, "name");
+		}
+
+		@Override
+		public String description() {
+			return Messages.get(Blacksmith.class, "desc");
+		}
+
+		@Override
+		public boolean interact( Char c ) {
+			sprite.turnTo(pos, c.pos);
+			if (c != Dungeon.hero) return true;
+
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					final RoomLevel level = (RoomLevel) Dungeon.level;
+					boolean work = false;
+					for (Item item : Dungeon.hero.belongings) {
+						work |= level.anvil.itemSelectable(item);
+					}
+					if (level.forged) {
+						GameScene.show(new WndQuest(Smith.this, Messages.get(Blacksmith.class, "get_lost")));
+					} else if (!work) {
+						GameScene.show(new WndQuest(Smith.this, Messages.get(Smith.class, "nothing")));
+					} else {
+						GameScene.show(new WndOptions(sprite(), Messages.titleCase(name()),
+								Messages.get(Smith.class, RoomRun.type == RoomRun.MASTER ? "ask_master" : "ask"),
+								Messages.get(Smith.class, "pick"),
+								Messages.get(Smith.class, "leave")) {
+							@Override
+							protected void onSelect( int index ) {
+								if (index == 0) GameScene.selectItem(level.anvil);
+							}
+						});
+					}
+				}
+			});
+			return true;
+		}
+
+		@Override
+		public int defenseSkill( Char enemy ) {
+			return INFINITE_EVASION;
+		}
+
+		@Override
+		public void damage( int dmg, Object src ) {
+			//do nothing
+		}
+
+		@Override
+		public boolean add( Buff buff ) {
+			return false;
+		}
+
+		@Override
+		public boolean reset() {
+			return true;
+		}
+	}
+
+	//always lit, FrozenLevel.Furnace draws it
+	public static class SmithFurnace extends FrozenLevel.FurnaceTile {
+
+		@Override
+		protected boolean burning() {
+			return true;
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return Messages.get(this, "desc");
+		}
+	}
+
 	//what waits behind the door below it
 	public static class DoorSign extends CustomTilemap {
 
 		//in the order of the room types, the same as on the sheet
-		private static final String[] NAMES = {"battle", "elite", "shop", "blessing", "boss"};
+		private static final String[] NAMES = {"battle", "elite", "shop", "blessing", "boss", "smith", "master"};
 
 		public int type;
 
