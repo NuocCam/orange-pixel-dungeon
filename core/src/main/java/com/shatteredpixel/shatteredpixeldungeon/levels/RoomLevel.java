@@ -443,6 +443,14 @@ public class RoomLevel extends Level {
 		if (font != -1) {
 			blessings = new int[]{Random.Int(4), Random.Int(3)};
 			if (blessings[1] >= blessings[0]) blessings[1]++;
+			//blessed hands shows a third
+			if (RoomRun.web.contains("blessed_hands")) {
+				int third;
+				do {
+					third = Random.Int(4);
+				} while (third == blessings[0] || third == blessings[1]);
+				blessings = new int[]{blessings[0], blessings[1], third};
+			}
 			Font art = new Font();
 			art.pos(font, this);
 			customTiles.add(art);

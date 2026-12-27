@@ -60,7 +60,7 @@ public abstract class DamageWand extends Wand{
 			}
 			Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG, 0.75f, 1.2f);
 		}
-		if (Dungeon.rooms) dmg = Bonus.round(dmg * (1 + Bonus.damage(Dungeon.hero, null)));
+		if (Dungeon.rooms) dmg = Bonus.round(dmg * (1 + Bonus.zap(Dungeon.hero, this)));
 		return dmg;
 	}
 

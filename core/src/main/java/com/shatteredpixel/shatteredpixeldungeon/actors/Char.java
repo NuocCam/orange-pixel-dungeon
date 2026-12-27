@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.BellowsWind;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfKinship;
@@ -517,7 +518,11 @@ public abstract class Char extends Actor {
 
 			if (Dungeon.rooms && this instanceof Hero){
 				float share = Bonus.damage((Hero) this, enemy);
+				RoomTracker.onAttack((Hero) this, enemy);
 				//only with something to add, so a plain hit rolls as before
+				if (share > 0) dmg = Bonus.round(dmg * (1 + share));
+			} else if (Dungeon.rooms && alignment == Alignment.ALLY){
+				float share = Bonus.web("ally");
 				if (share > 0) dmg = Bonus.round(dmg * (1 + share));
 			}
 
@@ -762,6 +767,12 @@ public abstract class Char extends Actor {
 			acuStat = INFINITE_ACCURACY;
 		}
 
+		//riposte
+		if (Dungeon.rooms && !magic && attacker == Dungeon.hero && attacker.buff(RoomTracker.class) != null
+				&& attacker.buff(RoomTracker.class).riposte){
+			acuStat = INFINITE_ACCURACY;
+		}
+
 		if (defender.buff(MonkEnergy.MonkAbility.Focus.FocusBuff.class) != null){
 			defStat = INFINITE_EVASION;
 		}
@@ -791,6 +802,7 @@ public abstract class Char extends Actor {
 			acuRoll *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
 		}
 		acuRoll *= accMulti;
+		if (Dungeon.rooms && attacker == Dungeon.hero) acuRoll *= 1 + Bonus.web("accuracy");
 
 		float defRoll = Random.Float( defStat );
 		if (defender.buff(Bless.class) != null) defRoll *= 1.25f;
@@ -808,6 +820,7 @@ public abstract class Char extends Actor {
 			defRoll *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
 		}
 		defRoll *= FerretTuft.evasionMultiplier();
+		if (Dungeon.rooms && defender == Dungeon.hero) defRoll *= 1 + Bonus.web("evasion");
 
 		if (acuRoll >= defRoll){
 			hitMissIcon = FloatingText.getHitReasonIcon(attacker, acuRoll, defender, defRoll);
@@ -975,6 +988,16 @@ public abstract class Char extends Actor {
 		
 		if (!isAlive() || dmg < 0) {
 			return;
+		}
+
+		//talents: your fire and shocks burn harder, and allies last longer
+		if (Dungeon.rooms){
+			if (alignment == Alignment.ENEMY && (src instanceof Burning || src instanceof Electricity
+					|| src instanceof Shocking || src instanceof Blazing)){
+				dmg = Bonus.round(dmg * (1 + Bonus.web("element")));
+			} else if (alignment == Alignment.ALLY && this != Dungeon.hero){
+				dmg = Bonus.round(dmg / (1 + Bonus.web("ally")));
+			}
 		}
 
 		if(isInvulnerable(src.getClass())){

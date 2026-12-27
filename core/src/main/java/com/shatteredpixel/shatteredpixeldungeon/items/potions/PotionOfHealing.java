@@ -41,6 +41,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RimeKnightSprite;
@@ -59,6 +61,8 @@ public class PotionOfHealing extends Potion {
 		identify();
 		cure( hero );
 		heal( hero );
+		//second breath
+		if (Dungeon.rooms && RoomRun.web.contains("second_breath")) RoomTracker.grantShield( hero, hero.HT * 0.1f );
 	}
 
 	//a thrown potion still heals an ally it lands on, but is wasted on anything else

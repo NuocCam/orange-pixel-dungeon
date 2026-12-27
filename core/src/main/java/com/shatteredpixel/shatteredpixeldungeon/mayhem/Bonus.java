@@ -21,24 +21,62 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
+import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFireblast;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFrost;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
-//what augments and sets add to the hero's numbers, each sum with its limit
+//what augments, sets and talents add to the hero's numbers, each sum with its limit
 public class Bonus {
 
 	public static float damage( Hero hero, Char enemy ){
 		//a share of extra damage, enemy is null for zaps
+		float share = always( hero );
+
+		if (enemy == null){
+			share += web( "wand" );
+		} else {
+			share += web( hero.belongings.attackingWeapon() instanceof MissileWeapon ? "ranged" : "melee" );
+			if (enemy instanceof Mob && ((Mob) enemy).surprisedBy( hero )) share += web( "surprise" );
+			if (RoomRun.web.contains( "long_shot" )){
+				int between = Dungeon.level.distance( hero.pos, enemy.pos ) - 1;
+				share += Math.min( 0.15f, 0.03f * Math.max( 0, between ) );
+			}
+
+			//the next hit after a kill, zaps dont use it up so they dont get it
+			RoomTracker tracker = hero.buff( RoomTracker.class );
+			if (tracker != null && tracker.riposte) share += 0.25f;
+			if (tracker != null && tracker.primed && AugmentSet.LONG_HUNT.has( hero, 2 )){
+				share += AugmentSet.LONG_HUNT.has( hero, 3 ) ? 0.35f : 0.2f;
+			}
+			if (MobPart.body( enemy ).buff( Burning.class ) != null && AugmentSet.WILDFIRE.has( hero, 3 )){
+				share += 0.15f;
+			}
+		}
+
+		//faster hits have less room left, damage a turn stops at 60% more too
+		if (enemy != null) share = Math.min( 1.6f / (1 + speed( hero, hero.belongings.attackingWeapon() )) - 1, share );
+		return Math.min( 0.6f, share );
+	}
+
+	//what is there whatever you hit
+	private static float always( Hero hero ){
 		float share = 0;
 
 		BloodDebt.GlassFang fang = hero.buff( BloodDebt.GlassFang.class );
@@ -49,22 +87,31 @@ public class Bonus {
 			share += Math.min( 2*(RoomRun.elites + RoomRun.bosses), belt.value( belt.rank ) ) / 100f;
 		}
 
-		if (enemy != null){
-			//the next hit after a kill, zaps dont use it up so they dont get it
-			RoomTracker tracker = hero.buff( RoomTracker.class );
-			if (tracker != null && tracker.primed && AugmentSet.LONG_HUNT.has( hero, 2 )){
-				share += AugmentSet.LONG_HUNT.has( hero, 3 ) ? 0.35f : 0.2f;
-			}
-			if (MobPart.body( enemy ).buff( Burning.class ) != null && AugmentSet.WILDFIRE.has( hero, 3 )){
-				share += 0.15f;
-			}
-		}
+		return share;
+	}
 
+	//a talent stat as a share. Health is in points, so it goes to Web.sum itself
+	public static float web( String stat ){
+		return Web.sum( RoomRun.web, stat ) / 100f;
+	}
+
+	public static float zap( Hero hero, Wand wand ){
+		float share = damage( hero, null );
+		if (wand instanceof WandOfFireblast || wand instanceof WandOfFrost || wand instanceof WandOfLightning){
+			share += web( "element" );
+		}
 		return Math.min( 0.6f, share );
 	}
 
+	//weapon is null for bare hands
+	public static float speed( Hero hero, KindOfWeapon weapon ){
+		float damage = Math.min( 0.6f, always( hero ) + web( weapon instanceof MissileWeapon ? "ranged" : "melee" ) );
+		//speed gets what damage leaves. Both multiply, so it is worth less the harder you hit
+		return Math.min( web( "speed" ), 0.6f - damage ) / (1 + damage);
+	}
+
 	public static int armor( Hero hero, int dr ){
-		int armor = 0;
+		float armor = dr * web( "armor" );
 
 		Wildfire.AshCloak cloak = hero.buff( Wildfire.AshCloak.class );
 		if (cloak != null){
@@ -78,15 +125,15 @@ public class Bonus {
 		}
 
 		//at most 30% of what you rolled or 4
-		return Math.min( armor, Math.max( 4, Math.round( dr*0.3f ) ) );
+		return round( Math.min( armor, Math.max( 4, Math.round( dr*0.3f ) ) ) );
 	}
 
 	public static int health( Hero hero, int HT ){
+		int more = round( Web.sum( RoomRun.web, "health" ) );
 		LongHunt.Gladiator gladiator = hero.buff( LongHunt.Gladiator.class );
-		if (gladiator != null){
-			//at most 10% or 10
-			HT += Math.min( gladiator.health, Math.max( 10, Math.round( HT*0.1f ) ) );
-		}
+		if (gladiator != null) more += gladiator.health;
+		//at most 10% or 10
+		HT += Math.min( more, Math.max( 10, Math.round( HT*0.1f ) ) );
 		if (hero.buff( BloodDebt.GlassFang.class ) != null) HT = Math.round( HT*0.8f );
 		return Math.max( 10, HT );
 	}

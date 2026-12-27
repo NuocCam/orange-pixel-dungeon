@@ -24,12 +24,14 @@ package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -38,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
@@ -57,6 +60,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourg
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.UnstableSpellbook;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
@@ -101,6 +105,14 @@ public class RoomTracker extends Buff {
 	//the blood debt shield was used in this room
 	private boolean rescued;
 
+	//talents. Your next hit after a dodge
+	public boolean riposte;
+	//the one you just took by surprise
+	private int struck;
+	private boolean bled;
+	//iron stomach let a starving room pass
+	private boolean stomach;
+
 	public int pending;
 	public int picks;
 	public int rerolls = 1;
@@ -114,12 +126,20 @@ public class RoomTracker extends Buff {
 	public static void enter( Hero hero, Level level ){
 		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
 		tracker.healed = tracker.shielded = tracker.healPart = tracker.shieldPart = 0;
-		tracker.rescued = false;
+		tracker.rescued = tracker.bled = false;
 		tracker.entering = true;
 
 		Hunger hunger = Buff.affect( hero, Hunger.class );
 		hunger.affectHunger( -hungerCost() );
-		if (hunger.isStarving()) {
+		boolean starving = hunger.isStarving();
+		//iron stomach lets the first starving room pass
+		if (!starving) {
+			tracker.stomach = false;
+		} else if (RoomRun.web.contains( "iron_stomach" ) && !tracker.stomach) {
+			tracker.stomach = true;
+			starving = false;
+		}
+		if (starving) {
 			//never takes the last point
 			hero.HP = Math.max( 1, hero.HP - Math.round( hero.HT * 0.1f ) );
 		} else {
@@ -127,6 +147,7 @@ public class RoomTracker extends Buff {
 			float share = Dungeon.room <= 3 ? 0.4f : 0.2f;
 			hero.HP = Math.min( hero.HT, hero.HP + Math.round( hero.HT * share ) );
 		}
+		webEnter( hero );
 		chargeTurns( hero, 200 );
 
 		//level is the new room, it may not be switched to yet
@@ -137,6 +158,43 @@ public class RoomTracker extends Buff {
 		}
 
 		tracker.entering = false;
+
+		//talent healing is its own part of walking in, only the 8% of the room holds it
+		if (!starving){
+			float mend = Math.min( hero.HT * Bonus.web( "healing" ), tracker.limit( hero ) - tracker.healed );
+			mend = Math.max( 0, Math.min( mend, hero.HT - hero.HP ) );
+			tracker.healed += mend;
+			hero.HP += Bonus.round( mend );
+		}
+	}
+
+	//what talents give for walking into a room, the first one too
+	public static void webEnter( Hero hero ){
+		if (RoomRun.web.contains( "bulwark" ) && (RoomRun.type == RoomRun.BATTLE
+				|| RoomRun.type == RoomRun.ELITE || RoomRun.type == RoomRun.BOSS)){
+			grantShield( hero, Math.max( 1, Math.round( hero.HT * 0.04f ) ) );
+		}
+		if (RoomRun.web.contains( "hunters_eye" )) Buff.prolong( hero, MindVision.class, 5f );
+		if (RoomRun.web.contains( "deep_well" )) deepen( hero );
+	}
+
+	//one more charge for the best wand, picked again in every room
+	private static void deepen( Hero hero ){
+		ArrayList<Wand> wands = hero.belongings.getAllItems( Wand.class );
+		for (MagesStaff staff : hero.belongings.getAllItems( MagesStaff.class )){
+			if (staff.wand() != null) wands.add( staff.wand() );
+		}
+		Wand best = null;
+		for (Wand wand : wands){
+			if (best == null || wand.level() > best.level()) best = wand;
+		}
+		for (Wand wand : wands){
+			if (wand.deep != (wand == best)){
+				wand.deep = wand == best;
+				wand.maxCharges += wand.deep ? 1 : -1;
+				wand.curCharges = Math.min( wand.curCharges, wand.maxCharges );
+			}
+		}
 	}
 
 	private static int hungerCost(){
@@ -148,11 +206,14 @@ public class RoomTracker extends Buff {
 		Hunger hunger = hero.buff( Hunger.class );
 		int level = hunger == null ? 0 : hunger.hunger();
 		//a meat pie isnt counted, it also runs out by turns
-		return (int)(Hunger.STARVING - 1 - level) / hungerCost();
+		int rooms = (int)(Hunger.STARVING - 1 - level) / hungerCost();
+		if (level < Hunger.STARVING && RoomRun.web.contains( "iron_stomach" )) rooms++;
+		return rooms;
 	}
 
 	public static void chargeTurns( Hero hero, int turns ){
 		//gives what that many turns of waiting would in a normal run
+		turns = Bonus.round( turns * (1 + Bonus.web( "charge" )) );
 		//a blast can kill while this runs, so its put back as it was
 		boolean wasCharging = Regeneration.charging;
 		Regeneration.charging = true;
@@ -206,6 +267,12 @@ public class RoomTracker extends Buff {
 
 		LongHunt.Bounty.Mark.claim( mob );
 
+		RoomTracker tracker = hero.buff( RoomTracker.class );
+		if (real && cause == hero && tracker != null && tracker.struck == mob.id() && RoomRun.web.contains( "cutpurse" )){
+			Heap heap = Dungeon.level.drop( new Gold( 8 ), mob.pos );
+			if (heap.sprite != null) heap.sprite.drop();
+		}
+
 		if (real && !mob.buffs( ChampionEnemy.class ).isEmpty()){
 			LongHunt.Gladiator gladiator = hero.buff( LongHunt.Gladiator.class );
 			if (gladiator != null){
@@ -236,9 +303,26 @@ public class RoomTracker extends Buff {
 		if (chain != null && !Char.hasProp( mob, Char.Property.BOSS )) chain.blast( mob );
 	}
 
-	public static void onHit( Hero hero, Char enemy ){
+	//before the hit lands and wakes the enemy up
+	public static void onAttack( Hero hero, Char enemy ){
+		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
+		tracker.struck = enemy instanceof Mob && ((Mob) enemy).surprisedBy( hero ) ? enemy.id() : 0;
+		tracker.riposte = false;
+	}
+
+	public static void onDodge( Hero hero ){
+		if (RoomRun.web.contains( "riposte" )) Buff.affect( hero, RoomTracker.class ).riposte = true;
+	}
+
+	public static void onHit( Hero hero, Char enemy, int damage ){
 		if (enemy.alignment != Char.Alignment.ENEMY) return;
-		Buff.affect( hero, RoomTracker.class ).primed = false;
+		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
+		tracker.primed = false;
+
+		if (!tracker.bled && tracker.struck == enemy.id() && RoomRun.web.contains( "first_blood" )){
+			tracker.bled = true;
+			Buff.affect( enemy, Bleeding.class ).set( Math.max( 2, damage / 4f ) );
+		}
 
 		if (hero.HP < hero.HT/2f){
 			if (AugmentSet.BLOOD_DEBT.has( hero, 3 ))       grantHeal( hero, 2 );
@@ -478,6 +562,9 @@ public class RoomTracker extends Buff {
 	private static final String HIDDEN		= "hidden";
 	private static final String OFFER		= "offer";
 	private static final String SEEN		= "seen";
+	private static final String RIPOSTE		= "riposte";
+	private static final String BLED		= "bled";
+	private static final String STOMACH		= "stomach";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -495,6 +582,9 @@ public class RoomTracker extends Buff {
 		bundle.put( HIDDEN, hidden );
 		if (offer != null) bundle.put( OFFER, offer );
 		bundle.put( SEEN, seen );
+		bundle.put( RIPOSTE, riposte );
+		bundle.put( BLED, bled );
+		bundle.put( STOMACH, stomach );
 	}
 
 	@Override
@@ -513,5 +603,8 @@ public class RoomTracker extends Buff {
 		hidden = bundle.getBoolean( HIDDEN );
 		if (bundle.contains( OFFER )) offer = bundle.getIntArray( OFFER );
 		seen = bundle.getLong( SEEN );
+		riposte = bundle.getBoolean( RIPOSTE );
+		bled = bundle.getBoolean( BLED );
+		stomach = bundle.getBoolean( STOMACH );
 	}
 }

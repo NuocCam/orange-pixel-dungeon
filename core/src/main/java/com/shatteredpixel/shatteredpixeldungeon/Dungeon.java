@@ -92,6 +92,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
@@ -437,6 +438,11 @@ public class Dungeon {
 			new PotionOfStrength().identify();
 			new ScrollOfIdentify().identify();
 			new ScrollOfUpgrade().identify();
+			//the first room is walked into here, the shore has no talents
+			if (!GamesInProgress.selectedShore) {
+				hero.updateHT( true );
+				RoomTracker.webEnter( hero );
+			}
 		}
 		//the oath takes its share of the starting health too, and the egg starts in the pack
 		if (dragonOath) {

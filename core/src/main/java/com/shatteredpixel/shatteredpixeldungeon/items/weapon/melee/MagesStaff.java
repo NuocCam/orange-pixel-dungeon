@@ -349,7 +349,7 @@ public class MagesStaff extends MeleeWeapon {
 			int curCharges = wand.curCharges;
 			wand.level(level());
 			//gives the wand one additional max charge
-			wand.maxCharges = Math.min(wand.maxCharges + 1, 10);
+			wand.maxCharges = Math.min(wand.maxCharges + 1, wand.deep ? 11 : 10);
 			wand.curCharges = Math.min(curCharges + (levelled ? 1 : 0), wand.maxCharges);
 			updateQuickslot();
 		}
@@ -413,6 +413,10 @@ public class MagesStaff extends MeleeWeapon {
 		return staff;
 	}
 
+	public Wand wand(){
+		return wand;
+	}
+
 	private static final String WAND = "wand";
 
 	@Override
@@ -426,7 +430,7 @@ public class MagesStaff extends MeleeWeapon {
 		super.restoreFromBundle(bundle);
 		wand = (Wand) bundle.get(WAND);
 		if (wand != null) {
-			wand.maxCharges = Math.min(wand.maxCharges + 1, 10);
+			wand.maxCharges = Math.min(wand.maxCharges + 1, wand.deep ? 11 : 10);
 		}
 	}
 

@@ -700,6 +700,8 @@ public class Hero extends Char {
 
 	@Override
 	public String defenseVerb() {
+		if (Dungeon.rooms) RoomTracker.onDodge( this );
+
 		Combo.ParryTracker parry = buff(Combo.ParryTracker.class);
 		if (parry != null){
 			parry.parried = true;
@@ -921,6 +923,8 @@ public class Hero extends Char {
 			if (buff(Machete.SwordDance.class) != null){
 				speed += 0.6f;
 			}
+
+			if (Dungeon.rooms) speed *= 1 + Bonus.speed(this, null);
 
 			//and augments + brawler's stance! My goodness, so many options now compared to 2014!
 			if (RingOfForce.unarmedGetsWeaponAugment(this)){
@@ -1708,7 +1712,7 @@ public class Hero extends Char {
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
 		if (Dungeon.mayhem) MayhemAugment.Bloodthirst.drink( this, enemy, damage );
-		if (Dungeon.rooms) RoomTracker.onHit( this, enemy );
+		if (Dungeon.rooms) RoomTracker.onHit( this, enemy, damage );
 		//a blazing weapon only sets its fire further down
 		boolean lit = enemy.buff( Burning.class ) != null;
 		damage = ChargingHorn.gore(this, enemy, damage);

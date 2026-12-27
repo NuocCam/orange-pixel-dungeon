@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Web;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FerrymanSprite;
@@ -38,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.MonkSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WandmakerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeeper;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndWeb;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.utils.Callback;
@@ -163,8 +165,31 @@ public abstract class ShoreKeeper extends NPC {
 
 		@Override
 		public void open() {
-			//the talent web will open from here, for now he only talks
-			super.open();
+			Web.load();
+			//a web which cant be read, he only talks
+			if (Web.key.length == 0){
+				super.open();
+				return;
+			}
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					if (!(ShatteredPixelDungeon.scene() instanceof GameScene)) return;
+					if (met()){
+						yell(greet());
+						GameScene.show(new WndWeb());
+						return;
+					}
+					//the first time he says who he is, and shows you when you close that
+					GameScene.show(new WndKeeper(Ivar.this){
+						@Override
+						public void hide() {
+							super.hide();
+							GameScene.show(new WndWeb());
+						}
+					});
+				}
+			});
 		}
 	}
 

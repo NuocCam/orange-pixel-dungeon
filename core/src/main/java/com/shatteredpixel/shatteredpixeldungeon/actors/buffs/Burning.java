@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.SealedScroll;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -212,6 +213,8 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 				}
 			}
 		}
+		//kindling
+		if (Dungeon.rooms && ch.alignment == Char.Alignment.ENEMY && RoomRun.web.contains("kindling")) duration *= 1.5f;
 		if (left < duration) {
 			left = duration;
 			ch.needsIncomingDOTUpdate = true;

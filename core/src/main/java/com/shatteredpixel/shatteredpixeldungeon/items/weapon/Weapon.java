@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
 
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bonus;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
@@ -370,6 +371,8 @@ abstract public class Weapon extends KindOfWeapon {
 					&& hero.belongings.weapon.getClass() == hero.belongings.secondWep.getClass()) {
 				multi *= 2;
 			}
+
+			if (Dungeon.rooms) multi *= 1 + Bonus.speed(hero, this);
 		}
 
 		return multi;

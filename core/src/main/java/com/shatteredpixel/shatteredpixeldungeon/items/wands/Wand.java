@@ -91,6 +91,8 @@ public abstract class Wand extends Item {
 	
 	public boolean curseInfusionBonus = false;
 	public int resinBonus = 0;
+	//deep well holds one charge more
+	public boolean deep;
 
 	private static final int USES_TO_ID = 10;
 	private float usesLeftToID = USES_TO_ID;
@@ -458,7 +460,7 @@ public abstract class Wand extends Item {
 	}
 
 	public void updateLevel() {
-		maxCharges = maxChargesAt( level() );
+		maxCharges = maxChargesAt( level() ) + (deep ? 1 : 0);
 		curCharges = Math.min( curCharges, maxCharges );
 	}
 	
@@ -643,6 +645,7 @@ public abstract class Wand extends Item {
 	private static final String PARTIALCHARGE       = "partialCharge";
 	private static final String CURSE_INFUSION_BONUS= "curse_infusion_bonus";
 	private static final String RESIN_BONUS         = "resin_bonus";
+	private static final String DEEP                = "deep";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -654,6 +657,7 @@ public abstract class Wand extends Item {
 		bundle.put( PARTIALCHARGE , partialCharge );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( RESIN_BONUS, resinBonus );
+		if (deep) bundle.put( DEEP, true );
 	}
 	
 	@Override
@@ -663,6 +667,7 @@ public abstract class Wand extends Item {
 		availableUsesToID = bundle.getInt( AVAILABLE_USES );
 		curseInfusionBonus = bundle.getBoolean(CURSE_INFUSION_BONUS);
 		resinBonus = bundle.getInt(RESIN_BONUS);
+		deep = bundle.getBoolean(DEEP);
 
 		updateLevel();
 

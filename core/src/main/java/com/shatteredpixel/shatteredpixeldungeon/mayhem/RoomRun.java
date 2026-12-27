@@ -84,6 +84,7 @@ import com.watabou.utils.Reflection;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 
 //a run through single rooms. Like Dungeon, everything about it is static
 public class RoomRun {
@@ -127,6 +128,8 @@ public class RoomRun {
 	//paid out, so it can't be saved again
 	public static boolean over;
 	public static ArrayList<Class> locked = new ArrayList<>();
+	//the talents you came through the gate with, by their keys
+	public static HashSet<String> web = new HashSet<>();
 
 	//the last room which gave its obols and experience
 	public static int paid;
@@ -168,6 +171,8 @@ public class RoomRun {
 		}
 		fresh = new ArrayList<>();
 		for (String set : Bank.fresh) fresh.add( WEAPON_SETS[Arrays.asList( SET_NAMES ).indexOf( set )][0] );
+		web = new HashSet<>();
+		for (int talent : Web.owned( GamesInProgress.selectedClass )) web.add( Web.key[talent] );
 		omen = gate;
 		gate = NONE;
 		unsaved = omen != NONE || !fresh.isEmpty();
@@ -207,6 +212,7 @@ public class RoomRun {
 		//no slot, so nothing done there can ever touch a saved game
 		GamesInProgress.curSlot = 0;
 		GamesInProgress.selectedShore = true;
+		web = new HashSet<>();
 		descend();
 	}
 
@@ -477,6 +483,7 @@ public class RoomRun {
 	private static final String WEAPON		= "weapon";
 	private static final String CRYSTALS	= "crystals";
 	private static final String FRESH		= "fresh_weapons";
+	private static final String WEB			= "web";
 
 	public static void store( Bundle bundle ){
 		Bundle run = new Bundle();
@@ -500,6 +507,7 @@ public class RoomRun {
 		run.put( WEAPON, weapon );
 		run.put( CRYSTALS, crystals );
 		run.put( FRESH, fresh.toArray( new Class[0] ) );
+		run.put( WEB, web.toArray( new String[0] ) );
 		bundle.put( ROOM_RUN, run );
 	}
 
@@ -526,6 +534,8 @@ public class RoomRun {
 		//runs from before the shore dont have it
 		fresh = new ArrayList<>();
 		if (run.contains( FRESH )) fresh.addAll( Arrays.asList( run.getClassArray( FRESH ) ) );
+		web = new HashSet<>();
+		if (run.contains( WEB )) web.addAll( Arrays.asList( run.getStringArray( WEB ) ) );
 		over = false;
 		unsaved = false;
 	}

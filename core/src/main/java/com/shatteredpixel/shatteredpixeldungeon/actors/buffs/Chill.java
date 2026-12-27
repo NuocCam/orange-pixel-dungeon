@@ -21,7 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -40,6 +42,22 @@ public class Chill extends FlavourBuff {
 		Buff.detach( target, Burning.class );
 
 		return super.attachTo(target);
+	}
+
+	//kindling
+	@Override
+	protected void spend( float time ) {
+		super.spend( time * kindled() );
+	}
+
+	@Override
+	protected void postpone( float time ) {
+		super.postpone( time * kindled() );
+	}
+
+	private float kindled(){
+		//an immune one never got it, so there is no target
+		return Dungeon.rooms && target != null && target.alignment == Char.Alignment.ENEMY && RoomRun.web.contains("kindling") ? 1.5f : 1;
 	}
 
 	//reduces speed by 10% for every turn remaining, capping at 50%
