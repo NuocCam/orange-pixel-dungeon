@@ -54,22 +54,27 @@ import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Masterwork;
+import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnchantment;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.ShopRoom;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -229,17 +234,19 @@ public class RoomLevel extends Level {
 		}
 	};
 
-	//the quiet rooms: $ is for sale, k the keeper, p his pot, e the crystals, f the font
+	//the quiet rooms: $ is for sale, R his best thing, k the keeper, p his pot, e the crystals
+	//B a bookshelf, o a barrel, _ a laid floor, f the font
 	private static final String[] SHOP_MAP = {
 			"#############",
-			"##b#######b##",
-			"#...........#",
-			"#..$$$.$$$..#",
-			"#..$..k..$..#",
-			"#...........#",
-			"#.p.........#",
-			"#.e.....,,..#",
-			"#,....<....,#",
+			"##b##BBB##b##",
+			"#o..__k__..o#",
+			"#._$_$_$_$_.#",
+			"#._________.#",
+			"#.$_$_R_$_$.#",
+			"#._________.#",
+			"#._$_$_$_$_.#",
+			"#.p......oo.#",
+			"#.e...<....,#",
 			"#############"
 	};
 
@@ -256,7 +263,7 @@ public class RoomLevel extends Level {
 			"#############"
 	};
 
-	//F the furnace, k the smith, _ a laid floor, S a statue
+	//F the furnace, k the smith, S a statue
 	private static final String[] SMITH_MAP = {
 			"#############",
 			"##b#######b##",
@@ -373,6 +380,16 @@ public class RoomLevel extends Level {
 				case '$':
 					map[cell] = Terrain.EMPTY_SP;
 					stalls.add(cell);
+					break;
+				case 'R':
+					map[cell] = Terrain.PEDESTAL;
+					stalls.add(cell);
+					break;
+				case 'B':
+					map[cell] = Terrain.BOOKSHELF;
+					break;
+				case 'o':
+					map[cell] = Terrain.REGION_DECO;
 					break;
 				case 'k':
 					map[cell] = Terrain.EMPTY_SP;
@@ -516,7 +533,7 @@ public class RoomLevel extends Level {
 	protected void createItems() {
 		if (RoomRun.type == RoomRun.SHOP) {
 			Weapon weapon = (Weapon) Generator.random(Generator.wepTiers[1]);
-			weapon.enchant(null);
+			weapon.enchant();
 			weapon.cursed = false;
 			weapon.level(0);
 			MissileWeapon thrown = (MissileWeapon) Generator.random(Generator.misTiers[1]);
@@ -524,13 +541,25 @@ public class RoomLevel extends Level {
 			thrown.cursed = false;
 			thrown.level(0);
 
+			Item rare = Generator.random(Random.oneOf(Generator.Category.WAND, Generator.Category.RING, Generator.Category.ARTIFACT));
+			rare.level(0);
+			rare.cursed = false;
+			Item bag = ShopRoom.ChooseBag(Dungeon.hero.belongings);
+
+			//gear, then things to drink and read around the rare one, then supplies
 			ArrayList<Item> stock = new ArrayList<>();
-			stock.add((Random.Int(2) == 0 ? weapon : new LeatherArmor()).identify(false));
+			stock.add(weapon.identify(false));
+			stock.add(new LeatherArmor().inscribe().identify(false));
 			stock.add(thrown.identify(false));
+			stock.add(bag != null ? bag : new Honeypot());
 			stock.add(new PotionOfHealing());
-			for (int i = 0; i < 2; i++) stock.add(Generator.random(Generator.Category.POTION));
+			stock.add(Generator.random(Generator.Category.POTION));
+			stock.add(rare.identify(false));
 			for (int i = 0; i < 2; i++) stock.add(Generator.random(Generator.Category.SCROLL));
+			stock.add(Generator.random(Generator.Category.POTION));
 			stock.add(new Food());
+			stock.add(new Bomb.DoubleBomb());
+			stock.add(Random.Int(2) == 0 ? new Stylus() : new StoneOfAugmentation());
 			for (int i = 0; i < stock.size(); i++) drop(stock.get(i), stalls.get(i)).type = Heap.Type.FOR_SALE;
 
 			int region = (Dungeon.room-1) / 10 + 1;
@@ -540,25 +569,24 @@ public class RoomLevel extends Level {
 			}
 		}
 
-		//a room with a fight pays when it is won
-		if (cleared) {
-			for (Item item : RoomRun.finds()) lay(item);
-		}
+		//its there from the start, the doors stay shut until you earned it
+		for (Item item : cleared ? RoomRun.finds() : loot()) lay(item);
 	}
 
-	//as near the middle as there is space
-	private void lay( Item item ) {
-		int middle = width()/2 + width()*(height()/2);
-		int best = -1;
-		for (int cell = 0; cell < length(); cell++) {
-			if (passable[cell] && !water[cell] && map[cell] != Terrain.HIGH_GRASS
-					&& map[cell] != Terrain.ENTRANCE && map[cell] != Terrain.UNLOCKED_EXIT && heaps.get(cell) == null
-					&& map[cell] != Terrain.PEDESTAL && findMob(cell) == null
-					&& (best == -1 || trueDistance(cell, middle) < trueDistance(best, middle))) {
-				best = cell;
+	//anywhere dry with some space around. Never on a laid floor, it would look like its for sale
+	protected void lay( Item item ) {
+		ArrayList<Integer> cells = new ArrayList<>();
+		for (int space = 3; space > 0 && cells.isEmpty(); space--) {
+			for (int cell = 0; cell < length(); cell++) {
+				if (!passable[cell] || water[cell] || findMob(cell) != null || distance(cell, entrance()) < space
+						|| map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.UNLOCKED_EXIT
+						|| map[cell] == Terrain.PEDESTAL || map[cell] == Terrain.EMPTY_SP) continue;
+				boolean near = false;
+				for (Heap heap : heaps.valueList()) near |= distance(cell, heap.pos) < space;
+				if (!near) cells.add(cell);
 			}
 		}
-		drop(item, best);
+		drop(item, Random.element(cells));
 	}
 
 	//kept, so a second call doesn't start a second one
@@ -654,8 +682,6 @@ public class RoomLevel extends Level {
 		if (cleared) return;
 		cleared = true;
 
-		for (Item item : loot()) lay(item);
-
 		for (int door : doorCells) {
 			set(door, Terrain.UNLOCKED_EXIT, this);
 			GameScene.updateMap(door);
@@ -667,8 +693,8 @@ public class RoomLevel extends Level {
 		pay();
 	}
 
-	//what a won fight leaves behind
-	protected ArrayList<Item> loot() {
+	//what lies around in a room with a fight
+	private ArrayList<Item> loot() {
 		ArrayList<Item> loot = RoomRun.finds();
 		boolean elite = RoomRun.type == RoomRun.ELITE;
 		//sure gear takes the place of a random find
@@ -1055,6 +1081,8 @@ public class RoomLevel extends Level {
 		switch (tile) {
 			case Terrain.WATER:
 				return Messages.get(SewerLevel.class, "water_name");
+			case Terrain.REGION_DECO:
+				return Messages.get(SewerLevel.class, "region_deco_name");
 			case Terrain.ENTRANCE:
 				return Messages.get(this, "entrance_name");
 			case Terrain.LOCKED_EXIT:
@@ -1076,6 +1104,10 @@ public class RoomLevel extends Level {
 				return Messages.get(this, "door_desc");
 			case Terrain.EMPTY_DECO:
 				return Messages.get(SewerLevel.class, "empty_deco_desc");
+			case Terrain.BOOKSHELF:
+				return Messages.get(SewerLevel.class, "bookshelf_desc");
+			case Terrain.REGION_DECO:
+				return Messages.get(SewerLevel.class, "region_deco_desc");
 		}
 		return super.tileDesc(tile);
 	}

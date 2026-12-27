@@ -60,8 +60,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
@@ -425,6 +428,16 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+		if (rooms) {
+			//every hero knows the same three. The same roll again, so only what the class knew is forgotten
+			Random.pushGenerator( seed+1 );
+				Scroll.initLabels();
+				Potion.initColors();
+			Random.popGenerator();
+			new PotionOfStrength().identify();
+			new ScrollOfIdentify().identify();
+			new ScrollOfUpgrade().identify();
+		}
 		//the oath takes its share of the starting health too, and the egg starts in the pack
 		if (dragonOath) {
 			hero.updateHT( false );

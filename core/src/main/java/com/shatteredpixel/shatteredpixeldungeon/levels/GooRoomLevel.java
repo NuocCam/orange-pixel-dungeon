@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Goo;
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
@@ -31,8 +30,6 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
-
-import java.util.ArrayList;
 
 //Goo in the water between four pillars. The door after him ends the run
 public class GooRoomLevel extends RoomLevel {
@@ -76,11 +73,16 @@ public class GooRoomLevel extends RoomLevel {
 		mobs.add(goo);
 	}
 
+	//his scroll only comes once he is beaten
 	@Override
-	protected ArrayList<Item> loot() {
-		ArrayList<Item> loot = RoomRun.finds();
-		loot.add(new ScrollOfUpgrade());
-		return loot;
+	protected void createItems() {
+	}
+
+	@Override
+	public void clear() {
+		if (cleared) return;
+		super.clear();
+		lay(new ScrollOfUpgrade());
 	}
 
 	@Override
