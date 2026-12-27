@@ -50,11 +50,6 @@ public class BloodDebt {
 		public int value( int rank ) {
 			return new int[]{5, 8, 12}[rank-1];
 		}
-
-		@Override
-		public int iconIndex() {
-			return 47;
-		}
 	}
 
 	public static class BorrowedTime extends Augment {
@@ -80,11 +75,6 @@ public class BloodDebt {
 		@Override
 		public boolean costly() {
 			return true;
-		}
-
-		@Override
-		public int iconIndex() {
-			return 80;
 		}
 
 		@Override
@@ -137,11 +127,6 @@ public class BloodDebt {
 		public int value( int rank ) {
 			return rank + 1;
 		}
-
-		@Override
-		public int iconIndex() {
-			return 12;
-		}
 	}
 
 	public static class SecondWind extends Augment.OnceARoom {
@@ -159,11 +144,6 @@ public class BloodDebt {
 		@Override
 		public int value( int rank ) {
 			return 2 + 2*rank;
-		}
-
-		@Override
-		public int iconIndex() {
-			return 35;
 		}
 
 		@Override
@@ -202,11 +182,6 @@ public class BloodDebt {
 		@Override
 		public boolean costly() {
 			return true;
-		}
-
-		@Override
-		public int iconIndex() {
-			return 14;
 		}
 	}
 }

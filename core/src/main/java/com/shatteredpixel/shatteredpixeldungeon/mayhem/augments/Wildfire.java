@@ -74,11 +74,6 @@ public class Wildfire {
 		public int value( int rank ) {
 			return 5 + 5*rank;
 		}
-
-		@Override
-		public int iconIndex() {
-			return 13;
-		}
 	}
 
 	public static class AshCloak extends Augment {
@@ -100,11 +95,6 @@ public class Wildfire {
 		@Override
 		public int value( int rank ) {
 			return 1 + rank;
-		}
-
-		@Override
-		public int iconIndex() {
-			return 88;
 		}
 	}
 
@@ -131,11 +121,6 @@ public class Wildfire {
 		@Override
 		public boolean costly() {
 			return true;
-		}
-
-		@Override
-		public int iconIndex() {
-			return 49;
 		}
 
 		public void blast( Mob dead ){
@@ -194,11 +179,6 @@ public class Wildfire {
 		public int value( int rank ) {
 			return 2 + 2*rank;
 		}
-
-		@Override
-		public int iconIndex() {
-			return 53;
-		}
 	}
 
 	public static class EmberTrail extends Augment {
@@ -223,11 +203,6 @@ public class Wildfire {
 		@Override
 		public int value( int rank ) {
 			return 4 + 2*rank;
-		}
-
-		@Override
-		public int iconIndex() {
-			return 71;
 		}
 
 		@Override

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
@@ -28,7 +29,10 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
+
+import java.util.Arrays;
 
 public abstract class Augment extends Buff {
 
@@ -39,6 +43,9 @@ public abstract class Augment extends Buff {
 	public static final int IRON	= 0;
 	public static final int GOLD	= 1;
 	public static final int RELIC	= 2;
+
+	//iron, gold and relic, for names and card edges
+	public static final int[] TIER_COLORS = { 0x9AA5AD, 0xFFC84A, 0xB55CFF };
 
 	//offers save the index, so new ones only go on the end
 	public static final Class[] ALL = {
@@ -90,8 +97,15 @@ public abstract class Augment extends Buff {
 		//level is the new room, before it is switched to
 	}
 
-	//a talent icon for now
-	public abstract int iconIndex();
+	//the frame on the augment sheet, 8 to a row and a row for each set
+	public int iconIndex(){
+		return set().ordinal()*8 + Arrays.asList( ALL ).indexOf( getClass() ) % 5;
+	}
+
+	public Image image(){
+		int frame = iconIndex();
+		return new Image( Assets.Interfaces.AUGMENTS, frame % 8 * 16, frame / 8 * 16, 16, 16 );
+	}
 
 	//good for one time in every room
 	public abstract static class OnceARoom extends Augment {

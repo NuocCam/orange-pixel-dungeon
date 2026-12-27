@@ -84,6 +84,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndAugmentPick;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBlacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
@@ -625,6 +626,22 @@ public class RoomLevel extends Level {
 		}
 		//a save cut off between its two files can leave a won room unpaid
 		if (cleared && fight()) pay();
+
+		//an augment to pick waits for a won room
+		RoomTracker tracker = Dungeon.hero.buff(RoomTracker.class);
+		if (cleared && tracker != null && tracker.pending > 0 && !tracker.hidden
+				&& ShatteredPixelDungeon.scene() instanceof GameScene) {
+			//windows belong on the render thread, and by then another turn may have queued one
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					if (!(ShatteredPixelDungeon.scene() instanceof GameScene) || GameScene.showingWindow()
+							|| !Dungeon.hero.isAlive() || tracker.pending <= 0 || tracker.hidden) return;
+					Dungeon.hero.interrupt();
+					GameScene.show(new WndAugmentPick());
+				}
+			});
+		}
 	}
 
 	private int foes() {

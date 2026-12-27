@@ -28,6 +28,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Augment;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.AugmentSet;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -45,6 +48,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
@@ -62,6 +66,8 @@ public class WndHero extends WndTabbed {
 	private StatsTab stats;
 	private TalentsTab talents;
 	private BuffsTab buffs;
+	//takes the place of the talents in rooms
+	private AugmentsTab augments;
 
 	public static int lastIdx = 0;
 
@@ -96,18 +102,21 @@ public class WndHero extends WndTabbed {
 			}
 		} );
 		if (Dungeon.rooms) {
-			//no talents in rooms yet
 			talents.visible = talents.active = false;
-		} else {
-			add( new IconTab( Icons.get(Icons.TALENT) ) {
-				protected void select( boolean value ) {
-					super.select( value );
-					if (selected) lastIdx = 1;
-					if (selected) StatusPane.talentBlink = 0;
-					talents.visible = talents.active = selected;
-				}
-			} );
+			augments = new AugmentsTab();
+			add( augments );
+			augments.setRect(0, 0, WIDTH, HEIGHT);
+			augments.setupList();
 		}
+		add( new IconTab( Icons.get(Icons.TALENT) ) {
+			protected void select( boolean value ) {
+				super.select( value );
+				if (selected) lastIdx = 1;
+				if (selected) StatusPane.talentBlink = 0;
+				if (augments != null) augments.visible = augments.active = selected;
+				else                  talents.visible = talents.active = selected;
+			}
+		} );
 		add( new IconTab( Icons.get(Icons.BUFFS) ) {
 			protected void select( boolean value ) {
 				super.select( value );
@@ -122,9 +131,7 @@ public class WndHero extends WndTabbed {
 		talents.pane.scrollTo(0, talents.pane.content().height() - talents.pane.height());
 		talents.layout();
 
-		//lastIdx still counts the talent tab
-		if (Dungeon.rooms) select( lastIdx == 2 ? 1 : 0 );
-		else               select( lastIdx );
+		select( lastIdx );
 	}
 
 	@Override
@@ -142,6 +149,7 @@ public class WndHero extends WndTabbed {
 		super.offset(xOffset, yOffset);
 		talents.layout();
 		buffs.layout();
+		if (augments != null) augments.layout();
 	}
 
 	private class StatsTab extends Group {
@@ -276,6 +284,105 @@ public class WndHero extends WndTabbed {
 
 	}
 	
+	private class AugmentsTab extends Component {
+
+		private ScrollPane list;
+
+		@Override
+		protected void createChildren() {
+			super.createChildren();
+			list = new ScrollPane( new Component() );
+			add(list);
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+			list.setRect(0, 0, width, height);
+		}
+
+		private void setupList() {
+			Component content = list.content();
+			Hero hero = Dungeon.hero;
+			float pos = 0;
+
+			for (Augment augment : RoomTracker.augments( hero )){
+				Image icon = augment.image();
+				icon.y = pos;
+				content.add( icon );
+
+				RenderedTextBlock name = PixelScene.renderTextBlock( augment.name(), 7 );
+				name.hardlight( Augment.TIER_COLORS[augment.tier()] );
+				name.maxWidth( WIDTH - 22 );
+				name.setPos( 19, pos + 1 );
+				content.add( name );
+
+				RenderedTextBlock rank = PixelScene.renderTextBlock(
+						Messages.get( WndAugmentPick.class, "at_rank", augment.rank ), 5 );
+				rank.hardlight( 0x999999 );
+				rank.setPos( 19, name.bottom() + 2 );
+				content.add( rank );
+				pos = Math.max( pos + 16, rank.bottom() ) + 2;
+
+				RenderedTextBlock desc = PixelScene.renderTextBlock( augment.desc( augment.rank ), 6 );
+				desc.maxWidth( WIDTH - 3 );
+				desc.setPos( 0, pos );
+				content.add( desc );
+				pos = desc.bottom() + 2;
+
+				if (augment.costly()){
+					RenderedTextBlock cost = PixelScene.renderTextBlock( augment.cost( augment.rank ), 6 );
+					cost.hardlight( 0xFF7766 );
+					cost.maxWidth( WIDTH - 3 );
+					cost.setPos( 0, pos );
+					content.add( cost );
+					pos = cost.bottom() + 2;
+				}
+				pos += 4;
+			}
+
+			if (pos == 0){
+				RenderedTextBlock none = PixelScene.renderTextBlock( Messages.get( this, "none" ), 6 );
+				none.maxWidth( WIDTH );
+				none.setPos( 0, pos );
+				content.add( none );
+				pos = none.bottom();
+			}
+
+			for (AugmentSet set : AugmentSet.values()){
+				int owned = set.owned( hero );
+				if (owned == 0) continue;
+
+				ColorBlock line = new ColorBlock( WIDTH - 3, 1, 0xFF000000 );
+				line.y = pos;
+				content.add( line );
+				pos += 4;
+
+				RenderedTextBlock title = PixelScene.renderTextBlock( set.title() + " " + owned, 7 );
+				title.hardlight( set.color );
+				title.setPos( 0, pos );
+				content.add( title );
+				pos = title.bottom() + 3;
+
+				for (int step = 2; step <= 4; step++){
+					WndAugmentPick.StepBox box = new WndAugmentPick.StepBox( step, set.color, owned >= step, false );
+					box.setPos( 0, pos );
+					content.add( box );
+
+					RenderedTextBlock desc = PixelScene.renderTextBlock( set.desc( step ), 6 );
+					desc.hardlight( owned >= step ? 0xFFFFFF : 0xAAAAAA );
+					desc.maxWidth( WIDTH - 15 );
+					desc.setPos( 12, pos + 1 );
+					content.add( desc );
+					pos = Math.max( box.bottom(), desc.bottom() ) + 3;
+				}
+			}
+
+			content.setSize( WIDTH, pos );
+			list.setSize( list.width(), list.height() );
+		}
+	}
+
 	private class BuffsTab extends Component {
 		
 		private static final int GAP = 2;

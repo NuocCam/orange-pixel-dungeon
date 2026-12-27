@@ -78,11 +78,6 @@ public class LongHunt {
 		public int value( int rank ) {
 			return rank;
 		}
-
-		@Override
-		public int iconIndex() {
-			return 22;
-		}
 	}
 
 	public static class TrophyBelt extends Augment {
@@ -101,11 +96,6 @@ public class LongHunt {
 		@Override
 		public int value( int rank ) {
 			return 4 + 4*rank;
-		}
-
-		@Override
-		public int iconIndex() {
-			return 10;
 		}
 	}
 
@@ -159,11 +149,6 @@ public class LongHunt {
 		@Override
 		public String desc( int rank ) {
 			return Messages.get( this, "desc_" + rank );
-		}
-
-		@Override
-		public int iconIndex() {
-			return 77;
 		}
 
 		@Override
@@ -290,11 +275,6 @@ public class LongHunt {
 		}
 
 		@Override
-		public int iconIndex() {
-			return 16;
-		}
-
-		@Override
 		protected boolean mark( Level level ) {
 			return champion( level );
 		}
@@ -334,11 +314,6 @@ public class LongHunt {
 		@Override
 		public boolean costly() {
 			return true;
-		}
-
-		@Override
-		public int iconIndex() {
-			return 111;
 		}
 
 		@Override
