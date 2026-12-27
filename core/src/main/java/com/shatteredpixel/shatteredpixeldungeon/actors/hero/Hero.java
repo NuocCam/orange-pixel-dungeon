@@ -1889,6 +1889,9 @@ public class Hero extends Char {
 
 	@Override
 	public void damage( int dmg, Object src ) {
+		//theres no danger on the shore
+		if (Dungeon.rooms && Dungeon.room == 0) return;
+
 		if (buff(TimekeepersHourglass.timeStasis.class) != null
 				|| buff(TimeStasis.class) != null) {
 			return;

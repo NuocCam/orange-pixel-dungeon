@@ -926,6 +926,7 @@ public class Dungeon {
 				//room first, so a killed app never leaves the game file pointing at a missing one
 				saveLevel( GamesInProgress.curSlot );
 				saveGame( GamesInProgress.curSlot );
+				RoomRun.saved();
 			} else {
 				saveGame( GamesInProgress.curSlot );
 				saveLevel( GamesInProgress.curSlot );

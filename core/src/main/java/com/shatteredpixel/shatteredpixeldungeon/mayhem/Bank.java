@@ -1,0 +1,302 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.mayhem;
+
+import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.watabou.utils.Bundlable;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.FileUtils;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+
+//what the shore keeps between runs, one file for the whole profile
+public class Bank {
+
+	public static final String BANK_FILE = "mayhem.dat";
+
+	public static int obols;
+	//talent points bought
+	public static int points;
+	public static HashSet<String> owned;
+	public static HashMap<HeroClass, HashSet<String>> web;
+	//both by the order of the hero classes
+	public static int[] classExp;
+	public static int[] ability;
+	public static HeroClass last;
+	public static int lastOmen;
+	//the one waiting at the gate
+	public static int nextOmen;
+	//bought weapon sets the next run is sure to see
+	public static ArrayList<String> fresh;
+	//the last ten runs
+	public static ArrayList<Run> lastRuns;
+	//runs which were offered each augment, and which ended with it. By its place in Augment.ALL
+	public static int[] seen;
+	public static int[] taken;
+	//ids of the last runs, none of them pays twice
+	private static ArrayList<Long> paid;
+
+	private static boolean loaded;
+
+	public static class Run implements Bundlable {
+
+		public HeroClass hero;
+		public int room;
+		public boolean won;
+		public Class[] augments = new Class[0];
+		public int[] ranks = new int[0];
+
+		//only for the window right after a run, not saved
+		public int rooms, purse, fromGold, total, exp, levelBefore, level;
+
+		private static final String HERO		= "hero";
+		private static final String ROOM		= "room";
+		private static final String WON			= "won";
+		private static final String AUGMENTS	= "augments";
+		private static final String RANKS		= "ranks";
+
+		@Override
+		public void storeInBundle( Bundle bundle ) {
+			bundle.put( HERO, hero );
+			bundle.put( ROOM, room );
+			bundle.put( WON, won );
+			bundle.put( AUGMENTS, augments );
+			bundle.put( RANKS, ranks );
+		}
+
+		@Override
+		public void restoreFromBundle( Bundle bundle ) {
+			hero = bundle.getEnum( HERO, HeroClass.class );
+			room = bundle.getInt( ROOM );
+			won = bundle.getBoolean( WON );
+			augments = bundle.getClassArray( AUGMENTS );
+			ranks = bundle.getIntArray( RANKS );
+		}
+	}
+
+	public static void load(){
+		if (loaded) return;
+		clear();
+		loaded = true;
+		if (!FileUtils.fileExists( BANK_FILE )) return;
+
+		try {
+			restore( FileUtils.bundleFromFile( BANK_FILE ) );
+		} catch (Exception e){
+			ShatteredPixelDungeon.reportException( e );
+			try {
+				//kept aside, the next save writes over the broken one
+				FileUtils.getFileHandle( BANK_FILE ).copyTo( FileUtils.getFileHandle( BANK_FILE + ".broken" ) );
+			} catch (GdxRuntimeException locked){
+				//cant even be read right now, so nothing may write over it
+				loaded = false;
+			}
+			clear();
+		}
+	}
+
+	public static void unload(){
+		loaded = false;
+	}
+
+	private static void clear(){
+		obols = points = lastOmen = nextOmen = 0;
+		owned = new HashSet<>();
+		web = new HashMap<>();
+		for (HeroClass cls : HeroClass.values()) web.put( cls, new HashSet<String>() );
+		classExp = new int[HeroClass.values().length];
+		ability = new int[classExp.length];
+		last = HeroClass.WARRIOR;
+		fresh = new ArrayList<>();
+		lastRuns = new ArrayList<>();
+		seen = new int[Augment.ALL.length];
+		taken = new int[seen.length];
+		paid = new ArrayList<>();
+	}
+
+	private static final String OBOLS		= "obols";
+	private static final String POINTS		= "points";
+	private static final String OWNED		= "owned";
+	private static final String WEB			= "web_";
+	private static final String CLASS_EXP	= "class_exp_";
+	private static final String ABILITY		= "ability_";
+	private static final String LAST		= "last";
+	private static final String LAST_OMEN	= "last_omen";
+	private static final String NEXT_OMEN	= "next_omen";
+	private static final String FRESH		= "fresh_sets";
+	private static final String LAST_RUNS	= "last_runs";
+	private static final String SEEN		= "seen";
+	private static final String TAKEN		= "taken";
+	private static final String PAID		= "paid";
+
+	public static void save(){
+		load();
+		if (!loaded) return;
+		Bundle bundle = new Bundle();
+		bundle.put( OBOLS, obols );
+		bundle.put( POINTS, points );
+		bundle.put( OWNED, owned.toArray( new String[0] ) );
+		for (HeroClass cls : HeroClass.values()){
+			bundle.put( WEB + cls.name(), web.get( cls ).toArray( new String[0] ) );
+			bundle.put( CLASS_EXP + cls.name(), classExp[cls.ordinal()] );
+			bundle.put( ABILITY + cls.name(), ability[cls.ordinal()] );
+		}
+		bundle.put( LAST, last );
+		bundle.put( LAST_OMEN, lastOmen );
+		bundle.put( NEXT_OMEN, nextOmen );
+		bundle.put( FRESH, fresh.toArray( new String[0] ) );
+		bundle.put( LAST_RUNS, lastRuns );
+		bundle.put( SEEN, seen );
+		bundle.put( TAKEN, taken );
+		long[] ids = new long[paid.size()];
+		for (int i = 0; i < ids.length; i++) ids[i] = paid.get( i );
+		bundle.put( PAID, ids );
+
+		try {
+			FileUtils.bundleToFile( BANK_FILE, bundle );
+		} catch (IOException e){
+			ShatteredPixelDungeon.reportException( e );
+		}
+	}
+
+	private static void restore( Bundle bundle ){
+		obols = bundle.getInt( OBOLS );
+		points = bundle.getInt( POINTS );
+		owned.addAll( Arrays.asList( bundle.getStringArray( OWNED ) ) );
+		for (HeroClass cls : HeroClass.values()){
+			//a class added later isnt in an older file
+			if (bundle.contains( WEB + cls.name() )){
+				web.get( cls ).addAll( Arrays.asList( bundle.getStringArray( WEB + cls.name() ) ) );
+			}
+			classExp[cls.ordinal()] = bundle.getInt( CLASS_EXP + cls.name() );
+			ability[cls.ordinal()] = bundle.getInt( ABILITY + cls.name() );
+		}
+		last = bundle.getEnum( LAST, HeroClass.class );
+		lastOmen = bundle.getInt( LAST_OMEN );
+		nextOmen = bundle.getInt( NEXT_OMEN );
+		if (bundle.contains( FRESH )) fresh.addAll( Arrays.asList( bundle.getStringArray( FRESH ) ) );
+		for (Bundlable run : bundle.getCollection( LAST_RUNS )){
+			lastRuns.add( (Run) run );
+		}
+		//augments added later go on the end
+		int[] counts = bundle.getIntArray( SEEN );
+		System.arraycopy( counts, 0, seen, 0, Math.min( counts.length, seen.length ) );
+		counts = bundle.getIntArray( TAKEN );
+		System.arraycopy( counts, 0, taken, 0, Math.min( counts.length, taken.length ) );
+		for (long id : bundle.getLongArray( PAID )) paid.add( id );
+	}
+
+	//a backup made before there was a bank leaves the present one alone
+	public static void restoreBackup( Bundle backup ) throws IOException {
+		if (!backup.contains( BANK_FILE )) return;
+		unload();
+		FileUtils.bundleToFile( BANK_FILE, backup.getBundle( BANK_FILE ) );
+	}
+
+	public static boolean buy( String what, int price ){
+		load();
+		if (owned.contains( what ) || obols < price) return false;
+		obols -= price;
+		owned.add( what );
+		save();
+		return true;
+	}
+
+	//all the experience it takes to get there, 8 and then 4 more for each level you have
+	public static int expFor( int level ){
+		return 2*(level-1)*(level+4);
+	}
+
+	public static int classLevel( HeroClass cls ){
+		load();
+		int level = 1;
+		while (level < 30 && classExp[cls.ordinal()] >= expFor( level+1 )) level++;
+		return level;
+	}
+
+	public static int abilityPoints( HeroClass cls ){
+		return classLevel( cls ) / 3;
+	}
+
+	//gold is what is left at the end and was picked up in rooms
+	public static Run payOut( long id, Hero hero, int purse, int gold, int room, int elites, int bosses, int tide, boolean won ){
+		load();
+		int cls = hero.heroClass.ordinal();
+		Run run = new Run();
+		run.hero = hero.heroClass;
+		run.room = room;
+		run.won = won;
+		run.levelBefore = run.level = classLevel( hero.heroClass );
+		if (paid.contains( id )) return run;
+
+		paid.add( id );
+		if (paid.size() > 50) paid.remove( 0 );
+
+		//nothing for a run which ends before room 2, or one on a typed in seed
+		if (room >= 2 && Dungeon.customSeedText.isEmpty()){
+			run.rooms = room;
+			run.purse = purse;
+			run.fromGold = Math.min( gold / 25, 5*((room-1) / 10 + 1) );
+			run.total = (run.rooms + run.purse + run.fromGold) * (5 + tide) / 5;
+			run.exp = (room + 2*elites + 8*bosses) * (10 + tide) / 10;
+
+			//a new hero earns double up to half the level of your best one
+			int best = 1;
+			for (HeroClass other : HeroClass.values()) best = Math.max( best, classLevel( other ) );
+			run.exp += Math.min( run.exp, Math.max( 0, expFor( best/2 ) - classExp[cls] ) / 2 );
+
+			obols += run.total;
+			classExp[cls] += run.exp;
+			run.level = classLevel( hero.heroClass );
+		}
+
+		RoomTracker tracker = hero.buff( RoomTracker.class );
+		long offered = tracker == null ? 0 : tracker.seen;
+		ArrayList<Augment> augments = RoomTracker.augments( hero );
+		run.augments = new Class[augments.size()];
+		run.ranks = new int[augments.size()];
+		for (int i = 0; i < augments.size(); i++){
+			run.augments[i] = augments.get( i ).getClass();
+			run.ranks[i] = augments.get( i ).rank;
+			int index = Arrays.asList( Augment.ALL ).indexOf( run.augments[i] );
+			taken[index]++;
+			offered |= 1L << index;
+		}
+		for (int i = 0; i < seen.length; i++){
+			if ((offered & (1L << i)) != 0) seen[i]++;
+		}
+
+		lastRuns.add( run );
+		if (lastRuns.size() > 10) lastRuns.remove( 0 );
+		save();
+		return run;
+	}
+
+}

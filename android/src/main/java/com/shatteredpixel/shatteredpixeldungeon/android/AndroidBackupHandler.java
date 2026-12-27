@@ -31,6 +31,7 @@ import android.os.ParcelFileDescriptor;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 
 import java.io.File;
 
@@ -62,6 +63,10 @@ public class AndroidBackupHandler extends BackupAgent {
 			fullBackupFile( file , data);
 		}
 		file = getFile( getFilesDir(), Journal.JOURNAL_FILE );
+		if (file != null){
+			fullBackupFile( file , data);
+		}
+		file = getFile( getFilesDir(), Bank.BANK_FILE );
 		if (file != null){
 			fullBackupFile( file , data);
 		}

@@ -77,6 +77,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.HiddenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.ShoreLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
@@ -667,6 +668,16 @@ public class GameScene extends PixelScene {
 				Camera.main.snapTo(hero.center().x, hero.center().y);
 		}
 		Camera.main.panTo(hero.center(), 2.5f);
+		//halfway, so the boat and the gate are both in view
+		if (Dungeon.level instanceof ShoreLevel) {
+			//a turned phone is too short for that, so it stands back a step
+			if (Camera.main.height < DungeonTilemap.SIZE*14) {
+				Camera.main.zoom(Math.max(minZoom, Camera.main.zoom - 1));
+			}
+			PointF boat = DungeonTilemap.tileCenterToWorld(Dungeon.level.entrance());
+			PointF gate = DungeonTilemap.tileCenterToWorld(Dungeon.level.exit());
+			Camera.main.panTo(new PointF(boat.x, (boat.y + gate.y)/2 + DungeonTilemap.SIZE), 2.5f);
+		}
 
 		if (InterlevelScene.mode != InterlevelScene.Mode.NONE) {
 			if (Dungeon.level instanceof HiddenLevel) {
@@ -675,6 +686,8 @@ public class GameScene extends PixelScene {
 				if (InterlevelScene.mode == InterlevelScene.Mode.DESCEND) {
 					Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 				}
+			} else if (Dungeon.level instanceof ShoreLevel) {
+				GLog.h(Messages.get(this, "shore"));
 			} else if (Dungeon.rooms) {
 				//rooms share floors, so the room is what gets named
 				GLog.h(Messages.get(this, "room"), Dungeon.room);

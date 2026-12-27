@@ -193,6 +193,7 @@ public class LongHunt {
 					diactivate();
 					if (mob.isAlive()){
 						Buff.affect( mob, ChampionForm.KINDS[Random.Int( ChampionForm.KINDS.length )] );
+						mob.HP = mob.HT;
 						mob.beckon( Dungeon.hero.pos );
 						GLog.w( Messages.get( this, "escaped" ) );
 					}

@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.JournalScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -145,6 +146,7 @@ public class WndAndroidLocalBackupRestore extends Window {
 								if (FileUtils.fileExists("hall.dat"))               backup.put("hall.dat", FileUtils.bundleFromFile("hall.dat"));
 								if (FileUtils.fileExists(Badges.BADGES_FILE))       backup.put(Badges.BADGES_FILE, FileUtils.bundleFromFile(Badges.BADGES_FILE));
 								if (FileUtils.fileExists(Journal.JOURNAL_FILE))     backup.put(Journal.JOURNAL_FILE, FileUtils.bundleFromFile(Journal.JOURNAL_FILE));
+								if (FileUtils.fileExists(Bank.BANK_FILE))           backup.put(Bank.BANK_FILE, FileUtils.bundleFromFile(Bank.BANK_FILE));
 								backup.put("version", Game.versionCode);
 								Bundle.write(backup, out);
 
@@ -244,6 +246,12 @@ public class WndAndroidLocalBackupRestore extends Window {
 									Journal.loadGlobal();
 								} catch (Exception e){
 									failures += Messages.get(JournalScene.class, "title");
+								}
+
+								try {
+									Bank.restoreBackup(backup);
+								} catch (Exception e){
+									failures += " " + Messages.get(WndAltModes.class, "rooms");
 								}
 
 								String finalFailures = failures;

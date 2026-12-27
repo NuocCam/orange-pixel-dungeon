@@ -215,8 +215,9 @@ public class WndHero extends WndTabbed {
 			pos += GAP;
 
 			statSlot( Messages.get(this, "gold"), Statistics.goldCollected );
-			if (Dungeon.rooms) statSlot( Messages.get(this, "room"), Dungeon.room );
-			else               statSlot( Messages.get(this, "depth"), Statistics.deepestFloor );
+			//neither on the shore, it has no depth
+			if (!Dungeon.rooms)         statSlot( Messages.get(this, "depth"), Statistics.deepestFloor );
+			else if (Dungeon.room > 0)  statSlot( Messages.get(this, "room"), Dungeon.room );
 			if (Dungeon.daily){
 				if (!Dungeon.dailyReplay) {
 					statSlot(Messages.get(this, "daily_for"), "_" + Dungeon.customSeedText + "_");

@@ -25,7 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.HeroSelectScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
@@ -66,31 +66,22 @@ public class WndAltModes extends Window {
 			RedButton rooms = new RedButton( Messages.get(this, "rooms") ){
 				@Override
 				protected void onClick() {
-					int slot = GamesInProgress.firstEmpty();
-					InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 					//carry on the run there is
+					int slot = -1;
 					for (GamesInProgress.Info info : GamesInProgress.checkAll()){
-						if (info.rooms) {
-							slot = info.slot;
-							InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
-						}
+						if (info.rooms) slot = info.slot;
 					}
 					if (slot == -1){
-						ShatteredPixelDungeon.scene().addToFront( new WndMessage( Messages.get(TitleScene.class, "alt_mode_full") ) );
+						RoomRun.openShore();
 						return;
 					}
 
 					GamesInProgress.curSlot = slot;
-					//rooms have no guidebook, so the tutorial would never give the toolbar back
 					SPDSettings.intro( false );
 					Dungeon.hero = null;
 					Dungeon.daily = Dungeon.dailyReplay = false;
 					ActionIndicator.clearAction();
-					if (InterlevelScene.mode == InterlevelScene.Mode.DESCEND) {
-						GamesInProgress.selectedClass = HeroClass.WARRIOR;
-						GamesInProgress.selectedRooms = true;
-						Dungeon.initSeed();
-					}
+					InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
 					ShatteredPixelDungeon.switchScene( InterlevelScene.class );
 				}
 			};

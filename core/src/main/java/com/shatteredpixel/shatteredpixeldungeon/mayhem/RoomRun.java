@@ -23,6 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
@@ -42,15 +44,36 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChaoticCenser;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.AssassinsBlade;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.BoneHalberd;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Dirk;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Flail;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Gauntlet;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Glaive;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greataxe;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Hookblade;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Katana;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Lance;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Machete;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Quarterstaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RitualDagger;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RunicBlade;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sai;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sickle;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarFan;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarScythe;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Whip;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.HeavyBoomerang;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
-import com.shatteredpixel.shatteredpixeldungeon.levels.DeadEndLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.GooRoomLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RoomLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.ShoreLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.PitfallTrap;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -80,6 +103,16 @@ public class RoomRun {
 	public static final int LIGHTLESS	= 2;
 	public static final int HUNGRY		= 3;
 
+	//thomas's weapon sets, the lowest tier of each first
+	public static final String[] SET_NAMES = {"shadows", "reapers", "long_reach", "duels", "oddities"};
+	public static final Class[][] WEAPON_SETS = {
+			{Dirk.class, Sai.class, AssassinsBlade.class, Gauntlet.class},
+			{Sickle.class, Machete.class, BoneHalberd.class, WarScythe.class},
+			{Quarterstaff.class, Whip.class, Lance.class, Glaive.class},
+			{Hookblade.class, WarFan.class, Katana.class, Greataxe.class},
+			{RitualDagger.class, Flail.class, RunicBlade.class}
+	};
+
 	public static long id;
 	public static int purse;
 	public static int gold;
@@ -108,9 +141,17 @@ public class RoomRun {
 	//the last region whose shop had energy crystals
 	public static int crystals;
 
+	//the first weapon of each set just bought, still to turn up
+	public static ArrayList<Class> fresh = new ArrayList<>();
+	//the omen of the gate you came through, until the run starts
+	private static int gate;
+	//the run has no save yet, so the bank still holds what it took
+	private static boolean unsaved;
+
 	//how the run ended, for its window
 	public static boolean won;
 	public static Class killer;
+	public static Bank.Run result;
 
 	public static void start(){
 		Dungeon.room = 1;
@@ -118,13 +159,88 @@ public class RoomRun {
 		//its own generator, the level ones have to stay as they are
 		id = new java.util.Random().nextLong();
 		purse = gold = found = elites = bosses = tide = 0;
-		omen = NONE;
 		over = false;
+		//what the run takes from the shore, it doesnt look at the bank again until it pays
+		Bank.load();
 		locked = new ArrayList<>();
+		for (int i = 0; i < SET_NAMES.length; i++){
+			if (!Bank.owned.contains( "set_" + SET_NAMES[i] )) locked.addAll( Arrays.asList( WEAPON_SETS[i] ) );
+		}
+		fresh = new ArrayList<>();
+		for (String set : Bank.fresh) fresh.add( WEAPON_SETS[Arrays.asList( SET_NAMES ).indexOf( set )][0] );
+		omen = gate;
+		gate = NONE;
+		unsaved = omen != NONE || !fresh.isEmpty();
 		paid = dry = crystals = 0;
 		shopOffered = smithOffered = false;
 		rollFinds();
 		doors = rollDoors( 2 );
+	}
+
+	//only now does the shore let go of them, a killed app mustnt eat a bought set
+	public static void saved(){
+		if (!unsaved) return;
+		unsaved = false;
+		Bank.load();
+		if (omen != NONE){
+			Bank.lastOmen = omen;
+			Bank.nextOmen = NONE;
+		}
+		Bank.fresh.clear();
+		Bank.save();
+	}
+
+	//the omen waiting at the gate, never the one you went through last
+	public static int gateOmen(){
+		Bank.load();
+		if (Bank.nextOmen == NONE){
+			do {
+				Bank.nextOmen = Random.IntRange( FORKED, HUNGRY );
+			} while (Bank.nextOmen == Bank.lastOmen);
+			Bank.save();
+		}
+		return Bank.nextOmen;
+	}
+
+	//the shore between runs. Its rebuilt each time and takes no save slot
+	public static void openShore(){
+		//no slot, so nothing done there can ever touch a saved game
+		GamesInProgress.curSlot = 0;
+		GamesInProgress.selectedShore = true;
+		descend();
+	}
+
+	//through the gate into a new run, false when every slot is taken
+	public static boolean leaveShore( int omen ){
+		int slot = GamesInProgress.firstEmpty();
+		if (slot == -1) return false;
+		gate = omen;
+		GamesInProgress.curSlot = slot;
+		GamesInProgress.selectedShore = false;
+		descend();
+		return true;
+	}
+
+	private static void descend(){
+		Bank.load();
+		GamesInProgress.selectedClass = Bank.last;
+		GamesInProgress.selectedRooms = true;
+		Game.switchScene( InterlevelScene.class, new Game.SceneChangeCallback() {
+			@Override
+			public void beforeCreate() {
+				//rooms have no guidebook, so the tutorial would never give the toolbar back
+				SPDSettings.intro( false );
+				Dungeon.hero = null;
+				Dungeon.daily = Dungeon.dailyReplay = false;
+				ActionIndicator.clearAction();
+				Dungeon.initSeed();
+				InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+			}
+
+			@Override
+			public void afterCreate() {
+			}
+		} );
 	}
 
 	//what a region hands out for sure, rolled when it starts
@@ -245,6 +361,9 @@ public class RoomRun {
 		over = true;
 		won = victory;
 		killer = cause == null ? null : cause.getClass();
+		//the bank before the save goes, a killed app mustnt lose the money
+		result = Bank.payOut( id, Dungeon.hero, purse, Math.min( Dungeon.gold, found ),
+				Dungeon.room, elites, bosses, tide, won );
 		//or the next new game could be another one of these
 		GamesInProgress.selectedRooms = false;
 		Dungeon.deleteGame( GamesInProgress.curSlot, true );
@@ -255,6 +374,18 @@ public class RoomRun {
 				GameScene.gameOver();
 			}
 		} );
+	}
+
+	//erasing an unfinished run is giving up on it, so it pays first
+	public static void erase( int slot ){
+		GamesInProgress.curSlot = slot;
+		try {
+			Dungeon.loadGame( slot );
+			end( false, null );
+		} catch (IOException e){
+			ShatteredPixelDungeon.reportException( e );
+			Dungeon.deleteGame( slot, true );
+		}
 	}
 
 	private static boolean offers( int[] doors, int type ){
@@ -271,8 +402,7 @@ public class RoomRun {
 	}
 
 	public static Level newLevel(){
-		//the shore has no map yet
-		if (Dungeon.room == 0)  return new DeadEndLevel();
+		if (Dungeon.room == 0)  return new ShoreLevel();
 		if (type == BOSS)       return new GooRoomLevel();
 		return new RoomLevel();
 	}
@@ -346,6 +476,7 @@ public class RoomRun {
 	private static final String FINDS		= "finds";
 	private static final String WEAPON		= "weapon";
 	private static final String CRYSTALS	= "crystals";
+	private static final String FRESH		= "fresh_weapons";
 
 	public static void store( Bundle bundle ){
 		Bundle run = new Bundle();
@@ -368,6 +499,7 @@ public class RoomRun {
 		run.put( FINDS, finds );
 		run.put( WEAPON, weapon );
 		run.put( CRYSTALS, crystals );
+		run.put( FRESH, fresh.toArray( new Class[0] ) );
 		bundle.put( ROOM_RUN, run );
 	}
 
@@ -391,7 +523,11 @@ public class RoomRun {
 		finds = run.getIntArray( FINDS );
 		weapon = run.getClass( WEAPON );
 		crystals = run.getInt( CRYSTALS );
+		//runs from before the shore dont have it
+		fresh = new ArrayList<>();
+		if (run.contains( FRESH )) fresh.addAll( Arrays.asList( run.getClassArray( FRESH ) ) );
 		over = false;
+		unsaved = false;
 	}
 
 }

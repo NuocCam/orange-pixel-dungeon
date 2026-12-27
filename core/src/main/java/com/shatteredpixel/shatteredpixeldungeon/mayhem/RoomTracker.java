@@ -108,6 +108,8 @@ public class RoomTracker extends Buff {
 	//the pick window was put away
 	public boolean hidden;
 	public int[] offer;
+	//every card which was on offer this run, a bit for each
+	public long seen;
 
 	public static void enter( Hero hero, Level level ){
 		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
@@ -377,6 +379,7 @@ public class RoomTracker extends Buff {
 				started[i] = augment.set().has( hero, 1 );
 			}
 			offer = roll( can, tiers, started, RoomRun.id + 7919L*picks + 104729L*rerolled );
+			for (int card : offer) seen |= 1L << card;
 		}
 		if (offer.length == 0){
 			//nothing left to take, not kept so later picks end the same way
@@ -474,6 +477,7 @@ public class RoomTracker extends Buff {
 	private static final String REROLLED	= "rerolled";
 	private static final String HIDDEN		= "hidden";
 	private static final String OFFER		= "offer";
+	private static final String SEEN		= "seen";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -490,6 +494,7 @@ public class RoomTracker extends Buff {
 		bundle.put( REROLLED, rerolled );
 		bundle.put( HIDDEN, hidden );
 		if (offer != null) bundle.put( OFFER, offer );
+		bundle.put( SEEN, seen );
 	}
 
 	@Override
@@ -507,5 +512,6 @@ public class RoomTracker extends Buff {
 		rerolled = bundle.getInt( REROLLED );
 		hidden = bundle.getBoolean( HIDDEN );
 		if (bundle.contains( OFFER )) offer = bundle.getIntArray( OFFER );
+		seen = bundle.getLong( SEEN );
 	}
 }

@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RoomLevel;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -37,7 +38,7 @@ import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.ui.Component;
 
 //the obols in your purse, how many more rooms you can walk into before you starve,
-//and a button for augments you have yet to pick
+//and a button for augments you have yet to pick. On the shore its the obols in the bank
 public class RoomPane extends Component {
 
 	public static final int WIDTH = 28;
@@ -104,9 +105,14 @@ public class RoomPane extends Component {
 			layout();
 		}
 
+		//no rooms ahead to starve in on the shore
+		boolean shore = Dungeon.room == 0;
+		food.visible = rooms.visible = !shore;
+		int obols = shore ? Bank.obols : RoomRun.purse;
+
 		int fed = RoomTracker.fedRooms( Dungeon.hero );
-		if (RoomRun.purse == lastPurse && fed == lastRooms) return;
-		lastPurse = RoomRun.purse;
+		if (obols == lastPurse && fed == lastRooms) return;
+		lastPurse = obols;
 		lastRooms = fed;
 
 		purse.text( Integer.toString( lastPurse ) );

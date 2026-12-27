@@ -22,11 +22,10 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
-import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
@@ -41,6 +40,8 @@ public class WndRunEnd extends Window {
 
 	//a turned phone brings the window back, and a death asks for it too
 	private static WndRunEnd shown;
+
+	private float pos;
 
 	public WndRunEnd() {
 		super();
@@ -64,25 +65,55 @@ public class WndRunEnd extends Window {
 				body += "\n" + record.desc();
 			}
 		}
-		body += "\n\n" + Messages.get(this, "obols", RoomRun.purse)
-				+ "\n" + Messages.get(this, "elites", RoomRun.elites)
-				+ "\n" + Messages.get(this, "bosses", RoomRun.bosses);
-
 		RenderedTextBlock text = PixelScene.renderTextBlock(body, 6);
 		text.maxWidth(WIDTH);
 		text.setPos(0, title.bottom() + GAP);
 		add(text);
+		pos = text.bottom() + GAP;
 
-		RedButton menu = new RedButton(Messages.get(WndGame.class, "menu")) {
+		Bank.Run run = RoomRun.result;
+		if (run.room < 2) {
+			RenderedTextBlock none = PixelScene.renderTextBlock(Messages.get(this, "too_short"), 6);
+			none.maxWidth(WIDTH);
+			none.setPos(0, pos);
+			add(none);
+			pos = none.bottom();
+		} else {
+			row("rooms", "+" + run.rooms, false);
+			row("purse", "+" + run.purse, false);
+			row("gold", "+" + run.fromGold, false);
+			row("total", "+" + run.total, true);
+			pos += GAP;
+			row("exp", "+" + run.exp, false);
+			boolean up = run.level > run.levelBefore;
+			row("level", up ? run.levelBefore + " > " + run.level : "" + run.level, up);
+		}
+
+		RedButton shore = new RedButton(Messages.get(this, "shore")) {
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.switchScene(TitleScene.class);
+				RoomRun.openShore();
 			}
 		};
-		menu.setRect(0, text.bottom() + GAP, WIDTH, BTN_HEIGHT);
-		add(menu);
+		shore.setRect(0, pos + GAP, WIDTH, BTN_HEIGHT);
+		add(shore);
 
-		resize(WIDTH, (int)menu.bottom());
+		resize(WIDTH, (int)shore.bottom());
+	}
+
+	//a label on the left and its number on the right
+	private void row( String key, String value, boolean lit ){
+		RenderedTextBlock label = PixelScene.renderTextBlock(Messages.get(this, key), 6);
+		label.setPos(0, pos);
+		add(label);
+
+		RenderedTextBlock number = PixelScene.renderTextBlock(value, 6);
+		if (lit) number.hardlight(TITLE_COLOR);
+		number.setPos(WIDTH - number.width(), pos);
+		PixelScene.align(number);
+		add(number);
+
+		pos = label.bottom() + 2;
 	}
 
 	@Override
