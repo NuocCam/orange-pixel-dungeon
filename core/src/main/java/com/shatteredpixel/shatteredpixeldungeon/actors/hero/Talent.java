@@ -1193,6 +1193,11 @@ public enum Talent {
 	public static final int MAX_TALENT_TIERS = 4;
 
 	public static void initClassTalents( Hero hero ){
+		//no talents in rooms, only the empty tiers
+		if (Dungeon.rooms) {
+			while (hero.talents.size() < MAX_TALENT_TIERS) hero.talents.add(new LinkedHashMap<>());
+			return;
+		}
 		initClassTalents( hero.heroClass, hero.talents, hero.metamorphedTalents );
 	}
 

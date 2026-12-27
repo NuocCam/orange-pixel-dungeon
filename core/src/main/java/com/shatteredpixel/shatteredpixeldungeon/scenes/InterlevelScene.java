@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.levels.regions.Region;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -255,6 +256,10 @@ public class InterlevelScene extends PixelScene {
 			}
 		Random.popGenerator();
 		
+		//rooms go by quickly, and have no region story
+		boolean rooms = Dungeon.hero == null ? GamesInProgress.selectedRooms : Dungeon.rooms;
+		if (rooms) fadeTime = FAST_FADE;
+
 		if (DeviceCompat.isDebug()){
 			fadeTime = 0f;
 		}
@@ -317,7 +322,7 @@ public class InterlevelScene extends PixelScene {
 		align(loadingText);
 		add(loadingText);
 
-		if (mode == Mode.DESCEND && lastRegion <= 5 && !DeviceCompat.isDebug()){
+		if (!rooms && mode == Mode.DESCEND && lastRegion <= 5 && !DeviceCompat.isDebug()){
 			if (Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
 					String introPage = Document.introPage(region);
 					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(introPage), 6);
@@ -688,6 +693,15 @@ public class InterlevelScene extends PixelScene {
 
 			Level level = Dungeon.newLevel();
 			Dungeon.switchLevel( level, -1 );
+		} else if (Dungeon.rooms) {
+			//the doors are the room's exits, in the same order as RoomRun.doors
+			int door = 0;
+			for (LevelTransition t : Dungeon.level.transitions){
+				if (t == curTransition) break;
+				if (t.type == LevelTransition.Type.REGULAR_EXIT) door++;
+			}
+			curTransition = null;
+			RoomRun.moveOn( door );
 		} else {
 			if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20
 					&& (Dungeon.branch == 1 || curTransition.destBranch == 1)) {

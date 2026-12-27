@@ -123,7 +123,7 @@ public abstract class HiddenLevel extends Level {
 
 	//the oath now hands out its egg at the start, so the run's floors are rolled as usual
 	public static void initForRun() {
-		schedule = roll( Dungeon.seed, false );
+		schedule = Dungeon.rooms ? new SparseArray<Kind>() : roll( Dungeon.seed, false );
 	}
 
 	private static final String DEPTHS	= "hidden_depths";

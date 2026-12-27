@@ -90,7 +90,8 @@ public class MenuPane extends Component {
 		add(depthIcon);
 
 		//hidden floors dont have a number
-		depthText = new BitmapText( Dungeon.branch == HiddenLevel.BRANCH ? "?" : Integer.toString( Dungeon.depth ),
+		depthText = new BitmapText( Dungeon.rooms ? Integer.toString( Dungeon.room )
+				: Dungeon.branch == HiddenLevel.BRANCH ? "?" : Integer.toString( Dungeon.depth ),
 				PixelScene.pixelFont);
 		depthText.hardlight( 0xCACFC2 );
 		depthText.measure();

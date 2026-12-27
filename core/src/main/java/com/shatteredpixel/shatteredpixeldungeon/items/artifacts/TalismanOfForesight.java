@@ -295,7 +295,7 @@ public class TalismanOfForesight extends Artifact {
 			if (charge < chargeCap
 					&& !cursed
 					&& target.buff(MagicImmune.class) == null
-					&& Regeneration.regenOn()) {
+					&& Regeneration.chargesOn()) {
 				//fully charges in 1500 turns at +0, scaling to 750 turns at +10.
 				float chargeGain = (0.067f+(level()*0.0067f));
 				chargeGain *= rechargeSpeedMultiplier(target);

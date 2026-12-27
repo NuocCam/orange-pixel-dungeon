@@ -106,6 +106,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -1125,6 +1126,7 @@ public abstract class Mob extends Char {
 			rollToDropLoot();
 			SoulJar.onKill( this, cause );
 			RitualDagger.onKill( this );
+			if (Dungeon.rooms) RoomTracker.onKill( this, cause );
 			if (Dungeon.mayhem) {
 				MayhemAugment.BountyMark.claim( this );
 				MayhemAugment.ChainReaction.blast( this );

@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.HeroSelectScene;
@@ -73,8 +74,28 @@ public class WndGame extends Window {
 			curBtn.icon(Icons.get(Icons.CHALLENGE_COLOR));
 		}
 
-		// Restart
-		if (Dungeon.hero == null || !Dungeon.hero.isAlive()) {
+		//a run through rooms can be given up, the shore can't
+		if (Dungeon.rooms && Dungeon.room > 0 && Dungeon.hero.isAlive() && !RoomRun.over) {
+			addButton( curBtn = new RedButton( Messages.get(this, "give_up") ) {
+				@Override
+				protected void onClick() {
+					hide();
+					GameScene.show( new WndOptions( Messages.get(WndGame.class, "give_up"),
+							Messages.get(WndGame.class, "give_up_ask"),
+							Messages.get(WndGame.class, "give_up_yes"),
+							Messages.get(WndGame.class, "give_up_no") ) {
+						@Override
+						protected void onSelect( int index ) {
+							if (index == 0) RoomRun.end( false, null );
+						}
+					} );
+				}
+			} );
+			curBtn.icon(Icons.get(Icons.CLOSE));
+		}
+
+		// Restart, rooms have their own window for that
+		if (!Dungeon.rooms && (Dungeon.hero == null || !Dungeon.hero.isAlive())) {
 
 			addButton( curBtn = new RedButton( Messages.get(this, "start") ) {
 				@Override

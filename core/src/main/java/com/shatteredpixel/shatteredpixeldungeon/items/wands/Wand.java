@@ -857,6 +857,10 @@ public abstract class Wand extends Item {
 
 		float scalingFactor = NORMAL_SCALE_FACTOR;
 
+		public boolean full(){
+			return curCharges >= maxCharges;
+		}
+
 		@Override
 		public boolean attachTo( Char target ) {
 			if (super.attachTo( target )) {
@@ -896,7 +900,7 @@ public abstract class Wand extends Item {
 			float turnsToCharge = (float) (BASE_CHARGE_DELAY
 					+ (SCALING_CHARGE_ADDITION * Math.pow(scalingFactor, missingCharges)));
 
-			if (Regeneration.regenOn()) {
+			if (Regeneration.chargesOn()) {
 				float multi = RingOfEnergy.rechargeSpeedMultiplier(target);
 
 				if (target instanceof Hero
@@ -914,9 +918,12 @@ public abstract class Wand extends Item {
 				partialCharge += (1f/turnsToCharge) * multi;
 			}
 
-			for (Recharging bonus : target.buffs(Recharging.class)){
-				if (bonus != null && bonus.remainder() > 0f) {
-					partialCharge += CHARGE_BUFF_BONUS * bonus.remainder();
+			//a recharging buff only counts for the turns it really lasts
+			if (!Regeneration.charging) {
+				for (Recharging bonus : target.buffs(Recharging.class)){
+					if (bonus != null && bonus.remainder() > 0f) {
+						partialCharge += CHARGE_BUFF_BONUS * bonus.remainder();
+					}
 				}
 			}
 		}

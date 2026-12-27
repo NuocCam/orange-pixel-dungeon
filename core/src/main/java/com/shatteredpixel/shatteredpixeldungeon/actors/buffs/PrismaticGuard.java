@@ -92,7 +92,7 @@ public class PrismaticGuard extends Buff {
 			spend(TICK);
 		}
 		
-		if (HP < maxHP() && Regeneration.regenOn()){
+		if (!Dungeon.rooms && HP < maxHP() && Regeneration.regenOn()){
 			HP += 0.1f;
 		}
 		if (powerOfManyTurns > 0){

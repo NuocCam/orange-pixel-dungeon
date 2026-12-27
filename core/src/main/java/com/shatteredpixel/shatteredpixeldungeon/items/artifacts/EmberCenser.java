@@ -177,7 +177,7 @@ public class EmberCenser extends Artifact {
 			if (charge < chargeCap
 					&& !cursed
 					&& target.buff(MagicImmune.class) == null
-					&& Regeneration.regenOn()) {
+					&& Regeneration.chargesOn()) {
 				//fills in 100 turns at +0, down to 50 at +10
 				float chargeGain = 1f + 0.1f * level();
 				chargeGain *= rechargeSpeedMultiplier(target);

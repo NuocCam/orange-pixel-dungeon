@@ -46,6 +46,9 @@ public class GamesInProgress {
 	//picked from the title screen, read by Dungeon.init, never saved
 	public static boolean selectedMayhem;
 	public static boolean selectedOmenRoad;
+	public static boolean selectedRooms;
+	//the lobby of the room mode, not a run yet
+	public static boolean selectedShore;
 	
 	private static final String GAME_FOLDER = "game%d";
 	private static final String GAME_FILE	= "game.dat";
@@ -156,6 +159,8 @@ public class GamesInProgress {
 		info.frozen = Dungeon.frozen;
 		info.mayhem = Dungeon.mayhem;
 		info.omenRoad = Dungeon.omenRoad;
+		info.rooms = Dungeon.rooms;
+		info.room = Dungeon.room;
 		info.dragonOath = Dungeon.dragonOath;
 
 		info.level = Dungeon.hero.lvl;
@@ -199,6 +204,8 @@ public class GamesInProgress {
 		public boolean frozen;
 		public boolean mayhem;
 		public boolean omenRoad;
+		public boolean rooms;
+		public int room;
 		public boolean dragonOath;
 		public long lastPlayed;
 

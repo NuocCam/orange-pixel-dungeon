@@ -437,7 +437,7 @@ public class SoulJar extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && !cursed && target.buff( MagicImmune.class ) == null && Regeneration.regenOn()) {
+			if (charge < chargeCap && !cursed && target.buff( MagicImmune.class ) == null && Regeneration.chargesOn()) {
 				int before = charge;
 				//full in 500 turns, levels dont speed this up
 				partialCharge += 0.2f * rechargeSpeedMultiplier( target );
@@ -450,7 +450,8 @@ public class SoulJar extends Artifact {
 					GLog.p( Messages.get(SoulJar.class, "ready") );
 				}
 			}
-			fadeSouls();
+			//souls on the floor only fade on real turns
+			if (!Regeneration.charging) fadeSouls();
 			updateQuickslot();
 			spend( TICK );
 			return true;

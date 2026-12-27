@@ -88,6 +88,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
@@ -263,8 +264,20 @@ public class Dungeon {
 	//the first hidden floor is the dragon's hoard, set at the start of a run like mayhem
 	public static boolean dragonOath;
 
+	//a run through single rooms, set at the start like mayhem
+	public static boolean rooms;
+	//0 is the shore
+	public static int room;
+
 	//we initialize the seed separately so that things like interlevelscene can access it early
 	public static void initSeed(){
+		//runs through rooms are always random and in the sewers for now, the custom seed setting is left out
+		if (GamesInProgress.selectedRooms && !daily) {
+			customSeedText = "";
+			seed = DungeonSeed.randomSeed();
+			jungle = graveyard = frozen = false;
+			return;
+		}
 		if (daily) {
 			//Ensures that daily seeds are not in the range of user-enterable seeds
 			seed = SPDSettings.lastDaily() + DungeonSeed.TOTAL_SEEDS;
@@ -345,11 +358,14 @@ public class Dungeon {
 
 		initialVersion = version = Game.versionCode;
 		//daily runs have to stay the same for everyone
-		mayhem = !daily && GamesInProgress.selectedMayhem;
-		omenRoad = !daily && !mayhem && GamesInProgress.selectedOmenRoad;
+		rooms = !daily && GamesInProgress.selectedRooms;
+		mayhem = !rooms && !daily && GamesInProgress.selectedMayhem;
+		omenRoad = !rooms && !daily && !mayhem && GamesInProgress.selectedOmenRoad;
+		room = 0;
+		if (rooms && !GamesInProgress.selectedShore) RoomRun.start();
 		dragonOath = false;
 		//mayhem has its own scaling, and the omen road is meant to be played as it is
-		challenges = mayhem || omenRoad ? 0 : SPDSettings.challenges();
+		challenges = rooms || mayhem || omenRoad ? 0 : SPDSettings.challenges();
 		//and no oath in a daily either
 		if (daily) challenges &= ~Challenges.DRAGON_OATH;
 		mobsToChampion = 1;
@@ -437,7 +453,9 @@ public class Dungeon {
 		Actor.clear();
 		
 		Level level;
-		if (branch == 0) {
+		if (rooms) {
+			level = RoomRun.newLevel();
+		} else if (branch == 0) {
 			switch (depth) {
 				case 1:
 				case 2:
@@ -562,7 +580,7 @@ public class Dungeon {
 	}
 
 	public static long seedCurDepth(){
-		return seedForDepth(depth, branch);
+		return seedForDepth(rooms ? room : depth, branch);
 	}
 
 	public static long seedForDepth(int depth, int branch){
@@ -603,7 +621,7 @@ public class Dungeon {
 	}
 
 	public static boolean interfloorTeleportAllowed(){
-		if (Dungeon.level.locked
+		if (rooms || Dungeon.level.locked
 				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
 				|| Dungeon.level instanceof HiddenLevel
 				|| Dungeon.level instanceof DeadFoundryLevel
@@ -767,6 +785,8 @@ public class Dungeon {
 	private static final String FROZEN		= "frozen";
 	private static final String MAYHEM		= "mayhem";
 	private static final String OMEN_ROAD	= "omen_road";
+	private static final String ROOMS		= "rooms";
+	private static final String ROOM		= "room";
 	public static final String DRAGON_OATH	= "dragon_oath";
 	private static final String LAST_PLAYED = "last_played";
 	private static final String CHALLENGES	= "challenges";
@@ -800,6 +820,9 @@ public class Dungeon {
 			bundle.put( FROZEN, frozen );
 			bundle.put( MAYHEM, mayhem );
 			bundle.put( OMEN_ROAD, omenRoad );
+			bundle.put( ROOMS, rooms );
+			bundle.put( ROOM, room );
+			if (rooms) RoomRun.store( bundle );
 			bundle.put( DRAGON_OATH, dragonOath );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
@@ -875,16 +898,25 @@ public class Dungeon {
 		Bundle bundle = new Bundle();
 		bundle.put( LEVEL, level );
 		
-		FileUtils.bundleToFile(GamesInProgress.depthFile( save, depth, branch ), bundle);
+		FileUtils.bundleToFile(GamesInProgress.depthFile( save, rooms ? room : depth, branch ), bundle);
 	}
 	
 	public static void saveAll() throws IOException {
+		//no saving on the shore, or once the run has been paid out
+		if (rooms && (room == 0 || RoomRun.over)) return;
+
 		if (hero != null && (hero.isAlive() || WndResurrect.instance != null)) {
 			
 			Actor.fixTime();
 			updateLevelExplored();
-			saveGame( GamesInProgress.curSlot );
-			saveLevel( GamesInProgress.curSlot );
+			if (rooms) {
+				//room first, so a killed app never leaves the game file pointing at a missing one
+				saveLevel( GamesInProgress.curSlot );
+				saveGame( GamesInProgress.curSlot );
+			} else {
+				saveGame( GamesInProgress.curSlot );
+				saveLevel( GamesInProgress.curSlot );
+			}
 
 			GamesInProgress.set( GamesInProgress.curSlot );
 
@@ -913,6 +945,9 @@ public class Dungeon {
 		mayhem = bundle.getBoolean( MAYHEM );
 		omenRoad = bundle.getBoolean( OMEN_ROAD );
 		dragonOath = bundle.getBoolean( DRAGON_OATH );
+		rooms = bundle.getBoolean( ROOMS );
+		room = bundle.getInt( ROOM );
+		if (rooms) RoomRun.restore( bundle );
 
 		Actor.clear();
 		Actor.restoreNextID( bundle );
@@ -1034,7 +1069,7 @@ public class Dungeon {
 		Dungeon.level = null;
 		Actor.clear();
 
-		Bundle bundle = FileUtils.bundleFromFile( GamesInProgress.depthFile( save, depth, branch ));
+		Bundle bundle = FileUtils.bundleFromFile( GamesInProgress.depthFile( save, rooms ? room : depth, branch ));
 
 		Level level = (Level)bundle.get( LEVEL );
 
@@ -1074,6 +1109,8 @@ public class Dungeon {
 		info.frozen = bundle.getBoolean( FROZEN );
 		info.mayhem = bundle.getBoolean( MAYHEM );
 		info.omenRoad = bundle.getBoolean( OMEN_ROAD );
+		info.rooms = bundle.getBoolean( ROOMS );
+		info.room = bundle.getInt( ROOM );
 		info.dragonOath = bundle.getBoolean( DRAGON_OATH );
 		info.lastPlayed = bundle.getLong( LAST_PLAYED );
 

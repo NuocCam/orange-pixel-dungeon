@@ -110,6 +110,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.LootIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.MenuPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ResumeIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RoomPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RightClickMenu;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StatusPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
@@ -136,6 +137,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndRunEnd;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.input.ControllerHandler;
@@ -543,6 +545,16 @@ public class GameScene extends PixelScene {
 		bossTop = boss.top();
 		add(boss);
 
+		if (Dungeon.rooms) {
+			RoomPane pane = new RoomPane();
+			pane.camera = uiCamera;
+			float right = menuBarMaxLeft + MenuPane.WIDTH;
+			//in landscape the tags reach up this far, so it goes beside the danger indicator
+			if (landscape()) pane.setPos( right - Tag.SIZE - RoomPane.WIDTH - 2, screentop + 23 );
+			else             pane.setPos( right - RoomPane.WIDTH - 1, screentop + 40 );
+			add(pane);
+		}
+
 		resume = new ResumeIndicator();
 		resume.camera = uiCamera;
 		add( resume );
@@ -660,6 +672,12 @@ public class GameScene extends PixelScene {
 			if (Dungeon.level instanceof HiddenLevel) {
 				//no floor number here, it isnt one
 				GLog.h(Messages.get(Dungeon.level, "arrive"));
+				if (InterlevelScene.mode == InterlevelScene.Mode.DESCEND) {
+					Sample.INSTANCE.play(Assets.Sounds.DESCEND);
+				}
+			} else if (Dungeon.rooms) {
+				//rooms share floors, so the room is what gets named
+				GLog.h(Messages.get(this, "room"), Dungeon.room);
 				if (InterlevelScene.mode == InterlevelScene.Mode.DESCEND) {
 					Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 				}
@@ -1658,6 +1676,12 @@ public class GameScene extends PixelScene {
 
 	public static void gameOver() {
 		if (scene == null) return;
+
+		//a run through rooms has its own window, won or lost
+		if (Dungeon.rooms) {
+			show( new WndRunEnd() );
+			return;
+		}
 
 		Banner gameOver = new Banner( BannerSprites.get( BannerSprites.Type.GAME_OVER ) );
 		gameOver.show( 0x000000, 2f );

@@ -21,18 +21,23 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.HeroSelectScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Image;
+import com.watabou.utils.DeviceCompat;
 
 //the list behind the alternative mode button, one row for each mode
 public class WndAltModes extends Window {
@@ -54,7 +59,48 @@ public class WndAltModes extends Window {
 		else if (floor > 10)    record = Messages.get(this, "best_won", SPDSettings.mayhemBestTurns());
 		else                    record = Messages.get(this, "best", floor);
 
-		float bottom = addMode( title.bottom() + 4, Messages.get(this, "mayhem"), mayhemIcon(),
+		float top = title.bottom() + 4;
+
+		//still being built, so debug builds only
+		if (DeviceCompat.isDebug()) {
+			RedButton rooms = new RedButton( Messages.get(this, "rooms") ){
+				@Override
+				protected void onClick() {
+					int slot = GamesInProgress.firstEmpty();
+					InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+					//carry on the run there is
+					for (GamesInProgress.Info info : GamesInProgress.checkAll()){
+						if (info.rooms) {
+							slot = info.slot;
+							InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+						}
+					}
+					if (slot == -1){
+						ShatteredPixelDungeon.scene().addToFront( new WndMessage( Messages.get(TitleScene.class, "alt_mode_full") ) );
+						return;
+					}
+
+					GamesInProgress.curSlot = slot;
+					//rooms have no guidebook, so the tutorial would never give the toolbar back
+					SPDSettings.intro( false );
+					Dungeon.hero = null;
+					Dungeon.daily = Dungeon.dailyReplay = false;
+					ActionIndicator.clearAction();
+					if (InterlevelScene.mode == InterlevelScene.Mode.DESCEND) {
+						GamesInProgress.selectedClass = HeroClass.WARRIOR;
+						GamesInProgress.selectedRooms = true;
+						Dungeon.initSeed();
+					}
+					ShatteredPixelDungeon.switchScene( InterlevelScene.class );
+				}
+			};
+			rooms.icon( Icons.get( Icons.ENTER ) );
+			rooms.setRect( 0, top, WIDTH, 18 );
+			add( rooms );
+			top = rooms.bottom() + 4;
+		}
+
+		float bottom = addMode( top, Messages.get(this, "mayhem"), mayhemIcon(),
 				Messages.get(HeroSelectScene.class, "mayhem_desc"), record, true );
 
 		floor = SPDSettings.omenRoadBest();

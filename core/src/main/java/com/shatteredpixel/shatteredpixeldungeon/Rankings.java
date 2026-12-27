@@ -91,6 +91,8 @@ public enum Rankings {
 	public LinkedHashMap<Long, Integer> dailyScoreHistory = new LinkedHashMap<>();
 
 	public void submit( boolean win, Object cause ) {
+		//runs through rooms stay out of the rankings
+		if (Dungeon.rooms) return;
 
 		load();
 		
@@ -403,6 +405,8 @@ public enum Rankings {
 		Actor.clear();
 		Dungeon.hero = null;
 		Dungeon.level = null;
+		Dungeon.rooms = false;
+		Dungeon.room = 0;
 		Generator.fullReset();
 		Notes.reset();
 		Dungeon.quickslot.reset();

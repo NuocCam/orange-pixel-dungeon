@@ -200,7 +200,9 @@ public class Shopkeeper extends NPC {
 
 	//shopkeepers are greedy!
 	public static int sellPrice(Item item){
-		return item.value() * 5 * (Dungeon.depth / 5 + 1);
+		//cheaper in the first region of a run through rooms
+		int times = Dungeon.rooms && Dungeon.room <= 10 ? 3 : 5;
+		return item.value() * times * (Dungeon.depth / 5 + 1);
 	}
 	
 	public static WndBag sell() {
@@ -310,6 +312,7 @@ public class Shopkeeper extends NPC {
 	}
 
 	public String chatText(){
+		if (Dungeon.rooms) return Messages.get(this, "talk_rooms");
 		if (Dungeon.hero.buff(AscensionChallenge.class) != null){
 			return Messages.get(this, "talk_ascent");
 		}

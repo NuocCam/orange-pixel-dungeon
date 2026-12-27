@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -68,6 +69,7 @@ public class Gold extends Item {
 		//in mayhem, wyrm tithe can set half of it aside for the dragon
 		int kept = Dungeon.mayhem && !fromSale ? MayhemAugment.WyrmTithe.tithe( hero, quantity ) : quantity;
 		Dungeon.gold += kept;
+		if (Dungeon.rooms && !fromSale) RoomRun.found += kept;
 		Statistics.goldCollected += kept;
 		Badges.validateGoldCollected();
 
@@ -94,6 +96,7 @@ public class Gold extends Item {
 	@Override
 	public Item random() {
 		quantity = Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 );
+		if (Dungeon.rooms && RoomRun.omen == RoomRun.LIGHTLESS) quantity = quantity * 3 / 2;
 		return this;
 	}
 

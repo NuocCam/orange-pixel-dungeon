@@ -434,7 +434,7 @@ public class DriedRose extends Artifact {
 			if (ghost != null && !cursed && target.buff(MagicImmune.class) == null){
 				
 				//heals to full over 500 turns
-				if (ghost.HP < ghost.HT && Regeneration.regenOn()) {
+				if (ghost.HP < ghost.HT && Regeneration.chargesOn()) {
 					partialCharge += (ghost.HT / 500f) * rechargeSpeedMultiplier(target);
 					updateQuickslot();
 					
@@ -445,7 +445,7 @@ public class DriedRose extends Artifact {
 							partialCharge = 0;
 						}
 					}
-				} else {
+				} else if (!Dungeon.rooms || ghost.HP >= ghost.HT) {
 					partialCharge = 0;
 				}
 				
@@ -455,7 +455,7 @@ public class DriedRose extends Artifact {
 			if (charge < chargeCap
 					&& !cursed
 					&& target.buff(MagicImmune.class) == null
-					&& Regeneration.regenOn()) {
+					&& Regeneration.chargesOn()) {
 				//500 turns to a full charge
 				partialCharge += (1/5f * rechargeSpeedMultiplier(target));
 				while (partialCharge > 1){

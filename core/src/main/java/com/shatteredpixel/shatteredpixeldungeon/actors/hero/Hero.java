@@ -189,6 +189,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.FrozenLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.RoomLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.WoolgateLevel;
@@ -200,6 +201,8 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.WeakFloorRo
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -445,6 +448,8 @@ public class Hero extends Char {
 	}
 
 	public int talentPointsAvailable(int tier){
+		if (Dungeon.rooms) return 0;
+
 		if (lvl < (Talent.tierLevelThresholds[tier] - 1)
 			|| (tier == 3 && subClass == HeroSubClass.NONE)
 			|| (tier == 4 && armorAbility == null)) {
@@ -1458,7 +1463,9 @@ public class Hero extends Char {
 				Sample.INSTANCE.play( Assets.Sounds.UNLOCK );
 				
 			} else {
-				if (door == Terrain.LOCKED_DOOR && Dungeon.level instanceof FrozenLevel) {
+				if (Dungeon.rooms && door == Terrain.LOCKED_EXIT) {
+					GLog.w( Messages.get(RoomLevel.class, "shut") );
+				} else if (door == Terrain.LOCKED_DOOR && Dungeon.level instanceof FrozenLevel) {
 					GLog.w( Messages.get(FrozenLevel.class, "true_ice_locked") );
 				} else {
 					GLog.w( Messages.get(this, "locked_door") );
@@ -1672,6 +1679,8 @@ public class Hero extends Char {
 	}
 	
 	public void rest( boolean fullRest ) {
+		//nothing comes back by turns in rooms, so resting is one wait
+		if (Dungeon.rooms) fullRest = false;
 		spendAndNextConstant( TIME_TO_REST );
 		if (hasTalent(Talent.HOLD_FAST)){
 			if (heroClass != HeroClass.WARRIOR || buff(BrokenSeal.WarriorShield.class) != null) {
@@ -2134,7 +2143,7 @@ public class Hero extends Char {
 				}
 
 				PathFinder.Path newpath = Dungeon.findPath(this, target, passable, fieldOfView, true);
-				if (newpath != null && path != null && newpath.size() > 2*path.size()){
+				if (!Dungeon.rooms && newpath != null && path != null && newpath.size() > 2*path.size()){
 					path = null;
 				} else {
 					path = newpath;
@@ -2227,6 +2236,11 @@ public class Hero extends Char {
 	public boolean handle( int cell ) {
 		
 		if (cell == -1) {
+			return false;
+		}
+
+		//a door sign is read from where you stand
+		if (Dungeon.rooms && Dungeon.level instanceof RoomLevel && ((RoomLevel) Dungeon.level).readSign( cell )) {
 			return false;
 		}
 
@@ -2409,7 +2423,7 @@ public class Hero extends Char {
 				GLog.p( Messages.get(this, "new_level") );
 				sprite.showStatus( CharSprite.POSITIVE, Messages.get(Hero.class, "level_up") );
 				Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
-				if (lvl < Talent.tierLevelThresholds[Talent.MAX_TALENT_TIERS+1]){
+				if (!Dungeon.rooms && lvl < Talent.tierLevelThresholds[Talent.MAX_TALENT_TIERS+1]){
 					GLog.newLine();
 					GLog.p( Messages.get(this, "new_talent") );
 					StatusPane.talentBlink = 10f;
@@ -2475,7 +2489,7 @@ public class Hero extends Char {
 	protected synchronized void onRemove() {
 		//same as super, except we retain charger and mayhem augments for rankings purposes
 		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger || buff instanceof MayhemAugment){
+			if (buff instanceof MeleeWeapon.Charger || buff instanceof MayhemAugment || buff instanceof RoomTracker){
 				Actor.remove(buff);
 			} else {
 				buff.detach();
@@ -2575,6 +2589,9 @@ public class Hero extends Char {
 	}
 	
 	public static void reallyDie( Object cause ) {
+
+		//first of all, so closing the game now cant bring the run back
+		if (Dungeon.rooms) RoomRun.end( false, cause );
 		
 		int length = Dungeon.level.length();
 		int[] map = Dungeon.level.map;

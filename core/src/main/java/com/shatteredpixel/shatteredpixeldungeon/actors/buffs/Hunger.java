@@ -63,7 +63,8 @@ public class Hunger extends Buff implements Hero.Doom {
 	@Override
 	public boolean act() {
 
-		if (Dungeon.level.locked
+		if (Dungeon.rooms
+				|| Dungeon.level.locked
 				|| target.buff(WellFed.class) != null
 				|| SPDSettings.intro()
 				|| target.buff(ScrollOfChallenge.ChallengeArena.class) != null){
@@ -149,10 +150,13 @@ public class Hunger extends Buff implements Hero.Doom {
 		} else if (level > STARVING) {
 			float excess = level - STARVING;
 			level = STARVING;
-			partialDamage += excess * (target.HT/1000f);
-			if (partialDamage > 1f){
-				target.damage( (int)partialDamage, this );
-				partialDamage -= (int)partialDamage;
+			//in rooms it only hurts on entering, see RoomTracker
+			if (!Dungeon.rooms) {
+				partialDamage += excess * (target.HT/1000f);
+				if (partialDamage > 1f){
+					target.damage( (int)partialDamage, this );
+					partialDamage -= (int)partialDamage;
+				}
 			}
 		}
 
@@ -160,7 +164,7 @@ public class Hunger extends Buff implements Hero.Doom {
 			GLog.w( Messages.get(this, "onhungry") );
 		} else if (oldLevel < STARVING && level >= STARVING){
 			GLog.n( Messages.get(this, "onstarving") );
-			target.damage( 1, this );
+			if (!Dungeon.rooms) target.damage( 1, this );
 		}
 
 		BuffIndicator.refreshHero();
@@ -203,7 +207,8 @@ public class Hunger extends Buff implements Hero.Doom {
 			result = Messages.get(this, "desc_intro_starving");
 		}
 
-		result += Messages.get(this, "desc");
+		if (Dungeon.rooms) result += Messages.get(this, "desc_rooms");
+		else               result += Messages.get(this, "desc");
 
 		return result;
 	}

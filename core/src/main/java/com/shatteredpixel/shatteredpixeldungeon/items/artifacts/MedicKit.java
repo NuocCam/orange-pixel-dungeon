@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -400,7 +401,7 @@ public class MedicKit extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (target instanceof Hero) {
+			if (target instanceof Hero && (!Dungeon.rooms || Regeneration.charging)) {
 				MedicKit.this.gainCharge((Hero) target, rechargeSpeedMultiplier(target) / turnsPerCharge());
 			}
 			spend( TICK );

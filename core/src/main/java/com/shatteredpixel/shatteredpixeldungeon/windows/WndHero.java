@@ -95,14 +95,19 @@ public class WndHero extends WndTabbed {
 				stats.visible = stats.active = selected;
 			}
 		} );
-		add( new IconTab( Icons.get(Icons.TALENT) ) {
-			protected void select( boolean value ) {
-				super.select( value );
-				if (selected) lastIdx = 1;
-				if (selected) StatusPane.talentBlink = 0;
-				talents.visible = talents.active = selected;
-			}
-		} );
+		if (Dungeon.rooms) {
+			//no talents in rooms yet
+			talents.visible = talents.active = false;
+		} else {
+			add( new IconTab( Icons.get(Icons.TALENT) ) {
+				protected void select( boolean value ) {
+					super.select( value );
+					if (selected) lastIdx = 1;
+					if (selected) StatusPane.talentBlink = 0;
+					talents.visible = talents.active = selected;
+				}
+			} );
+		}
 		add( new IconTab( Icons.get(Icons.BUFFS) ) {
 			protected void select( boolean value ) {
 				super.select( value );
@@ -117,7 +122,9 @@ public class WndHero extends WndTabbed {
 		talents.pane.scrollTo(0, talents.pane.content().height() - talents.pane.height());
 		talents.layout();
 
-		select( lastIdx );
+		//lastIdx still counts the talent tab
+		if (Dungeon.rooms) select( lastIdx == 2 ? 1 : 0 );
+		else               select( lastIdx );
 	}
 
 	@Override
@@ -184,7 +191,8 @@ public class WndHero extends WndTabbed {
 
 			};
 			infoButton.setRect(title.right(), 0, 16, 16);
-			add(infoButton);
+			//it lists talents, which would only mislead here
+			if (!Dungeon.rooms) add(infoButton);
 
 			pos = title.bottom() + 2*GAP;
 
@@ -199,7 +207,8 @@ public class WndHero extends WndTabbed {
 			pos += GAP;
 
 			statSlot( Messages.get(this, "gold"), Statistics.goldCollected );
-			statSlot( Messages.get(this, "depth"), Statistics.deepestFloor );
+			if (Dungeon.rooms) statSlot( Messages.get(this, "room"), Dungeon.room );
+			else               statSlot( Messages.get(this, "depth"), Statistics.deepestFloor );
 			if (Dungeon.daily){
 				if (!Dungeon.dailyReplay) {
 					statSlot(Messages.get(this, "daily_for"), "_" + Dungeon.customSeedText + "_");
@@ -208,7 +217,7 @@ public class WndHero extends WndTabbed {
 				}
 			} else if (!Dungeon.customSeedText.isEmpty()){
 				statSlot( Messages.get(this, "custom_seed"), "_" + Dungeon.customSeedText + "_" );
-			} else {
+			} else if (!Dungeon.rooms) {
 				statSlot( Messages.get(this, "dungeon_seed"), DungeonSeed.convertToCode(Dungeon.seed) );
 			}
 

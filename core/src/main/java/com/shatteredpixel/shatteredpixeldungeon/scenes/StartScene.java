@@ -62,6 +62,8 @@ public class StartScene extends PixelScene {
 		//mayhem only starts from the title screen list, never from an empty slot here
 		GamesInProgress.selectedMayhem = false;
 		GamesInProgress.selectedOmenRoad = false;
+		GamesInProgress.selectedRooms = false;
+		GamesInProgress.selectedShore = false;
 		
 		Badges.loadGlobal();
 		Journal.loadGlobal();
@@ -261,7 +263,7 @@ public class StartScene extends PixelScene {
 					lastPlayed.text(Messages.get(StartScene.class, "months_ago", diff / (30L * 24 * 60 * 60_000)));
 				}
 				
-				depth.text(Integer.toString(info.depth));
+				depth.text(Integer.toString(info.rooms ? info.room : info.depth));
 				depth.measure();
 				
 				level.text(Integer.toString(info.level));
@@ -291,6 +293,8 @@ public class StartScene extends PixelScene {
 					steps.hardlight(2f, 1.1f, 0.4f);
 				} else if (info.omenRoad){
 					steps.hardlight(1.4f, 0.8f, 2f);
+				} else if (info.rooms){
+					steps.hardlight(0.4f, 1.7f, 1.6f);
 				} else if (info.dragonOath && (info.challenges & Challenges.DRAGON_OATH) == 0){
 					steps.hardlight(2f, 0.7f, 0.5f);
 				}

@@ -880,6 +880,8 @@ public class Badges {
 	}
 	
 	public static void validateBossSlain() {
+		if (Dungeon.rooms) return;
+
 		if (Dungeon.mayhem) MayhemTracker.bossSlain();
 
 		Badge badge = null;
@@ -1283,6 +1285,8 @@ public class Badges {
 	}
 	
 	private static void displayBadge( Badge badge ) {
+		//no badges at all in rooms, the journal ones come from normal runs too
+		if (Dungeon.rooms) return;
 
 		if (badge == null || (badge.type != BadgeType.JOURNAL && (!Dungeon.customSeedText.isEmpty() || Dungeon.mayhem || Dungeon.legacyOath()))) {
 			return;
@@ -1321,6 +1325,8 @@ public class Badges {
 	}
 	
 	public static void unlock( Badge badge ){
+		if (Dungeon.rooms) return;
+
 		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || (Dungeon.customSeedText.isEmpty() && !Dungeon.mayhem && !Dungeon.legacyOath()))){
 			global.add( badge );
 			saveNeeded = true;

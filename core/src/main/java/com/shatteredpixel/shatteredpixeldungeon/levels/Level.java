@@ -384,7 +384,7 @@ public abstract class Level implements Bundlable {
 		Random.pushGenerator( Dungeon.seedCurDepth() );
 
 		//TODO maybe just make this part of RegularLevel?
-		if (!Dungeon.bossLevel() && Dungeon.branch == 0) {
+		if (!Dungeon.rooms && !Dungeon.bossLevel() && Dungeon.branch == 0) {
 
 			addItemToSpawn(Generator.random(Generator.Category.FOOD));
 
@@ -519,7 +519,7 @@ public abstract class Level implements Bundlable {
 
 		Random.popGenerator();
 
-		if (!Dungeon.bossLevel() && Dungeon.branch == 0){
+		if (!Dungeon.rooms && !Dungeon.bossLevel() && Dungeon.branch == 0){
 			SkullChalice.afterFloorCreated(this);
 		}
 	}

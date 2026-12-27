@@ -316,7 +316,7 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public synchronized boolean act() {
-			if (cooldown > 0 && Regeneration.regenOn()){
+			if (cooldown > 0 && Regeneration.chargesOn()){
 				cooldown--;
 			}
 
@@ -342,6 +342,11 @@ public class BrokenSeal extends Item {
 			
 			spend(TICK);
 			return true;
+		}
+
+		public void passTurns( int turns ){
+			//in rooms the cooldown runs on entering and kills instead
+			if (cooldown > 0) cooldown = Math.max(0, cooldown - turns);
 		}
 
 		public synchronized void activate() {

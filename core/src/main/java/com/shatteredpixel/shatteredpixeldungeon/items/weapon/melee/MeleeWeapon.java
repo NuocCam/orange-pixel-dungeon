@@ -445,7 +445,7 @@ public class MeleeWeapon extends Weapon {
 		@Override
 		public boolean act() {
 			if (charges < chargeCap()){
-				if (Regeneration.regenOn()){
+				if (Regeneration.chargesOn()){
 					//60 to 45 turns per charge
 					float chargeToGain = 1/(60f-1.5f*(chargeCap()-charges));
 
@@ -473,7 +473,7 @@ public class MeleeWeapon extends Weapon {
 				}
 
 				int points = ((Hero)target).pointsInTalent(Talent.WEAPON_RECHARGING);
-				if (points > 0 && target.buff(Recharging.class) != null || target.buff(ArtifactRecharge.class) != null){
+				if (!Regeneration.charging && (points > 0 && target.buff(Recharging.class) != null || target.buff(ArtifactRecharge.class) != null)){
 					//1 every 15 turns at +1, 10 turns at +2
 					partialCharge += 1/(20f - 5f*points);
 				}

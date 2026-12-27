@@ -672,6 +672,10 @@ public class Notes {
 		return false;
 	}
 	
+	public static void clearKeys(){
+		records.removeAll( getRecords( KeyRecord.class ) );
+	}
+
 	public static int keyCount( Key key ){
 		KeyRecord k = new KeyRecord( key );
 		if (records.contains(k)){

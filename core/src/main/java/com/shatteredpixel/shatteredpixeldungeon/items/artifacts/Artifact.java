@@ -297,6 +297,10 @@ public class Artifact extends KindofMisc {
 
 	public class ArtifactBuff extends Buff {
 
+		public boolean full(){
+			return charge >= chargeCap;
+		}
+
 		@Override
 		public boolean attachTo( Char target ) {
 			if (super.attachTo( target )) {

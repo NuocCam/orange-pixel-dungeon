@@ -231,6 +231,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Starflower;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Stormvine;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Sungrass;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.Random;
@@ -699,6 +700,7 @@ public class Generator {
 			} else {
 				cat.probs = cat.defaultProbs.clone();
 			}
+			if (Dungeon.rooms) cat.probs = RoomRun.unlocked( cat.classes, cat.probs );
 		}
 	}
 
@@ -807,9 +809,13 @@ public class Generator {
 		} else if (cat.defaultProbs == null || cat == Category.ARTIFACT) {
 			return random(cat);
 		} else if (cat.defaultProbsTotal != null){
-			return ((Item) Reflection.newInstance(cat.classes[Random.chances(cat.defaultProbsTotal)])).random();
+			float[] probs = cat.defaultProbsTotal;
+			if (Dungeon.rooms) probs = RoomRun.unlocked( cat.classes, probs );
+			return ((Item) Reflection.newInstance(cat.classes[Random.chances(probs)])).random();
 		} else {
-			Class<?> itemCls = cat.classes[Random.chances(cat.defaultProbs)];
+			float[] probs = cat.defaultProbs;
+			if (Dungeon.rooms) probs = RoomRun.unlocked( cat.classes, probs );
+			Class<?> itemCls = cat.classes[Random.chances(probs)];
 
 			if (ExoticPotion.regToExo.containsKey(itemCls)){
 				if (Random.Float() < ExoticCrystals.consumableExoticChance()){
@@ -949,7 +955,7 @@ public class Generator {
 	public static void returnArtifact(Class<?extends Artifact> artifact) {
 		Category cat = Category.ARTIFACT;
 		for (int i = 0; i < cat.classes.length; i++){
-			if (cat.classes[i].equals(artifact)) {
+			if (cat.classes[i].equals(artifact) && !(Dungeon.rooms && RoomRun.locked.contains(artifact))) {
 				//not ++, so returning it twice cant make two of them
 				cat.probs[i] = cat.defaultProbs[i];
 			}

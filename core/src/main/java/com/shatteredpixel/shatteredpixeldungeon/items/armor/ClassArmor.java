@@ -347,7 +347,7 @@ abstract public class ClassArmor extends Armor {
 
 		@Override
 		public boolean act() {
-			if (Regeneration.regenOn()) {
+			if (Regeneration.chargesOn()) {
 				float chargeGain = 100 / 500f; //500 turns to full charge
 				chargeGain *= RingOfEnergy.rechargeSpeedMultiplier(target);
 				charge += chargeGain;

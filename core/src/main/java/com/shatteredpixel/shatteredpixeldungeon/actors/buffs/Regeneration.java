@@ -66,7 +66,7 @@ public class Regeneration extends Buff {
 				egg.tick(Dungeon.hero, regenOn() && !Dungeon.hero.isStarving());
 			}
 
-			if (regenOn() && target.HP < regencap() && !((Hero)target).isStarving()) {
+			if (!Dungeon.rooms && regenOn() && target.HP < regencap() && !((Hero)target).isStarving()) {
 				boolean chaliceCursed = false;
 				int chaliceLevel = -1;
 				if (target.buff(MagicImmune.class) == null) {
@@ -137,6 +137,15 @@ public class Regeneration extends Buff {
 			return false;
 		}
 		return true;
+	}
+
+	//on while a new room or a kill hands out charges, see RoomTracker
+	public static boolean charging;
+
+	public static boolean chargesOn(){
+		//in rooms nothing charges by turns
+		if (Dungeon.rooms) return charging;
+		return regenOn();
 	}
 
 	public static final String PARTIAL_REGEN = "partial_regen";

@@ -1,0 +1,385 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.mayhem;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedLargeArea;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SuperNovaTracker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SkeletonKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChaoticCenser;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.HeavyBoomerang;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
+import com.shatteredpixel.shatteredpixeldungeon.levels.DeadEndLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.GooRoomLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.RoomLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.PitfallTrap;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.watabou.noosa.Game;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
+import com.watabou.utils.FileUtils;
+import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+
+//a run through single rooms. Like Dungeon, everything about it is static
+public class RoomRun {
+
+	//room types
+	public static final int BATTLE		= 0;
+	public static final int ELITE		= 1;
+	public static final int SHOP		= 2;
+	public static final int BLESSING	= 3;
+	public static final int BOSS		= 4;
+
+	//omens
+	public static final int NONE		= 0;
+	public static final int FORKED		= 1;
+	public static final int LIGHTLESS	= 2;
+	public static final int HUNGRY		= 3;
+
+	public static long id;
+	public static int purse;
+	public static int gold;
+	public static int found;
+	public static int elites;
+	public static int bosses;
+	public static int tide;
+	public static int omen;
+	public static int type;
+	//what waits behind each door of this room
+	public static int[] doors;
+	//paid out, so it can't be saved again
+	public static boolean over;
+	public static ArrayList<Class> locked = new ArrayList<>();
+
+	//the last room which gave its obols and experience
+	public static int paid;
+	//offers in a row without a fight, and if a shop was offered in rooms 6-9
+	public static int dry;
+	public static boolean shopOffered;
+	//rooms of this region with a fixed find: two strength potions, the armor, the healing potion
+	public static int[] finds;
+	public static Class weapon;
+	//the last region whose shop had energy crystals
+	public static int crystals;
+
+	//how the run ended, for its window
+	public static boolean won;
+	public static Class killer;
+
+	public static void start(){
+		Dungeon.room = 1;
+		type = BATTLE;
+		//its own generator, the level ones have to stay as they are
+		id = new java.util.Random().nextLong();
+		purse = gold = found = elites = bosses = tide = 0;
+		omen = NONE;
+		over = false;
+		locked = new ArrayList<>();
+		paid = dry = crystals = 0;
+		shopOffered = false;
+		rollFinds();
+		doors = rollDoors( 2 );
+	}
+
+	//what a region hands out for sure, rolled when it starts
+	public static void rollFinds(){
+		int first = Dungeon.room;
+		Random.pushGenerator( id - first );
+		try {
+			int strength1 = first + Random.IntRange( 1, 4 );
+			int strength2 = first + Random.IntRange( 5, 8 );
+			//only the sewers give a new hero something to wear and heal with
+			if (first == 1) {
+				finds = new int[]{strength1, strength2, Random.IntRange( 2, 3 ), Random.IntRange( 4, 6 )};
+				Generator.Category tier2 = Generator.Category.WEP_T2;
+				weapon = tier2.classes[Random.chances( unlocked( tier2.classes, tier2.defaultProbs ) )];
+			} else {
+				finds = new int[]{strength1, strength2, 0, 0};
+			}
+		} finally {
+			Random.popGenerator();
+		}
+	}
+
+	//the fixed finds of the room you are in
+	public static ArrayList<Item> finds(){
+		ArrayList<Item> items = new ArrayList<>();
+		int room = Dungeon.room;
+		int inRegion = (room-1) % 10 + 1;
+		if (inRegion % 2 == 0 && inRegion < 10)     items.add( new Food() );
+		if (room == finds[0] || room == finds[1])   items.add( new PotionOfStrength() );
+		if (room == finds[3])                       items.add( new PotionOfHealing() );
+		//light enough for a new hero
+		if (room == 1) {
+			Weapon w = (Weapon) Reflection.newInstance( weapon );
+			w.masteryPotionBonus = true;
+			items.add( w.identify( false ) );
+		}
+		if (room == finds[2]) {
+			Armor a = new LeatherArmor();
+			a.masteryPotionBonus = true;
+			items.add( a.identify( false ) );
+		}
+		return items;
+	}
+
+	//a copy of the odds, with nothing for what is still locked
+	public static float[] unlocked( Class[] classes, float[] probs ){
+		float[] result = probs.clone();
+		for (int i = 0; i < result.length; i++){
+			if (locked.contains( classes[i] )) result[i] = 0;
+		}
+		return result;
+	}
+
+	public static int[] rollDoors( int nextRoom ){
+		int room = (nextRoom-1) % 10 + 1;
+		if (room == 10) {
+			dry = 0;
+			return new int[]{BOSS};
+		}
+		if (room <= 2) {
+			if (room == 1) shopOffered = false;
+			dry = 0;
+			return new int[]{BATTLE};
+		}
+
+		Random.pushGenerator( id + nextRoom );
+		try {
+			float[] weights = {40, room >= 4 ? 14 : 0, 8, 7};
+			//the same quiet room is never entered twice in a row
+			if (type == SHOP || type == BLESSING) weights[type] = 0;
+
+			int first = Random.chances( weights );
+			int[] offer = {first};
+			if (Random.Int( 3 ) != 0 || omen == FORKED) {
+				weights[first] = 0;
+				offer = new int[]{first, Random.chances( weights )};
+			}
+
+			//the last chance for a shop in this half of the region
+			if (room == 9 && !shopOffered && !offers( offer, SHOP )) {
+				offer[offer.length-1] = SHOP;
+			}
+			//never three rooms in a row without a fight on offer
+			if (dry >= 2 && !offers( offer, BATTLE ) && !offers( offer, ELITE )) {
+				if (offer.length == 1)  offer = new int[]{offer[0], BATTLE};
+				else                    offer[offer[0] == SHOP ? 1 : 0] = BATTLE;
+			}
+
+			if (room >= 6 && offers( offer, SHOP )) shopOffered = true;
+			dry = offers( offer, BATTLE ) || offers( offer, ELITE ) ? 0 : dry+1;
+			return offer;
+		} finally {
+			Random.popGenerator();
+		}
+	}
+
+	//the doors behind one of these, the same roll moveOn makes once you take it
+	public static int[] doorsAhead( int door ){
+		int wasType = type;
+		int wasDry = dry;
+		boolean wasOffered = shopOffered;
+		type = doors[door];
+		int[] ahead = rollDoors( Dungeon.room + 2 );
+		type = wasType;
+		dry = wasDry;
+		shopOffered = wasOffered;
+		return ahead;
+	}
+
+	//won, died or gave up. Nothing on disk may continue it from here
+	public static void end( boolean victory, Object cause ){
+		if (over) return;
+		over = true;
+		won = victory;
+		killer = cause == null ? null : cause.getClass();
+		//or the next new game could be another one of these
+		GamesInProgress.selectedRooms = false;
+		Dungeon.deleteGame( GamesInProgress.curSlot, true );
+
+		Game.runOnRenderThread( new Callback() {
+			@Override
+			public void call() {
+				GameScene.gameOver();
+			}
+		} );
+	}
+
+	private static boolean offers( int[] doors, int type ){
+		for (int door : doors){
+			if (door == type) return true;
+		}
+		return false;
+	}
+
+	public static int depthOf( int room ){
+		//rooms 1-9 count as floors 1-4 of the region, room 10 is its boss floor
+		int[] floors = {1, 1, 2, 2, 3, 3, 4, 4, 4, 5};
+		return floors[(room-1) % 10] + 5*((room-1) / 10);
+	}
+
+	public static Level newLevel(){
+		//the shore has no map yet
+		if (Dungeon.room == 0)  return new DeadEndLevel();
+		if (type == BOSS)       return new GooRoomLevel();
+		return new RoomLevel();
+	}
+
+	public static void moveOn( int door ) throws IOException {
+		Mob.holdAllies( Dungeon.level );
+		//the old room, still under its own number
+		Dungeon.saveAll();
+
+		//these remember a cell by depth, and two rooms in a row can share one
+		Buff.detach( Dungeon.hero, TalismanOfForesight.HeapAwareness.class );
+		Buff.detach( Dungeon.hero, RevealedArea.class );
+		Buff.detach( Dungeon.hero, RevealedLargeArea.class );
+		Buff.detach( Dungeon.hero, PitfallTrap.DelayedPit.class );
+		Buff.detach( Dungeon.hero, SuperNovaTracker.class );
+		Buff.detach( Dungeon.hero, ChaoticCenser.GasSpewer.class );
+		Buff.detach( Dungeon.hero, WarpBeacon.WarpBeaconTracker.class );
+		//keys don't carry over either
+		Notes.clearKeys();
+		Buff.detach( Dungeon.hero, SkeletonKey.KeyReplacementTracker.class );
+
+		String oldFile = GamesInProgress.depthFile( GamesInProgress.curSlot, Dungeon.room, 0 );
+		type = doors[door];
+		Dungeon.room++;
+		Dungeon.depth = depthOf( Dungeon.room );
+		if (Dungeon.room % 10 == 1) rollFinds();
+		doors = rollDoors( Dungeon.room + 1 );
+		Level level = Dungeon.newLevel();
+
+		//nor for what an ankh made you drop
+		if (Dungeon.hero.buff( LostInventory.class ) != null){
+			level.drop( new LostBackpack(), level.entrance() );
+		}
+
+		//theres no coming back for a thrown boomerang
+		for (HeavyBoomerang.CircleBack b : Dungeon.hero.buffs( HeavyBoomerang.CircleBack.class )){
+			MissileWeapon boomerang = b.cancel();
+			if (!boomerang.spawnedForEffect && !boomerang.collect()){
+				level.drop( boomerang, level.entrance() );
+			}
+		}
+
+		//switching saves, so the price and the gains go in together with the new room
+		RoomTracker.enter( Dungeon.hero );
+		Dungeon.switchLevel( level, -1 );
+
+		//only once the game file really is in the new room, a failed save mustnt cost the run
+		GamesInProgress.setUnknown( GamesInProgress.curSlot );
+		GamesInProgress.Info info = GamesInProgress.check( GamesInProgress.curSlot );
+		if (info != null && info.room == Dungeon.room){
+			FileUtils.deleteFile( oldFile );
+		}
+	}
+
+	private static final String ROOM_RUN	= "room_run";
+	private static final String ID			= "id";
+	private static final String PURSE		= "purse";
+	private static final String GOLD		= "gold";
+	private static final String FOUND		= "found";
+	private static final String ELITES		= "elites";
+	private static final String BOSSES		= "bosses";
+	private static final String TIDE		= "tide";
+	private static final String OMEN		= "omen";
+	private static final String TYPE		= "type";
+	private static final String DOORS		= "doors";
+	private static final String LOCKED		= "locked";
+	private static final String PAID		= "paid";
+	private static final String DRY			= "dry";
+	private static final String SHOP_OFFERED	= "shop_offered";
+	private static final String FINDS		= "finds";
+	private static final String WEAPON		= "weapon";
+	private static final String CRYSTALS	= "crystals";
+
+	public static void store( Bundle bundle ){
+		Bundle run = new Bundle();
+		gold = Dungeon.gold;
+		run.put( ID, id );
+		run.put( PURSE, purse );
+		run.put( GOLD, gold );
+		run.put( FOUND, found );
+		run.put( ELITES, elites );
+		run.put( BOSSES, bosses );
+		run.put( TIDE, tide );
+		run.put( OMEN, omen );
+		run.put( TYPE, type );
+		run.put( DOORS, doors );
+		run.put( LOCKED, locked.toArray( new Class[0] ) );
+		run.put( PAID, paid );
+		run.put( DRY, dry );
+		run.put( SHOP_OFFERED, shopOffered );
+		run.put( FINDS, finds );
+		run.put( WEAPON, weapon );
+		run.put( CRYSTALS, crystals );
+		bundle.put( ROOM_RUN, run );
+	}
+
+	public static void restore( Bundle bundle ){
+		Bundle run = bundle.getBundle( ROOM_RUN );
+		id = run.getLong( ID );
+		purse = run.getInt( PURSE );
+		gold = run.getInt( GOLD );
+		found = run.getInt( FOUND );
+		elites = run.getInt( ELITES );
+		bosses = run.getInt( BOSSES );
+		tide = run.getInt( TIDE );
+		omen = run.getInt( OMEN );
+		type = run.getInt( TYPE );
+		doors = run.getIntArray( DOORS );
+		locked = new ArrayList<Class>( Arrays.asList( run.getClassArray( LOCKED ) ) );
+		paid = run.getInt( PAID );
+		dry = run.getInt( DRY );
+		shopOffered = run.getBoolean( SHOP_OFFERED );
+		finds = run.getIntArray( FINDS );
+		weapon = run.getClass( WEAPON );
+		crystals = run.getInt( CRYSTALS );
+		over = false;
+	}
+
+}

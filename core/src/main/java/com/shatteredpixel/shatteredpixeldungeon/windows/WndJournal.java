@@ -526,7 +526,8 @@ public class WndJournal extends WndTabbed {
 				}
 			}
 
-			for (int i = Statistics.deepestFloor; i > 0; i--){
+			//no floor list in rooms
+			for (int i = Dungeon.rooms ? 0 : Statistics.deepestFloor; i > 0; i--){
 
 				ArrayList<Notes.Record> recs = Notes.getRecords(i);
 

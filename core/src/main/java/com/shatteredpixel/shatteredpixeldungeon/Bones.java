@@ -62,6 +62,8 @@ public class Bones {
 	private static boolean dragonBone;
 
 	public static void leave() {
+		//the last normal run's remains are kept
+		if (Dungeon.rooms) return;
 
 		//remains will usually drop on the floor the hero died on
 		// but are capped at 5 floors above the lowest depth reached (even when ascending)

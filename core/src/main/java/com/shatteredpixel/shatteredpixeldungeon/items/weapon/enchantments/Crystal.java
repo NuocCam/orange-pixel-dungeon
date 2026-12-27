@@ -220,7 +220,7 @@ public class Crystal extends Weapon.Enchantment {
 
 		@Override
 		public boolean act() {
-			if (Regeneration.regenOn()){
+			if (Regeneration.chargesOn()){
 				if (target instanceof Hero) {
 					for (Weapon w : ((Hero) target).belongings.getAllItems(Weapon.class)) {
 						if (w.enchantment instanceof Crystal) {
@@ -236,6 +236,22 @@ public class Crystal extends Weapon.Enchantment {
 
 			spend(TICK);
 			return true;
+		}
+
+		//nothing left to mend
+		public boolean full(){
+			for (Weapon w : ((Hero) target).belongings.getAllItems(Weapon.class)) {
+				if (w.enchantment instanceof Crystal) {
+					if (w instanceof MissileWeapon) {
+						if (((MissileWeapon) w).durabilityLeft() < 100) return false;
+					} else if (((Crystal) w.enchantment).durability < 100) {
+						return false;
+					}
+				}
+			}
+			DriedRose rose = ((Hero) target).belongings.getItem(DriedRose.class);
+			return rose == null || rose.ghostWeapon() == null || !(rose.ghostWeapon().enchantment instanceof Crystal)
+					|| ((Crystal) rose.ghostWeapon().enchantment).durability >= 100;
 		}
 	}
 }

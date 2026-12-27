@@ -127,6 +127,8 @@ public class RegionScene extends PixelScene {
 	public static boolean needed( int depth ){
 		//everyone gets the same daily
 		if (Dungeon.daily) return false;
+		//nor for rooms. The hero check is because the flag is still the last run's while a normal one starts
+		if (Dungeon.rooms && Dungeon.hero != null) return false;
 		//the branch and floor list are still the last run's here
 		if (depth == 1) return !SPDSettings.intro();
 		return (depth == 6 || depth == 11)

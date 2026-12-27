@@ -86,6 +86,11 @@ public class TitleScene extends PixelScene {
 		//only the alternative mode window turns this on
 		GamesInProgress.selectedMayhem = false;
 		GamesInProgress.selectedOmenRoad = false;
+		GamesInProgress.selectedRooms = false;
+		GamesInProgress.selectedShore = false;
+		//or the journal and badges would stay quiet in the menus
+		Dungeon.rooms = false;
+		Dungeon.room = 0;
 
 		Music.INSTANCE.playTracks(
 				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
