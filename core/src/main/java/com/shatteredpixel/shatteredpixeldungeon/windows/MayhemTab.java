@@ -109,14 +109,17 @@ public class MayhemTab extends Component {
 		pos = 2;
 		Bank.load();
 		if (page == AUGMENTS) {
-			//by set, with its steps, then each augment of it
-			for (AugmentSet set : AugmentSet.values()){
-				RenderedTextBlock title = text( set.title(), 9, set.color, 0, pos );
+			//by set, with its steps, then each augment of it. The ones without a set come last
+			AugmentSet[] sets = AugmentSet.values();
+			for (int s = 0; s <= sets.length; s++){
+				AugmentSet set = s < sets.length ? sets[s] : null;
+				RenderedTextBlock title = text( set == null ? Messages.get( AugmentSet.class, "none" ) : set.title(),
+						9, set == null ? 0x9A9A9A : set.color, 0, pos );
 				title.setPos( (width - title.width())/2, pos );
 				PixelScene.align( title );
 				pos = title.bottom() + 3;
 
-				for (int step = 2; step <= 4; step++){
+				for (int step = 2; set != null && step <= 4; step++){
 					WndAugmentPick.StepBox box = new WndAugmentPick.StepBox( step, set.color, true, false );
 					box.setPos( 1, pos );
 					list.content().add( box );
@@ -263,10 +266,10 @@ public class MayhemTab extends Component {
 
 		private void info(){
 			String text = "";
-			for (int rank = 1; rank <= 3; rank++){
+			for (int rank = 1; rank <= augment.most(); rank++){
 				text += Messages.get( WndAugmentPick.class, "at_rank", rank ) + ": " + augment.desc( rank ) + "\n";
 			}
-			if (augment.costly()) text += "\n" + augment.cost( 3 ) + "\n";
+			if (augment.costly()) text += "\n" + augment.cost( augment.most() ) + "\n";
 			text += "\n" + Messages.get( MayhemTab.class, "taken", Bank.taken[index] );
 			GameScene.show( new WndTitledMessage( augment.image(), augment.name(), text ) );
 		}

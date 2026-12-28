@@ -263,13 +263,18 @@ public class RoomRun {
 		Level level = Dungeon.newLevel();
 
 		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
+		//all of them on before any does its thing, so a grab bag only fills what is left
+		for (int i = 0; i < jumpRanks.length; i++){
+			if (jumpRanks[i] > 0) Buff.affect( hero, Augment.ALL[i] );
+		}
 		for (int i = 0; i < jumpRanks.length; i++){
 			for (int rank = 1; rank <= jumpRanks[i]; rank++){
-				Augment augment = (Augment) Buff.affect( hero, Augment.ALL[i] );
+				Augment augment = (Augment) hero.buff( Augment.ALL[i] );
 				augment.rank = rank;
 				augment.onPick( hero );
 				tracker.picks++;
-				//the chosen ones count against the picks for your levels
+				//the chosen ones count against the picks for your levels, extra ones first
+				if (tracker.extra > 0) tracker.extra--;
 				if (tracker.pending > 0) tracker.pending--;
 			}
 		}

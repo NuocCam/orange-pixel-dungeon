@@ -29,6 +29,8 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Lone;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -115,6 +117,8 @@ public class Ankh extends Item {
 	}
 
 	public static void revive( Char ch, float power ) {
+		//you died, whatever health you had or get back
+		if (Dungeon.rooms && ch instanceof Hero) Lone.Flawless.hurt( (Hero) ch, ch.HT );
 		ch.HP = Math.max( 1, (int)(ch.HT * power / 4) );
 		Buff.affect( ch, Barrier.class ).setShield( (int)(ch.HT * power / 2) );
 		PotionOfHealing.cure( ch );

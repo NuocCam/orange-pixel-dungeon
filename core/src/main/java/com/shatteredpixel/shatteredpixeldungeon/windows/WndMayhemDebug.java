@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Reflection;
 
@@ -50,7 +51,7 @@ public class WndMayhemDebug extends Window {
 	private final RenderedTextBlock line;
 	private float pos;
 	//wider in landscape, five sets of augments in rows of five would be taller than the screen
-	private final int width = PixelScene.landscape() ? 216 : 120;
+	private final int width = PixelScene.landscape() ? 240 : 120;
 
 	public static void addObols(){
 		if (!DeviceCompat.isDebug()) return;
@@ -81,6 +82,13 @@ public class WndMayhemDebug extends Window {
 		row( 2, -1, "-" );
 
 		int across = width/24;
+		//the ones without a set are their own group, under a line
+		int alone = 0;
+		while (((Augment) Reflection.newInstance( Augment.ALL[alone] )).set() != null) alone++;
+		float below = pos + (alone + across - 1) / across * 18 + 3;
+		ColorBlock divider = new ColorBlock( width, 1, 0xFF5A5D55 );
+		divider.y = below - 2;
+		add( divider );
 		for (int i = 0; i < Augment.ALL.length; i++){
 			final int index = i;
 			final Augment augment = (Augment) Reflection.newInstance( Augment.ALL[i] );
@@ -91,18 +99,19 @@ public class WndMayhemDebug extends Window {
 					for (int rank : ranks) if (rank > 0) owned++;
 					//ten places, like in a run
 					if (ranks[index] == 0 && owned >= 10) return;
-					ranks[index] = (ranks[index] + 1) % 4;
+					ranks[index] = (ranks[index] + 1) % (augment.most() + 1);
 					show( this, index );
 					line.text( augment.name() + " " + ranks[index] );
 					center( line );
 				}
 			};
 			button.icon( augment.image() );
-			button.setRect( (i%across)*24, pos + (i/across)*18, 23, 17 );
+			if (i < alone)  button.setRect( (i%across)*24, pos + (i/across)*18, 23, 17 );
+			else            button.setRect( ((i-alone)%across)*24, below + ((i-alone)/across)*18, 23, 17 );
 			add( button );
 			show( button, i );
 		}
-		pos += (Augment.ALL.length + across - 1) / across * 18 + 2;
+		pos = below + (Augment.ALL.length - alone + across - 1) / across * 18 + 2;
 
 		line = PixelScene.renderTextBlock( Messages.get( this, "note" ), 6 );
 		line.setPos( 0, pos );

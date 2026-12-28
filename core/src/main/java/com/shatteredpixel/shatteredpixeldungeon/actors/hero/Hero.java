@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Lone;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulDrop;
@@ -1960,6 +1961,7 @@ public class Hero extends Char {
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
 		super.damage( dmg, src );
+		if (Dungeon.rooms) Lone.Flawless.hurt(this, wasHP - HP);
 		int postHP = HP + shielding();
 		if (src instanceof Hunger) postHP -= shielding();
 		int effectiveDamage = preHP - postHP;
@@ -2422,7 +2424,7 @@ public class Hero extends Char {
 				
 				updateHT( true );
 				//a pick for every level up to 12, then every second one
-				if (Dungeon.rooms && (lvl <= 12 || lvl % 2 == 0)) Buff.affect(this, RoomTracker.class).pending++;
+				if (Dungeon.rooms) RoomTracker.levelUp(this);
 				AscendantCitrine.onHeroLevelUp(this);
 				attackSkill++;
 				defenseSkill++;

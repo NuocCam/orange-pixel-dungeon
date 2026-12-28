@@ -90,7 +90,9 @@ public class BloodDebt {
 				owed += target.HT * 0.001f;
 				int lost = (int)(owed + 0.001f);
 				owed -= lost;
-				target.HP = Math.max( 1, target.HP - lost );
+				lost = Math.min( lost, target.HP - 1 );
+				target.HP -= lost;
+				Lone.Flawless.hurt( (Hero) target, lost );
 			}
 			spend( TICK );
 			return true;

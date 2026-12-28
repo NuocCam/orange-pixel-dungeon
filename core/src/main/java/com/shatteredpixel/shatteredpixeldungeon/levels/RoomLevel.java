@@ -793,6 +793,7 @@ public class RoomLevel extends Level {
 	private void pay() {
 		if (RoomRun.paid >= Dungeon.room) return;
 		RoomRun.paid = Dungeon.room;
+		if (fight()) RoomTracker.won(Dungeon.hero);
 
 		if (RoomRun.type == RoomRun.BOSS) {
 			RoomRun.purse += 10;

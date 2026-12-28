@@ -27,10 +27,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Anvil;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Lone;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIcon;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
@@ -60,14 +63,29 @@ public abstract class Augment extends Buff {
 			Anvil.StoneSkin.class, Anvil.EmptyHands.class, Anvil.Backlash.class,
 			Anvil.GlassArmor.class, Anvil.GravityWell.class,
 			Unseen.LongShadow.class, Unseen.CutAndRun.class, Unseen.ColdRead.class,
-			Unseen.Ricochet.class, Unseen.EchoStep.class
+			Unseen.Ricochet.class, Unseen.EchoStep.class,
+			Lone.RunningStart.class, Lone.Frostbite.class, Lone.SecondGuess.class, Lone.PowderBag.class,
+			Lone.WideSwing.class, Lone.CarefulReader.class, Lone.GrabBag.class, Lone.Flawless.class,
+			Lone.Overkill.class, Lone.BreathingRoom.class
+	};
+
+	//no art for the ones without a set yet, buff icons stand in. Goes once augments.png has rows 8 and 9
+	private static final int[] STAND_INS = {
+			BuffIndicator.HASTE, BuffIndicator.FROST, BuffIndicator.FORESIGHT, BuffIndicator.FIRE,
+			BuffIndicator.DUEL_SPIN, BuffIndicator.MIND_VISION, BuffIndicator.AMULET, BuffIndicator.HEART,
+			BuffIndicator.FURY, BuffIndicator.LEVITATION
 	};
 
 	public int rank = 1;
 
 	public abstract int tier();
 
-	public abstract AugmentSet set();
+	public abstract AugmentSet set(); //null for the ones without one
+
+	//the highest rank
+	public int most(){
+		return 3;
+	}
 
 	public Class[] halves(){
 		return null; //only a duo needs some
@@ -110,10 +128,15 @@ public abstract class Augment extends Buff {
 
 	//the frame on the augment sheet, 8 to a row and a row for each set
 	public int iconIndex(){
-		return set().ordinal()*8 + Arrays.asList( ALL ).indexOf( getClass() ) % 5;
+		int index = Arrays.asList( ALL ).indexOf( getClass() );
+		//the ones without a set come after the sets, rows 8 and 9
+		if (set() == null) return 64 + (index - 25)/5*8 + index % 5;
+		return set().ordinal()*8 + index % 5;
 	}
 
 	public Image image(){
+		if (set() == null) return new BuffIcon( STAND_INS[Arrays.asList( ALL ).indexOf( getClass() ) - 25], true );
+
 		int frame = iconIndex();
 		return new Image( Assets.Interfaces.AUGMENTS, frame % 8 * 16, frame / 8 * 16, 16, 16 );
 	}

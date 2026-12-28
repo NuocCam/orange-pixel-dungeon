@@ -1283,6 +1283,7 @@ public abstract class Char extends Actor {
 			boolean spill = overkill > 0 && Implode.staffStrike(src);
 			die( src );
 			if (spill) Implode.spill(pos, overkill);
+			if (Dungeon.rooms && overkill > 0 && this instanceof Mob) RoomTracker.onOverkill((Mob) this, overkill, src);
 		} else if (HP == 0 && buff(DeathMark.DeathMarkTracker.class) != null){
 			DeathMark.processFearTheReaper(this);
 		}

@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
@@ -66,10 +67,13 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWea
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Anvil;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Lone;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Random;
@@ -126,6 +130,8 @@ public class RoomTracker extends Buff {
 	private boolean stomach;
 
 	public int pending;
+	//how many of those are extra ones, which only bring new cards. Used up first
+	public int extra;
 	public int picks;
 	public int rerolls = 1;
 	public int rerolled;
@@ -383,6 +389,14 @@ public class RoomTracker extends Buff {
 		Anvil.EmptyHands hands = hero.buff( Anvil.EmptyHands.class );
 		if (hands != null) hands.hit( hero, enemy );
 
+		Lone.Frostbite frost = hero.buff( Lone.Frostbite.class );
+		if (frost != null && Random.Int( 100 ) < frost.value( frost.rank )){
+			Buff.prolong( body, Chill.class, 3f );
+		}
+
+		Lone.WideSwing wide = hero.buff( Lone.WideSwing.class );
+		if (wide != null) wide.swing( enemy, damage );
+
 		Unseen.Ricochet ricochet = hero.buff( Unseen.Ricochet.class );
 		if (ricochet != null && hero.belongings.attackingWeapon() instanceof MissileWeapon){
 			ricochet.jump( enemy, damage, (MissileWeapon) hero.belongings.attackingWeapon() );
@@ -405,6 +419,22 @@ public class RoomTracker extends Buff {
 			}
 		}
 		if (next != null) Buff.affect( next, Burning.class ).reignite( next );
+	}
+
+	//a fight is won, once a room
+	public static void won( Hero hero ){
+		Lone.PowderBag bag = hero.buff( Lone.PowderBag.class );
+		if (bag != null) bag.won( hero );
+		Lone.Flawless flawless = hero.buff( Lone.Flawless.class );
+		if (flawless != null) flawless.won( hero );
+	}
+
+	//a hit of yours went past what the enemy had left
+	public static void onOverkill( Mob mob, int damage, Object src ){
+		Hero hero = Dungeon.hero;
+		if (mob.alignment != Char.Alignment.ENEMY || (src != hero && !(src instanceof Wand))) return;
+		Lone.Overkill over = hero.buff( Lone.Overkill.class );
+		if (over != null) over.spill( mob, damage );
 	}
 
 	public static void onHurt( Hero hero ){
@@ -475,14 +505,14 @@ public class RoomTracker extends Buff {
 			//a set you started comes up more often
 			float total = 0;
 			for (int i = 0; i < left.length; i++){
-				if (left[i] && tiers[i] == tier) total += started[i] ? 1.5f : 1;
+				if (left[i] && tiers[i] == tier) total += started[i] ? 2 : 1;
 			}
 			at = random.nextFloat() * total;
 			int card = 0;
 			for (int i = 0; i < left.length && at >= 0; i++){
 				if (left[i] && tiers[i] == tier){
 					card = i;
-					at -= started[i] ? 1.5f : 1;
+					at -= started[i] ? 2 : 1;
 				}
 			}
 			left[card] = false;
@@ -491,39 +521,101 @@ public class RoomTracker extends Buff {
 		return Arrays.copyOf( cards, count );
 	}
 
+	public static void levelUp( Hero hero ){
+		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
+		//every level up to 12, then every second one
+		if (hero.lvl <= 12 || hero.lvl % 2 == 0) tracker.pending++;
+		//and one more at 5, 10, 15 and 20
+		if (hero.lvl % 5 == 0 && hero.lvl <= 20){
+			tracker.pending++;
+			tracker.extra++;
+			//an offer already rolled is a normal one
+			tracker.offer = null;
+		}
+	}
+
+	//if one you dont have yet can come now
+	private static boolean open( Hero hero, Augment augment ){
+		boolean open = augments( hero ).size() < 10 && augment.usable( hero )
+				&& (augment.set() == null || augment.set().price == 0 || RoomRun.sets.contains( augment.set().name() ));
+		if (augment.halves() != null){
+			for (Class half : augment.halves()) open &= hero.buff( half ) != null;
+		}
+		return open;
+	}
+
+	//three cards, or fewer if there arent that many
+	private int[] cards( boolean owned, boolean onlyNew, long seed ){
+		Hero hero = (Hero) target;
+		boolean[] can = new boolean[Augment.ALL.length];
+		boolean[] fresh = new boolean[can.length];
+		int[] tiers = new int[can.length];
+		boolean[] started = new boolean[can.length];
+		boolean anyFresh = false;
+		for (int i = 0; i < can.length; i++){
+			Augment augment = (Augment) hero.buff( Augment.ALL[i] );
+			if (augment != null){
+				can[i] = owned && augment.rank < augment.most();
+			} else {
+				augment = (Augment) Reflection.newInstance( Augment.ALL[i] );
+				can[i] = fresh[i] = open( hero, augment );
+				anyFresh |= fresh[i];
+			}
+			tiers[i] = augment.tier();
+			started[i] = augment.set() != null && augment.set().has( hero, 1 );
+		}
+		//with nothing new to show its a normal offer
+		return roll( onlyNew && anyFresh ? fresh : can, tiers, started, seed );
+	}
+
 	public int[] offer(){
 		//kept until a pick or a reroll, and seeded, so loading cant change it
 		if (offer == null){
-			Hero hero = (Hero) target;
-			boolean[] can = new boolean[Augment.ALL.length];
-			int[] tiers = new int[can.length];
-			boolean[] started = new boolean[can.length];
-			int owned = augments( hero ).size();
-			for (int i = 0; i < can.length; i++){
-				Augment augment = (Augment) hero.buff( Augment.ALL[i] );
-				if (augment != null){
-					can[i] = augment.rank < 3;
-				} else {
-					augment = (Augment) Reflection.newInstance( Augment.ALL[i] );
-					can[i] = owned < 10 && augment.usable( hero )
-							&& (augment.set().price == 0 || RoomRun.sets.contains( augment.set().name() ));
-					if (augment.halves() != null){
-						for (Class half : augment.halves()) can[i] &= hero.buff( half ) != null;
-					}
-				}
-				tiers[i] = augment.tier();
-				started[i] = augment.set().has( hero, 1 );
-			}
-			offer = roll( can, tiers, started, RoomRun.id + 7919L*picks + 104729L*rerolled );
+			offer = cards( true, extra > 0, RoomRun.id + 7919L*picks + 104729L*rerolled );
 			for (int card : offer) seen |= 1L << card;
 		}
 		if (offer.length == 0){
 			//nothing left to take, not kept so later picks end the same way
-			pending = 0;
+			pending = extra = 0;
 			offer = null;
 			return new int[0];
 		}
 		return offer;
+	}
+
+	//if the offer which is up is an extra one with only new cards
+	public boolean extraOffer(){
+		if (extra <= 0 || offer == null) return false;
+		for (int card : offer){
+			if (target.buff( Augment.ALL[card] ) != null) return false;
+		}
+		return true;
+	}
+
+	//one more of this, the same way for a pick and the grab bag
+	private Augment take( int index ){
+		Hero hero = (Hero) target;
+		Class c = Augment.ALL[index];
+		Augment augment = (Augment) hero.buff( c );
+		if (augment == null) augment = (Augment) Buff.affect( hero, c );
+		else                 augment.rank++;
+		augment.onPick( hero );
+		hero.updateHT( true );
+		seen |= 1L << index;
+		return augment;
+	}
+
+	//random new ones, as far as there are places
+	public void grab( int count ){
+		//never another bag, it is on you already
+		int[] cards = cards( false, true, RoomRun.id + 7919L*picks + 15485863L );
+		count = Math.min( count, Math.min( cards.length, 10 - augments( (Hero) target ).size() ) );
+		String names = "";
+		for (int i = 0; i < count; i++){
+			if (i > 0) names += ", ";
+			names += take( cards[i] ).name();
+		}
+		if (count > 0) GLog.p( Messages.get( Lone.GrabBag.class, "got", names ) );
 	}
 
 	public void reroll(){
@@ -541,14 +633,8 @@ public class RoomTracker extends Buff {
 	public boolean pick( int slot ){
 		if (pending <= 0 || offer == null || slot < 0 || slot >= offer.length) return false;
 
-		Hero hero = (Hero) target;
-		Class c = Augment.ALL[offer[slot]];
-		Augment augment = (Augment) hero.buff( c );
-		if (augment == null) augment = (Augment) Buff.affect( hero, c );
-		else                 augment.rank++;
-		augment.onPick( hero );
-		hero.updateHT( true );
-
+		take( offer[slot] );
+		if (extra > 0) extra--;
 		pending--;
 		picks++;
 		offer = null;
@@ -615,6 +701,7 @@ public class RoomTracker extends Buff {
 	private static final String AMBUSH_BACK	= "ambush_back";
 	private static final String RESCUED		= "rescued";
 	private static final String PENDING		= "pending";
+	private static final String EXTRA		= "extra";
 	private static final String PICKS		= "picks";
 	private static final String REROLLS		= "rerolls";
 	private static final String REROLLED	= "rerolled";
@@ -638,6 +725,7 @@ public class RoomTracker extends Buff {
 		bundle.put( AMBUSH_BACK, ambushBack );
 		bundle.put( RESCUED, rescued );
 		bundle.put( PENDING, pending );
+		bundle.put( EXTRA, extra );
 		bundle.put( PICKS, picks );
 		bundle.put( REROLLS, rerolls );
 		bundle.put( REROLLED, rerolled );
@@ -662,6 +750,7 @@ public class RoomTracker extends Buff {
 		ambushBack = bundle.getInt( AMBUSH_BACK );
 		rescued = bundle.getBoolean( RESCUED );
 		pending = bundle.getInt( PENDING );
+		extra = bundle.getInt( EXTRA );
 		picks = bundle.getInt( PICKS );
 		rerolls = bundle.getInt( REROLLS );
 		rerolled = bundle.getInt( REROLLED );
