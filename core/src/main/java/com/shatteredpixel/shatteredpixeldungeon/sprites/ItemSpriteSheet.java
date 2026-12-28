@@ -1106,10 +1106,12 @@ public class ItemSpriteSheet {
 	public static final int RITUAL_DAGGER       = CUST+134;
 	public static final int SCROLL_SACRIFICE    = CUST+135;
 	public static final int SCROLL_FROST        = CUST+136;
+	public static final int HALF_ANKH           = CUST+137;
 	static{
 		assignItemRect(RITUAL_DAGGER,       16, 16);
 		assignItemRect(SCROLL_SACRIFICE,    15, 16);
 		assignItemRect(SCROLL_FROST,        15, 16);
+		assignItemRect(HALF_ANKH,            7, 16);
 	}
 
 	//for smaller 8x8 icons that often accompany an item sprite

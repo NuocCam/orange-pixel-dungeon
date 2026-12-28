@@ -28,7 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 public class HalfAnkh extends Item {
 
 	{
-		image = ItemSpriteSheet.ANKH;
+		image = ItemSpriteSheet.HALF_ANKH;
 		unique = true;
 	}
 
