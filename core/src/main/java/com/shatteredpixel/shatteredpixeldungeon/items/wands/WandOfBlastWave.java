@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -127,6 +128,8 @@ public class WandOfBlastWave extends DamageWand {
 	//one which doesn't stun does a flat 3-6 on a collision, and the cause names the death
 	public static void throwChar(final Char ch, final Ballistica trajectory, int power,
 	                             boolean closeDoors, boolean collideDmg, Object cause, final boolean stuns){
+		if (Dungeon.rooms && RoomTracker.braced && ch == Dungeon.hero) return;
+
 		if (ch.properties().contains(Char.Property.BOSS)) {
 			power = (power+1)/2;
 		}

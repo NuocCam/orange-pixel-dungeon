@@ -134,6 +134,8 @@ public class RoomRun {
 	public static ArrayList<Class> locked = new ArrayList<>();
 	//the talents you came through the gate with, by their keys
 	public static HashSet<String> web = new HashSet<>();
+	//the augment sets you bought before the gate, by name
+	public static HashSet<String> sets = new HashSet<>();
 	//class level and ability picks you came through the gate with. 0 on the shore
 	public static int classLevel;
 	public static int ability;
@@ -182,6 +184,10 @@ public class RoomRun {
 		debug = jumpRoom > 0 && DeviceCompat.isDebug();
 		web = new HashSet<>();
 		for (int talent : Web.owned( GamesInProgress.selectedClass )) web.add( Web.key[talent] );
+		sets = new HashSet<>();
+		for (AugmentSet set : AugmentSet.values()){
+			if (set.price > 0 && Bank.owned.contains( set.key() )) sets.add( set.name() );
+		}
 		//only the warrior has a class so far
 		boolean warrior = GamesInProgress.selectedClass == HeroClass.WARRIOR;
 		classLevel = warrior ? Bank.classLevel( HeroClass.WARRIOR ) : 0;
@@ -223,6 +229,7 @@ public class RoomRun {
 		GamesInProgress.curSlot = 0;
 		GamesInProgress.selectedShore = true;
 		web = new HashSet<>();
+		sets = new HashSet<>();
 		classLevel = ability = 0;
 		jumpRoom = 0;
 		descend();
@@ -542,6 +549,7 @@ public class RoomRun {
 	private static final String WEAPON		= "weapon";
 	private static final String CRYSTALS	= "crystals";
 	private static final String WEB			= "web";
+	private static final String SETS		= "sets";
 	private static final String CLASS_LEVEL	= "class_level";
 	private static final String ABILITY		= "ability";
 	private static final String DEBUG		= "debug";
@@ -568,6 +576,7 @@ public class RoomRun {
 		run.put( WEAPON, weapon );
 		run.put( CRYSTALS, crystals );
 		run.put( WEB, web.toArray( new String[0] ) );
+		run.put( SETS, sets.toArray( new String[0] ) );
 		run.put( CLASS_LEVEL, classLevel );
 		run.put( ABILITY, ability );
 		run.put( DEBUG, debug );
@@ -597,6 +606,8 @@ public class RoomRun {
 		//runs from before the shore dont have it
 		web = new HashSet<>();
 		if (run.contains( WEB )) web.addAll( Arrays.asList( run.getStringArray( WEB ) ) );
+		sets = new HashSet<>();
+		if (run.contains( SETS )) sets.addAll( Arrays.asList( run.getStringArray( SETS ) ) );
 		classLevel = run.contains( CLASS_LEVEL ) ? run.getInt( CLASS_LEVEL ) : 1;
 		ability = run.getInt( ABILITY );
 		debug = run.getBoolean( DEBUG );

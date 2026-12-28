@@ -341,13 +341,17 @@ public class WndAugmentPick extends Window {
 		@Override
 		protected void layout() {
 			float at = y;
-			if (!chips.isEmpty()){
-				float across = -8;
-				for (Chip chip : chips) across += chip.width() + 8;
+			//five sets dont fit on one line of a phone
+			for (int from = 0; from < chips.size(); ){
+				float across = chips.get( from ).width();
+				int to = from + 1;
+				while (to < chips.size() && across + 8 + chips.get( to ).width() <= width){
+					across += 8 + chips.get( to++ ).width();
+				}
 				float left = x + (int)((width - across) / 2);
-				for (Chip chip : chips){
-					chip.setPos( left, at );
-					left = chip.right() + 8;
+				for (; from < to; from++){
+					chips.get( from ).setPos( left, at );
+					left = chips.get( from ).right() + 8;
 				}
 				at += 10;
 			}

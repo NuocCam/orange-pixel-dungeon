@@ -40,7 +40,6 @@ import com.watabou.utils.Reflection;
 //try things out from the shore. Debug builds only, and everything here asks again
 public class WndMayhemDebug extends Window {
 
-	private static final int WIDTH		= 120;
 	private static final int ROW		= 15;
 
 	//kept while the game is open
@@ -50,6 +49,8 @@ public class WndMayhemDebug extends Window {
 	private final RenderedTextBlock[] rows = new RenderedTextBlock[3];
 	private final RenderedTextBlock line;
 	private float pos;
+	//wider in landscape, five sets of augments in rows of five would be taller than the screen
+	private final int width = PixelScene.landscape() ? 216 : 120;
 
 	public static void addObols(){
 		if (!DeviceCompat.isDebug()) return;
@@ -70,7 +71,7 @@ public class WndMayhemDebug extends Window {
 
 		RenderedTextBlock title = PixelScene.renderTextBlock( Messages.get( this, "title" ), 9 );
 		title.hardlight( TITLE_COLOR );
-		title.setPos( (WIDTH - title.width())/2, 0 );
+		title.setPos( (width - title.width())/2, 0 );
 		PixelScene.align( title );
 		add( title );
 		pos = title.bottom() + 3;
@@ -79,6 +80,7 @@ public class WndMayhemDebug extends Window {
 		row( 1, -1, "-" );
 		row( 2, -1, "-" );
 
+		int across = width/24;
 		for (int i = 0; i < Augment.ALL.length; i++){
 			final int index = i;
 			final Augment augment = (Augment) Reflection.newInstance( Augment.ALL[i] );
@@ -96,11 +98,11 @@ public class WndMayhemDebug extends Window {
 				}
 			};
 			button.icon( augment.image() );
-			button.setRect( (i%5)*24, pos + (i/5)*18, 23, 17 );
+			button.setRect( (i%across)*24, pos + (i/across)*18, 23, 17 );
 			add( button );
 			show( button, i );
 		}
-		pos += 3*18 + 2;
+		pos += (Augment.ALL.length + across - 1) / across * 18 + 2;
 
 		line = PixelScene.renderTextBlock( Messages.get( this, "note" ), 6 );
 		line.setPos( 0, pos );
@@ -117,11 +119,11 @@ public class WndMayhemDebug extends Window {
 				}
 			}
 		};
-		start.setRect( 0, pos, WIDTH, 16 );
+		start.setRect( 0, pos, width, 16 );
 		add( start );
 
 		refresh();
-		resize( WIDTH, (int)start.bottom() );
+		resize( width, (int)start.bottom() );
 	}
 
 	//a number with a button or two on its right
@@ -137,7 +139,7 @@ public class WndMayhemDebug extends Window {
 			}
 		};
 		add( first );
-		first.setRect( WIDTH - 36, pos, step == 0 ? 36 : 17, ROW - 1 );
+		first.setRect( width - 36, pos, step == 0 ? 36 : 17, ROW - 1 );
 
 		if (step != 0){
 			RedButton more = new RedButton( "+" ){
@@ -147,7 +149,7 @@ public class WndMayhemDebug extends Window {
 				}
 			};
 			add( more );
-			more.setRect( WIDTH - 17, pos, 17, ROW - 1 );
+			more.setRect( width - 17, pos, 17, ROW - 1 );
 		}
 		pos += ROW;
 	}
@@ -173,8 +175,8 @@ public class WndMayhemDebug extends Window {
 		button.setRect( button.left(), button.top(), button.width(), button.height() );
 	}
 
-	private static void center( RenderedTextBlock text ){
-		text.setPos( (WIDTH - text.width())/2, text.top() );
+	private void center( RenderedTextBlock text ){
+		text.setPos( (width - text.width())/2, text.top() );
 		PixelScene.align( text );
 	}
 }

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulDrop;
@@ -2711,6 +2712,7 @@ public class Hero extends Char {
 		if (travelling && pos != from) Lance.onStep(this);
 		if (Dungeon.mayhem && travelling && pos != from) MayhemAugment.EmberTrail.step(this, from);
 		if (Dungeon.rooms && travelling && pos != from) Wildfire.EmberTrail.step(this, from);
+		if (Dungeon.rooms && travelling && pos != from) Unseen.EchoStep.step(this);
 		
 		if (!flying && travelling) {
 			if (Dungeon.level.water[pos]) {

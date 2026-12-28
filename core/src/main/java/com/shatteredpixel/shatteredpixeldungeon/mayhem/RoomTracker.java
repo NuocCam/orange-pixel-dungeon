@@ -62,9 +62,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Anvil;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.watabou.utils.Bundle;
@@ -107,6 +110,13 @@ public class RoomTracker extends Buff {
 	//the last region the second seal was used in
 	public int sealRegion;
 
+	//unseen set: surprise hits used and won back in this room, and if this attack is one
+	private int ambushes;
+	private int ambushBack;
+	private boolean ambushing;
+	//a hit is landing on you with 4 of anvil, nothing from it can shift or stun you
+	public static boolean braced;
+
 	//talents. Your next hit after a dodge
 	public boolean riposte;
 	//the one you just took by surprise
@@ -129,6 +139,8 @@ public class RoomTracker extends Buff {
 		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
 		tracker.healed = tracker.shielded = tracker.healPart = tracker.shieldPart = 0;
 		tracker.rescued = tracker.bled = false;
+		tracker.ambushes = tracker.ambushBack = 0;
+		tracker.ambushing = braced = false;
 		tracker.entering = true;
 		Buff.detach( hero, ShieldCharge.Used.class );
 
@@ -295,6 +307,13 @@ public class RoomTracker extends Buff {
 
 		if (!real) return;
 
+		if (cause == hero && tracker != null && tracker.struck == mob.id() && tracker.ambushBack < 3
+				&& AugmentSet.UNSEEN.has( hero, 4 )){
+			tracker.ambushBack++;
+		}
+		Unseen.CutAndRun cut = hero.buff( Unseen.CutAndRun.class );
+		if (cut != null) cut.kill();
+
 		if (AugmentSet.LONG_HUNT.has( hero, 2 )) Buff.affect( hero, RoomTracker.class ).primed = true;
 		if (AugmentSet.LONG_HUNT.has( hero, 4 )) Buff.prolong( hero, Haste.class, 3f );
 		if (mob.buff( Burning.class ) != null && AugmentSet.WILDFIRE.has( hero, 4 )){
@@ -309,8 +328,29 @@ public class RoomTracker extends Buff {
 	//before the hit lands and wakes the enemy up
 	public static void onAttack( Hero hero, Char enemy ){
 		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
+		//the first hits of a room, whether they needed it or not
+		tracker.ambushing = enemy.alignment == Char.Alignment.ENEMY && hero.canSurpriseAttack()
+				&& tracker.ambushLeft( hero ) > 0;
+		if (tracker.ambushing) tracker.ambushes++;
 		tracker.struck = enemy instanceof Mob && ((Mob) enemy).surprisedBy( hero ) ? enemy.id() : 0;
 		tracker.riposte = false;
+	}
+
+	//your attack is through, the surprise it brought goes with it
+	public static void attacked( Hero hero ){
+		RoomTracker tracker = hero.buff( RoomTracker.class );
+		if (tracker != null) tracker.ambushing = false;
+	}
+
+	private int ambushLeft( Hero hero ){
+		int owned = AugmentSet.UNSEEN.owned( hero );
+		return owned < 2 ? 0 : (owned < 3 ? 1 : 2) + ambushBack - ambushes;
+	}
+
+	//if a hit now takes the enemy by surprise whatever it saw
+	public static boolean ambush( Hero hero ){
+		RoomTracker tracker = hero.buff( RoomTracker.class );
+		return tracker != null && (tracker.ambushing || tracker.ambushLeft( hero ) > 0);
 	}
 
 	public static void onDodge( Hero hero ){
@@ -339,6 +379,14 @@ public class RoomTracker extends Buff {
 		}
 
 		spread( hero, enemy );
+
+		Anvil.EmptyHands hands = hero.buff( Anvil.EmptyHands.class );
+		if (hands != null) hands.hit( hero, enemy );
+
+		Unseen.Ricochet ricochet = hero.buff( Unseen.Ricochet.class );
+		if (ricochet != null && hero.belongings.attackingWeapon() instanceof MissileWeapon){
+			ricochet.jump( enemy, damage, (MissileWeapon) hero.belongings.attackingWeapon() );
+		}
 	}
 
 	public static void spread( Hero hero, Char enemy ){
@@ -457,7 +505,8 @@ public class RoomTracker extends Buff {
 					can[i] = augment.rank < 3;
 				} else {
 					augment = (Augment) Reflection.newInstance( Augment.ALL[i] );
-					can[i] = owned < 10;
+					can[i] = owned < 10 && augment.usable( hero )
+							&& (augment.set().price == 0 || RoomRun.sets.contains( augment.set().name() ));
 					if (augment.halves() != null){
 						for (Class half : augment.halves()) can[i] &= hero.buff( half ) != null;
 					}
@@ -562,6 +611,8 @@ public class RoomTracker extends Buff {
 	private static final String HEAL_PART	= "heal_part";
 	private static final String SHIELD_PART	= "shield_part";
 	private static final String PRIMED		= "primed";
+	private static final String AMBUSHES	= "ambushes";
+	private static final String AMBUSH_BACK	= "ambush_back";
 	private static final String RESCUED		= "rescued";
 	private static final String PENDING		= "pending";
 	private static final String PICKS		= "picks";
@@ -583,6 +634,8 @@ public class RoomTracker extends Buff {
 		bundle.put( HEAL_PART, healPart );
 		bundle.put( SHIELD_PART, shieldPart );
 		bundle.put( PRIMED, primed );
+		bundle.put( AMBUSHES, ambushes );
+		bundle.put( AMBUSH_BACK, ambushBack );
 		bundle.put( RESCUED, rescued );
 		bundle.put( PENDING, pending );
 		bundle.put( PICKS, picks );
@@ -605,6 +658,8 @@ public class RoomTracker extends Buff {
 		healPart = bundle.getFloat( HEAL_PART );
 		shieldPart = bundle.getFloat( SHIELD_PART );
 		primed = bundle.getBoolean( PRIMED );
+		ambushes = bundle.getInt( AMBUSHES );
+		ambushBack = bundle.getInt( AMBUSH_BACK );
 		rescued = bundle.getBoolean( RESCUED );
 		pending = bundle.getInt( PENDING );
 		picks = bundle.getInt( PICKS );

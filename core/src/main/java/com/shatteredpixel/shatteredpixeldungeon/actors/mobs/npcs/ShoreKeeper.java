@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.AugmentSet;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Web;
@@ -219,6 +220,28 @@ public abstract class ShoreKeeper extends NPC {
 
 		{
 			spriteClass = SigrunSprite.class;
+		}
+
+		//the two books which are dry
+		public static final AugmentSet[] BOOKS = { AugmentSet.ANVIL, AugmentSet.UNSEEN };
+
+		public static boolean owns( AugmentSet set ) {
+			Bank.load();
+			return Bank.owned.contains(set.key());
+		}
+
+		public static boolean soldOut() {
+			return owns(BOOKS[0]) && owns(BOOKS[1]);
+		}
+
+		public static boolean buy( AugmentSet set ) {
+			return Bank.buy(set.key(), set.price);
+		}
+
+		@Override
+		public String greet() {
+			if (met() && soldOut()) return Messages.get(this, "later_all");
+			return super.greet();
 		}
 	}
 

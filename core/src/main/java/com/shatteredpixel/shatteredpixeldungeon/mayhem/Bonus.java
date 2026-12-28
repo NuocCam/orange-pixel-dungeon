@@ -31,13 +31,16 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFireblast;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Anvil;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -53,7 +56,11 @@ public class Bonus {
 			share += web( "wand" );
 		} else {
 			share += web( hero.belongings.attackingWeapon() instanceof MissileWeapon ? "ranged" : "melee" );
-			if (enemy instanceof Mob && ((Mob) enemy).surprisedBy( hero )) share += web( "surprise" );
+			if (enemy instanceof Mob && ((Mob) enemy).surprisedBy( hero )){
+				share += web( "surprise" );
+				Unseen.LongShadow shadow = hero.buff( Unseen.LongShadow.class );
+				if (shadow != null) share += shadow.value( shadow.rank ) / 100f;
+			}
 			if (RoomRun.web.contains( "long_shot" )){
 				int between = Dungeon.level.distance( hero.pos, enemy.pos ) - 1;
 				share += Math.min( 0.15f, 0.03f * Math.max( 0, between ) );
@@ -79,6 +86,16 @@ public class Bonus {
 			if (hero.buff( Wildfire.KindledBlade.class ) != null && MobPart.body( enemy ).buff( Burning.class ) != null){
 				room -= (2 + Dungeon.scalingDepth()/8f) * (1 + web( "element" ));
 			}
+			//and a wall, 3-6 on every fourth hit
+			Anvil.EmptyHands hands = hero.buff( Anvil.EmptyHands.class );
+			if (hands != null && hands.canThrow( enemy )) room -= 4.5f/4;
+			//what armor throws back, about half of it is ever used
+			Armor worn = hero.belongings.armor();
+			if (worn != null && AugmentSet.ANVIL.has( hero, 2 ) && Dungeon.level.adjacent( hero.pos, enemy.pos )){
+				room -= (AugmentSet.ANVIL.has( hero, 3 ) ? 0.35f : 0.2f) * ((worn.DRMin() + worn.DRMax())/2f + 2) / 2;
+			}
+			//3 strikes at half damage, a room is about 20 hits
+			if (hero.buff( Unseen.EchoStep.class ) != null) room -= 0.12f * base;
 			if (hero.buff( LongHunt.CrownOfThorns.class ) != null) base += 0.5f;
 			share = Math.min( Math.max( 0, room / (base * (1 + speed( hero, weapon ))) - 1 ), share );
 		}
@@ -141,8 +158,15 @@ public class Bonus {
 
 		if (hero.buff( ShieldCharge.StandFast.class ) != null) armor += dr * 0.2f;
 
+		Anvil.StoneSkin stone = hero.buff( Anvil.StoneSkin.class );
+		if (stone != null && stone.holds()) armor += stone.value( stone.rank );
+
 		//at most 30% of what you rolled or 4, the class level on top
-		return round( Math.min( armor, Math.max( 4, Math.round( dr*0.3f ) ) ) + dr * ClassLevel.armor( RoomRun.classLevel ) );
+		armor = Math.min( armor, Math.max( 4, Math.round( dr*0.3f ) ) ) + dr * ClassLevel.armor( RoomRun.classLevel );
+		int more = round( armor );
+		//a price comes off after the limit
+		if (hero.buff( Anvil.GlassArmor.class ) != null) more -= round( (dr + armor) * 0.25f );
+		return more;
 	}
 
 	public static int health( Hero hero, int HT ){

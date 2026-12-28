@@ -25,10 +25,14 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Anvil;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.BloodDebt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIcon;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
@@ -54,7 +58,19 @@ public abstract class Augment extends Buff {
 			BloodDebt.Bloodthirst.class, BloodDebt.BorrowedTime.class, BloodDebt.LastStand.class,
 			BloodDebt.SecondWind.class, BloodDebt.GlassFang.class,
 			LongHunt.OpenDoor.class, LongHunt.TrophyBelt.class, LongHunt.Bounty.class,
-			LongHunt.Gladiator.class, LongHunt.CrownOfThorns.class
+			LongHunt.Gladiator.class, LongHunt.CrownOfThorns.class,
+			Anvil.StoneSkin.class, Anvil.EmptyHands.class, Anvil.Backlash.class,
+			Anvil.GlassArmor.class, Anvil.GravityWell.class,
+			Unseen.LongShadow.class, Unseen.CutAndRun.class, Unseen.ColdRead.class,
+			Unseen.Ricochet.class, Unseen.EchoStep.class
+	};
+
+	//no art for anvil and unseen yet, buff icons stand in. Goes once augments.png has their rows
+	private static final int[] STAND_INS = {
+			BuffIndicator.ARMOR, BuffIndicator.DUEL_BRAWL, BuffIndicator.THORNS,
+			BuffIndicator.LIGHT_SHIELD, BuffIndicator.VERTIGO,
+			BuffIndicator.SHADOWS, BuffIndicator.INVISIBLE, BuffIndicator.FORESIGHT,
+			BuffIndicator.THROWN_WEP, BuffIndicator.MOMENTUM
 	};
 
 	public int rank = 1;
@@ -83,6 +99,11 @@ public abstract class Augment extends Buff {
 		return false;
 	}
 
+	//false while the hero has nothing it works with, so it isnt offered
+	public boolean usable( Hero hero ){
+		return true;
+	}
+
 	public String cost( int rank ){
 		return costly() ? Messages.get( this, "cost" ) : null;
 	}
@@ -103,6 +124,9 @@ public abstract class Augment extends Buff {
 	}
 
 	public Image image(){
+		int standIn = Arrays.asList( ALL ).indexOf( getClass() ) - 15;
+		if (standIn >= 0) return new BuffIcon( STAND_INS[standIn], true );
+
 		int frame = iconIndex();
 		return new Image( Assets.Interfaces.AUGMENTS, frame % 8 * 16, frame / 8 * 16, 16, 16 );
 	}

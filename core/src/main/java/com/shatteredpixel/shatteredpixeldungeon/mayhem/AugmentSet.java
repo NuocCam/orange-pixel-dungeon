@@ -24,16 +24,33 @@ package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
+import java.util.Locale;
+
 //augments of one set add up to steps at 2, 3 and 4 owned
 public enum AugmentSet {
 	WILDFIRE( 0xFF7033 ),
 	BLOOD_DEBT( 0xE03C46 ),
-	LONG_HUNT( 0xFFC84A );
+	LONG_HUNT( 0xFFC84A ),
+	//sigrun sells these whole
+	ANVIL( 0x8FA3B8, 50 ),
+	UNSEEN( 0x9A6BE0, 60 );
 
 	public final int color;
+	//in obols, 0 for the ones you start with
+	public final int price;
 
 	AugmentSet( int color ){
+		this( color, 0 );
+	}
+
+	AugmentSet( int color, int price ){
 		this.color = color;
+		this.price = price;
+	}
+
+	//what the bank calls it once you own it
+	public String key(){
+		return "augments_" + name().toLowerCase( Locale.ENGLISH );
 	}
 
 	public int owned( Hero hero ){

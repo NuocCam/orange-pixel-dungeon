@@ -970,7 +970,8 @@ public abstract class Mob extends Char {
 
 	public boolean surprisedBy( Char enemy, boolean attacking ){
 		return enemy == Dungeon.hero
-				&& (enemy.invisible > 0 || !enemySeen || (fieldOfView != null && fieldOfView.length == Dungeon.level.length() && !fieldOfView[enemy.pos]))
+				&& (enemy.invisible > 0 || !enemySeen || (fieldOfView != null && fieldOfView.length == Dungeon.level.length() && !fieldOfView[enemy.pos])
+						|| (Dungeon.rooms && attacking && alignment == Alignment.ENEMY && RoomTracker.ambush( (Hero) enemy )))
 				&& (!attacking || enemy.canSurpriseAttack());
 	}
 

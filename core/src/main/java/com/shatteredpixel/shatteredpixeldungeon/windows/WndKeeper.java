@@ -24,6 +24,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ShoreKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ShoreLevel;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Augment;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.AugmentSet;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -33,8 +35,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Image;
+import com.watabou.utils.Reflection;
 
-//what a keeper on the shore says, and for Thomas what he sells
+//what a keeper on the shore says, and what Thomas and Sigrun sell
 public class WndKeeper extends Window {
 
 	private static final int WIDTH		= 122;
@@ -75,7 +78,8 @@ public class WndKeeper extends Window {
 		add(text);
 		float pos = text.bottom();
 
-		if (keeper instanceof ShoreKeeper.Thomas) {
+		boolean weapons = keeper instanceof ShoreKeeper.Thomas;
+		if (weapons || keeper instanceof ShoreKeeper.Sigrun) {
 			Bank.load();
 			RenderedTextBlock obols = PixelScene.renderTextBlock(Messages.get(this, "obols", Bank.obols), 6);
 			obols.hardlight(TITLE_COLOR);
@@ -83,7 +87,8 @@ public class WndKeeper extends Window {
 			add(obols);
 			pos = obols.bottom() + 1;
 
-			for (int i = 0; i < RoomRun.SET_NAMES.length; i++) {
+			int racks = weapons ? RoomRun.SET_NAMES.length : ShoreKeeper.Sigrun.BOOKS.length;
+			for (int i = 0; i < racks; i++) {
 				pos = rack(keeper, line, i, pos + 4, width);
 			}
 		}
@@ -91,33 +96,38 @@ public class WndKeeper extends Window {
 		resize(width, (int)Math.ceil(pos));
 	}
 
-	//one weapon set, with its price on the right
+	//one weapon or augment set, with its price on the right
 	private float rack( ShoreKeeper keeper, String line, int set, float top, int width ) {
-		String weapons = "";
-		for (Class weapon : RoomRun.WEAPON_SETS[set]) {
-			if (!weapons.isEmpty()) weapons += ", ";
-			weapons += Messages.get(weapon, "name");
+		AugmentSet book = keeper instanceof ShoreKeeper.Sigrun ? ShoreKeeper.Sigrun.BOOKS[set] : null;
+		String things = "";
+		for (Class thing : book == null ? RoomRun.WEAPON_SETS[set] : Augment.ALL) {
+			if (book != null && ((Augment) Reflection.newInstance(thing)).set() != book) continue;
+			if (!things.isEmpty()) things += ", ";
+			things += Messages.get(thing, "name");
 		}
 
-		RenderedTextBlock name = PixelScene.renderTextBlock(Messages.get(this, "set_" + RoomRun.SET_NAMES[set]), 7);
+		RenderedTextBlock name = PixelScene.renderTextBlock(
+				book == null ? Messages.get(this, "set_" + RoomRun.SET_NAMES[set]) : book.title(), 7);
+		if (book != null) name.hardlight(book.color);
 		name.setPos(0, top);
 		add(name);
 
-		RenderedTextBlock list = PixelScene.renderTextBlock(Messages.capitalize(weapons), 5);
+		RenderedTextBlock list = PixelScene.renderTextBlock(Messages.capitalize(things), 5);
 		list.maxWidth(width - BUTTON - 3);
 		list.hardlight(0xAAAAAA);
 		list.setPos(0, name.bottom() + 1);
 		add(list);
 
-		boolean owned = Bank.owned.contains("set_" + RoomRun.SET_NAMES[set]);
-		int price = ShoreKeeper.Thomas.price();
+		boolean owned = book == null ? Bank.owned.contains("set_" + RoomRun.SET_NAMES[set]) : ShoreKeeper.Sigrun.owns(book);
+		int price = book == null ? ShoreKeeper.Thomas.price() : book.price;
 		RedButton buy = new RedButton(owned ? Messages.get(this, "owned") : Integer.toString(price), 6) {
 			@Override
 			protected void onClick() {
-				if (!ShoreKeeper.Thomas.buy(set)) return;
+				if (!(book == null ? ShoreKeeper.Thomas.buy(set) : ShoreKeeper.Sigrun.buy(book))) return;
 				if (Dungeon.level instanceof ShoreLevel) ((ShoreLevel) Dungeon.level).showRacks();
 				WndKeeper.this.hide();
-				GameScene.show(new WndKeeper(keeper, line));
+				//she has something else to say once both are gone
+				GameScene.show(new WndKeeper(keeper, book != null && ShoreKeeper.Sigrun.soldOut() ? keeper.greet() : line));
 			}
 		};
 		if (!owned) buy.icon(new Image(Assets.Interfaces.ICONS, 160, 88, 7, 7));

@@ -21,6 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Anvil;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.AugmentSet;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.BellowsWind;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
@@ -566,9 +570,22 @@ public abstract class Char extends Actor {
 				dmg *= RingOfSeer.damageFactor((Hero) this, enemy);
 			}
 
-			int effectiveDamage = enemy.defenseProc( this, Math.round(dmg) );
+			//an enemy's hit on you, for the anvil set
+			boolean blow = Dungeon.rooms && enemy == Dungeon.hero && alignment == Alignment.ENEMY;
+			int blocked = 0;
+			if (blow) RoomTracker.braced = AugmentSet.ANVIL.has((Hero) enemy, 4);
+
+			int effectiveDamage;
+			Anvil.GlassArmor glass = blow ? enemy.buff(Anvil.GlassArmor.class) : null;
+			if (glass != null && glass.block()) {
+				effectiveDamage = -1;
+				if (enemy.sprite != null) enemy.sprite.showStatus(CharSprite.NEUTRAL, Messages.get(RoundShield.GuardTracker.class, "guarded"));
+			} else {
+				effectiveDamage = enemy.defenseProc( this, Math.round(dmg) );
+			}
 			//do not trigger on-hit logic if defenseProc returned a negative value
 			if (effectiveDamage >= 0) {
+				if (blow) blocked = Math.min(effectiveDamage, dr);
 				effectiveDamage = Math.max(effectiveDamage - dr, 0);
 
 				if (enemy.buff(Viscosity.ViscosityTracker.class) != null) {
@@ -600,6 +617,9 @@ public abstract class Char extends Actor {
 				}
 			}
 
+			if (blow) RoomTracker.braced = false;
+			if (Dungeon.rooms && this instanceof Hero) RoomTracker.attacked((Hero) this);
+
 			// If the enemy is already dead, interrupt the attack.
 			// This matters as defence procs can sometimes inflict self-damage, such as armor glyphs.
 			if (!enemy.isAlive()){
@@ -608,6 +628,7 @@ public abstract class Char extends Actor {
 
 			int hpBefore = enemy.HP;
 			enemy.damage( effectiveDamage, this );
+			if (blow) Anvil.struck((Hero) enemy, this, blocked);
 
 			if (enemy.buff(Sanguine.SanguineTracker.class) != null) {
 				//only what really got through counts, not shields or the like
@@ -775,6 +796,12 @@ public abstract class Char extends Actor {
 
 		if (defender.buff(MonkEnergy.MonkAbility.Focus.FocusBuff.class) != null){
 			defStat = INFINITE_EVASION;
+		}
+
+		//cold read, not spent on what would miss anyway
+		if (Dungeon.rooms && defender == Dungeon.hero && attacker.alignment == Alignment.ENEMY && defStat < INFINITE_EVASION){
+			Unseen.ColdRead read = defender.buff(Unseen.ColdRead.class);
+			if (read != null && read.dodge()) defStat = INFINITE_EVASION;
 		}
 
 		//if accuracy or evasion are large enough, treat them as infinite.
@@ -1624,6 +1651,8 @@ public abstract class Char extends Actor {
 	protected final HashSet<Class> immunities = new HashSet<>();
 	
 	public boolean isImmune(Class effect ){
+		if (Dungeon.rooms && RoomTracker.braced && this == Dungeon.hero
+				&& (effect == Paralysis.class || effect == Cripple.class)) return true;
 		HashSet<Class> immunes = new HashSet<>(immunities);
 		for (Property p : properties()){
 			immunes.addAll(p.immunities());
