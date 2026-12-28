@@ -21,6 +21,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ShoreKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
@@ -30,7 +31,6 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.Web;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.MonkSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
@@ -117,7 +117,7 @@ public class WndWeb extends Window {
 		add( head );
 
 		//Ivar himself, a tap on him closes it again
-		IconButton ivar = new IconButton( new MonkSprite() ){
+		IconButton ivar = new IconButton( new ShoreKeeper.IvarSprite() ){
 			@Override
 			protected void onClick() {
 				WndWeb.this.hide();

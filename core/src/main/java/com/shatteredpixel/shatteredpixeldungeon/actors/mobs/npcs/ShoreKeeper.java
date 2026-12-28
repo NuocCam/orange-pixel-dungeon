@@ -32,12 +32,8 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.Web;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FerrymanSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.GuardSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.MonkSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.WandmakerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndClassLevel;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndJournal;
@@ -139,7 +135,7 @@ public abstract class ShoreKeeper extends NPC {
 	public static class Thomas extends ShoreKeeper {
 
 		{
-			spriteClass = GuardSprite.class;
+			spriteClass = ThomasSprite.class;
 		}
 
 		//each set costs more than the one before, whichever you take first
@@ -185,7 +181,7 @@ public abstract class ShoreKeeper extends NPC {
 	public static class Ivar extends ShoreKeeper {
 
 		{
-			spriteClass = MonkSprite.class;
+			spriteClass = IvarSprite.class;
 		}
 
 		@Override
@@ -232,7 +228,7 @@ public abstract class ShoreKeeper extends NPC {
 	public static class Archibald extends ShoreKeeper {
 
 		{
-			spriteClass = WandmakerSprite.class;
+			spriteClass = ArchibaldSprite.class;
 		}
 	}
 
@@ -284,36 +280,51 @@ public abstract class ShoreKeeper extends NPC {
 		}
 	}
 
-	//borrowed from the hero sheets until they have their own
-	public static class SigrunSprite extends MobSprite {
+	//a row each on one sheet: standing, a blink and one small move
+	public abstract static class KeeperSprite extends MobSprite {
 
-		public SigrunSprite() {
+		public KeeperSprite( int row ) {
 			super();
-			texture(Assets.Sprites.HUNTRESS);
-			TextureFilm frames = new TextureFilm(HeroSprite.tiers(), 2, 12, 15);
-			idle = new Animation(1, true);
-			idle.frames(frames, 0, 0, 0, 1, 0, 0, 1, 1);
+			texture(Assets.Sprites.SHORE_KEEPERS);
+			TextureFilm frames = new TextureFilm(texture, 14, 16);
+			int c = row * 3;
+			idle = new Animation(2, true);
+			idle.frames(frames, c, c, c, c+1, c, c, c+2, c+2);
 			run = idle;
 			//its own one, a looped die would fade them out
 			attack = die = new Animation(1, false);
-			die.frames(frames, 0);
+			die.frames(frames, c);
 			play(idle);
 		}
 	}
 
-	public static class DagnaSprite extends MobSprite {
+	public static class ThomasSprite extends KeeperSprite {
+		public ThomasSprite() {
+			super(0);
+		}
+	}
 
+	public static class SigrunSprite extends KeeperSprite {
+		public SigrunSprite() {
+			super(1);
+		}
+	}
+
+	public static class ArchibaldSprite extends KeeperSprite {
+		public ArchibaldSprite() {
+			super(2);
+		}
+	}
+
+	public static class IvarSprite extends KeeperSprite {
+		public IvarSprite() {
+			super(3);
+		}
+	}
+
+	public static class DagnaSprite extends KeeperSprite {
 		public DagnaSprite() {
-			super();
-			texture(Assets.Sprites.DUELIST);
-			TextureFilm frames = new TextureFilm(HeroSprite.tiers(), 3, 12, 15);
-			idle = new Animation(1, true);
-			idle.frames(frames, 0, 0, 0, 1, 0, 0, 1, 1);
-			run = idle;
-			//its own one, a looped die would fade them out
-			attack = die = new Animation(1, false);
-			die.frames(frames, 0);
-			play(idle);
+			super(4);
 		}
 	}
 }

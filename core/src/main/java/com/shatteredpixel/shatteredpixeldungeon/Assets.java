@@ -433,6 +433,7 @@ public class Assets {
 		public static final String WARLOCK  = "sprites/warlock.png";
 		public static final String WARDSMITH= "sprites/wardsmith.png";
 		public static final String FERRYMAN = "sprites/ferryman.png";
+		public static final String SHORE_KEEPERS = "sprites/shore_keepers.png";
 		public static final String GOLD_THIEF   = "sprites/gold_thief.png";
 		public static final String PALE_WATCHER = "sprites/pale_watcher.png";
 		public static final String IJIRAQ   = "sprites/ijiraq.png";

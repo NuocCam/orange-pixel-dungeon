@@ -743,14 +743,11 @@ public class RoomLevel extends Level {
 		if (RoomRun.paid >= Dungeon.room) return;
 		RoomRun.paid = Dungeon.room;
 
-		//sets bought on the shore show their first weapons
-		if (fight() && Dungeon.room >= 4) {
-			for (Class cls : RoomRun.fresh) {
-				Weapon weapon = (Weapon) Reflection.newInstance(cls);
-				weapon.cursed = false;
-				lay(weapon.identify(false));
-			}
-			RoomRun.fresh.clear();
+		//sets bought on the shore show their first weapons, one a fight
+		if (fight() && Dungeon.room >= 4 && !RoomRun.fresh.isEmpty()) {
+			Weapon weapon = (Weapon) Reflection.newInstance(RoomRun.fresh.remove(0));
+			weapon.cursed = false;
+			lay(weapon.identify(false));
 		}
 
 		if (RoomRun.type == RoomRun.BOSS) {
