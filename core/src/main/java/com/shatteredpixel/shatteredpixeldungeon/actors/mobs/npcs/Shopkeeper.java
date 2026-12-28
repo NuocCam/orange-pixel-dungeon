@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -202,7 +203,9 @@ public class Shopkeeper extends NPC {
 	public static int sellPrice(Item item){
 		//cheaper in the first region of a run through rooms
 		int times = Dungeon.rooms && Dungeon.room <= 10 ? 3 : 5;
-		return item.value() * times * (Dungeon.depth / 5 + 1);
+		//some artifacts cant be sold, they arent free to buy though
+		int value = item instanceof Artifact && item.value() == 0 ? 100 : item.value();
+		return value * times * (Dungeon.depth / 5 + 1);
 	}
 	
 	public static WndBag sell() {
