@@ -109,7 +109,8 @@ public class MercContract extends Item {
 			}
 
 			Mercenary merc = new Mercenary();
-			merc.setLevel( floor );
+			//in rooms they are as tough as you are when you sign
+			merc.setLevel( Dungeon.rooms ? hero.lvl : floor );
 			merc.pos = Random.element( spots );
 			GameScene.add( merc );
 			if (merc.sprite != null) ScrollOfTeleportation.appear( merc, merc.pos );
@@ -141,7 +142,7 @@ public class MercContract extends Item {
 	@Override
 	public boolean isSimilar( Item item ) {
 		return super.isSimilar( item ) && mercID == ((MercContract) item).mercID
-				&& floor == ((MercContract) item).floor;
+				&& floor == ((MercContract) item).floor && given == item.given;
 	}
 
 	@Override
@@ -156,12 +157,13 @@ public class MercContract extends Item {
 
 	@Override
 	public String desc() {
-		return Messages.get(this, mercID == 0 ? "desc" : "signed");
+		if (mercID != 0) return Messages.get(this, "signed");
+		return Messages.get(this, Dungeon.rooms ? "desc_rooms" : "desc");
 	}
 
 	@Override
 	public int value() {
-		return mercID == 0 ? 40 : 0;
+		return mercID == 0 && !given ? 40 : 0;
 	}
 
 	private static final String MERC_ID = "merc_id";

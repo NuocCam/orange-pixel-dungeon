@@ -190,14 +190,21 @@ public class Artifact extends KindofMisc {
 
 	@Override
 	public String info() {
+		String info = super.info();
+		//a few of them do something else in rooms
+		if (Dungeon.rooms) {
+			String here = Messages.get(this, "rooms_desc");
+			if (!here.equals(Messages.NO_TEXT_FOUND)) info += "\n\n" + here;
+		}
+
 		if (cursed && cursedKnown && !isEquipped( Dungeon.hero )) {
-			return super.info() + "\n\n" + Messages.get(Artifact.class, "curse_known");
+			return info + "\n\n" + Messages.get(Artifact.class, "curse_known");
 			
 		} else if (!isIdentified() && cursedKnown && !isEquipped( Dungeon.hero)) {
-			return super.info() + "\n\n" + Messages.get(Artifact.class, "not_cursed");
+			return info + "\n\n" + Messages.get(Artifact.class, "not_cursed");
 			
 		} else {
-			return super.info();
+			return info;
 			
 		}
 	}
@@ -244,6 +251,7 @@ public class Artifact extends KindofMisc {
 
 	@Override
 	public int value() {
+		if (given) return 0;
 		int price = 100;
 		if (level() > 0)
 			price += 20*visiblyUpgraded();

@@ -90,6 +90,8 @@ public class Item implements Bundlable {
 	
 	// Unique items persist through revival
 	public boolean unique = false;
+	//one of dagna's, it cant be turned into gold
+	public boolean given = false;
 
 	// These items are preserved even if the hero's inventory is lost via unblessed ankh
 	// this is largely set by the resurrection window, items can override this to always be kept
@@ -589,6 +591,7 @@ public class Item implements Bundlable {
 	private static final String CURSED_KNOWN	= "cursedKnown";
 	private static final String QUICKSLOT		= "quickslotpos";
 	private static final String KEPT_LOST       = "kept_lost";
+	private static final String GIVEN			= "given";
 	private static final String CUSTOM_NOTE_ID = "custom_note_id";
 	
 	@Override
@@ -602,6 +605,7 @@ public class Item implements Bundlable {
 			bundle.put( QUICKSLOT, Dungeon.quickslot.getSlot(this) );
 		}
 		bundle.put( KEPT_LOST, keptThoughLostInvent );
+		if (given) bundle.put( GIVEN, true );
 		if (customNoteID != -1)     bundle.put(CUSTOM_NOTE_ID, customNoteID);
 	}
 	
@@ -628,6 +632,7 @@ public class Item implements Bundlable {
 		}
 
 		keptThoughLostInvent = bundle.getBoolean( KEPT_LOST );
+		given = bundle.getBoolean( GIVEN );
 		if (bundle.contains(CUSTOM_NOTE_ID))    customNoteID = bundle.getInt(CUSTOM_NOTE_ID);
 	}
 

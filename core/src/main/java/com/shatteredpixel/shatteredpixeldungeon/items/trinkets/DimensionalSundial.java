@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -52,6 +53,8 @@ public class DimensionalSundial extends Trinket {
 	}
 
 	public static boolean isNight(){
+		//rooms 1-2 are day, 3-4 night and so on
+		if (Dungeon.rooms) return Math.max(0, Dungeon.room-1) / 2 % 2 == 1;
 		Calendar cal = GregorianCalendar.getInstance();
 		return cal.get(Calendar.HOUR_OF_DAY) >= 20 || cal.get(Calendar.HOUR_OF_DAY) <= 7;
 	}

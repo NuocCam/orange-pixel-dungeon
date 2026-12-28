@@ -26,6 +26,14 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.HalfAnkh;
+import com.shatteredpixel.shatteredpixeldungeon.items.MercContract;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.AugmentSet;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
@@ -43,7 +51,10 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndWeb;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.utils.Callback;
+import com.watabou.utils.Reflection;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Locale;
 
 //the ones who wait on the shore between runs. They stand still and cant be harmed
@@ -250,12 +261,124 @@ public abstract class ShoreKeeper extends NPC {
 		{
 			spriteClass = ArchibaldSprite.class;
 		}
+
+		//like thomas, each set costs more than the one before
+		public static int price() {
+			Bank.load();
+			int price = 30;
+			for (String set : RoomRun.RELIC_NAMES) {
+				if (Bank.owned.contains("set_" + set)) price += 8;
+			}
+			return price;
+		}
+
+		public static boolean soldOut() {
+			return price() == 30 + 8*RoomRun.RELIC_NAMES.length;
+		}
+
+		public static boolean buy( int set ) {
+			return Bank.buy("set_" + RoomRun.RELIC_NAMES[set], price());
+		}
+
+		@Override
+		public String greet() {
+			if (met() && soldOut()) return Messages.get(this, "later_all");
+			return super.greet();
+		}
 	}
 
 	public static class Dagna extends ShoreKeeper {
 
 		{
 			spriteClass = DagnaSprite.class;
+		}
+
+		//her goods. Bought for good, one of them is worn at a time
+		public static final String[] GOODS = {"pouch", "ring", "trinket", "jar", "contract", "ankh", "egg"};
+		public static final int[] PRICES = {40, 60, 70, 80, 90, 110, 120};
+
+		public static boolean owns( int good ) {
+			Bank.load();
+			return Bank.owned.contains("good_" + GOODS[good]);
+		}
+
+		public static boolean worn( int good ) {
+			Bank.load();
+			return Bank.good.equals(GOODS[good]);
+		}
+
+		//what you buy goes on, but for the trinket, which wants to know which one first
+		public static boolean buy( int good ) {
+			if (!Bank.buy("good_" + GOODS[good], PRICES[good])) return false;
+			if (!GOODS[good].equals("trinket")) wear(GOODS[good]);
+			return true;
+		}
+
+		//"" puts it back
+		public static void wear( String good ) {
+			Bank.load();
+			Bank.good = good;
+			Bank.save();
+		}
+
+		public static void wearTrinket( Class trinket ) {
+			Bank.load();
+			Bank.trinket = trinket;
+			wear("trinket");
+		}
+
+		//the ones you own at archibald's, everyone has a few
+		public static ArrayList<Class> trinkets() {
+			Bank.load();
+			ArrayList<Class> result = new ArrayList<>(Arrays.asList(Generator.Category.TRINKET.classes));
+			result.removeAll(RoomRun.unbought());
+			return result;
+		}
+
+		//what you wear, handed over as a run starts
+		public static void give( Hero hero ) {
+			Bank.load();
+			if (!Bank.owned.contains("good_" + Bank.good)) return;
+			switch (Bank.good) {
+				case "pouch":
+					RoomRun.pouch = 150;
+					Dungeon.gold += RoomRun.pouch;
+					break;
+				case "ring":
+					Ring ring = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
+					ring.level(0);
+					ring.cursed = false;
+					ring.given = true;
+					ring.identify(false);
+					hero.belongings.ring = ring;
+					ring.activate(hero);
+					break;
+				case "trinket":
+					if (!trinkets().contains(Bank.trinket)) return;
+					Trinket trinket = (Trinket) Reflection.newInstance(Bank.trinket);
+					trinket.given = true;
+					trinket.identify(false).collect(hero.belongings.backpack);
+					break;
+				case "jar":
+					SoulJar jar = new SoulJar();
+					jar.given = true;
+					jar.identify(false);
+					hero.belongings.artifact = jar;
+					jar.activate(hero);
+					Generator.removeArtifact(SoulJar.class);
+					break;
+				case "contract":
+					MercContract paper = new MercContract();
+					paper.given = true;
+					paper.collect(hero.belongings.backpack);
+					break;
+				case "ankh":
+					new HalfAnkh().collect(hero.belongings.backpack);
+					break;
+				case "egg":
+					new DragonEgg().collect(hero.belongings.backpack);
+					break;
+			}
 		}
 	}
 

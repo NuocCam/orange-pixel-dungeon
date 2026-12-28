@@ -55,6 +55,9 @@ public class Bank {
 	public static int lastOmen;
 	//the one waiting at the gate
 	public static int nextOmen;
+	//the one of dagna's goods you wear, "" for none, and the trinket her trinket is
+	public static String good;
+	public static Class trinket;
 	//the last ten runs
 	public static ArrayList<Run> lastRuns;
 	//all of them and the furthest room, by the order of the hero classes
@@ -132,6 +135,8 @@ public class Bank {
 	private static void clear(){
 		obols = points = lastOmen = nextOmen = blade = 0;
 		owned = new HashSet<>();
+		good = "";
+		trinket = null;
 		web = new HashMap<>();
 		for (HeroClass cls : HeroClass.values()) web.put( cls, new HashSet<String>() );
 		classExp = new int[HeroClass.values().length];
@@ -161,6 +166,8 @@ public class Bank {
 	private static final String PAID		= "paid";
 	private static final String RUNS		= "runs";
 	private static final String BEST_ROOM	= "best_room";
+	private static final String GOOD		= "good";
+	private static final String TRINKET		= "trinket";
 
 	public static void save(){
 		load();
@@ -186,6 +193,8 @@ public class Bank {
 		bundle.put( PAID, ids );
 		bundle.put( RUNS, runs );
 		bundle.put( BEST_ROOM, bestRoom );
+		bundle.put( GOOD, good );
+		if (trinket != null) bundle.put( TRINKET, trinket );
 
 		try {
 			FileUtils.bundleToFile( BANK_FILE, bundle );
@@ -228,6 +237,9 @@ public class Bank {
 		counts = bundle.getIntArray( TAKEN );
 		System.arraycopy( counts, 0, taken, 0, Math.min( counts.length, taken.length ) );
 		for (long id : bundle.getLongArray( PAID )) paid.add( id );
+		//both come out empty from a file of before dagna sold anything
+		good = bundle.getString( GOOD );
+		trinket = bundle.getClass( TRINKET );
 	}
 
 	private static void count( Run run ){

@@ -44,7 +44,7 @@ public class Mercenary extends DirectableAlly {
 
 	public void setLevel( int depth ){
 		level = depth;
-		hiredAt = Statistics.deepestFloor;
+		hiredAt = Dungeon.rooms ? Dungeon.room : Statistics.deepestFloor;
 		HP = HT = 15 + 6*level;
 		defenseSkill = 4 + level;
 	}
@@ -64,13 +64,14 @@ public class Mercenary extends DirectableAlly {
 		return super.drRoll() + Random.NormalIntRange( 0, level/2 );
 	}
 
-	//paid for two new floors
+	//paid for two new floors, or five rooms
 	public boolean done(){
+		if (Dungeon.rooms) return Dungeon.room >= hiredAt + 5;
 		return Statistics.deepestFloor >= hiredAt + 2;
 	}
 
 	public void rest(){
-		if (HP >= HT) return;
+		if (Dungeon.rooms || HP >= HT) return;
 		partialHeal += HT * 0.002f; //2% every 10 turns
 		if (partialHeal >= 1){
 			HP = Math.min( HT, HP + (int)partialHeal );
@@ -108,7 +109,7 @@ public class Mercenary extends DirectableAlly {
 
 	@Override
 	public String description() {
-		return Messages.get(this, "desc");
+		return Messages.get(this, Dungeon.rooms ? "desc_rooms" : "desc");
 	}
 
 	private static final String LEVEL = "merc_level";

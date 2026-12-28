@@ -1887,6 +1887,11 @@ public abstract class Mob extends Char {
 	
 	private static ArrayList<Mob> heldAllies = new ArrayList<>();
 
+	//the ones between two floors
+	public static ArrayList<Mob> held(){
+		return heldAllies;
+	}
+
 	public static void holdAllies( Level level ){
 		holdAllies(level, Dungeon.hero.pos);
 	}

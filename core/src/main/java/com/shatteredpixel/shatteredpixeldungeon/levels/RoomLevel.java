@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Drowsy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
@@ -62,6 +63,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.FoodPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
@@ -76,6 +81,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurs
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DimensionalSundial;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatshield;
@@ -251,12 +258,12 @@ public class RoomLevel extends Level {
 		}
 	};
 
-	//the quiet rooms: $ is for sale, R his best thing, k the keeper, p his pot, e the crystals
+	//the quiet rooms: $ is for sale, h the sand for an hourglass, R his best thing, k the keeper, p his pot, e the crystals
 	//B a bookshelf, o a barrel, _ a laid floor, f the font
 	private static final String[] SHOP_MAP = {
 			"#############",
 			"##b##BBB##b##",
-			"#o..__k__..o#",
+			"#o..__k_h..o#",
 			"#._$_$_$_$_.#",
 			"#._________.#",
 			"#.$_$_R_$_$.#",
@@ -322,7 +329,7 @@ public class RoomLevel extends Level {
 
 	//where the shop puts its things, only needed while it is built
 	private ArrayList<Integer> stalls = new ArrayList<>();
-	private int keeper, crystals;
+	private int keeper, crystals, sandStall;
 
 	//one for each door, in the same order as RoomRun.doors
 	public int[] doorCells;
@@ -418,6 +425,10 @@ public class RoomLevel extends Level {
 				case 'k':
 					map[cell] = Terrain.EMPTY_SP;
 					keeper = cell;
+					break;
+				case 'h':
+					map[cell] = Terrain.EMPTY_SP;
+					sandStall = cell;
 					break;
 				case 'p':
 					map[cell] = Terrain.ALCHEMY;
@@ -528,6 +539,7 @@ public class RoomLevel extends Level {
 			ArrayList<Integer> cells = free(entrance(), 5, mob);
 			if (cells.isEmpty()) continue;
 			mob.pos = Random.element(cells);
+			DimensionalSundial.applyToNewMob(mob);
 			mobs.add(mob);
 		}
 	}
@@ -621,6 +633,11 @@ public class RoomLevel extends Level {
 			stock.add(new Bomb.DoubleBomb());
 			stock.add(Random.Int(2) == 0 ? new Stylus() : new StoneOfAugmentation());
 			for (int i = 0; i < stock.size(); i++) drop(stock.get(i), stalls.get(i)).type = Heap.Type.FOR_SALE;
+			//its own place by the keeper, every stall is taken
+			TimekeepersHourglass hourglass = Dungeon.hero.belongings.getItem(TimekeepersHourglass.class);
+			if (hourglass != null && hourglass.takesSand()) {
+				drop(new TimekeepersHourglass.sandBag(), sandStall).type = Heap.Type.FOR_SALE;
+			}
 
 			int region = (Dungeon.room-1) / 10 + 1;
 			if (RoomRun.crystals != region) {
@@ -631,6 +648,9 @@ public class RoomLevel extends Level {
 
 		//its there from the start, the doors stay shut until you earned it
 		for (Item item : cleared ? RoomRun.finds() : loot()) lay(item);
+
+		DriedRose rose = Dungeon.hero.belongings.getItem(DriedRose.class);
+		if (!fight() && rose != null && rose.takesPetal()) lay(new DriedRose.Petal());
 	}
 
 	//anywhere dry with some space around. Never on a laid floor, it would look like its for sale
@@ -718,6 +738,7 @@ public class RoomLevel extends Level {
 			if (cells.isEmpty()) return;
 			mob.pos = Random.element(cells);
 			mob.state = mob.HUNTING;
+			DimensionalSundial.applyToNewMob(mob);
 			GameScene.add(mob);
 			wave--;
 		}
@@ -777,6 +798,17 @@ public class RoomLevel extends Level {
 		int random = elite ? 2 : 1;
 		for (Item item : loot) {
 			if (item instanceof Weapon || item instanceof Armor) random--;
+		}
+		if (elite && !RoomRun.artifactGiven) {
+			//one youve not had, or none if they are all gone
+			Artifact artifact = Generator.randomArtifact();
+			if (artifact != null) {
+				artifact.level(0);
+				artifact.cursed = false;
+				loot.add(artifact.identify(false));
+				RoomRun.artifactGiven = true;
+				random--;
+			}
 		}
 		for (int i = 0; i < random; i++) {
 			Item item = Generator.random();
@@ -931,7 +963,12 @@ public class RoomLevel extends Level {
 	public void bless( int kind ) {
 		Hero hero = Dungeon.hero;
 		if (kind == HEALTH) {
-			hero.HP = hero.HT;
+			//a vial of blood makes it more, and slow
+			if (VialOfBlood.delayBurstHealing()) {
+				Buff.affect(hero, Healing.class).setHeal(hero.HT, 0, VialOfBlood.maxHealPerTurn(), true);
+			} else {
+				hero.HP = hero.HT;
+			}
 			PotionOfHealing.cure(hero);
 		} else if (kind == SIGHT) {
 			ArrayList<Item> carried = new ArrayList<>();
@@ -954,14 +991,18 @@ public class RoomLevel extends Level {
 
 		String text = "";
 		for (int i = 0; i < RoomRun.doors.length; i++) {
-			int[] next = RoomRun.doorsAhead(i);
-			String found = Messages.get(DoorSign.class, DoorSign.NAMES[next[0]]);
-			if (next.length > 1) found += ", " + Messages.get(DoorSign.class, DoorSign.NAMES[next[1]]);
 			if (i > 0) text += "\n";
-			text += Messages.get(RoomLevel.class, "ahead",
-					Messages.get(DoorSign.class, DoorSign.NAMES[RoomRun.doors[i]]), found);
+			text += ahead(i);
 		}
 		return text;
+	}
+
+	private static String ahead( int door ) {
+		int[] next = RoomRun.doorsAhead(door);
+		String found = Messages.get(DoorSign.class, DoorSign.NAMES[next[0]]);
+		if (next.length > 1) found += ", " + Messages.get(DoorSign.class, DoorSign.NAMES[next[1]]);
+		return Messages.get(RoomLevel.class, "ahead",
+				Messages.get(DoorSign.class, DoorSign.NAMES[RoomRun.doors[door]]), found);
 	}
 
 	public final WndBag.ItemSelector enchanter = new WndBag.ItemSelector() {
@@ -1440,7 +1481,19 @@ public class RoomLevel extends Level {
 
 		@Override
 		public String desc( int tileX, int tileY ) {
-			return Messages.get(this, NAMES[type] + "_desc");
+			String desc = Messages.get(this, NAMES[type] + "_desc");
+			//a worn talisman sees one room further, but not past the boss
+			TalismanOfForesight talisman = Dungeon.hero.belongings.getItem(TalismanOfForesight.class);
+			if (talisman != null && talisman.isEquipped(Dungeon.hero) && !talisman.cursed && Dungeon.room % 10 < 9
+					&& Dungeon.level instanceof RoomLevel) {
+				int[] doors = ((RoomLevel) Dungeon.level).doorCells;
+				for (int i = 0; i < doors.length; i++) {
+					if (doors[i] - Dungeon.level.width() == this.tileX + this.tileY*Dungeon.level.width()) {
+						desc += "\n\n" + ahead(i);
+					}
+				}
+			}
+			return desc;
 		}
 
 		private static final String TYPE = "type";

@@ -1187,6 +1187,7 @@ public class CursedWand {
 			} while (result.cursed);
 			if (result.isUpgradable()) result.upgrade();
 			result.cursed = result.cursedKnown = true;
+			result.given = origin.given;
 			if (origin instanceof Wand){
 				GLog.w( Messages.get(CursedWand.class, "transmogrify_wand") );
 			} else {

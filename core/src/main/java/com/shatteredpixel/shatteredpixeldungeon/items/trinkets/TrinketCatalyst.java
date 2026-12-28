@@ -111,7 +111,7 @@ public class TrinketCatalyst extends Item {
 
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
-			return ingredients.size() == 1 && ingredients.get(0) instanceof TrinketCatalyst;
+			return !Dungeon.rooms && ingredients.size() == 1 && ingredients.get(0) instanceof TrinketCatalyst;
 		}
 
 		@Override

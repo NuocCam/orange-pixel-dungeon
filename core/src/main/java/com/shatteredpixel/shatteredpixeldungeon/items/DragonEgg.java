@@ -276,7 +276,8 @@ public class DragonEgg extends Item {
 		}
 		//for eggs that were hurt before they got frailer
 		wounds = Math.min(wounds, maxHp() - 1);
-		if (canHeal && wounds > 0) {
+		//in rooms it only heals as you walk into one
+		if (canHeal && !Dungeon.rooms && wounds > 0) {
 			partialHeal += 0.1f; //1 hp every 10 turns
 			if (partialHeal >= 0.999f) {
 				partialHeal = 0;
@@ -284,6 +285,11 @@ public class DragonEgg extends Item {
 				updateQuickslot();
 			}
 		}
+	}
+
+	public void heal( float share ) {
+		wounds = Math.max( 0, wounds - Math.round( maxHp() * share ) );
+		updateQuickslot();
 	}
 
 	@Override

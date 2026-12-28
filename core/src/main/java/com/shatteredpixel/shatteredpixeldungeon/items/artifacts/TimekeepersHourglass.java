@@ -202,6 +202,11 @@ public class TimekeepersHourglass extends Artifact {
 		return super.upgrade();
 	}
 
+	//for the sand in the shops of a room run
+	public boolean takesSand(){
+		return !cursed && level() < levelCap;
+	}
+
 	@Override
 	public String desc() {
 		String desc = super.desc();

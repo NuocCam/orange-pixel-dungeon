@@ -51,6 +51,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -114,6 +115,8 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			GLog.n( Messages.get(this, "nothing") );
 			curItem.collect( curUser.belongings.backpack );
 		} else {
+			//a given thing stays worth nothing as whatever it turns into
+			result.given |= item.given;
 			if (result != item) {
 				int slot = Dungeon.quickslot.getSlot(item);
 				if (item.isEquipped(Dungeon.hero)) {
@@ -329,6 +332,15 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	}
 
 	private static Trinket changeTrinket( Trinket t ){
+		//in rooms you may hold the last one there is
+		if (Dungeon.rooms){
+			boolean left = false;
+			for (Class<?> c : Generator.Category.TRINKET.classes){
+				left |= !RoomRun.locked.contains(c)
+						&& Dungeon.hero.belongings.getItem(((Class<? extends Trinket>) c)) == null;
+			}
+			if (!left) return null;
+		}
 		Trinket n;
 		do {
 			n = TrinketCatalyst.rollTrinket(true);

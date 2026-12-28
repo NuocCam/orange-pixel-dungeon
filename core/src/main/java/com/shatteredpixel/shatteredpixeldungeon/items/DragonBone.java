@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -36,15 +37,16 @@ public class DragonBone extends Item {
 		bones = false; //graves handle it on their own
 	}
 
-	//your own is cursed and stays with you, one from a grave can be sold or energized
+	//your own is cursed and stays with you, one from a grave can be sold or energized.
+	//In rooms it comes from a given egg, so it is worth nothing either
 	@Override
 	public int value() {
-		return cursed ? 0 : 400;
+		return cursed || Dungeon.rooms ? 0 : 400;
 	}
 
 	@Override
 	public int energyVal() {
-		return cursed ? 0 : 20;
+		return cursed || Dungeon.rooms ? 0 : 20;
 	}
 
 	@Override

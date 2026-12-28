@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Bundle;
 
@@ -62,14 +63,26 @@ public abstract class Trinket extends Item {
 	@Override
 	public String info() {
 		String info = super.info();
-		info += "\n\n" + statsDesc();
+		String stats = statsDesc();
+		//nothing is upgraded with energy in rooms, the second paragraph of these three says it is
+		if (Dungeon.rooms && (this instanceof MossyClump || this instanceof ParchmentScrap || this instanceof WondrousResin)
+				&& stats.contains("\n\n")) {
+			int from = stats.indexOf("\n\n");
+			int to = stats.indexOf("\n\n", from+2);
+			stats = stats.substring(0, from) + (to == -1 ? "" : stats.substring(to));
+		}
+		info += "\n\n" + stats;
+		if (Dungeon.rooms) {
+			String here = Messages.get(this, "rooms_desc");
+			if (!here.equals(Messages.NO_TEXT_FOUND)) info += "\n\n" + here;
+		}
 		return info;
 	}
 
 	public abstract String statsDesc();
 
 	public int energyVal() {
-		return 5;
+		return given ? 0 : 5;
 	}
 
 	@Override
@@ -110,7 +123,9 @@ public abstract class Trinket extends Item {
 
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
-			return ingredients.size() == 1 && ingredients.get(0) instanceof Trinket && ingredients.get(0).level() < 3;
+			//no energy for them in rooms
+			return !Dungeon.rooms && ingredients.size() == 1
+					&& ingredients.get(0) instanceof Trinket && ingredients.get(0).level() < 3;
 		}
 
 		@Override

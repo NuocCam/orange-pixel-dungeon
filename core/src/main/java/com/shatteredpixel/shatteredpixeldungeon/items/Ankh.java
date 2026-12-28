@@ -117,10 +117,15 @@ public class Ankh extends Item {
 	}
 
 	public static void revive( Char ch, float power ) {
-		//you died, whatever health you had or get back
-		if (Dungeon.rooms && ch instanceof Hero) Lone.Flawless.hurt( (Hero) ch, ch.HT );
 		ch.HP = Math.max( 1, (int)(ch.HT * power / 4) );
 		Buff.affect( ch, Barrier.class ).setShield( (int)(ch.HT * power / 2) );
+		rise( ch );
+	}
+
+	//all of a revive but the health and the shield
+	public static void rise( Char ch ) {
+		//you died, whatever health you had or get back
+		if (Dungeon.rooms && ch instanceof Hero) Lone.Flawless.hurt( (Hero) ch, ch.HT );
 		PotionOfHealing.cure( ch );
 		Buff.prolong( ch, Invulnerability.class, Invulnerability.DURATION + 1 );
 

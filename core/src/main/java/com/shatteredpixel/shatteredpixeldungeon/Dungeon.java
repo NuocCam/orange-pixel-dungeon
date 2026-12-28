@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ShoreKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Hunter;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Vesk;
@@ -442,6 +443,7 @@ public class Dungeon {
 			//the first room is walked into here, the shore has no talents
 			if (!GamesInProgress.selectedShore) {
 				ClassLevel.startItem( hero );
+				ShoreKeeper.Dagna.give( hero );
 				hero.updateHT( true );
 				RoomTracker.webEnter( hero );
 			}

@@ -319,6 +319,7 @@ public class Ring extends KindofMisc {
 	
 	@Override
 	public int value() {
+		if (given) return 0;
 		int price = 75;
 		if (cursed && cursedKnown) {
 			price /= 2;

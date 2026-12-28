@@ -118,7 +118,13 @@ public class DriedRose extends Artifact {
 
 	//either the sad ghost has been laid to rest, or the jungle's hunter has told his story
 	public static boolean unlocked(){
-		return Ghost.Quest.completed() || Hunter.Quest.met();
+		//there is no ghost to meet in rooms
+		return Dungeon.rooms || Ghost.Quest.completed() || Hunter.Quest.met();
+	}
+
+	//for the petals in quiet rooms
+	public boolean takesPetal(){
+		return !cursed && level() < levelCap;
 	}
 
 	@Override

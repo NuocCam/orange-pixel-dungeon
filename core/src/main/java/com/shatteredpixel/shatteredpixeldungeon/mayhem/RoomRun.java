@@ -40,12 +40,39 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.EmberCenser;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.EtherealChains;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MedicKit;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SandalsOfNature;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SkeletonKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.UnstableSpellbook;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChampionLaurel;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChaoticCenser;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CrackedSpyglass;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DimensionalSundial;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ExoticCrystals;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.MimicTooth;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.MossyClump;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.OmenStone;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.PetrifiedSeed;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SkullChalice;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrapMechanism;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Wishbone;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.WondrousResin;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.AssassinsBlade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.BoneHalberd;
@@ -118,10 +145,27 @@ public class RoomRun {
 			{RitualDagger.class, Flail.class, RunicBlade.class}
 	};
 
+	//archibald's sets of artifacts and trinkets. What isnt in one or below, everyone has
+	public static final String[] RELIC_NAMES = {"trail", "candlelight", "satchel", "curiosities", "trophies", "keepsakes"};
+	public static final Class[][] RELIC_SETS = {
+			{SandalsOfNature.class, EtherealChains.class, TalismanOfForesight.class},
+			{EmberCenser.class, SoulJar.class, DriedRose.class},
+			{MedicKit.class, UnstableSpellbook.class, TimekeepersHourglass.class},
+			{WondrousResin.class, ShardOfOblivion.class, ChaoticCenser.class},
+			{ChampionLaurel.class, RatSkull.class, PetrifiedSeed.class},
+			{VialOfBlood.class, SaltCube.class, DimensionalSundial.class}
+	};
+	//these do nothing in rooms yet
+	public static final Class[] UNUSED = {SkeletonKey.class, ChaliceOfBlood.class, LloydsBeacon.class,
+			SkullChalice.class, MimicTooth.class, ExoticCrystals.class, CrackedSpyglass.class,
+			MossyClump.class, OmenStone.class, TrapMechanism.class, Wishbone.class};
+
 	public static long id;
 	public static int purse;
 	public static int gold;
 	public static int found;
+	//gold you brought along, it never pays
+	public static int pouch;
 	public static int elites;
 	public static int bosses;
 	public static int tide;
@@ -150,6 +194,9 @@ public class RoomRun {
 	//rooms of this region with a fixed find: two strength potions, the armor, the healing potion
 	public static int[] finds;
 	public static Class weapon;
+	public static Class trinket;
+	//the first elite room of a run has one
+	public static boolean artifactGiven;
 	//the last region whose shop had energy crystals
 	public static int crystals;
 
@@ -173,14 +220,12 @@ public class RoomRun {
 		type = BATTLE;
 		//its own generator, the level ones have to stay as they are
 		id = new java.util.Random().nextLong();
-		purse = gold = found = elites = bosses = tide = 0;
+		purse = gold = found = pouch = elites = bosses = tide = 0;
 		over = false;
 		//what the run takes from the shore, it doesnt look at the bank again until it pays
 		Bank.load();
-		locked = new ArrayList<>();
-		for (int i = 0; i < SET_NAMES.length; i++){
-			if (!Bank.owned.contains( "set_" + SET_NAMES[i] )) locked.addAll( Arrays.asList( WEAPON_SETS[i] ) );
-		}
+		locked = unbought();
+		artifactGiven = false;
 		debug = jumpRoom > 0 && DeviceCompat.isDebug();
 		web = new HashSet<>();
 		for (int talent : Web.owned( GamesInProgress.selectedClass )) web.add( Web.key[talent] );
@@ -199,6 +244,19 @@ public class RoomRun {
 		shopOffered = smithOffered = false;
 		rollFinds();
 		doors = rollDoors( 2 );
+	}
+
+	//what a run started now would have locked, by what is bought in the bank
+	public static ArrayList<Class> unbought(){
+		ArrayList<Class> result = new ArrayList<>();
+		for (int i = 0; i < SET_NAMES.length; i++){
+			if (!Bank.owned.contains( "set_" + SET_NAMES[i] )) result.addAll( Arrays.asList( WEAPON_SETS[i] ) );
+		}
+		for (int i = 0; i < RELIC_NAMES.length; i++){
+			if (!Bank.owned.contains( "set_" + RELIC_NAMES[i] )) result.addAll( Arrays.asList( RELIC_SETS[i] ) );
+		}
+		result.addAll( Arrays.asList( UNUSED ) );
+		return result;
 	}
 
 	//only now does the shore let go of the omen, a killed app mustnt eat it
@@ -335,6 +393,11 @@ public class RoomRun {
 			} else {
 				finds = new int[]{strength1, strength2, 0, 0};
 			}
+			//after the others, so they roll as before
+			finds = Arrays.copyOf( finds, 5 );
+			finds[4] = first + Random.IntRange( 2, 5 );
+			Generator.Category trinkets = Generator.Category.TRINKET;
+			trinket = trinkets.classes[Random.chances( unlocked( trinkets.classes, trinkets.defaultProbs ) )];
 		} finally {
 			Random.popGenerator();
 		}
@@ -358,6 +421,10 @@ public class RoomRun {
 			Armor a = new LeatherArmor();
 			a.masteryPotionBonus = true;
 			items.add( a.identify( false ) );
+		}
+		//runs saved before there was a trinket have four
+		if (finds.length > 4 && room == finds[4] && Dungeon.hero.belongings.getItem( Trinket.class ) == null) {
+			items.add( ((Trinket) Reflection.newInstance( trinket )).identify( false ) );
 		}
 		return items;
 	}
@@ -386,7 +453,9 @@ public class RoomRun {
 		Random.pushGenerator( id + nextRoom );
 		try {
 			float smith = room >= 4 && !smithOffered ? 1 : 0;
-			float[] weights = {40, room >= 4 ? 14 : 0, 8, 7, 0, 2*smith, smith};
+			//a rat skull draws elites too, 1 without it
+			float skull = Math.min( 2, RatSkull.exoticChanceMultiplier() );
+			float[] weights = {40, room >= 4 ? 14*skull : 0, 8, 7, 0, 2*smith, smith};
 			//the same quiet room is never entered twice in a row
 			if (type == SHOP || type == BLESSING) weights[type] = 0;
 
@@ -439,7 +508,7 @@ public class RoomRun {
 		won = victory;
 		killer = cause == null ? null : cause.getClass();
 		//the bank before the save goes, a killed app mustnt lose the money
-		result = Bank.payOut( id, Dungeon.hero, purse, Math.min( Dungeon.gold, found ),
+		result = Bank.payOut( id, Dungeon.hero, purse, Math.min( Math.max( 0, Dungeon.gold - pouch ), found ),
 				Dungeon.room, elites, bosses, tide, won );
 		//or the next new game could be another one of these
 		GamesInProgress.selectedRooms = false;
@@ -539,6 +608,7 @@ public class RoomRun {
 	private static final String PURSE		= "purse";
 	private static final String GOLD		= "gold";
 	private static final String FOUND		= "found";
+	private static final String POUCH		= "pouch";
 	private static final String ELITES		= "elites";
 	private static final String BOSSES		= "bosses";
 	private static final String TIDE		= "tide";
@@ -553,6 +623,8 @@ public class RoomRun {
 	private static final String FINDS		= "finds";
 	private static final String WEAPON		= "weapon";
 	private static final String CRYSTALS	= "crystals";
+	private static final String TRINKET		= "trinket";
+	private static final String ARTIFACT	= "artifact";
 	private static final String WEB			= "web";
 	private static final String SETS		= "sets";
 	private static final String CLASS_LEVEL	= "class_level";
@@ -566,6 +638,7 @@ public class RoomRun {
 		run.put( PURSE, purse );
 		run.put( GOLD, gold );
 		run.put( FOUND, found );
+		run.put( POUCH, pouch );
 		run.put( ELITES, elites );
 		run.put( BOSSES, bosses );
 		run.put( TIDE, tide );
@@ -580,6 +653,8 @@ public class RoomRun {
 		run.put( FINDS, finds );
 		run.put( WEAPON, weapon );
 		run.put( CRYSTALS, crystals );
+		if (trinket != null) run.put( TRINKET, trinket );
+		run.put( ARTIFACT, artifactGiven );
 		run.put( WEB, web.toArray( new String[0] ) );
 		run.put( SETS, sets.toArray( new String[0] ) );
 		run.put( CLASS_LEVEL, classLevel );
@@ -594,6 +669,7 @@ public class RoomRun {
 		purse = run.getInt( PURSE );
 		gold = run.getInt( GOLD );
 		found = run.getInt( FOUND );
+		pouch = run.getInt( POUCH );
 		elites = run.getInt( ELITES );
 		bosses = run.getInt( BOSSES );
 		tide = run.getInt( TIDE );
@@ -608,6 +684,9 @@ public class RoomRun {
 		finds = run.getIntArray( FINDS );
 		weapon = run.getClass( WEAPON );
 		crystals = run.getInt( CRYSTALS );
+		trinket = run.getClass( TRINKET );
+		//a run from before archibald sold anything gets no artifact either
+		artifactGiven = !run.contains( ARTIFACT ) || run.getBoolean( ARTIFACT );
 		//runs from before the shore dont have it
 		web = new HashSet<>();
 		if (run.contains( WEB )) web.addAll( Arrays.asList( run.getStringArray( WEB ) ) );

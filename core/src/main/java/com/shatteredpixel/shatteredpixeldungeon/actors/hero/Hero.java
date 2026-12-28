@@ -112,6 +112,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
+import com.shatteredpixel.shatteredpixeldungeon.items.HalfAnkh;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.RevivePotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
@@ -2545,6 +2546,18 @@ public class Hero extends Char {
 			Ankh.revive( this );
 			GLog.w(Messages.get(this, "revive"));
 			buff(RevivePotion.Revival.class).detach();
+			return;
+		}
+
+		//half a one goes before a whole one
+		HalfAnkh half = belongings.getItem(HalfAnkh.class);
+		if (half != null && Dungeon.rooms && Dungeon.room <= 10) {
+			interrupt();
+			half.detach(belongings.backpack);
+			HP = Math.max(1, HT / 4);
+			Ankh.rise( this );
+			GLog.w(Messages.get(this, "revive"));
+			Statistics.ankhsUsed++;
 			return;
 		}
 

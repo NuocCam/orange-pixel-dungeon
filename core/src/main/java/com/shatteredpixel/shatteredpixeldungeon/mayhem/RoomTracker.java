@@ -39,7 +39,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Mercenary;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -59,6 +62,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.UnstableSpellbook;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
@@ -160,14 +164,15 @@ public class RoomTracker extends Buff {
 			tracker.stomach = true;
 			starving = false;
 		}
+		//more in the first rooms, a new hero has little else
+		float share = (Dungeon.room <= 3 ? 0.4f : 0.2f) * SaltCube.healthRegenMultiplier();
 		if (starving) {
 			//never takes the last point
 			hero.HP = Math.max( 1, hero.HP - Math.round( hero.HT * 0.1f ) );
 		} else {
-			//more in the first rooms, a new hero has little else
-			float share = Dungeon.room <= 3 ? 0.4f : 0.2f;
 			hero.HP = Math.min( hero.HT, hero.HP + Math.round( hero.HT * share ) );
 		}
+		healAllies( hero, share );
 		webEnter( hero );
 		chargeTurns( hero, 200 );
 
@@ -186,6 +191,18 @@ public class RoomTracker extends Buff {
 			mend = Math.max( 0, Math.min( mend, hero.HT - hero.HP ) );
 			tracker.healed += mend;
 			hero.HP += Bonus.round( mend );
+		}
+	}
+
+	//theirs doesnt come back by waiting either. Going hungry is only your problem
+	private static void healAllies( Hero hero, float share ){
+		DragonEgg egg = hero.belongings.getItem( DragonEgg.class );
+		if (egg != null) egg.heal( share );
+		//on their way to the new room with you
+		for (Mob mob : Mob.held()){
+			if (mob instanceof BabyDragon || mob instanceof Mercenary){
+				mob.HP = Math.min( mob.HT, mob.HP + Math.round( mob.HT * share ) );
+			}
 		}
 	}
 
@@ -219,7 +236,7 @@ public class RoomTracker extends Buff {
 	}
 
 	private static int hungerCost(){
-		return RoomRun.omen == RoomRun.HUNGRY ? 200 : 150;
+		return Math.round( (RoomRun.omen == RoomRun.HUNGRY ? 200 : 150) * SaltCube.hungerGainMultiplier() );
 	}
 
 	//rooms you can still walk into before one finds you starving

@@ -826,7 +826,8 @@ public class BabyDragon extends DirectableAlly {
 			resting -= 10;
 			//it wastes away far faster than you do, 3% of its health and never less than 2
 			if (hunger < Hunger.STARVING) {
-				if (HP < HT) HP++;
+				//not by waiting in rooms, see RoomTracker
+				if (!Dungeon.rooms && HP < HT) HP++;
 			} else if (!paused) {
 				starved += Math.max(2, Math.round(HT * 0.03f));
 			}
