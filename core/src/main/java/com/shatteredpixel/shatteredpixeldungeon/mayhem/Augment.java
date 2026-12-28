@@ -31,8 +31,6 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.LongHunt;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Wildfire;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIcon;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
@@ -63,14 +61,6 @@ public abstract class Augment extends Buff {
 			Anvil.GlassArmor.class, Anvil.GravityWell.class,
 			Unseen.LongShadow.class, Unseen.CutAndRun.class, Unseen.ColdRead.class,
 			Unseen.Ricochet.class, Unseen.EchoStep.class
-	};
-
-	//no art for anvil and unseen yet, buff icons stand in. Goes once augments.png has their rows
-	private static final int[] STAND_INS = {
-			BuffIndicator.ARMOR, BuffIndicator.DUEL_BRAWL, BuffIndicator.THORNS,
-			BuffIndicator.LIGHT_SHIELD, BuffIndicator.VERTIGO,
-			BuffIndicator.SHADOWS, BuffIndicator.INVISIBLE, BuffIndicator.FORESIGHT,
-			BuffIndicator.THROWN_WEP, BuffIndicator.MOMENTUM
 	};
 
 	public int rank = 1;
@@ -124,9 +114,6 @@ public abstract class Augment extends Buff {
 	}
 
 	public Image image(){
-		int standIn = Arrays.asList( ALL ).indexOf( getClass() ) - 15;
-		if (standIn >= 0) return new BuffIcon( STAND_INS[standIn], true );
-
 		int frame = iconIndex();
 		return new Image( Assets.Interfaces.AUGMENTS, frame % 8 * 16, frame / 8 * 16, 16, 16 );
 	}
