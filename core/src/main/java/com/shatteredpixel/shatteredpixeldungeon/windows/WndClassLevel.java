@@ -68,6 +68,7 @@ public class WndClassLevel extends Window {
 
 	public WndClassLevel() {
 		super( 0, 0, Chrome.get( Chrome.Type.BLANK ) );
+		full = true;
 
 		RectF insets = Game.platform.getSafeInsets( PlatformSupport.INSET_BLK );
 		resize( (int)((Game.width - insets.left - insets.right) / camera.zoom),

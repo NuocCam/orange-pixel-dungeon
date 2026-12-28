@@ -85,6 +85,7 @@ public class WndWeb extends Window {
 
 	public WndWeb() {
 		super( 0, 0, Chrome.get( Chrome.Type.BLANK ) );
+		full = true;
 
 		cls = Dungeon.hero.heroClass;
 

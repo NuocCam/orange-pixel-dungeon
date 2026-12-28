@@ -24,9 +24,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.ClassLevel;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
@@ -68,9 +65,6 @@ public class WndGate extends Window {
 		pos += GAP;
 		text(Messages.get(this, "omen", Messages.get(this, "omen_" + omen)), true);
 		text(Messages.get(this, "omen_" + omen + "_desc"), false);
-		pos += GAP;
-		text(Messages.get(this, "known", Messages.get(PotionOfStrength.class, "name"),
-				Messages.get(ScrollOfIdentify.class, "name"), Messages.get(ScrollOfUpgrade.class, "name")), false);
 
 		if (Dungeon.hero.heroClass == HeroClass.WARRIOR
 				&& ClassLevel.bought(HeroClass.WARRIOR, ClassLevel.SEAL, ClassLevel.VETERANS_BLADE)) {

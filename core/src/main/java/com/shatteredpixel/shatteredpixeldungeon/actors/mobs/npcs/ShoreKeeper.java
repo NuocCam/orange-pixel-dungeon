@@ -149,10 +149,7 @@ public abstract class ShoreKeeper extends NPC {
 		}
 
 		public static boolean buy( int set ) {
-			if (!Bank.buy("set_" + RoomRun.SET_NAMES[set], price())) return false;
-			Bank.fresh.add(RoomRun.SET_NAMES[set]);
-			Bank.save();
-			return true;
+			return Bank.buy("set_" + RoomRun.SET_NAMES[set], price());
 		}
 	}
 

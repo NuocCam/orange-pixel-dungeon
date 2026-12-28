@@ -68,6 +68,12 @@ public class Belongings implements Iterable<Item> {
 			}
 			return cap;
 		}
+
+		//the shop of a run through rooms sells a second one
+		@Override
+		public int value() {
+			return 20;
+		}
 	}
 
 	public Backpack backpack;

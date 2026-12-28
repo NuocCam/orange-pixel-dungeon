@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArmband;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.GamblersDie;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -149,6 +150,18 @@ public class WndTradeItem extends WndInfoItem {
 
 		final int price = Shopkeeper.sellPrice( item );
 
+		//a bag you already have grows instead, until its as big as it gets
+		Bag yours = item instanceof Bag && Dungeon.rooms ? ((Bag) item).yours(Dungeon.hero.belongings) : null;
+		if (yours != null && yours.slots() < yours.fullSize()){
+			RenderedTextBlock grows = PixelScene.renderTextBlock(
+					Messages.get(Bag.class, "grows", Math.min(5, yours.fullSize() - yours.slots())), 6);
+			grows.hardlight(Window.TITLE_COLOR);
+			grows.maxWidth(width);
+			grows.setPos(0, pos + GAP);
+			add(grows);
+			pos = grows.bottom();
+		}
+
 		RedButton btnBuy = new RedButton( Messages.get(this, "buy", price) ) {
 			@Override
 			protected void onClick() {
@@ -158,7 +171,7 @@ public class WndTradeItem extends WndInfoItem {
 		};
 		btnBuy.setRect( 0, pos + GAP, width, BTN_HEIGHT );
 		btnBuy.icon(new ItemSprite(ItemSpriteSheet.GOLD));
-		btnBuy.enable( price <= Dungeon.gold );
+		btnBuy.enable( price <= Dungeon.gold && (yours == null || yours.slots() < yours.fullSize()) );
 		add( btnBuy );
 
 		pos = btnBuy.bottom();

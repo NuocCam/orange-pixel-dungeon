@@ -276,9 +276,14 @@ public class WndBag extends WndTabbed {
 		while ((count - equipped) < container.capacity()) {
 			placeItem( null );
 		}
+
+		//and what it can still grow by, in a run through rooms
+		for (int i = container.slots(); i < container.fullSize() && row < nRows; i++){
+			placeItem( null ).lock();
+		}
 	}
 	
-	protected void placeItem( final Item item ) {
+	protected InventorySlot placeItem( final Item item ) {
 
 		count++;
 		
@@ -362,6 +367,7 @@ public class WndBag extends WndTabbed {
 			row++;
 		}
 
+		return slot;
 	}
 
 	@Override

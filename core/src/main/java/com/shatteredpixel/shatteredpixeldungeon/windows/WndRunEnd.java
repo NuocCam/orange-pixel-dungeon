@@ -48,6 +48,8 @@ public class WndRunEnd extends Window {
 
 		if (shown != null) shown.hide();
 		shown = this;
+		//you get to see how you went down first
+		delay = 1;
 
 		IconTitle title = new IconTitle(HeroSprite.avatar(Dungeon.hero),
 				Messages.get(this, RoomRun.won ? "won" : "lost"));
@@ -95,6 +97,7 @@ public class WndRunEnd extends Window {
 		RedButton shore = new RedButton(Messages.get(this, "shore")) {
 			@Override
 			protected void onClick() {
+				if (WndRunEnd.this.waiting()) return;
 				RoomRun.openShore();
 			}
 		};

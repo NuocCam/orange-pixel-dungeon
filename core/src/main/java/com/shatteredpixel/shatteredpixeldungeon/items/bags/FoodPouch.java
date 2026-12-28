@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.DragonFeed;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.JungleBerryPie;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
 //every hero carries one from the start
@@ -45,8 +46,14 @@ public class FoodPouch extends Bag {
 		}
 	}
 
-	public int capacity(){
+	@Override
+	public int fullSize(){
 		return 6;
+	}
+
+	@Override
+	public String desc() {
+		return Messages.get(this, "desc", slots());
 	}
 
 	@Override

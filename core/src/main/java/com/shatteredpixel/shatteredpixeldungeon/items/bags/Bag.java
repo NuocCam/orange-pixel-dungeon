@@ -25,9 +25,12 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndQuickBag;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -51,8 +54,28 @@ public class Bag extends Item implements Iterable<Item> {
 
 	public ArrayList<Item> items = new ArrayList<>();
 
-	public int capacity(){
+	//how often it grew in a run through rooms
+	public int grown;
+
+	public int fullSize(){
 		return 20; // default container size
+	}
+
+	//half of that in a run through rooms, 5 more each time it grew
+	public int slots(){
+		if (!Dungeon.rooms) return fullSize();
+		return Math.min((fullSize()+1)/2 + 5*grown, fullSize());
+	}
+
+	public int capacity(){
+		return slots();
+	}
+
+	public Bag yours( Belongings pack ){
+		for (Bag bag : pack.getBags()){
+			if (bag != this && bag.getClass() == getClass()) return bag;
+		}
+		return null;
 	}
 
 	//if an item is being quick-used from the bag, the bag should take on its targeting properties
@@ -82,6 +105,20 @@ public class Bag extends Item implements Iterable<Item> {
 	
 	@Override
 	public boolean collect( Bag container ) {
+
+		//in a run through rooms a second one only makes yours bigger. One with things in it goes in as usual
+		if (Dungeon.rooms && !container.loading && items.isEmpty() && container.owner instanceof Hero){
+			Bag yours = yours(((Hero) container.owner).belongings);
+			if (yours != null){
+				if (yours.slots() == yours.fullSize()) return false;
+				yours.grown += 1 + grown;
+				//what didnt fit before moves in
+				yours.grabItems();
+				GLog.p(Messages.get(Bag.class, "grown", yours.name(), yours.slots()));
+				updateQuickslot();
+				return true;
+			}
+		}
 
 		//a bag which can't go in mustn't take anything with it, or those items are gone
 		if (!container.canHold(this)){
@@ -158,11 +195,14 @@ public class Bag extends Item implements Iterable<Item> {
 	}
 	
 	private static final String ITEMS	= "inventory";
+	//the backpack shares its bundle with the hero
+	private static final String GROWN	= "bag_grown";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( ITEMS, items );
+		if (grown > 0) bundle.put( GROWN, grown );
 	}
 
 	//temp variable so that bags can load contents even with lost inventory debuff
@@ -171,6 +211,9 @@ public class Bag extends Item implements Iterable<Item> {
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
+
+		//before the items, they have to fit
+		grown = bundle.getInt( GROWN );
 
 		loading = true;
 		for (Bundlable item : bundle.getCollection( ITEMS )) {

@@ -22,17 +22,21 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.effects.ShadowBox;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Camera;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.NinePatch;
+import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.PointerArea;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Point;
@@ -50,6 +54,15 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	protected PointerArea blocker;
 	protected ShadowBox shadow;
 	protected NinePatch chrome;
+
+	//when a room mode window last closed, and for how long this one has been drawn
+	private static float closed;
+	private float drawn = -1;
+	private ColorBlock dim;
+	//seconds before it shows up, it takes the taps all the same
+	protected float delay;
+	//covers the screen, so it comes out of black instead of sliding up
+	protected boolean full;
 
 	public static final int WHITE = 0xFFFFFF;
 	//set by the interface style, see updateColors()
@@ -231,6 +244,65 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 		offset(newXOfs, newYOfs);
 	}
 	
+	public boolean waiting() {
+		return delay > 0 && drawn < delay;
+	}
+
+	//room mode windows open softly. Its all done while drawing, so cameras and taps never move
+	@Override
+	public synchronized void draw() {
+		if (!Dungeon.rooms || !(Game.scene() instanceof GameScene)) {
+			super.draw();
+			return;
+		}
+
+		if (drawn == -1) {
+			//one taking the place of another is just there, or the screen blinks
+			drawn = Math.abs(Game.timeTotal - closed) < 0.1f ? 0.2f : 0;
+		} else {
+			//a slow frame while it was built mustnt eat all of it
+			drawn += Math.min(Game.elapsed, 0.035f);
+		}
+		float p = Math.min(1, (drawn - delay) / 0.18f);
+		if (p < 0) return;
+
+		if (dim == null) {
+			dim = new ColorBlock(PixelScene.uiCamera.width, PixelScene.uiCamera.height, 0xFF000000);
+			dim.camera = PixelScene.uiCamera;
+		}
+
+		if (full) {
+			if (p >= 0.5f) super.draw();
+			if (p < 1) {
+				dim.alpha(1 - Math.abs(2*p - 1));
+				dim.draw();
+			}
+			return;
+		}
+
+		dim.alpha(0.3f * p);
+		dim.draw();
+		if (p == 1) {
+			super.draw();
+			return;
+		}
+
+		NoosaScript script = NoosaScript.get();
+		script.slide = Math.round(10 * (1-p)*(1-p) * camera.zoom);
+		script.resetCamera();
+		float shadowY = shadow.y;
+		shadow.y += script.slide / camera.zoom;
+		super.draw();
+		//its own frame once more over the inside, thinning out
+		float am = chrome.am;
+		chrome.am = am * (1-p);
+		chrome.draw();
+		chrome.am = am;
+		shadow.y = shadowY;
+		script.slide = 0;
+		script.resetCamera();
+	}
+
 	public void hide() {
 		if (parent != null) {
 			parent.erase(this);
@@ -242,6 +314,7 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 	public void destroy() {
 		super.destroy();
 		
+		if (drawn != -1 && !waiting()) closed = Game.timeTotal;
 		Camera.remove( camera );
 		KeyEvent.removeKeyListener( this );
 	}

@@ -46,7 +46,8 @@ public class ScrollHolder extends Bag {
 		}
 	}
 
-	public int capacity(){
+	@Override
+	public int fullSize(){
 		return 19;
 	}
 	

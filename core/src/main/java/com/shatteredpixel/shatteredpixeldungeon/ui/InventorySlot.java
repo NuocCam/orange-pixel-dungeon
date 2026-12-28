@@ -115,6 +115,11 @@ public class InventorySlot extends ItemSlot {
 		}
 	}
 
+	//a slot the bag hasnt grown into yet, item() undoes it
+	public void lock(){
+		bg.brightness( 0.35f );
+	}
+
 	public Item item(){
 		return item;
 	}

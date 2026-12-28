@@ -44,6 +44,9 @@ public class NoosaScript extends Script {
 	public Attribute aUV;
 	
 	private Camera lastCamera;
+
+	//screen pixels lower to draw, for a window on its way up. The whole screen never moves
+	public int slide;
 	
 	public NoosaScript() {
 
@@ -172,7 +175,11 @@ public class NoosaScript extends Script {
 		}
 		if (camera != lastCamera && camera.matrix != null) {
 			lastCamera = camera;
+			int down = camera.fullScreen ? 0 : slide;
+			float y = camera.matrix[13];
+			camera.matrix[13] -= down * 2f / Game.height;
 			uCamera.valueM4( camera.matrix );
+			camera.matrix[13] = y;
 
 			if (!camera.fullScreen) {
 				Gdx.gl20.glEnable( Gdx.gl20.GL_SCISSOR_TEST );
@@ -185,7 +192,7 @@ public class NoosaScript extends Script {
 
 				Gdx.gl20.glScissor(
 						Math.round(camera.x * xScale),
-						Math.round((Game.height - camera.screenHeight - camera.y) * yScale),
+						Math.round((Game.height - camera.screenHeight - camera.y - down) * yScale),
 						Math.round(camera.screenWidth * xScale),
 						Math.round(camera.screenHeight * yScale));
 			} else {

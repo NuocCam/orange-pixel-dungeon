@@ -1060,7 +1060,7 @@ public class Dungeon {
 		hero = (Hero)bundle.get( HERO );
 
 		//runs from before the food pouch get thiers now, their food moves in with it
-		if (fullLoad){
+		if (fullLoad && !rooms){
 			boolean hasPouch = false;
 			for (Bag b : hero.belongings.getBags()){
 				if (b instanceof FoodPouch) hasPouch = true;

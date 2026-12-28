@@ -334,6 +334,12 @@ public class InventoryPane extends Component {
 			}
 		}
 
+		//what the bag can still grow by, in a run through rooms
+		int locked = (lastBag == stuff.backpack ? 0 : 1) + lastBag.slots();
+		for (int i = locked; i < locked + lastBag.fullSize() - lastBag.slots() && i < 20; i++){
+			if (bagItems.get(i).item() == null) bagItems.get(i).lock();
+		}
+
 		if (selector == null) {
 			promptTxt.visible = false;
 

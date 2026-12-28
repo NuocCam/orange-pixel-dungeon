@@ -151,8 +151,6 @@ public class RoomRun {
 	//the last region whose shop had energy crystals
 	public static int crystals;
 
-	//the first weapon of each set just bought, still to turn up
-	public static ArrayList<Class> fresh = new ArrayList<>();
 	//the omen of the gate you came through, until the run starts
 	private static int gate;
 	//a run from the debug window, it pays nothing
@@ -181,12 +179,7 @@ public class RoomRun {
 		for (int i = 0; i < SET_NAMES.length; i++){
 			if (!Bank.owned.contains( "set_" + SET_NAMES[i] )) locked.addAll( Arrays.asList( WEAPON_SETS[i] ) );
 		}
-		fresh = new ArrayList<>();
 		debug = jumpRoom > 0 && DeviceCompat.isDebug();
-		//a debug run takes nothing from the shore
-		if (!debug){
-			for (String set : Bank.fresh) fresh.add( WEAPON_SETS[Arrays.asList( SET_NAMES ).indexOf( set )][0] );
-		}
 		web = new HashSet<>();
 		for (int talent : Web.owned( GamesInProgress.selectedClass )) web.add( Web.key[talent] );
 		//only the warrior has a class so far
@@ -195,23 +188,20 @@ public class RoomRun {
 		ability = warrior ? ClassLevel.picks( HeroClass.WARRIOR ) : 0;
 		omen = gate;
 		gate = NONE;
-		unsaved = !debug && (omen != NONE || !fresh.isEmpty());
+		unsaved = !debug && omen != NONE;
 		paid = dry = crystals = 0;
 		shopOffered = smithOffered = false;
 		rollFinds();
 		doors = rollDoors( 2 );
 	}
 
-	//only now does the shore let go of them, a killed app mustnt eat a bought set
+	//only now does the shore let go of the omen, a killed app mustnt eat it
 	public static void saved(){
 		if (!unsaved) return;
 		unsaved = false;
 		Bank.load();
-		if (omen != NONE){
-			Bank.lastOmen = omen;
-			Bank.nextOmen = NONE;
-		}
-		Bank.fresh.clear();
+		Bank.lastOmen = omen;
+		Bank.nextOmen = NONE;
 		Bank.save();
 	}
 
@@ -551,7 +541,6 @@ public class RoomRun {
 	private static final String FINDS		= "finds";
 	private static final String WEAPON		= "weapon";
 	private static final String CRYSTALS	= "crystals";
-	private static final String FRESH		= "fresh_weapons";
 	private static final String WEB			= "web";
 	private static final String CLASS_LEVEL	= "class_level";
 	private static final String ABILITY		= "ability";
@@ -578,7 +567,6 @@ public class RoomRun {
 		run.put( FINDS, finds );
 		run.put( WEAPON, weapon );
 		run.put( CRYSTALS, crystals );
-		run.put( FRESH, fresh.toArray( new Class[0] ) );
 		run.put( WEB, web.toArray( new String[0] ) );
 		run.put( CLASS_LEVEL, classLevel );
 		run.put( ABILITY, ability );
@@ -607,8 +595,6 @@ public class RoomRun {
 		weapon = run.getClass( WEAPON );
 		crystals = run.getInt( CRYSTALS );
 		//runs from before the shore dont have it
-		fresh = new ArrayList<>();
-		if (run.contains( FRESH )) fresh.addAll( Arrays.asList( run.getClassArray( FRESH ) ) );
 		web = new HashSet<>();
 		if (run.contains( WEB )) web.addAll( Arrays.asList( run.getStringArray( WEB ) ) );
 		classLevel = run.contains( CLASS_LEVEL ) ? run.getInt( CLASS_LEVEL ) : 1;

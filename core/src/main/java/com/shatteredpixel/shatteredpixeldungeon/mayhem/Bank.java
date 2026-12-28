@@ -55,8 +55,6 @@ public class Bank {
 	public static int lastOmen;
 	//the one waiting at the gate
 	public static int nextOmen;
-	//bought weapon sets the next run is sure to see
-	public static ArrayList<String> fresh;
 	//the last ten runs
 	public static ArrayList<Run> lastRuns;
 	//all of them and the furthest room, by the order of the hero classes
@@ -141,7 +139,6 @@ public class Bank {
 		runs = new int[classExp.length];
 		bestRoom = new int[classExp.length];
 		last = HeroClass.WARRIOR;
-		fresh = new ArrayList<>();
 		lastRuns = new ArrayList<>();
 		seen = new int[Augment.ALL.length];
 		taken = new int[seen.length];
@@ -158,7 +155,6 @@ public class Bank {
 	private static final String BLADE		= "blade";
 	private static final String LAST_OMEN	= "last_omen";
 	private static final String NEXT_OMEN	= "next_omen";
-	private static final String FRESH		= "fresh_sets";
 	private static final String LAST_RUNS	= "last_runs";
 	private static final String SEEN		= "seen";
 	private static final String TAKEN		= "taken";
@@ -182,7 +178,6 @@ public class Bank {
 		bundle.put( BLADE, blade );
 		bundle.put( LAST_OMEN, lastOmen );
 		bundle.put( NEXT_OMEN, nextOmen );
-		bundle.put( FRESH, fresh.toArray( new String[0] ) );
 		bundle.put( LAST_RUNS, lastRuns );
 		bundle.put( SEEN, seen );
 		bundle.put( TAKEN, taken );
@@ -215,7 +210,6 @@ public class Bank {
 		blade = Math.max( 0, Math.min( bundle.getInt( BLADE ), ClassLevel.BLADES.length-1 ) );
 		lastOmen = bundle.getInt( LAST_OMEN );
 		nextOmen = bundle.getInt( NEXT_OMEN );
-		if (bundle.contains( FRESH )) fresh.addAll( Arrays.asList( bundle.getStringArray( FRESH ) ) );
 		for (Bundlable run : bundle.getCollection( LAST_RUNS )){
 			lastRuns.add( (Run) run );
 		}

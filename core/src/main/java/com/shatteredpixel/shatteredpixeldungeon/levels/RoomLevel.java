@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobSpawner;
@@ -60,6 +61,13 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Masterwork;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.FoodPouch;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
@@ -70,17 +78,25 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfEnc
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatshield;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatsword;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.HandAxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Shortsword;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarHammer;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
-import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.ShopRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.BlacksmithRoom;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -245,7 +261,7 @@ public class RoomLevel extends Level {
 			"#._________.#",
 			"#.$_$_R_$_$.#",
 			"#._________.#",
-			"#._$_$_$_$_.#",
+			"#.$_$_$_$_$.#",
 			"#.p......oo.#",
 			"#.e...<....,#",
 			"#############"
@@ -265,29 +281,30 @@ public class RoomLevel extends Level {
 	};
 
 	//F the furnace, k the smith, S a statue
+	//c crate, s sacks, n candles, w a bench with his work, t and T the coal, q the water
 	private static final String[] SMITH_MAP = {
 			"#############",
 			"##b#######b##",
-			"#...kF......#",
-			"#...__......#",
+			"#cs_kF_tT_qc#",
+			"#._________.#",
+			"#._w_____w_.#",
+			"#._________.#",
+			"#._w_____w_.#",
 			"#...........#",
-			"#...........#",
-			"#.~~.....,,.#",
-			"#.~~........#",
-			"#,....<....,#",
+			"#n....<....n#",
 			"#############"
 	};
 
 	private static final String[] MASTER_MAP = {
 			"#############",
 			"##b#b###b#b##",
-			"#.S_kF____S.#",
-			"#._________.#",
-			"#.S_______S.#",
-			"#....___....#",
-			"#.~~.___.~~.#",
-			"#.~~.___.~~.#",
-			"#,....<....,#",
+			"#cs_kF_tT_qc#",
+			"#___________#",
+			"#__w_____w__#",
+			"#___________#",
+			"#__w_____w__#",
+			"#___________#",
+			"#n....<....n#",
 			"#############"
 	};
 
@@ -352,6 +369,12 @@ public class RoomLevel extends Level {
 
 		//a smith isnt mirrored, or the troll would have his back to the fire
 		boolean mirrored = Random.Int(2) == 0 && layout != SMITH_MAP && layout != MASTER_MAP;
+		if (layout == SMITH_MAP || layout == MASTER_MAP) {
+			Smithy smithy = new Smithy();
+			smithy.setRect(1, 2, 11, 7);
+			customTiles.add(smithy);
+			if (layout == MASTER_MAP) RoomDecor.addBig(this, 6 + 5*width(), RoomDecor.RUG);
+		}
 		int entrance = 0;
 		for (int cell = 0; cell < length(); cell++) {
 			int x = cell % width();
@@ -411,8 +434,16 @@ public class RoomLevel extends Level {
 				case '_':
 					map[cell] = Terrain.EMPTY_SP;
 					break;
-				case 'S':
-					map[cell] = Terrain.STATUE_SP;
+				case 'c': case 's': case 'n':
+					map[cell] = Terrain.CUSTOM_DECO;
+					RoomDecor decor = new RoomDecor();
+					char c = layout[cell / width()].charAt(x);
+					decor.set(c == 'c' ? RoomDecor.CRATE : c == 's' ? RoomDecor.SACKS : RoomDecor.CANDLES);
+					decor.pos(cell, this);
+					customTiles.add(decor);
+					break;
+				case 'w': case 't': case 'T': case 'q':
+					map[cell] = Terrain.CUSTOM_DECO;
 					break;
 				case 'F':
 					map[cell] = Terrain.CUSTOM_DECO;
@@ -553,7 +584,25 @@ public class RoomLevel extends Level {
 			Item rare = Generator.random(Random.oneOf(Generator.Category.WAND, Generator.Category.RING, Generator.Category.ARTIFACT));
 			rare.level(0);
 			rare.cursed = false;
-			Item bag = ShopRoom.ChooseBag(Dungeon.hero.belongings);
+			//the bag which takes the most off you, a new kind or a bigger one of yours
+			Item bag = null;
+			int best = -1;
+			for (Bag offer : new Bag[]{new ScrollHolder(), new PotionBandolier(), new MagicalHolster(),
+					new VelvetPouch(), new FoodPouch()}) {
+				Bag yours = offer.yours(Dungeon.hero.belongings);
+				if (yours != null && yours.slots() == yours.fullSize()) continue;
+				int takes = 0;
+				for (Item item : Dungeon.hero.belongings.backpack.items) {
+					if (offer.canHold(item)) takes++;
+				}
+				//a full one of yours beats one youd hardly use
+				if (yours != null && yours.items.size() >= yours.capacity()) takes += yours.items.size();
+				int score = 2*takes + (yours == null ? 1 : 0);
+				if (score > best) {
+					best = score;
+					bag = offer;
+				}
+			}
 
 			//gear, then things to drink and read around the rare one, then supplies
 			ArrayList<Item> stock = new ArrayList<>();
@@ -567,6 +616,8 @@ public class RoomLevel extends Level {
 			for (int i = 0; i < 2; i++) stock.add(Generator.random(Generator.Category.SCROLL));
 			stock.add(Generator.random(Generator.Category.POTION));
 			stock.add(new Food());
+			Bag pack = Dungeon.hero.belongings.backpack;
+			stock.add(pack.slots() < pack.fullSize() ? new Belongings.Backpack() : new Food());
 			stock.add(new Bomb.DoubleBomb());
 			stock.add(Random.Int(2) == 0 ? new Stylus() : new StoneOfAugmentation());
 			for (int i = 0; i < stock.size(); i++) drop(stock.get(i), stalls.get(i)).type = Heap.Type.FOR_SALE;
@@ -646,7 +697,7 @@ public class RoomLevel extends Level {
 					if (!(ShatteredPixelDungeon.scene() instanceof GameScene) || GameScene.showingWindow()
 							|| !Dungeon.hero.isAlive() || tracker.pending <= 0 || tracker.hidden) return;
 					Dungeon.hero.interrupt();
-					GameScene.show(new WndAugmentPick());
+					GameScene.show(new WndAugmentPick(0.6f));
 				}
 			});
 		}
@@ -742,13 +793,6 @@ public class RoomLevel extends Level {
 	private void pay() {
 		if (RoomRun.paid >= Dungeon.room) return;
 		RoomRun.paid = Dungeon.room;
-
-		//sets bought on the shore show their first weapons, one a fight
-		if (fight() && Dungeon.room >= 4 && !RoomRun.fresh.isEmpty()) {
-			Weapon weapon = (Weapon) Reflection.newInstance(RoomRun.fresh.remove(0));
-			weapon.cursed = false;
-			lay(weapon.identify(false));
-		}
 
 		if (RoomRun.type == RoomRun.BOSS) {
 			RoomRun.purse += 10;
@@ -1071,6 +1115,18 @@ public class RoomLevel extends Level {
 		SewerLevel.addSewerVisuals(this, visuals);
 		for (CustomTilemap tile : customTiles) {
 			if (tile instanceof SmithFurnace) visuals.add(new FrozenLevel.Furnace(tile.tileX + tile.tileY*width()));
+			if (tile instanceof Smithy) {
+				//only to look at
+				Item[] work = RoomRun.type == RoomRun.MASTER
+						? new Item[]{new Greatsword(), new WarHammer(), new Greatshield(), new PlateArmor()}
+						: new Item[]{new Shortsword(), new HandAxe(), new RoundShield(), new LeatherArmor()};
+				int[] benches = {3 + 4*width(), 9 + 4*width(), 3 + 6*width(), 9 + 6*width()};
+				for (int i = 0; i < work.length; i++) {
+					ItemSprite sprite = new ItemSprite(work[i]);
+					visuals.add(sprite);
+					sprite.place(benches[i]);
+				}
+			}
 		}
 		if (font != -1) {
 			//draws nothing itself, it only moves the light on the font
@@ -1287,6 +1343,59 @@ public class RoomLevel extends Level {
 		@Override
 		public boolean reset() {
 			return true;
+		}
+	}
+
+	//the floor and the still things of both smith rooms, the same art as in the caves
+	public static class Smithy extends CustomTilemap {
+
+		{
+			texture = Assets.Environment.CAVES_QUEST;
+		}
+
+		private char at( int x, int y ) {
+			return (RoomRun.type == RoomRun.MASTER ? MASTER_MAP : SMITH_MAP)[tileY + y].charAt(tileX + x);
+		}
+
+		@Override
+		public Tilemap create() {
+			Tilemap v = super.create();
+			//the master's floor goes from wall to wall
+			boolean master = RoomRun.type == RoomRun.MASTER;
+			int left = master ? 0 : 1, right = 10 - left, bottom = master ? 5 : 4;
+			int[] data = new int[tileW*tileH];
+			for (int i = 0; i < data.length; i++) {
+				int x = i % tileW, y = i / tileW;
+				char c = at(x, y);
+				if (c == 't')                                       data[i] = 16;
+				else if (c == 'T')                                  data[i] = 17;
+				else if (c == 'q')                                  data[i] = 18;
+				else if (c == 'w')                                  data[i] = 21;
+				else if (x < left || x > right || y > bottom)       data[i] = -1;
+				else {
+					data[i] = y == 0 ? 4 : y == bottom ? 12 : 8;
+					if (x == right)         data[i] += 2;
+					//the middle one of 8 has a ladder on it
+					else if (x > left)      data[i] = y > 0 && y < bottom ? 5 : data[i] + 1;
+				}
+			}
+			v.map( data, tileW );
+			return v;
+		}
+
+		@Override
+		public Image image( int tileX, int tileY ) {
+			return "wtTq".indexOf(at(tileX, tileY)) == -1 ? null : super.image(tileX, tileY);
+		}
+
+		@Override
+		public String name( int tileX, int tileY ) {
+			return at(tileX, tileY) == 'w' ? Messages.get(this, "bench") : Messages.get(BlacksmithRoom.SmithyVisuals.class, "name");
+		}
+
+		@Override
+		public String desc( int tileX, int tileY ) {
+			return at(tileX, tileY) == 'w' ? Messages.get(this, "bench_desc") : Messages.get(BlacksmithRoom.SmithyVisuals.class, "desc");
 		}
 	}
 

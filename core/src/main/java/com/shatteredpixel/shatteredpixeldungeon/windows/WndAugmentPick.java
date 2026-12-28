@@ -74,6 +74,7 @@ public class WndAugmentPick extends Window {
 
 	public WndAugmentPick() {
 		super( 0, 0, Chrome.get( Chrome.Type.BLANK ) );
+		full = true;
 
 		tracker = Buff.affect( Dungeon.hero, RoomTracker.class );
 		//asking with nothing pending would roll the next offer too early
@@ -174,6 +175,13 @@ public class WndAugmentPick extends Window {
 
 		//they start face down
 		for (Card card : cards) card.turn( 0 );
+	}
+
+	//after a won room, so the last enemy is seen to fall
+	public WndAugmentPick( float wait ){
+		this();
+		delay = wait;
+		age = -wait;
 	}
 
 	private boolean busy(){
