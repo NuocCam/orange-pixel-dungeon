@@ -321,7 +321,8 @@ public class LongHunt {
 		public void onPick( Hero hero ) {
 			if (rank > 1) return;
 			hero.STR++;
-			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, "1", FloatingText.STRENGTH );
+			//the debug window gives it before there is a scene
+			if (hero.sprite != null) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, "1", FloatingText.STRENGTH );
 		}
 
 		@Override

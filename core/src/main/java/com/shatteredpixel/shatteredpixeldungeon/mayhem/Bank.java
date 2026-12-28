@@ -59,6 +59,9 @@ public class Bank {
 	public static ArrayList<String> fresh;
 	//the last ten runs
 	public static ArrayList<Run> lastRuns;
+	//all of them and the furthest room, by the order of the hero classes
+	public static int[] runs;
+	public static int[] bestRoom;
 	//runs which were offered each augment, and which ended with it. By its place in Augment.ALL
 	public static int[] seen;
 	public static int[] taken;
@@ -135,6 +138,8 @@ public class Bank {
 		for (HeroClass cls : HeroClass.values()) web.put( cls, new HashSet<String>() );
 		classExp = new int[HeroClass.values().length];
 		ability = new int[classExp.length];
+		runs = new int[classExp.length];
+		bestRoom = new int[classExp.length];
 		last = HeroClass.WARRIOR;
 		fresh = new ArrayList<>();
 		lastRuns = new ArrayList<>();
@@ -158,6 +163,8 @@ public class Bank {
 	private static final String SEEN		= "seen";
 	private static final String TAKEN		= "taken";
 	private static final String PAID		= "paid";
+	private static final String RUNS		= "runs";
+	private static final String BEST_ROOM	= "best_room";
 
 	public static void save(){
 		load();
@@ -182,6 +189,8 @@ public class Bank {
 		long[] ids = new long[paid.size()];
 		for (int i = 0; i < ids.length; i++) ids[i] = paid.get( i );
 		bundle.put( PAID, ids );
+		bundle.put( RUNS, runs );
+		bundle.put( BEST_ROOM, bestRoom );
 
 		try {
 			FileUtils.bundleToFile( BANK_FILE, bundle );
@@ -210,12 +219,27 @@ public class Bank {
 		for (Bundlable run : bundle.getCollection( LAST_RUNS )){
 			lastRuns.add( (Run) run );
 		}
+		if (bundle.contains( RUNS )){
+			int[] all = bundle.getIntArray( RUNS );
+			System.arraycopy( all, 0, runs, 0, Math.min( all.length, runs.length ) );
+			all = bundle.getIntArray( BEST_ROOM );
+			System.arraycopy( all, 0, bestRoom, 0, Math.min( all.length, bestRoom.length ) );
+		} else {
+			//from before they were counted, the last ten are all there is
+			for (Run run : lastRuns) count( run );
+		}
 		//augments added later go on the end
 		int[] counts = bundle.getIntArray( SEEN );
 		System.arraycopy( counts, 0, seen, 0, Math.min( counts.length, seen.length ) );
 		counts = bundle.getIntArray( TAKEN );
 		System.arraycopy( counts, 0, taken, 0, Math.min( counts.length, taken.length ) );
 		for (long id : bundle.getLongArray( PAID )) paid.add( id );
+	}
+
+	private static void count( Run run ){
+		int cls = run.hero.ordinal();
+		runs[cls]++;
+		bestRoom[cls] = Math.max( bestRoom[cls], run.room );
 	}
 
 	//a backup made before there was a bank leaves the present one alone
@@ -259,7 +283,8 @@ public class Bank {
 		run.room = room;
 		run.won = won;
 		run.levelBefore = run.level = classLevel( hero.heroClass );
-		if (paid.contains( id )) return run;
+		//a run from the debug window leaves no trace here
+		if (RoomRun.debug || paid.contains( id )) return run;
 
 		paid.add( id );
 		if (paid.size() > 50) paid.remove( 0 );
@@ -300,6 +325,7 @@ public class Bank {
 
 		lastRuns.add( run );
 		if (lastRuns.size() > 10) lastRuns.remove( 0 );
+		count( run );
 		save();
 		return run;
 	}

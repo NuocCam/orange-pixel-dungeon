@@ -676,7 +676,7 @@ public class InterlevelScene extends PixelScene {
 			//When debugging, we may start a game at a later depth to quickly test something
 			// if this happens, the games quickly generates all prior levels on branch 0 first,
 			// which ensures levelgen consistency with a regular game that was played to that depth.
-			if (DeviceCompat.isDebug()){
+			if (DeviceCompat.isDebug() && !Dungeon.rooms){
 				int trueDepth = Dungeon.depth;
 				int trueBranch = Dungeon.branch;
 				for (int i = 1; i < trueDepth + (trueBranch == 0 ? 0 : 1); i++){
@@ -691,7 +691,8 @@ public class InterlevelScene extends PixelScene {
 				Dungeon.branch = trueBranch;
 			}
 
-			Level level = Dungeon.newLevel();
+			//a run from the debug window starts further down
+			Level level = Dungeon.rooms && Dungeon.room > 0 && RoomRun.debug ? RoomRun.jump() : Dungeon.newLevel();
 			Dungeon.switchLevel( level, -1 );
 		} else if (Dungeon.rooms) {
 			//the doors are the room's exits, in the same order as RoomRun.doors

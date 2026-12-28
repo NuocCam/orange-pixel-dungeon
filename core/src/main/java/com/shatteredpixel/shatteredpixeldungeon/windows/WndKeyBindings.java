@@ -37,6 +37,7 @@ import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PointF;
 
 import java.util.ArrayList;
@@ -146,6 +147,10 @@ public class WndKeyBindings extends Window {
 			} else if ((action == GameAction.LEFT_CLICK
 					|| action == GameAction.RIGHT_CLICK
 					|| action == GameAction.MIDDLE_CLICK) && !controller) {
+				actionList.remove(action);
+
+			//only the room mode uses it, and only a debug build can open that
+			} else if (action == SPDAction.TAG_ABILITY && !DeviceCompat.isDebug()) {
 				actionList.remove(action);
 
 			//actions with no default binding are moved to the end of the list

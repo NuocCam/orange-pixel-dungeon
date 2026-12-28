@@ -82,6 +82,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.RectF;
 import com.watabou.utils.Reflection;
 
@@ -103,7 +104,10 @@ public class WndJournal extends WndTabbed {
 	private NotesTab notesTab;
 	private CatalogTab catalogTab;
 	private BadgesTab badgesTab;
+	private MayhemTab mayhemTab;
 	
+	public static final int MAYHEM_TAB = 5;
+
 	public static int last_index = 0;
 
 	private static WndJournal INSTANCE = null;
@@ -142,6 +146,14 @@ public class WndJournal extends WndTabbed {
 		add(badgesTab);
 		badgesTab.setRect(0, 0, width, height);
 		badgesTab.updateList();
+
+		//only where the mode can be opened, see WndAltModes
+		if (DeviceCompat.isDebug()) {
+			mayhemTab = new MayhemTab();
+			add(mayhemTab);
+			mayhemTab.setRect(0, 0, width, height);
+			mayhemTab.updateList();
+		}
 		
 		Tab[] tabs = {
 				new IconTab( Icons.JOURNAL.get() ) {
@@ -209,6 +221,21 @@ public class WndJournal extends WndTabbed {
 		for (Tab tab : tabs) {
 			add( tab );
 		}
+
+		if (mayhemTab != null) {
+			add( new IconTab( new ItemSprite(ItemSpriteSheet.ARTIFACT_SPELLBOOK, null) ) {
+				protected void select( boolean value ) {
+					super.select( value );
+					mayhemTab.active = mayhemTab.visible = value;
+					if (value) last_index = MAYHEM_TAB;
+				}
+
+				@Override
+				protected String hoverText() {
+					return Messages.get(mayhemTab, "title");
+				}
+			} );
+		}
 		
 		layoutTabs();
 		
@@ -234,6 +261,7 @@ public class WndJournal extends WndTabbed {
 		alchemyTab.layout();
 		notesTab.layout();
 		catalogTab.layout();
+		if (mayhemTab != null) mayhemTab.layout();
 	}
 	
 	public static class GuideTab extends Component {

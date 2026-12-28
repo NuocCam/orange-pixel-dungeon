@@ -63,7 +63,7 @@ public class ShoreLevel extends Level {
 
 	//# wall, b a torch, ~ the river, = planks, < your place in the boat, G the gate
 	//S statue, B bookshelf, o pot, w weapon rack, c crate, s sacks, n candles, g gold, f fire, k skull
-	//F ferryman, T thomas, I ivar, K kiana, R sigrun, A archibald, D dagna
+	//F ferryman, T thomas, I ivar, K kiana, R sigrun, A archibald, D dagna, J the journal on its stand
 	private static final String[] MAP = {
 			"###############",
 			"##b###bGb###b##",
@@ -75,7 +75,7 @@ public class ShoreLevel extends Level {
 			"#..R.......D.o#",
 			"#n.cs#...#...k#",
 			"##b###n.n###b##",
-			"#wwws#...#n..n#",
+			"#wwws#J..#n..n#",
 			"#.T...=<=..I..#",
 			"#wwnc#==F#n.nS#",
 			"######~=~######",
@@ -190,7 +190,8 @@ public class ShoreLevel extends Level {
 				case 'g':   picture(cell, Assets.Environment.JUNGLE_DECOR, 41);                         break;
 				case 'f':   picture(cell, Assets.Environment.JUNGLE_DECOR, 42);                         break;
 				case 'k':   picture(cell, Assets.Environment.JUNGLE_DECOR, 40);                         break;
-				case 'w':   picture(cell, Assets.Environment.TILES_SEWERS, DungeonTileSheet.PEDESTAL);  break;
+				case 'w':
+				case 'J':   picture(cell, Assets.Environment.TILES_SEWERS, DungeonTileSheet.PEDESTAL);  break;
 			}
 		}
 		furnish(gate, RoomDecor.GATE);
@@ -243,6 +244,7 @@ public class ShoreLevel extends Level {
 				case 'R':   keeper = new ShoreKeeper.Sigrun();      break;
 				case 'A':   keeper = new ShoreKeeper.Archibald();   break;
 				case 'D':   keeper = new ShoreKeeper.Dagna();       break;
+				case 'J':   keeper = new ShoreKeeper.Book();        break;
 				default:    continue;
 			}
 			keeper.pos = cell;

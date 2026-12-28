@@ -25,11 +25,13 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedLargeArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SuperNovaTracker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -78,6 +80,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
+import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
@@ -152,6 +155,11 @@ public class RoomRun {
 	public static ArrayList<Class> fresh = new ArrayList<>();
 	//the omen of the gate you came through, until the run starts
 	private static int gate;
+	//a run from the debug window, it pays nothing
+	public static boolean debug;
+	//what the debug window asked for, until the run is built
+	private static int jumpRoom;
+	private static int[] jumpRanks;
 	//the run has no save yet, so the bank still holds what it took
 	private static boolean unsaved;
 
@@ -174,7 +182,11 @@ public class RoomRun {
 			if (!Bank.owned.contains( "set_" + SET_NAMES[i] )) locked.addAll( Arrays.asList( WEAPON_SETS[i] ) );
 		}
 		fresh = new ArrayList<>();
-		for (String set : Bank.fresh) fresh.add( WEAPON_SETS[Arrays.asList( SET_NAMES ).indexOf( set )][0] );
+		debug = jumpRoom > 0 && DeviceCompat.isDebug();
+		//a debug run takes nothing from the shore
+		if (!debug){
+			for (String set : Bank.fresh) fresh.add( WEAPON_SETS[Arrays.asList( SET_NAMES ).indexOf( set )][0] );
+		}
 		web = new HashSet<>();
 		for (int talent : Web.owned( GamesInProgress.selectedClass )) web.add( Web.key[talent] );
 		//only the warrior has a class so far
@@ -183,7 +195,7 @@ public class RoomRun {
 		ability = warrior ? ClassLevel.picks( HeroClass.WARRIOR ) : 0;
 		omen = gate;
 		gate = NONE;
-		unsaved = omen != NONE || !fresh.isEmpty();
+		unsaved = !debug && (omen != NONE || !fresh.isEmpty());
 		paid = dry = crystals = 0;
 		shopOffered = smithOffered = false;
 		rollFinds();
@@ -222,7 +234,55 @@ public class RoomRun {
 		GamesInProgress.selectedShore = true;
 		web = new HashSet<>();
 		classLevel = ability = 0;
+		jumpRoom = 0;
 		descend();
+	}
+
+	//the debug window's way through the gate, with augments by their place in Augment.ALL
+	public static boolean leaveDebug( int room, int[] ranks ){
+		if (!DeviceCompat.isDebug()) return false;
+		jumpRoom = room;
+		jumpRanks = ranks.clone();
+		if (leaveShore( NONE )) return true;
+		jumpRoom = 0;
+		return false;
+	}
+
+	//builds the asked room in place of the first, with the level and finds you would likely have by then
+	public static Level jump(){
+		Hero hero = Dungeon.hero;
+		int[] levels = {1, 1, 2, 2, 3, 4, 4, 5, 5, 5};
+		for (int room = 1; room < jumpRoom; room++){
+			Dungeon.room = room;
+			for (Item item : finds()) item.collect( hero.belongings.backpack );
+		}
+		Dungeon.room = jumpRoom;
+		Dungeon.depth = depthOf( jumpRoom );
+		type = jumpRoom == 10 ? BOSS : BATTLE;
+		doors = rollDoors( jumpRoom + 1 );
+		paid = jumpRoom - 1;
+		while (hero.lvl < levels[jumpRoom-1]) hero.earnExp( hero.maxExp(), RoomRun.class );
+
+		Level level = Dungeon.newLevel();
+
+		RoomTracker tracker = Buff.affect( hero, RoomTracker.class );
+		for (int i = 0; i < jumpRanks.length; i++){
+			for (int rank = 1; rank <= jumpRanks[i]; rank++){
+				Augment augment = (Augment) Buff.affect( hero, Augment.ALL[i] );
+				augment.rank = rank;
+				augment.onPick( hero );
+				tracker.picks++;
+				//the chosen ones count against the picks for your levels
+				if (tracker.pending > 0) tracker.pending--;
+			}
+		}
+		//walked into like through a door, without the first room's shield on top
+		Buff.detach( hero, Barrier.class );
+		RoomTracker.enter( hero, level );
+		hero.updateHT( false );
+		hero.HP = hero.HT;
+		jumpRoom = 0;
+		return level;
 	}
 
 	//through the gate into a new run, false when every slot is taken
@@ -495,6 +555,7 @@ public class RoomRun {
 	private static final String WEB			= "web";
 	private static final String CLASS_LEVEL	= "class_level";
 	private static final String ABILITY		= "ability";
+	private static final String DEBUG		= "debug";
 
 	public static void store( Bundle bundle ){
 		Bundle run = new Bundle();
@@ -521,6 +582,7 @@ public class RoomRun {
 		run.put( WEB, web.toArray( new String[0] ) );
 		run.put( CLASS_LEVEL, classLevel );
 		run.put( ABILITY, ability );
+		run.put( DEBUG, debug );
 		bundle.put( ROOM_RUN, run );
 	}
 
@@ -551,6 +613,7 @@ public class RoomRun {
 		if (run.contains( WEB )) web.addAll( Arrays.asList( run.getStringArray( WEB ) ) );
 		classLevel = run.contains( CLASS_LEVEL ) ? run.getInt( CLASS_LEVEL ) : 1;
 		ability = run.getInt( ABILITY );
+		debug = run.getBoolean( DEBUG );
 		over = false;
 		unsaved = false;
 	}

@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Game;
+import com.watabou.utils.DeviceCompat;
 
 import java.io.IOException;
 
@@ -92,6 +93,18 @@ public class WndGame extends Window {
 				}
 			} );
 			curBtn.icon(Icons.get(Icons.CLOSE));
+		}
+
+		//for trying things out, on the shore only
+		if (Dungeon.rooms && Dungeon.room == 0 && DeviceCompat.isDebug()) {
+			addButton( curBtn = new RedButton( Messages.get(this, "debug") ) {
+				@Override
+				protected void onClick() {
+					hide();
+					if (DeviceCompat.isDebug()) GameScene.show( new WndMayhemDebug() );
+				}
+			} );
+			curBtn.icon(Icons.get(Icons.PREFS));
 		}
 
 		// Restart, rooms have their own window for that

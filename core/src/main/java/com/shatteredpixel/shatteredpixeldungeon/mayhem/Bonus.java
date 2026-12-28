@@ -71,7 +71,17 @@ public class Bonus {
 		}
 
 		//faster hits have less room left, damage a turn stops at 60% more too
-		if (enemy != null) share = Math.min( 1.6f / (1 + speed( hero, hero.belongings.attackingWeapon() )) - 1, share );
+		if (enemy != null){
+			KindOfWeapon weapon = hero.belongings.attackingWeapon();
+			float base = weapon == null ? 1 : (weapon.min() + weapon.max()) / 2f;
+			float room = 1.6f * base;
+			//the blade's fire and the crown's strength count toward it too
+			if (hero.buff( Wildfire.KindledBlade.class ) != null && MobPart.body( enemy ).buff( Burning.class ) != null){
+				room -= (2 + Dungeon.scalingDepth()/8f) * (1 + web( "element" ));
+			}
+			if (hero.buff( LongHunt.CrownOfThorns.class ) != null) base += 0.5f;
+			share = Math.min( Math.max( 0, room / (base * (1 + speed( hero, weapon ))) - 1 ), share );
+		}
 		share = Math.min( 0.6f, share );
 		//the class level is on top of the limit
 		if (enemy != null && !(hero.belongings.attackingWeapon() instanceof MissileWeapon)){

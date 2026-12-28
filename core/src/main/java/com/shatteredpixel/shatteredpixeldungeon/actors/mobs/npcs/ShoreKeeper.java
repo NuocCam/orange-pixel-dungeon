@@ -34,11 +34,13 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FerrymanSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GuardSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MonkSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WandmakerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WardenGhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndClassLevel;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndJournal;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndWeb;
 import com.watabou.noosa.Game;
@@ -238,6 +240,47 @@ public abstract class ShoreKeeper extends NPC {
 
 		{
 			spriteClass = DagnaSprite.class;
+		}
+	}
+
+	//not one of them, the journal lies open on its stand
+	public static class Book extends ShoreKeeper {
+
+		{
+			spriteClass = BookSprite.class;
+		}
+
+		@Override
+		public void open() {
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+						WndJournal.last_index = WndJournal.MAYHEM_TAB;
+						GameScene.show(new WndJournal());
+					}
+				}
+			});
+		}
+	}
+
+	public static class BookSprite extends MobSprite {
+
+		public BookSprite() {
+			super();
+			texture(Assets.Sprites.ITEMS);
+			idle = new Animation(1, true);
+			idle.frames(ItemSpriteSheet.film, ItemSpriteSheet.ARTIFACT_SPELLBOOK);
+			run = idle;
+			//its own one, a looped die would fade them out
+			attack = die = new Animation(1, false);
+			die.frames(ItemSpriteSheet.film, ItemSpriteSheet.ARTIFACT_SPELLBOOK);
+			play(idle);
+		}
+
+		//a book doesnt face anyone
+		@Override
+		public void turnTo(int from, int to) {
 		}
 	}
 
