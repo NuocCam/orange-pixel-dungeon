@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.levels.EventLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.WoolgateLevel;
@@ -88,7 +89,8 @@ public class StrayLamb extends NPC {
 		Sample.INSTANCE.play(Assets.Sounds.SHEEP, 0.7f, Random.Float(1.1f, 1.3f));
 		hero.spendAndNext(1f);
 
-		((WoolgateLevel) level).check();
+		if (level instanceof WoolgateLevel) ((WoolgateLevel) level).check();
+		else if (level instanceof EventLevel) ((EventLevel) level).event.pushed();
 		return true;
 	}
 

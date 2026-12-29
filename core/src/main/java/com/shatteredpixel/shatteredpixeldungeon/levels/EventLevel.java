@@ -22,13 +22,16 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomEvent;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomPuzzle;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.events.BoneDie;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.events.Vigil;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.SmallPit;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -37,7 +40,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Reflection;
 
-//a quiet room with something odd in it
+//a quiet room with something odd or locked in it
 public class EventLevel extends RoomLevel {
 
 	public RoomEvent event;
@@ -51,12 +54,26 @@ public class EventLevel extends RoomLevel {
 	protected boolean build() {
 		event = (RoomEvent) Reflection.newInstance( RoomRun.event );
 		event.level = this;
-		return super.build();
+		boolean built = super.build();
+		event.paint();
+		return built;
+	}
+
+	@Override
+	public boolean offLimits( int cell ) {
+		return event.offLimits( cell );
 	}
 
 	@Override
 	protected void extra( char c, int cell ) {
 		event.build( c, cell );
+	}
+
+	//asked on every step, so no speed gets him over a cell unnoticed
+	@Override
+	public void occupyCell( Char ch ) {
+		super.occupyCell( ch );
+		if (ch == Dungeon.hero) event.stepped( ch.pos );
 	}
 
 	//a fight in an event, the doors open again once its enemies are gone
@@ -84,7 +101,8 @@ public class EventLevel extends RoomLevel {
 	//no obols for it, and the experience is that of a quiet room on the way out
 	@Override
 	protected void reward() {
-		RoomTracker.won( Dungeon.hero );
+		//the pit's waves count as one fight
+		if (!(event instanceof SmallPit) || ((SmallPit) event).wave == 1) RoomTracker.won( Dungeon.hero );
 		event.won();
 	}
 
@@ -101,6 +119,8 @@ public class EventLevel extends RoomLevel {
 		if (cleared && transition.type == LevelTransition.Type.REGULAR_EXIT && event instanceof BoneDie) {
 			event.choose( BoneDie.TAKE );
 		}
+		//a prize carried out through frozen time hasnt been noticed yet
+		if (event instanceof RoomPuzzle) event.turn();
 		return super.activateTransition( hero, transition );
 	}
 

@@ -317,28 +317,39 @@ public class WoolgateLevel extends HiddenLevel {
 	}
 
 	public void ring( Hero hero, int cell ) {
-		//the bell puts the lambs of its pen back where they started, if nothing stands there
-		int pen = penOf(cell);
-		for (Mob mob : mobs) {
+		ring( this, penOf(cell), hero, cell );
+	}
+
+	//the bell puts the lambs of its pen back, also used by the pen of a puzzle room
+	public static void ring( Level level, int pen, Hero hero, int cell ) {
+		if (!home( level, pen )) {
+			GLog.w( Messages.get(WoolgateLevel.class, "bell_blocked") );
+			return;
+		}
+		Sample.INSTANCE.play(Assets.Sounds.ALERT);
+		GLog.i( Messages.get(WoolgateLevel.class, "bell_rung") );
+		hero.spend(1f);
+		hero.busy();
+		hero.sprite.operate(cell);
+	}
+
+	//back where they started, false and nothing moves if something stands there
+	public static boolean home( Level level, int pen ) {
+		for (Mob mob : level.mobs) {
 			if (mob instanceof StrayLamb && ((StrayLamb) mob).pen == pen) {
 				Char other = Actor.findChar(((StrayLamb) mob).home);
 				if (other != null && (!(other instanceof StrayLamb) || ((StrayLamb) other).pen != pen)) {
-					GLog.w( Messages.get(this, "bell_blocked") );
-					return;
+					return false;
 				}
 			}
 		}
-		for (Mob mob : mobs) {
+		for (Mob mob : level.mobs) {
 			if (mob instanceof StrayLamb && ((StrayLamb) mob).pen == pen) {
 				mob.pos = ((StrayLamb) mob).home;
 				mob.sprite.place(mob.pos);
 			}
 		}
-		Sample.INSTANCE.play(Assets.Sounds.ALERT);
-		GLog.i( Messages.get(this, "bell_rung") );
-		hero.spend(1f);
-		hero.busy();
-		hero.sprite.operate(cell);
+		return true;
 	}
 
 	//one of the two was picked up, so the other fades

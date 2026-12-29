@@ -102,6 +102,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.GooRoomLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RoomLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ShoreLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CollapsingVaultRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.PitfallTrap;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.events.LastGrave;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -132,6 +133,7 @@ public class RoomRun {
 	public static final int SMITH		= 5;
 	public static final int MASTER		= 6;
 	public static final int EVENT		= 7;
+	public static final int PUZZLE		= 8;
 
 	//omens
 	public static final int NONE		= 0;
@@ -177,7 +179,7 @@ public class RoomRun {
 	public static int type;
 	//what waits behind each door of this room
 	public static int[] doors;
-	//the one behind the event door you took, and all this run has met
+	//the one behind the event or puzzle door you took, and all this run has met
 	public static Class event;
 	public static ArrayList<Class> met = new ArrayList<>();
 	//how you treated the wounded gnoll, until your next battle
@@ -339,7 +341,7 @@ public class RoomRun {
 		Dungeon.depth = depthOf( jumpRoom );
 		type = jumpRoom == 10 ? BOSS : BATTLE;
 		if (jumpEvent != null){
-			type = EVENT;
+			type = Arrays.asList( RoomPuzzle.ALL ).contains( jumpEvent ) ? PUZZLE : EVENT;
 			event = jumpEvent;
 			met.add( event );
 			//something to find in the grave, without a run before this one
@@ -488,9 +490,9 @@ public class RoomRun {
 			float smith = room >= 4 && !smithOffered ? 1 : 0;
 			//a rat skull draws elites too, 1 without it
 			float skull = Math.min( 2, RatSkull.exoticChanceMultiplier() );
-			float[] weights = {40, room >= 4 ? 14*skull : 0, 8, 7, 0, 2*smith, smith, 14};
+			float[] weights = {40, room >= 4 ? 14*skull : 0, 8, 7, 0, 2*smith, smith, 14, 12};
 			//the same quiet room is never entered twice in a row
-			if (type == SHOP || type == BLESSING || type == EVENT) weights[type] = 0;
+			if (type == SHOP || type == BLESSING || type == EVENT || type == PUZZLE) weights[type] = 0;
 
 			int first = Random.chances( weights );
 			int[] offer = {first};
@@ -522,14 +524,14 @@ public class RoomRun {
 	//one not met yet this run, from its own generator so loading changes nothing
 	public static void pickEvent(){
 		ArrayList<Class> fit = new ArrayList<>();
-		for (Class c : RoomEvent.ALL){
+		for (Class c : type == PUZZLE ? RoomPuzzle.ALL : RoomEvent.ALL){
 			if (((RoomEvent) Reflection.newInstance( c )).fits()) fit.add( c );
 		}
 		ArrayList<Class> fresh = new ArrayList<>( fit );
 		fresh.removeAll( met );
 		//all of them met, they start over
 		if (fresh.isEmpty()){
-			met.clear();
+			met.removeAll( fit );
 			fresh = fit;
 		}
 		Random.pushGenerator( id + 1000L*Dungeon.room );
@@ -602,7 +604,7 @@ public class RoomRun {
 	public static Level newLevel(){
 		if (Dungeon.room == 0)  return new ShoreLevel();
 		if (type == BOSS)       return new GooRoomLevel();
-		if (type == EVENT)      return new EventLevel();
+		if (type == EVENT || type == PUZZLE) return new EventLevel();
 		return new RoomLevel();
 	}
 
@@ -619,6 +621,7 @@ public class RoomRun {
 		Buff.detach( Dungeon.hero, SuperNovaTracker.class );
 		Buff.detach( Dungeon.hero, ChaoticCenser.GasSpewer.class );
 		Buff.detach( Dungeon.hero, WarpBeacon.WarpBeaconTracker.class );
+		Buff.detach( Dungeon.hero, CollapsingVaultRoom.VaultRock.class );
 		//keys don't carry over either
 		Notes.clearKeys();
 		Buff.detach( Dungeon.hero, SkeletonKey.KeyReplacementTracker.class );
@@ -632,7 +635,7 @@ public class RoomRun {
 			//it stays in its own region
 			gnoll = 0;
 		}
-		if (type == EVENT) pickEvent();
+		if (type == EVENT || type == PUZZLE) pickEvent();
 		doors = rollDoors( Dungeon.room + 1 );
 		Level level = Dungeon.newLevel();
 

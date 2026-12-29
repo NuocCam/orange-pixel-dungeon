@@ -90,7 +90,24 @@ public abstract class RoomEvent implements Bundlable {
 		return !done;
 	}
 
+	//once a map is read, before mobs and items
+	public void paint(){
+	}
+
+	//cells where the level never puts anything or anyone
+	public boolean offLimits( int cell ){
+		return false;
+	}
+
 	public void turn(){
+	}
+
+	//the hero is now on this cell
+	public void stepped( int cell ){
+	}
+
+	//a lamb of its pen was pushed
+	public void pushed(){
 	}
 
 	//the doors stay shut, enemies or not

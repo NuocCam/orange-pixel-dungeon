@@ -579,7 +579,7 @@ public class RoomLevel extends Level {
 		RoomRun.gnoll = 0;
 	}
 
-	private ArrayList<Mob> pick( int count ) {
+	public ArrayList<Mob> pick( int count ) {
 		ArrayList<Class<? extends Mob>> rotation = new ArrayList<>();
 		ArrayList<Mob> picked = new ArrayList<>();
 		while (picked.size() < count) {
@@ -589,11 +589,16 @@ public class RoomLevel extends Level {
 		return picked;
 	}
 
+	//where nothing and nobody may be put, a puzzle's vault
+	public boolean offLimits( int cell ) {
+		return false;
+	}
+
 	//free cells at least this far from a spot, with space for who is going there
 	private ArrayList<Integer> free( int from, int far, Char ch ) {
 		ArrayList<Integer> cells = new ArrayList<>();
 		for (int cell = 0; cell < length(); cell++) {
-			if (passable[cell] && distance(from, cell) >= far
+			if (passable[cell] && !offLimits(cell) && distance(from, cell) >= far
 					&& map[cell] != Terrain.ENTRANCE && map[cell] != Terrain.UNLOCKED_EXIT
 					&& findMob(cell) == null && Actor.findChar(cell) == null
 					&& (openSpace[cell] || !Char.hasProp(ch, Char.Property.LARGE))) {
@@ -693,7 +698,7 @@ public class RoomLevel extends Level {
 		ArrayList<Integer> cells = new ArrayList<>();
 		for (int space = 3; space > 0 && cells.isEmpty(); space--) {
 			for (int cell = 0; cell < length(); cell++) {
-				if (!passable[cell] || water[cell] || findMob(cell) != null || distance(cell, entrance()) < space
+				if (!passable[cell] || offLimits(cell) || water[cell] || findMob(cell) != null || distance(cell, entrance()) < space
 						|| map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.UNLOCKED_EXIT
 						|| map[cell] == Terrain.PEDESTAL || map[cell] == Terrain.EMPTY_SP) continue;
 				boolean near = false;
@@ -768,16 +773,22 @@ public class RoomLevel extends Level {
 
 	public void arrive() {
 		for (Mob mob : pick(wave)) {
-			ArrayList<Integer> cells = free(Dungeon.hero.pos, 6, mob);
 			//nowhere far enough yet, it tries again next turn
-			if (cells.isEmpty()) return;
-			mob.pos = Random.element(cells);
-			mob.state = mob.HUNTING;
-			DimensionalSundial.applyToNewMob(mob);
-			GameScene.add(mob);
+			if (!arrive(mob, 6)) return;
 			wave--;
 		}
 		GLog.w(Messages.get(this, "wave"));
+	}
+
+	//one more enemy mid fight, false if there is no space this far from you
+	public boolean arrive( Mob mob, int far ) {
+		ArrayList<Integer> cells = free(Dungeon.hero.pos, far, mob);
+		if (cells.isEmpty()) return false;
+		mob.pos = Random.element(cells);
+		mob.state = mob.HUNTING;
+		DimensionalSundial.applyToNewMob(mob);
+		GameScene.add(mob);
+		return true;
 	}
 
 	//an enemy you can't get at would keep the doors shut for good, so it is moved next to one
@@ -1499,7 +1510,7 @@ public class RoomLevel extends Level {
 	public static class DoorSign extends CustomTilemap {
 
 		//in the order of the room types, the same as on the sheet
-		private static final String[] NAMES = {"battle", "elite", "shop", "blessing", "boss", "smith", "master", "event"};
+		private static final String[] NAMES = {"battle", "elite", "shop", "blessing", "boss", "smith", "master", "event", "puzzle"};
 
 		public int type;
 

@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Augment;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomEvent;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomPuzzle;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -47,7 +48,7 @@ public class WndMayhemDebug extends Window {
 	//kept while the game is open
 	private static int room = 1;
 	private static final int[] ranks = new int[Augment.ALL.length];
-	//its place in RoomEvent.ALL plus one, 0 for none
+	//its place among the events and then the puzzles plus one, 0 for none
 	private static int event = 0;
 
 	private final RenderedTextBlock[] rows = new RenderedTextBlock[4];
@@ -130,7 +131,7 @@ public class WndMayhemDebug extends Window {
 			@Override
 			protected void onClick() {
 				WndMayhemDebug.this.hide();
-				Class picked = event == 0 ? null : RoomEvent.ALL[event-1];
+				Class picked = event == 0 ? null : odd( event );
 				if (!RoomRun.leaveDebug( room, ranks, picked ) && DeviceCompat.isDebug()){
 					GameScene.show( new WndMessage( Messages.get( TitleScene.class, "alt_mode_full" ) ) );
 				}
@@ -181,7 +182,7 @@ public class WndMayhemDebug extends Window {
 		else if (which == 1)    setClassLevel( Bank.classLevel( HeroClass.WARRIOR ) + step );
 		//stage 1 ends at goo
 		else if (which == 2)    room = Math.max( 1, Math.min( room + step, 10 ) );
-		else                    event = Math.max( 0, Math.min( event + step, RoomEvent.ALL.length ) );
+		else                    event = Math.max( 0, Math.min( event + step, RoomEvent.ALL.length + RoomPuzzle.ALL.length ) );
 		refresh();
 	}
 
@@ -190,8 +191,12 @@ public class WndMayhemDebug extends Window {
 		rows[0].text( Messages.get( this, "obols", Bank.obols ) );
 		rows[1].text( Messages.get( this, "level", Bank.classLevel( HeroClass.WARRIOR ) ) );
 		rows[2].text( Messages.get( this, "room", room ) );
-		rows[3].text( Messages.get( this, "event",
-				event == 0 ? Messages.get( this, "event_none" ) : RoomEvent.title( RoomEvent.ALL[event-1] ) ) );
+		rows[3].text( Messages.get( this, event > RoomEvent.ALL.length ? "puzzle" : "event",
+				event == 0 ? Messages.get( this, "event_none" ) : RoomEvent.title( odd( event ) ) ) );
+	}
+
+	private static Class odd( int place ){
+		return place <= RoomEvent.ALL.length ? RoomEvent.ALL[place-1] : RoomPuzzle.ALL[place-1 - RoomEvent.ALL.length];
 	}
 
 	private void show( StyledButton button, int index ){

@@ -123,7 +123,7 @@ public abstract class OrangeVaultRoom extends SpecialRoom {
 	protected abstract void paintPuzzle( Level level );
 
 	//one good thing, never cursed
-	protected Item prize(){
+	public static Item prize(){
 		Item item = Generator.random( Random.oneOf( Generator.Category.WEAPON, Generator.Category.ARMOR,
 				Generator.Category.WAND, Generator.Category.RING ) );
 		item.cursed = false;

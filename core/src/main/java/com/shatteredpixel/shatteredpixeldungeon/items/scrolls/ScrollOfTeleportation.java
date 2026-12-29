@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Remains;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
+import com.shatteredpixel.shatteredpixeldungeon.levels.RoomLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
@@ -255,7 +256,8 @@ public class ScrollOfTeleportation extends Scroll {
 		for (int i = 0; i < Dungeon.level.length(); i++){
 			if (PathFinder.distance[i] < Integer.MAX_VALUE
 					&& !Dungeon.level.secret[i]
-					&& Actor.findChar(i) == null){
+					&& Actor.findChar(i) == null
+					&& !(Dungeon.level instanceof RoomLevel && ((RoomLevel) Dungeon.level).offLimits(i))){
 				if (preferNotSeen && !Dungeon.level.visited[i]){
 					notSeenValid.add(i);
 				} else if (Dungeon.level.heroFOV[i]){
