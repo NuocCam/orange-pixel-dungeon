@@ -53,6 +53,8 @@ public class Bank {
 	//talent points bought
 	public static int points;
 	public static HashSet<String> owned;
+	//bought things which are switched off, by their keys in owned
+	public static HashSet<String> off;
 	public static HashMap<HeroClass, HashSet<String>> web;
 	//both by the order of the hero classes
 	public static int[] classExp;
@@ -149,6 +151,7 @@ public class Bank {
 	private static void clear(){
 		obols = points = lastOmen = nextOmen = blade = 0;
 		owned = new HashSet<>();
+		off = new HashSet<>();
 		good = "";
 		trinket = null;
 		web = new HashMap<>();
@@ -167,6 +170,7 @@ public class Bank {
 	private static final String OBOLS		= "obols";
 	private static final String POINTS		= "points";
 	private static final String OWNED		= "owned";
+	private static final String OFF			= "off";
 	private static final String WEB			= "web_";
 	private static final String CLASS_EXP	= "class_exp_";
 	private static final String ABILITY		= "ability_";
@@ -190,6 +194,7 @@ public class Bank {
 		bundle.put( OBOLS, obols );
 		bundle.put( POINTS, points );
 		bundle.put( OWNED, owned.toArray( new String[0] ) );
+		bundle.put( OFF, off.toArray( new String[0] ) );
 		for (HeroClass cls : HeroClass.values()){
 			bundle.put( WEB + cls.name(), web.get( cls ).toArray( new String[0] ) );
 			bundle.put( CLASS_EXP + cls.name(), classExp[cls.ordinal()] );
@@ -221,6 +226,7 @@ public class Bank {
 		obols = bundle.getInt( OBOLS );
 		points = bundle.getInt( POINTS );
 		owned.addAll( Arrays.asList( bundle.getStringArray( OWNED ) ) );
+		if (bundle.contains( OFF )) off.addAll( Arrays.asList( bundle.getStringArray( OFF ) ) );
 		for (HeroClass cls : HeroClass.values()){
 			//a class added later isnt in an older file
 			if (bundle.contains( WEB + cls.name() )){
@@ -276,6 +282,18 @@ public class Bank {
 		owned.add( what );
 		save();
 		return true;
+	}
+
+	//bought and not switched off
+	public static boolean on( String what ){
+		load();
+		return owned.contains( what ) && !off.contains( what );
+	}
+
+	public static void toggle( String what ){
+		load();
+		if (!off.remove( what )) off.add( what );
+		save();
 	}
 
 	//all the experience it takes to get there, 8 and then 4 more for each level you have

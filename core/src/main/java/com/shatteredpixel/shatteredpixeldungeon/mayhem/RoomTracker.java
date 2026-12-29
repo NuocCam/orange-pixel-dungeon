@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.FreedCaptive;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Mercenary;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ShoreKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -555,7 +556,10 @@ public class RoomTracker extends Buff {
 	//if one you dont have yet can come now
 	private static boolean open( Hero hero, Augment augment ){
 		boolean open = augments( hero ).size() < 10 && augment.usable( hero )
-				&& (augment.set() == null || augment.set().price == 0 || RoomRun.sets.contains( augment.set().name() ));
+				&& (augment.set() == null || augment.set().price == 0 || RoomRun.sets.contains( augment.set().name() ))
+				//and sigrun's pages have to be bought
+				&& (!Arrays.asList( ShoreKeeper.Sigrun.PAGES ).contains( augment.getClass() )
+						|| RoomRun.sets.contains( ShoreKeeper.Sigrun.key( augment.getClass() ) ));
 		if (augment.halves() != null){
 			for (Class half : augment.halves()) open &= hero.buff( half ) != null;
 		}

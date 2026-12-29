@@ -28,13 +28,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.DeepWater;
@@ -53,7 +53,7 @@ import com.watabou.utils.PathFinder;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-//the warrior's ability in a room run: rush at an enemy, push it back and get a shield
+//the warrior's ability in a room run: rush at an enemy, hit and stun it, and get a shield
 public class ShieldCharge {
 
 	public static boolean has( Hero hero ){
@@ -108,20 +108,20 @@ public class ShieldCharge {
 				&& !DeepWater.blocks( ch, cell );
 	}
 
-	//bosses, their parts and whatever never moves
-	private static boolean stays( Char ch ){
-		return ch instanceof MobPart || Char.hasProp( ch, Char.Property.BOSS ) || Char.hasProp( ch, Char.Property.IMMOVABLE );
+	//bosses and their parts, never stunned
+	private static boolean boss( Char ch ){
+		return ch instanceof MobPart || Char.hasProp( ch, Char.Property.BOSS );
 	}
 
-	//where you come down, -1 if you cant get there. Fills in who steps out of the way, and where to
+	//where you come down, -1 if you cant get there. Fills in who you go through, and where
+	//they step to, -1 if they cant
 	private static int landing( Hero hero, Char enemy, Map<Char, Integer> aside ){
 		Ballistica line = new Ballistica( hero.pos, enemy.pos, Ballistica.WONT_STOP );
 		int dist = line.path.indexOf( enemy.pos );
 		boolean wrecking = ClassLevel.has( RoomRun.ability, ClassLevel.CHARGE, ClassLevel.WRECKING_BALL );
-		int range = Math.min( range( RoomRun.ability ), line.path.size() - 1 );
 
 		int end = 0;
-		for (int i = 1; i <= (wrecking ? range : dist - 1); i++){
+		for (int i = 1; i < dist; i++){
 			int cell = line.path.get( i );
 			if (!open( hero, cell )) break;
 			Char ch = Actor.findChar( cell );
@@ -129,16 +129,18 @@ public class ShieldCharge {
 				end = i;
 				continue;
 			}
-			if (!wrecking || stays( ch )) break;
+			if (!wrecking || boss( ch ) || Char.hasProp( ch, Char.Property.IMMOVABLE )) break;
 
-			//allies are passed but never pushed
-			if (ch.alignment != Char.Alignment.ENEMY || ch.rooted) continue;
+			//allies are passed, never pushed
+			if (ch.alignment != Char.Alignment.ENEMY) continue;
+			aside.put( ch, -1 );
+			if (ch.rooted) continue;
 			int dir = 0;
 			while (PathFinder.CIRCLE8[dir] != cell - line.path.get( i-1 )) dir++;
 			for (int turn = 2; turn <= 6; turn += 4){
 				int side = cell + PathFinder.CIRCLE8[(dir + turn) % 8];
 				if (open( ch, side ) && Actor.findChar( side ) == null && !aside.containsValue( side )
-						&& !line.path.subList( 0, range + 1 ).contains( side )
+						&& !line.path.subList( 0, dist + 1 ).contains( side )
 						&& (!Char.hasProp( ch, Char.Property.LARGE ) || Dungeon.level.openSpace[side])){
 					aside.put( ch, side );
 					end = i;
@@ -162,50 +164,75 @@ public class ShieldCharge {
 
 		final LinkedHashMap<Char, Integer> aside = new LinkedHashMap<>();
 		final int dest = landing( hero, enemy, aside );
-		Ballistica line = new Ballistica( hero.pos, enemy.pos, Ballistica.WONT_STOP );
-		//still ahead of you, so its pushed on
-		final boolean ahead = line.path.indexOf( enemy.pos ) > line.path.indexOf( dest );
-		final int before = line.path.get( line.path.indexOf( enemy.pos ) - 1 );
+		final Callback hit = new Callback() {
+			@Override
+			public void call() {
+				strike( hero, enemy );
+			}
+		};
 
 		hero.busy();
 		Sample.INSTANCE.play( Assets.Sounds.MISS );
 		hero.sprite.jump( hero.pos, dest, 0, 0.1f, new Callback() {
 			@Override
 			public void call() {
-				//not before the jump lands, or a save halfway keeps only the loss
-				Buff.affect( hero, Used.class );
+				//they are out of the way before you land and hit
+				for (Map.Entry<Char, Integer> passed : aside.entrySet()){
+					Char ch = passed.getKey();
+					int side = passed.getValue();
+					if (side != -1){
+						ch.sprite.jump( ch.pos, side, 0, 0.1f, null );
+						ch.pos = side;
+						Dungeon.level.occupyCell( ch );
+					}
+					if (ch.isAlive()) stun( ch );
+				}
+
 				if (dest != hero.pos){
 					if (Dungeon.level.map[hero.pos] == Terrain.OPEN_DOOR) Door.leave( hero.pos );
 					hero.pos = dest;
 					Dungeon.level.occupyCell( hero );
 					Dungeon.observe();
 				}
-				Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
 				PixelScene.shake( 2, 0.2f );
 
-				CellEmitter.center( enemy.pos ).burst( Speck.factory( Speck.STAR ), 4 );
-
-				for (Map.Entry<Char, Integer> pushed : aside.entrySet()){
-					push( pushed.getKey(), pushed.getValue() );
-				}
-				if (ahead && !stays( enemy )) push( enemy, enemy.pos + (enemy.pos - before) );
-
-				int share = shield( RoomRun.ability );
-				RoomTracker.grantShield( hero, Math.max( share, hero.HT * share / 100f ) );
-				if (ClassLevel.has( RoomRun.ability, ClassLevel.CHARGE, ClassLevel.STAND_FAST )){
-					Buff.prolong( hero, StandFast.class, StandFast.DURATION );
-				}
-
-				Invisibility.dispel();
-				hero.spendAndNext( Actor.TICK );
+				//a trap on the way down can kill or move either of you, then there is no swing
+				if (inReach( hero, enemy )) hero.sprite.attack( enemy.pos, hit );
+				else                        hit.call();
 			}
 		} );
 		return true;
 	}
 
-	//one tile, without the harm or the stun of a blast
-	private static void push( Char ch, int to ){
-		WandOfBlastWave.throwChar( ch, new Ballistica( ch.pos, to, Ballistica.MAGIC_BOLT ), 1, true, false, ShieldCharge.class, false );
+	private static boolean inReach( Hero hero, Char enemy ){
+		return hero.isAlive() && enemy.isAlive() && Dungeon.level.adjacent( hero.pos, enemy.pos );
+	}
+
+	private static void strike( Hero hero, Char enemy ){
+		//not before the jump lands, or a save halfway keeps only the loss
+		Buff.affect( hero, Used.class );
+
+		//before the hit, so the shield is there for whatever it gets back
+		int share = shield( RoomRun.ability );
+		RoomTracker.grantShield( hero, Math.max( share, hero.HT * share / 100f ) );
+		if (ClassLevel.has( RoomRun.ability, ClassLevel.CHARGE, ClassLevel.STAND_FAST )){
+			Buff.prolong( hero, StandFast.class, StandFast.DURATION );
+		}
+
+		if (inReach( hero, enemy )){
+			Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG );
+			hero.attack( enemy, 1f, 0f, Char.INFINITE_ACCURACY );
+			if (enemy.isAlive() && !boss( enemy )) stun( enemy );
+		}
+
+		Invisibility.dispel();
+		hero.spendAndNext( hero.attackDelay() );
+	}
+
+	//it loses its next two turns, however soon the first one comes
+	private static void stun( Char ch ){
+		Buff.prolong( ch, Paralysis.class, ch.cooldown() + 1.5f );
+		CellEmitter.center( ch.pos ).burst( Speck.factory( Speck.STAR ), 4 );
 	}
 
 	//20% more armor, it counts in the limit like the rest

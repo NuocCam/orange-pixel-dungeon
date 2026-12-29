@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.AugmentSet;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Web;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Lone;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FerrymanSprite;
@@ -236,13 +237,30 @@ public abstract class ShoreKeeper extends NPC {
 		//the two books which are dry
 		public static final AugmentSet[] BOOKS = { AugmentSet.ANVIL, AugmentSet.UNSEEN };
 
+		//the loose pages which are dry, one augment each
+		public static final Class[] PAGES = {Lone.CarefulReader.class, Lone.GrabBag.class,
+				Lone.Flawless.class, Lone.Overkill.class, Lone.BreathingRoom.class};
+		public static final int[] PAGE_PRICES = {15, 15, 15, 25, 25};
+
+		public static String key( Class page ) {
+			return "augment_" + page.getSimpleName().toLowerCase(Locale.ENGLISH);
+		}
+
 		public static boolean owns( AugmentSet set ) {
 			Bank.load();
 			return Bank.owned.contains(set.key());
 		}
 
 		public static boolean soldOut() {
+			Bank.load();
+			for (Class page : PAGES) {
+				if (!Bank.owned.contains(key(page))) return false;
+			}
 			return owns(BOOKS[0]) && owns(BOOKS[1]);
+		}
+
+		public static boolean buyPage( int page ) {
+			return Bank.buy(key(PAGES[page]), PAGE_PRICES[page]);
 		}
 
 		public static boolean buy( AugmentSet set ) {
@@ -331,7 +349,8 @@ public abstract class ShoreKeeper extends NPC {
 		public static ArrayList<Class> trinkets() {
 			Bank.load();
 			ArrayList<Class> result = new ArrayList<>(Arrays.asList(Generator.Category.TRINKET.classes));
-			result.removeAll(RoomRun.unbought());
+			//you pick this one by hand, so a set switched off still counts
+			result.removeAll(RoomRun.unbought(false));
 			return result;
 		}
 

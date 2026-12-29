@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
@@ -66,6 +67,9 @@ public class WndKeeper extends Window {
 	private ScrollPane list;
 	//prices and slots
 	private final ArrayList<Tap> taps = new ArrayList<>();
+	//if something here can be switched off
+	private boolean switches;
+	private final float opened = Game.timeTotal;
 
 	public WndKeeper( ShoreKeeper keeper ) {
 		super();
@@ -120,14 +124,6 @@ public class WndKeeper extends Window {
 		add(coin);
 		title.setRect(0, 0, coin.x - 2, 0);
 
-		RenderedTextBlock hint = PixelScene.renderTextBlock(
-				Messages.get(this, keeper instanceof ShoreKeeper.Sigrun ? "hint_augments" : "hint"), 5);
-		hint.maxWidth(width);
-		hint.hardlight(0x999999);
-		hint.setPos(0, pos + 3);
-		add(hint);
-		pos = (float)Math.ceil(hint.bottom() + 3);
-
 		Component shelves = new Component();
 		float tall = 0;
 		//a little is left at the side for the scroll bar
@@ -137,9 +133,20 @@ public class WndKeeper extends Window {
 					? good(shelves, keeper, line, i, top, width - 3)
 					: rack(shelves, keeper, line, i, top, width - 3);
 		}
+		if (keeper instanceof ShoreKeeper.Sigrun) tall = pages(shelves, keeper, line, tall, width - 3);
 		//one more, or the tails of the last letters get cut
 		tall = (float)Math.ceil(tall) + 1;
 		shelves.setSize(width, tall);
+
+		//after the shelves, which say if there is anything to switch
+		String words = Messages.get(this, keeper instanceof ShoreKeeper.Sigrun ? "hint_augments" : "hint");
+		if (switches) words += " " + Messages.get(this, "hint_switch");
+		RenderedTextBlock hint = PixelScene.renderTextBlock(words, 5);
+		hint.maxWidth(width);
+		hint.hardlight(0x999999);
+		hint.setPos(0, pos + 3);
+		add(hint);
+		pos = (float)Math.ceil(hint.bottom() + 3);
 
 		RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_BLK);
 		float most = (int)((Game.height - insets.top - insets.bottom) / camera.zoom - 20 - pos);
@@ -171,7 +178,7 @@ public class WndKeeper extends Window {
 	private float rack( Component shelves, ShoreKeeper keeper, String line, int set, float top, int width ) {
 		AugmentSet book = keeper instanceof ShoreKeeper.Sigrun ? ShoreKeeper.Sigrun.BOOKS[set] : null;
 		boolean relics = keeper instanceof ShoreKeeper.Archibald;
-		String key = book != null ? null : "set_" + (relics ? RoomRun.RELIC_NAMES : RoomRun.SET_NAMES)[set];
+		String key = book != null ? book.key() : "set_" + (relics ? RoomRun.RELIC_NAMES : RoomRun.SET_NAMES)[set];
 
 		top = separator(shelves, top, width);
 		RenderedTextBlock name = PixelScene.renderTextBlock(book == null ? Messages.get(this, key) : book.title(), 8);
@@ -181,12 +188,9 @@ public class WndKeeper extends Window {
 		PixelScene.align(name);
 		shelves.add(name);
 
-		if (book == null ? Bank.owned.contains(key) : ShoreKeeper.Sigrun.owns(book)) {
-			RenderedTextBlock owned = PixelScene.renderTextBlock(Messages.get(this, "owned"), 6);
-			owned.hardlight(0x66DD77);
-			owned.setPos(width - owned.width(), top + (14 - owned.height())/2);
-			PixelScene.align(owned);
-			shelves.add(owned);
+		boolean owned = Bank.owned.contains(key);
+		if (owned) {
+			place(shelves, toggle(keeper, line, key), width - BUTTON, top, BUTTON);
 		} else {
 			int price = book != null ? book.price : relics ? ShoreKeeper.Archibald.price() : ShoreKeeper.Thomas.price();
 			Buy buy = new Buy(Integer.toString(price)) {
@@ -210,7 +214,9 @@ public class WndKeeper extends Window {
 		for (Class thing : book != null ? Augment.ALL : (relics ? RoomRun.RELIC_SETS : RoomRun.WEAPON_SETS)[set]) {
 			Object it = Reflection.newInstance(thing);
 			if (book != null && ((Augment) it).set() != book) continue;
-			slot(shelves, thing, book != null ? ((Augment) it).image() : new ItemSprite((Item) it), across, under);
+			Image picture = book != null ? ((Augment) it).image() : new ItemSprite((Item) it);
+			if (owned && !Bank.on(key)) picture.alpha(0.3f);
+			slot(shelves, thing, picture, across, under);
 			across += BOX + 2;
 		}
 		float bottom = under + BOX;
@@ -231,6 +237,61 @@ public class WndKeeper extends Window {
 			pos = Math.max(box.bottom(), desc.bottom()) + 3;
 		}
 		return pos - 3;
+	}
+
+	//sigrun's loose pages under her books, one augment each
+	private float pages( Component shelves, ShoreKeeper keeper, String line, float tall, int width ) {
+		float top = separator(shelves, (float)Math.ceil(tall) + 3, width);
+		RenderedTextBlock none = PixelScene.renderTextBlock(Messages.get(AugmentSet.class, "none"), 8);
+		//grey, like on the cards
+		none.hardlight(0x9A9A9A);
+		none.setPos(0, top);
+		PixelScene.align(none);
+		shelves.add(none);
+		float bottom = none.bottom();
+
+		for (int i = 0; i < ShoreKeeper.Sigrun.PAGES.length; i++) {
+			final int page = i;
+			Class what = ShoreKeeper.Sigrun.PAGES[i];
+			String key = ShoreKeeper.Sigrun.key(what);
+			Augment augment = (Augment) Reflection.newInstance(what);
+			Image picture = augment.image();
+			Buy buy;
+			if (Bank.owned.contains(key)) {
+				buy = toggle(keeper, line, key);
+				if (!Bank.on(key)) picture.alpha(0.3f);
+			} else {
+				int price = ShoreKeeper.Sigrun.PAGE_PRICES[i];
+				buy = new Buy(Integer.toString(price)) {
+					@Override
+					protected void onClick() {
+						if (!ShoreKeeper.Sigrun.buyPage(page)) return;
+						again(keeper, ShoreKeeper.Sigrun.soldOut() ? keeper.greet() : line);
+					}
+				};
+				buy.price(price);
+			}
+			bottom = row(shelves, what, picture, augment.name(), Augment.TIER_COLORS[augment.tier()],
+					augment.desc(1), buy, BUTTON, (float)Math.ceil(bottom) + 3, width);
+		}
+		return bottom;
+	}
+
+	//on or off, for what you bought. It mustnt look like a price
+	private Buy toggle( final ShoreKeeper keeper, final String line, final String key ) {
+		boolean on = Bank.on(key);
+		Buy buy = new Buy(Messages.get(this, on ? "on" : "off")) {
+			@Override
+			protected void onClick() {
+				//or a double tap on a price buys it and turns it off
+				if (Game.timeTotal - opened < 0.3f) return;
+				Bank.toggle(key);
+				again(keeper, line);
+			}
+		};
+		buy.icon(Icons.get(on ? Icons.CHECKED : Icons.UNCHECKED));
+		switches = true;
+		return buy;
 	}
 
 	//one of dagna's goods: a price, then take it or put it back
@@ -281,10 +342,18 @@ public class WndKeeper extends Window {
 		//her words are longer than a price
 		int button = BUTTON + 6;
 
-		top = separator(shelves, top, width);
-		slot(shelves, item, item == null ? new ItemSprite(holder) : new ItemSprite((Item) Reflection.newInstance(item)), 0, top);
+		return row(shelves, item, item == null ? new ItemSprite(holder) : new ItemSprite((Item) Reflection.newInstance(item)),
+				Messages.get(this, "good_" + key), 0xFFFFFF, about, buy, button, top, width);
+	}
 
-		RenderedTextBlock name = PixelScene.renderTextBlock(Messages.get(this, "good_" + key), 8);
+	//a slot, a name with its button at the right and a few grey words under them
+	private float row( Component shelves, Class what, Image picture, String title, int color, String about,
+			Buy buy, int button, float top, int width ) {
+		top = separator(shelves, top, width);
+		slot(shelves, what, picture, 0, top);
+
+		RenderedTextBlock name = PixelScene.renderTextBlock(title, 8);
+		name.hardlight(color);
 		name.maxWidth(width - BOX - button - 6);
 		name.setPos(BOX + 3, top + Math.max(0, (14 - name.height())/2));
 		PixelScene.align(name);

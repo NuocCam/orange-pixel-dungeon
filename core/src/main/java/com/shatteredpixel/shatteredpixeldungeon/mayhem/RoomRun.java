@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ShoreKeeper;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
@@ -191,7 +192,7 @@ public class RoomRun {
 	public static ArrayList<Class> locked = new ArrayList<>();
 	//the talents you came through the gate with, by their keys
 	public static HashSet<String> web = new HashSet<>();
-	//the augment sets you bought before the gate, by name
+	//the augment sets you bought before the gate, by name, and sigrun's pages by their keys
 	public static HashSet<String> sets = new HashSet<>();
 	//class level and ability picks you came through the gate with. 0 on the shore
 	public static int classLevel;
@@ -238,19 +239,27 @@ public class RoomRun {
 		over = false;
 		//what the run takes from the shore, it doesnt look at the bank again until it pays
 		Bank.load();
-		locked = unbought();
+		locked = unbought( true );
 		event = null;
 		met = new ArrayList<>();
 		gnoll = 0;
 		grave = new ArrayList<>();
 		if (!Bank.lastRuns.isEmpty()) grave.addAll( Arrays.asList( Bank.lastRuns.get( Bank.lastRuns.size()-1 ).gear ) );
+		//what you have switched off since doesnt come back out of it
+		ArrayList<Class> switched = unbought( true );
+		switched.removeAll( unbought( false ) );
+		grave.removeAll( switched );
 		artifactGiven = false;
 		debug = jumpRoom > 0 && DeviceCompat.isDebug();
 		web = new HashSet<>();
 		for (int talent : Web.owned( GamesInProgress.selectedClass )) web.add( Web.key[talent] );
 		sets = new HashSet<>();
 		for (AugmentSet set : AugmentSet.values()){
-			if (set.price > 0 && Bank.owned.contains( set.key() )) sets.add( set.name() );
+			if (set.price > 0 && Bank.on( set.key() )) sets.add( set.name() );
+		}
+		for (Class page : ShoreKeeper.Sigrun.PAGES){
+			String key = ShoreKeeper.Sigrun.key( page );
+			if (Bank.on( key )) sets.add( key );
 		}
 		//only the warrior has a class so far
 		boolean warrior = GamesInProgress.selectedClass == HeroClass.WARRIOR;
@@ -265,14 +274,16 @@ public class RoomRun {
 		doors = rollDoors( 2 );
 	}
 
-	//what a run started now would have locked, by what is bought in the bank
-	public static ArrayList<Class> unbought(){
+	//what a run started now would have locked: what isnt bought, and with off what is switched off too
+	public static ArrayList<Class> unbought( boolean off ){
 		ArrayList<Class> result = new ArrayList<>();
 		for (int i = 0; i < SET_NAMES.length; i++){
-			if (!Bank.owned.contains( "set_" + SET_NAMES[i] )) result.addAll( Arrays.asList( WEAPON_SETS[i] ) );
+			String key = "set_" + SET_NAMES[i];
+			if (off ? !Bank.on( key ) : !Bank.owned.contains( key )) result.addAll( Arrays.asList( WEAPON_SETS[i] ) );
 		}
 		for (int i = 0; i < RELIC_NAMES.length; i++){
-			if (!Bank.owned.contains( "set_" + RELIC_NAMES[i] )) result.addAll( Arrays.asList( RELIC_SETS[i] ) );
+			String key = "set_" + RELIC_NAMES[i];
+			if (off ? !Bank.on( key ) : !Bank.owned.contains( key )) result.addAll( Arrays.asList( RELIC_SETS[i] ) );
 		}
 		result.addAll( Arrays.asList( UNUSED ) );
 		return result;
@@ -688,6 +699,7 @@ public class RoomRun {
 	private static final String ARTIFACT	= "artifact";
 	private static final String WEB			= "web";
 	private static final String SETS		= "sets";
+	private static final String PAGES		= "pages";
 	private static final String CLASS_LEVEL	= "class_level";
 	private static final String ABILITY		= "ability";
 	private static final String DEBUG		= "debug";
@@ -722,6 +734,7 @@ public class RoomRun {
 		run.put( ARTIFACT, artifactGiven );
 		run.put( WEB, web.toArray( new String[0] ) );
 		run.put( SETS, sets.toArray( new String[0] ) );
+		run.put( PAGES, true );
 		run.put( CLASS_LEVEL, classLevel );
 		run.put( ABILITY, ability );
 		run.put( DEBUG, debug );
@@ -761,6 +774,10 @@ public class RoomRun {
 		if (run.contains( WEB )) web.addAll( Arrays.asList( run.getStringArray( WEB ) ) );
 		sets = new HashSet<>();
 		if (run.contains( SETS )) sets.addAll( Arrays.asList( run.getStringArray( SETS ) ) );
+		//a run from before sigrun sold pages has all of them
+		if (!run.contains( PAGES )){
+			for (Class page : ShoreKeeper.Sigrun.PAGES) sets.add( ShoreKeeper.Sigrun.key( page ) );
+		}
 		classLevel = run.contains( CLASS_LEVEL ) ? run.getInt( CLASS_LEVEL ) : 1;
 		ability = run.getInt( ABILITY );
 		debug = run.getBoolean( DEBUG );

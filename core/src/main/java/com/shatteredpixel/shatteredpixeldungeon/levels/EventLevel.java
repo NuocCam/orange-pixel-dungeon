@@ -126,7 +126,8 @@ public class EventLevel extends RoomLevel {
 
 	@Override
 	public boolean canUseSpot( Hero hero, int cell ) {
-		return event.at( cell ) != null;
+		//what fell on it is picked up first
+		return event.at( cell ) != null && heaps.get( cell ) == null;
 	}
 
 	@Override
