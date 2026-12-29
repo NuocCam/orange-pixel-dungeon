@@ -786,6 +786,8 @@ public class RoomRun {
 		event = run.contains( EVENT_CLASS ) ? run.getClass( EVENT_CLASS ) : null;
 		met = new ArrayList<>();
 		if (run.contains( MET )) met.addAll( Arrays.asList( run.getClassArray( MET ) ) );
+		//a puzzle which has been taken out since
+		while (met.remove( null ));
 		grave = new ArrayList<>();
 		if (run.contains( GRAVE )) grave.addAll( Arrays.asList( run.getClassArray( GRAVE ) ) );
 		over = false;

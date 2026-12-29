@@ -99,6 +99,15 @@ public abstract class RoomEvent implements Bundlable {
 		return false;
 	}
 
+	//what a plain tile of its map is called and says, null for the usual
+	public String tileName( int tile ){
+		return null;
+	}
+
+	public String tileDesc( int tile ){
+		return null;
+	}
+
 	public void turn(){
 	}
 

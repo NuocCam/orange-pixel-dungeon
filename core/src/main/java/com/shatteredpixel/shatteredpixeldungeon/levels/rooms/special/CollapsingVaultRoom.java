@@ -292,7 +292,8 @@ public class CollapsingVaultRoom extends SpecialRoom {
 			int w = Dungeon.level.width();
 			ArrayList<Integer> marks = new ArrayList<>();
 			if (inside( heroPos % w, heroPos / w )) marks.add( heroPos );
-			if (disturbed >= 0){
+			//not in mayhem, one step off the pedestal couldnt get out of it
+			if (disturbed >= 0 && !Dungeon.rooms){
 				for (int n : PathFinder.NEIGHBOURS9){
 					int c = disturbed + n;
 					if (inside( c % w, c / w ) && !marks.contains( c )) marks.add( c );

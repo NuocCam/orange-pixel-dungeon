@@ -32,7 +32,6 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicalFireRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.EmptyRoom;
-import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.Counterweights;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.DarkSlabs;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.FallingVault;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.FireWall;
@@ -42,6 +41,8 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.Pool;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.Runes;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.SentryGate;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.SmallPit;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
@@ -55,8 +56,7 @@ public abstract class RoomPuzzle extends RoomEvent {
 
 	//the class is saved, so new ones can go anywhere
 	public static final Class[] ALL = {Pool.class, SentryGate.class, GasChamber.class, FireWall.class,
-			Counterweights.class, FallingVault.class, Runes.class,
-			DarkSlabs.class, Lambs.class, SmallPit.class};
+			FallingVault.class, Runes.class, DarkSlabs.class, Lambs.class, SmallPit.class};
 
 	private static final int WIDTH = 15, TOP = 3;
 
@@ -68,6 +68,12 @@ public abstract class RoomPuzzle extends RoomEvent {
 	public int[] prizes = new int[0];
 	private int[] types = new int[0];
 	private Class[] kinds = new Class[0];
+
+	//what the vault lends, its answers and bait, and how many of each
+	private Class[] lent = new Class[0];
+	private int[] given = new int[0];
+	//how many of those you carried when you came in, null until counted
+	private int[] had;
 
 	protected int wide(){
 		return 9;
@@ -128,12 +134,12 @@ public abstract class RoomPuzzle extends RoomEvent {
 		int front = door + level.width();
 		int[] spots = {front, front - 1, front + 1};
 		for (int i = 0; i < answers.size(); i++){
-			level.drop( answers.get( i ).identify( false ), spots[i] );
+			lend( answers.get( i ), spots[i] );
 		}
 
 		ArrayList<Heap> inside = new ArrayList<>();
 		for (Heap heap : level.heaps.valueList()){
-			if (offLimits( heap.pos )) inside.add( heap );
+			if (offLimits( heap.pos ) && !Arrays.asList( lent ).contains( heap.peek().getClass() )) inside.add( heap );
 		}
 		prizes = new int[inside.size()];
 		types = new int[inside.size()];
@@ -149,6 +155,54 @@ public abstract class RoomPuzzle extends RoomEvent {
 			types[i] = heap.type.ordinal();
 			kinds[i] = heap.peek().getClass();
 		}
+	}
+
+	//lays something which is only yours while you are here
+	protected void lend( Item item, int cell ){
+		level.drop( item.identify( false ), cell );
+		int i = Arrays.asList( lent ).indexOf( item.getClass() );
+		if (i == -1){
+			i = lent.length;
+			lent = Arrays.copyOf( lent, i+1 );
+			given = Arrays.copyOf( given, i+1 );
+			lent[i] = item.getClass();
+		}
+		given[i] += item.quantity();
+	}
+
+	private int[] carried(){
+		int[] count = new int[lent.length];
+		for (Item item : Dungeon.hero.belongings){
+			int i = Arrays.asList( lent ).indexOf( item.getClass() );
+			if (i != -1) count[i] += item.quantity();
+		}
+		return count;
+	}
+
+	//as you walk in, or come back to a room you were in
+	public void enter(){
+		if (had == null) had = carried();
+	}
+
+	//through a door: what is left of them goes back, never more than came from here
+	public void keep(){
+		if (had == null) return;
+		int[] now = carried();
+		boolean took = false;
+		for (int i = 0; i < lent.length; i++){
+			for (int n = Math.min( given[i], now[i] - had[i] ); n > 0; n--){
+				for (Item item : Dungeon.hero.belongings){
+					if (item.getClass() == lent[i]){
+						item.detach( Dungeon.hero.belongings.backpack );
+						took = true;
+						//the bag has changed, so the walk over it starts again
+						break;
+					}
+				}
+			}
+			given[i] = 0;
+		}
+		if (took) GLog.i( Messages.get( RoomPuzzle.class, "keeps" ) );
 	}
 
 	//paints the vault, its door faces the entrance
@@ -169,6 +223,16 @@ public abstract class RoomPuzzle extends RoomEvent {
 		room.paint( level );
 	}
 
+	//bare walls and floor, for a vault laid out here
+	protected void shell(){
+		for (int y = top; y <= bottom; y++){
+			for (int x = left; x <= right; x++){
+				boolean wall = x == left || x == right || y == top || y == bottom;
+				level.map[x + y*level.width()] = wall ? Terrain.WALL : Terrain.EMPTY;
+			}
+		}
+	}
+
 	@Override
 	public boolean offLimits( int cell ) {
 		int x = cell % level.width(), y = cell / level.width();
@@ -179,7 +243,7 @@ public abstract class RoomPuzzle extends RoomEvent {
 	public void turn() {
 		if (!done && taken()){
 			done = true;
-			obols( 3 );
+			obols( 2 );
 		}
 		if (stuck()) release();
 	}
@@ -221,6 +285,45 @@ public abstract class RoomPuzzle extends RoomEvent {
 	public void choose( int option ) {
 	}
 
+	//the shortest way from one state to a goal, breadth first. A state is a cell and a few
+	//small numbers packed into one int, a solver says what a turn does to it
+	public abstract static class Search {
+
+		//the states one turn on, -1 for a move which isn't one
+		protected abstract int[] next( int state );
+
+		protected abstract boolean goal( int state );
+
+		//states got to when there was no way, how near it came
+		public int reached;
+
+		//every state is under size. Null if there is no way
+		public ArrayList<Integer> way( int start, int size ){
+			int[] from = new int[size];
+			Arrays.fill( from, -1 );
+			from[start] = start;
+			ArrayList<Integer> queue = new ArrayList<>();
+			queue.add( start );
+			for (int i = 0; i < queue.size(); i++){
+				int state = queue.get( i );
+				if (goal( state )){
+					ArrayList<Integer> way = new ArrayList<>();
+					for (; state != start; state = from[state]) way.add( 0, state );
+					way.add( 0, start );
+					return way;
+				}
+				for (int next : next( state )){
+					if (next != -1 && from[next] == -1){
+						from[next] = state;
+						queue.add( next );
+					}
+				}
+			}
+			reached = queue.size();
+			return null;
+		}
+	}
+
 	//gold out of a vault, a run's bank doesn't count it
 	public static class PrizeGold extends Gold {
 		@Override
@@ -235,6 +338,9 @@ public abstract class RoomPuzzle extends RoomEvent {
 	private static final String PRIZES	= "prizes";
 	private static final String TYPES	= "types";
 	private static final String KINDS	= "kinds";
+	private static final String LENT	= "lent";
+	private static final String GIVEN	= "given";
+	private static final String HAD		= "had";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -244,6 +350,9 @@ public abstract class RoomPuzzle extends RoomEvent {
 		bundle.put( PRIZES, prizes );
 		bundle.put( TYPES, types );
 		bundle.put( KINDS, kinds );
+		bundle.put( LENT, lent );
+		bundle.put( GIVEN, given );
+		if (had != null) bundle.put( HAD, had );
 	}
 
 	@Override
@@ -258,5 +367,11 @@ public abstract class RoomPuzzle extends RoomEvent {
 		prizes = bundle.getIntArray( PRIZES );
 		types = bundle.getIntArray( TYPES );
 		kinds = bundle.getClassArray( KINDS );
+		//a room saved before the vault kept its own takes nothing
+		if (bundle.contains( LENT )){
+			lent = bundle.getClassArray( LENT );
+			given = bundle.getIntArray( GIVEN );
+		}
+		if (bundle.contains( HAD )) had = bundle.getIntArray( HAD );
 	}
 }

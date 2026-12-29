@@ -38,8 +38,8 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-//one way over a floor of slabs, shown only while you stand on the plate. A wrong slab breaks
-//and shoots, and is safe from then on
+//one way over a floor of slabs. While you stand on the plate a light runs along it, a few slabs
+//at a time. A wrong slab breaks and shoots, and is safe from then on
 public class DarkSlabs extends RoomPuzzle {
 
 	private static final int SLAB = 57, SHOWN = 58, BROKEN = 59, EYE = 60;
@@ -47,6 +47,8 @@ public class DarkSlabs extends RoomPuzzle {
 	public int plate;
 	//the slabs which hold, from the front row to the back
 	public int[] way;
+	//turns since you stepped on the plate, round and round
+	private int light;
 
 	//two rows in front, the wall would hide half of a plate right behind it
 	@Override
@@ -57,12 +59,7 @@ public class DarkSlabs extends RoomPuzzle {
 	@Override
 	protected void fill() {
 		int w = level.width();
-		for (int y = top; y <= bottom; y++){
-			for (int x = left; x <= right; x++){
-				boolean wall = x == left || x == right || y == top || y == bottom;
-				level.map[x + y*w] = wall ? Terrain.WALL : Terrain.EMPTY;
-			}
-		}
+		shell();
 		for (int y = top+2; y <= bottom-3; y++){
 			for (int x = left+1; x < right; x++){
 				prop( x + y*w, Terrain.EMPTY_SP, Assets.Environment.MAYHEM_ROOMS, SLAB );
@@ -80,11 +77,11 @@ public class DarkSlabs extends RoomPuzzle {
 		}
 	}
 
-	//8 to 11 slabs over 7 by 5, up or sideways. None touches an earlier one, bar the two before it
+	//9 to 13 slabs over 7 by 5, up or sideways. None touches an earlier one, bar the two before it
 	//(a turn can't help that), so there is no shorter way across
 	private static ArrayList<Point> walk(){
 		while (true){
-			int length = Random.IntRange( 8, 11 );
+			int length = Random.IntRange( 9, 13 );
 			ArrayList<Point> way = new ArrayList<>();
 			way.add( new Point( Random.Int(7), 0 ) );
 			while (way.size() < length){
@@ -113,11 +110,9 @@ public class DarkSlabs extends RoomPuzzle {
 
 	@Override
 	public void stepped( int cell ) {
-		for (int slab : way) {
-			super.at( slab ).frame( cell == plate ? SHOWN : SLAB );
-			//all of it, even on a lightless road
-			if (cell == plate) level.visited[slab] = true;
-		}
+		//it starts from the front each time you step on
+		if (cell == plate) light = -1;
+		show( cell == plate );
 
 		Hero hero = Dungeon.hero;
 		Prop slab = super.at( cell );
@@ -137,6 +132,29 @@ public class DarkSlabs extends RoomPuzzle {
 		if (!hero.isAlive()){
 			Dungeon.fail( SlabDart.class );
 			GLog.n( Messages.get( SlabDart.class, "ondeath" ) );
+		}
+	}
+
+	//a turn further on
+	@Override
+	public void turn() {
+		super.turn();
+		if (Dungeon.hero.pos == plate){
+			//the turn you step on leaves it at the front
+			light = (light+1) % way.length;
+			show( true );
+		}
+	}
+
+	//three slabs of it, one on each turn. Then two turns of nothing before it starts over
+	private void show( boolean on ){
+		int from = Math.max( 0, light );
+		for (int i = 0; i < way.length; i++){
+			Prop slab = super.at( way[i] );
+			boolean lit = on && from <= way.length-3 && i >= from && i < from+3;
+			slab.frame( lit ? SHOWN : SLAB );
+			//seen even on a lightless road
+			if (lit) level.visited[way[i]] = true;
 		}
 	}
 

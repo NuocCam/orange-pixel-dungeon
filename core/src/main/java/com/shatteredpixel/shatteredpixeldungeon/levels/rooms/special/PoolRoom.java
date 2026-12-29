@@ -99,7 +99,7 @@ public class PoolRoom extends SpecialRoom {
 		}
 	}
 	
-	private static Item prize( Level level ) {
+	public static Item prize( Level level ) {
 
 		Item prize;
 

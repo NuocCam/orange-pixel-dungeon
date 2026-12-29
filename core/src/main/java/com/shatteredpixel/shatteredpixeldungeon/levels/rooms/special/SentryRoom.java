@@ -163,7 +163,7 @@ public class SentryRoom extends SpecialRoom {
 		entrance.set( Door.Type.REGULAR );
 	}
 
-	private static Item prize(Level level ) {
+	public static Item prize(Level level ) {
 
 		Item prize;
 
@@ -233,6 +233,13 @@ public class SentryRoom extends SpecialRoom {
 		private float curChargeDelay;
 
 		private EmptyRoom room;
+
+		//for a mayhem puzzle, which lays out its own vault
+		public void guard( int left, int top, int right, int bottom, float delay ){
+			room = new EmptyRoom();
+			room.set( left, top, right, bottom );
+			initialChargeDelay = curChargeDelay = delay;
+		}
 
 		@Override
 		protected boolean act() {

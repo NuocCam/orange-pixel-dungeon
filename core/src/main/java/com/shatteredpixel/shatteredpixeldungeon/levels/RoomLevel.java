@@ -891,8 +891,9 @@ public class RoomLevel extends Level {
 		}
 
 		int room = (Dungeon.room-1) % 10 + 1;
-		int exp = room <= 4 ? 7 : room <= 9 ? 3 : 0;
-		if (exp > 0) {
+		int exp = room <= 4 ? 10 : room <= 9 ? 6 : 0;
+		//only a fight gives it, in a quiet room just what you kill
+		if (exp > 0 && fight()) {
 			if (Dungeon.hero.sprite != null) {
 				Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 			}
@@ -903,7 +904,7 @@ public class RoomLevel extends Level {
 	@Override
 	public boolean activateTransition( Hero hero, LevelTransition transition ) {
 		if (transition.type != LevelTransition.Type.REGULAR_EXIT || !cleared) return false;
-		//quiet rooms pay on the way out
+		//a quiet room counts as done on the way out
 		pay();
 		return super.activateTransition( hero, transition );
 	}

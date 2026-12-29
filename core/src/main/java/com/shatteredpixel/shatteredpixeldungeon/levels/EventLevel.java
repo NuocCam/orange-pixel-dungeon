@@ -22,6 +22,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -31,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.events.BoneDie;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.events.Vigil;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.FallingVault;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.puzzles.SmallPit;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.Game;
@@ -87,6 +89,13 @@ public class EventLevel extends RoomLevel {
 		Dungeon.observe();
 	}
 
+	//after all you are handed on the way in, and before a hasted hero can pick anything up
+	@Override
+	public Actor addRespawner() {
+		if (event instanceof RoomPuzzle) ((RoomPuzzle) event).enter();
+		return super.addRespawner();
+	}
+
 	@Override
 	public void tick() {
 		if (Dungeon.hero.isAlive()) event.turn();
@@ -98,7 +107,19 @@ public class EventLevel extends RoomLevel {
 		if (!event.busy()) super.clear();
 	}
 
-	//no obols for it, and the experience is that of a quiet room on the way out
+	@Override
+	public String tileName( int tile ) {
+		String name = event.tileName( tile );
+		return name != null ? name : super.tileName( tile );
+	}
+
+	@Override
+	public String tileDesc( int tile ) {
+		String desc = event.tileDesc( tile );
+		return desc != null ? desc : super.tileDesc( tile );
+	}
+
+	//an event's fight pays nothing of its own
 	@Override
 	protected void reward() {
 		//the pit's waves count as one fight
@@ -120,7 +141,10 @@ public class EventLevel extends RoomLevel {
 			event.choose( BoneDie.TAKE );
 		}
 		//a prize carried out through frozen time hasnt been noticed yet
-		if (event instanceof RoomPuzzle) event.turn();
+		if (event instanceof RoomPuzzle) {
+			event.turn();
+			if (cleared && transition.type == LevelTransition.Type.REGULAR_EXIT) ((RoomPuzzle) event).keep();
+		}
 		return super.activateTransition( hero, transition );
 	}
 
@@ -153,6 +177,11 @@ public class EventLevel extends RoomLevel {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		event = (RoomEvent) bundle.get( EVENT );
+		//counterweights were taken out, a saved one goes on as a plain locked vault
+		if (event == null){
+			event = new FallingVault();
+			event.restoreFromBundle( bundle.getBundle( EVENT ) );
+		}
 		event.level = this;
 	}
 }

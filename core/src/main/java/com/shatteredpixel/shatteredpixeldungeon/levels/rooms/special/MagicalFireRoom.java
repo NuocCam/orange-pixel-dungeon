@@ -113,7 +113,7 @@ public class MagicalFireRoom extends SpecialRoom {
 
 	}
 
-	private static Item prize( Level level ) {
+	public static Item prize( Level level ) {
 
 		if (Random.Int(3) != 0){
 			Item prize = level.findPrizeItem();
