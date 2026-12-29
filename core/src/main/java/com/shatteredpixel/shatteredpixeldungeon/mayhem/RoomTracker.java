@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.BabyDragon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.FreedCaptive;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Mercenary;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
@@ -200,7 +201,7 @@ public class RoomTracker extends Buff {
 		if (egg != null) egg.heal( share );
 		//on their way to the new room with you
 		for (Mob mob : Mob.held()){
-			if (mob instanceof BabyDragon || mob instanceof Mercenary){
+			if (mob instanceof BabyDragon || mob instanceof Mercenary || mob instanceof FreedCaptive){
 				mob.HP = Math.min( mob.HT, mob.HP + Math.round( mob.HT * share ) );
 			}
 		}

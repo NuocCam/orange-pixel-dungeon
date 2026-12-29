@@ -115,54 +115,64 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			GLog.n( Messages.get(this, "nothing") );
 			curItem.collect( curUser.belongings.backpack );
 		} else {
-			//a given thing stays worth nothing as whatever it turns into
-			result.given |= item.given;
-			if (result != item) {
-				int slot = Dungeon.quickslot.getSlot(item);
-				if (item.isEquipped(Dungeon.hero)) {
-					item.cursed = false; //to allow it to be unequipped
-					if (item instanceof Artifact && result instanceof Ring){
-						//if we turned an equipped artifact into a ring, ring goes into inventory
-						((EquipableItem) item).doUnequip(Dungeon.hero, false);
-						if (!result.collect()){
-							Dungeon.level.drop(result, curUser.pos).sprite.drop();
-						}
-					} else if (item instanceof KindOfWeapon && Dungeon.hero.belongings.secondWep() == item){
-						((EquipableItem) item).doUnequip(Dungeon.hero, false);
-						((KindOfWeapon) result).equipSecondary(Dungeon.hero);
-					} else {
-						((EquipableItem) item).doUnequip(Dungeon.hero, false);
-						((EquipableItem) result).doEquip(Dungeon.hero);
-					}
-					Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
-				} else {
-					if (item instanceof MissileWeapon && !(item instanceof TippedDart)){
-						item.detachAll(Dungeon.hero.belongings.backpack);
-					} else {
-						item.detach(Dungeon.hero.belongings.backpack);
-					}
-					if (!result.collect()) {
-						Dungeon.level.drop(result, curUser.pos).sprite.drop();
-					} else if (result.stackable && Dungeon.hero.belongings.getSimilar(result) != null){
-						result = Dungeon.hero.belongings.getSimilar(result);
-					}
-				}
-				if (slot != -1
-						&& result.defaultAction() != null
-						&& !Dungeon.quickslot.isNonePlaceholder(slot)
-						&& Dungeon.hero.belongings.contains(result)){
-					Dungeon.quickslot.setSlot(slot, result);
-				}
-			}
-			if (result.isIdentified()){
-				Catalog.setSeen(result.getClass());
-				Statistics.itemTypesDiscovered.add(result.getClass());
-			}
-			Transmuting.show(curUser, item, result);
-			curUser.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
-			GLog.p( Messages.get(this, "morph") );
+			apply(item, result);
 		}
 		
+	}
+
+	//the old scale in the rooms trades by the same rules, with no scroll
+	public static boolean fits( Item item ){
+		return new ScrollOfTransmutation().usableOnItem(item);
+	}
+
+	//swaps what changeItem made for the one it was made of
+	public static void apply( Item item, Item result ){
+		//a given thing stays worth nothing as whatever it turns into
+		result.given |= item.given;
+		if (result != item) {
+			int slot = Dungeon.quickslot.getSlot(item);
+			if (item.isEquipped(Dungeon.hero)) {
+				item.cursed = false; //to allow it to be unequipped
+				if (item instanceof Artifact && result instanceof Ring){
+					//if we turned an equipped artifact into a ring, ring goes into inventory
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					if (!result.collect()){
+						Dungeon.level.drop(result, Dungeon.hero.pos).sprite.drop();
+					}
+				} else if (item instanceof KindOfWeapon && Dungeon.hero.belongings.secondWep() == item){
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					((KindOfWeapon) result).equipSecondary(Dungeon.hero);
+				} else {
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					((EquipableItem) result).doEquip(Dungeon.hero);
+				}
+				Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
+			} else {
+				if (item instanceof MissileWeapon && !(item instanceof TippedDart)){
+					item.detachAll(Dungeon.hero.belongings.backpack);
+				} else {
+					item.detach(Dungeon.hero.belongings.backpack);
+				}
+				if (!result.collect()) {
+					Dungeon.level.drop(result, Dungeon.hero.pos).sprite.drop();
+				} else if (result.stackable && Dungeon.hero.belongings.getSimilar(result) != null){
+					result = Dungeon.hero.belongings.getSimilar(result);
+				}
+			}
+			if (slot != -1
+					&& result.defaultAction() != null
+					&& !Dungeon.quickslot.isNonePlaceholder(slot)
+					&& Dungeon.hero.belongings.contains(result)){
+				Dungeon.quickslot.setSlot(slot, result);
+			}
+		}
+		if (result.isIdentified()){
+			Catalog.setSeen(result.getClass());
+			Statistics.itemTypesDiscovered.add(result.getClass());
+		}
+		Transmuting.show(Dungeon.hero, item, result);
+		Dungeon.hero.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
+		GLog.p( Messages.get(ScrollOfTransmutation.class, "morph") );
 	}
 
 	public static Item changeItem( Item item ){

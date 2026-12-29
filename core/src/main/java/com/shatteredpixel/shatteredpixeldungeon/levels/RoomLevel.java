@@ -43,9 +43,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Weakness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Gnoll;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.FreedCaptive;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
@@ -99,6 +101,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.RoomDecor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.BlacksmithRoom;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomTracker;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.events.WoundedGnoll;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
@@ -462,6 +465,8 @@ public class RoomLevel extends Level {
 					furnace.pos(cell, this);
 					customTiles.add(furnace);
 					break;
+				default:
+					extra(layout[cell / width()].charAt(mirrored ? width()-1 - x : x), cell);
 			}
 		}
 		transitions.add(new LevelTransition(this, entrance, LevelTransition.Type.REGULAR_ENTRANCE));
@@ -507,6 +512,10 @@ public class RoomLevel extends Level {
 		return true;
 	}
 
+	//a letter of a map which only the level itself knows
+	protected void extra( char c, int cell ) {
+	}
+
 	@Override
 	protected void createMobs() {
 		if (RoomRun.type == RoomRun.SHOP) {
@@ -542,6 +551,32 @@ public class RoomLevel extends Level {
 			DimensionalSundial.applyToNewMob(mob);
 			mobs.add(mob);
 		}
+
+		if (RoomRun.type == RoomRun.BATTLE && RoomRun.gnoll != 0) gnoll();
+	}
+
+	//the one from the event room is back, by your side or for your hide
+	private void gnoll() {
+		boolean fed = RoomRun.gnoll == WoundedGnoll.FED;
+		for (int i = !fed && (Dungeon.room-1) % 10 + 1 >= 6 ? 2 : 1; i > 0; i--) {
+			Mob gnoll = fed ? new FreedCaptive() : new Gnoll();
+			ArrayList<Integer> cells = free(entrance(), fed ? 1 : 5, gnoll);
+			if (fed) {
+				for (int c = cells.size()-1; c >= 0; c--) {
+					if (!adjacent(cells.get(c), entrance())) cells.remove(c);
+				}
+			}
+			if (cells.isEmpty()) continue;
+			gnoll.pos = Random.element(cells);
+			if (!fed) {
+				gnoll.state = gnoll.HUNTING;
+				gnoll.aggro(Dungeon.hero);
+				DimensionalSundial.applyToNewMob(gnoll);
+			}
+			mobs.add(gnoll);
+		}
+		GLog.i(Messages.get(WoundedGnoll.class, fed ? "friend" : "foe"));
+		RoomRun.gnoll = 0;
 	}
 
 	private ArrayList<Mob> pick( int count ) {
@@ -731,7 +766,7 @@ public class RoomLevel extends Level {
 		return count;
 	}
 
-	private void arrive() {
+	public void arrive() {
 		for (Mob mob : pick(wave)) {
 			ArrayList<Integer> cells = free(Dungeon.hero.pos, 6, mob);
 			//nowhere far enough yet, it tries again next turn
@@ -787,6 +822,11 @@ public class RoomLevel extends Level {
 		Dungeon.observe();
 		GLog.p(Messages.get(this, "cleared"));
 
+		reward();
+	}
+
+	//what winning the fight brings
+	protected void reward() {
 		pay();
 	}
 
@@ -1459,7 +1499,7 @@ public class RoomLevel extends Level {
 	public static class DoorSign extends CustomTilemap {
 
 		//in the order of the room types, the same as on the sheet
-		private static final String[] NAMES = {"battle", "elite", "shop", "blessing", "boss", "smith", "master"};
+		private static final String[] NAMES = {"battle", "elite", "shop", "blessing", "boss", "smith", "master", "event"};
 
 		public int type;
 

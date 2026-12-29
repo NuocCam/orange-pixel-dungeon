@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Augment;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomEvent;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -41,13 +42,15 @@ import com.watabou.utils.Reflection;
 //try things out from the shore. Debug builds only, and everything here asks again
 public class WndMayhemDebug extends Window {
 
-	private static final int ROW		= 15;
+	private static final int ROW		= 14;
 
 	//kept while the game is open
 	private static int room = 1;
 	private static final int[] ranks = new int[Augment.ALL.length];
+	//its place in RoomEvent.ALL plus one, 0 for none
+	private static int event = 0;
 
-	private final RenderedTextBlock[] rows = new RenderedTextBlock[3];
+	private final RenderedTextBlock[] rows = new RenderedTextBlock[4];
 	private final RenderedTextBlock line;
 	private float pos;
 	//wider in landscape, five sets of augments in rows of five would be taller than the screen
@@ -70,16 +73,20 @@ public class WndMayhemDebug extends Window {
 	public WndMayhemDebug(){
 		super();
 
-		RenderedTextBlock title = PixelScene.renderTextBlock( Messages.get( this, "title" ), 9 );
-		title.hardlight( TITLE_COLOR );
-		title.setPos( (width - title.width())/2, 0 );
-		PixelScene.align( title );
-		add( title );
-		pos = title.bottom() + 3;
+		//an upright phone has no height left for it
+		if (PixelScene.landscape()){
+			RenderedTextBlock title = PixelScene.renderTextBlock( Messages.get( this, "title" ), 9 );
+			title.hardlight( TITLE_COLOR );
+			title.setPos( (width - title.width())/2, 0 );
+			PixelScene.align( title );
+			add( title );
+			pos = title.bottom() + 3;
+		}
 
 		row( 0, 0, "+100" );
 		row( 1, -1, "-" );
 		row( 2, -1, "-" );
+		row( 3, -1, "-" );
 
 		int across = width/24;
 		//the ones without a set are their own group, under a line
@@ -123,7 +130,8 @@ public class WndMayhemDebug extends Window {
 			@Override
 			protected void onClick() {
 				WndMayhemDebug.this.hide();
-				if (!RoomRun.leaveDebug( room, ranks ) && DeviceCompat.isDebug()){
+				Class picked = event == 0 ? null : RoomEvent.ALL[event-1];
+				if (!RoomRun.leaveDebug( room, ranks, picked ) && DeviceCompat.isDebug()){
 					GameScene.show( new WndMessage( Messages.get( TitleScene.class, "alt_mode_full" ) ) );
 				}
 			}
@@ -137,8 +145,13 @@ public class WndMayhemDebug extends Window {
 
 	//a number with a button or two on its right
 	private void row( final int which, final int step, String label ){
+		//two to a line in landscape, or the window is taller than the screen
+		boolean half = width > 120;
+		float left = half && which % 2 == 1 ? width/2 + 4 : 0;
+		float right = half && which % 2 == 0 ? width/2 - 4 : width;
+
 		rows[which] = PixelScene.renderTextBlock( 6 );
-		rows[which].setPos( 0, pos + 4 );
+		rows[which].setPos( left, pos + 4 );
 		add( rows[which] );
 
 		RedButton first = new RedButton( label ){
@@ -148,7 +161,7 @@ public class WndMayhemDebug extends Window {
 			}
 		};
 		add( first );
-		first.setRect( width - 36, pos, step == 0 ? 36 : 17, ROW - 1 );
+		first.setRect( right - 36, pos, step == 0 ? 36 : 17, ROW - 1 );
 
 		if (step != 0){
 			RedButton more = new RedButton( "+" ){
@@ -158,16 +171,17 @@ public class WndMayhemDebug extends Window {
 				}
 			};
 			add( more );
-			more.setRect( width - 17, pos, 17, ROW - 1 );
+			more.setRect( right - 17, pos, 17, ROW - 1 );
 		}
-		pos += ROW;
+		if (!half || which % 2 == 1) pos += ROW;
 	}
 
 	private void change( int which, int step ){
 		if (which == 0)         addObols();
 		else if (which == 1)    setClassLevel( Bank.classLevel( HeroClass.WARRIOR ) + step );
 		//stage 1 ends at goo
-		else                    room = Math.max( 1, Math.min( room + step, 10 ) );
+		else if (which == 2)    room = Math.max( 1, Math.min( room + step, 10 ) );
+		else                    event = Math.max( 0, Math.min( event + step, RoomEvent.ALL.length ) );
 		refresh();
 	}
 
@@ -176,6 +190,8 @@ public class WndMayhemDebug extends Window {
 		rows[0].text( Messages.get( this, "obols", Bank.obols ) );
 		rows[1].text( Messages.get( this, "level", Bank.classLevel( HeroClass.WARRIOR ) ) );
 		rows[2].text( Messages.get( this, "room", room ) );
+		rows[3].text( Messages.get( this, "event",
+				event == 0 ? Messages.get( this, "event_none" ) : RoomEvent.title( RoomEvent.ALL[event-1] ) ) );
 	}
 
 	private void show( StyledButton button, int index ){

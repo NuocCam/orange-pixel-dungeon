@@ -95,12 +95,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarScythe;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Whip;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.HeavyBoomerang;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfHaste;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
+import com.shatteredpixel.shatteredpixeldungeon.levels.EventLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.GooRoomLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RoomLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ShoreLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.PitfallTrap;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.events.LastGrave;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
@@ -128,6 +131,7 @@ public class RoomRun {
 	public static final int BOSS		= 4;
 	public static final int SMITH		= 5;
 	public static final int MASTER		= 6;
+	public static final int EVENT		= 7;
 
 	//omens
 	public static final int NONE		= 0;
@@ -173,6 +177,13 @@ public class RoomRun {
 	public static int type;
 	//what waits behind each door of this room
 	public static int[] doors;
+	//the one behind the event door you took, and all this run has met
+	public static Class event;
+	public static ArrayList<Class> met = new ArrayList<>();
+	//how you treated the wounded gnoll, until your next battle
+	public static int gnoll;
+	//what your last run carried, for its grave
+	public static ArrayList<Class> grave = new ArrayList<>();
 	//paid out, so it can't be saved again
 	public static boolean over;
 	public static ArrayList<Class> locked = new ArrayList<>();
@@ -207,6 +218,7 @@ public class RoomRun {
 	//what the debug window asked for, until the run is built
 	private static int jumpRoom;
 	private static int[] jumpRanks;
+	private static Class jumpEvent;
 	//the run has no save yet, so the bank still holds what it took
 	private static boolean unsaved;
 
@@ -225,6 +237,11 @@ public class RoomRun {
 		//what the run takes from the shore, it doesnt look at the bank again until it pays
 		Bank.load();
 		locked = unbought();
+		event = null;
+		met = new ArrayList<>();
+		gnoll = 0;
+		grave = new ArrayList<>();
+		if (!Bank.lastRuns.isEmpty()) grave.addAll( Arrays.asList( Bank.lastRuns.get( Bank.lastRuns.size()-1 ).gear ) );
 		artifactGiven = false;
 		debug = jumpRoom > 0 && DeviceCompat.isDebug();
 		web = new HashSet<>();
@@ -295,9 +312,16 @@ public class RoomRun {
 
 	//the debug window's way through the gate, with augments by their place in Augment.ALL
 	public static boolean leaveDebug( int room, int[] ranks ){
+		return leaveDebug( room, ranks, null );
+	}
+
+	//and into an event of this class, null for a plain room
+	public static boolean leaveDebug( int room, int[] ranks, Class event ){
 		if (!DeviceCompat.isDebug()) return false;
-		jumpRoom = room;
+		//events are never behind the first doors or goo's
+		jumpRoom = event != null && (room <= 2 || room == 10) ? 3 : room;
 		jumpRanks = ranks.clone();
+		jumpEvent = event;
 		if (leaveShore( NONE )) return true;
 		jumpRoom = 0;
 		return false;
@@ -314,6 +338,15 @@ public class RoomRun {
 		Dungeon.room = jumpRoom;
 		Dungeon.depth = depthOf( jumpRoom );
 		type = jumpRoom == 10 ? BOSS : BATTLE;
+		if (jumpEvent != null){
+			type = EVENT;
+			event = jumpEvent;
+			met.add( event );
+			//something to find in the grave, without a run before this one
+			if (event == LastGrave.class && grave.size() < 2){
+				grave = new ArrayList<Class>( Arrays.asList( Whip.class, LeatherArmor.class, RingOfHaste.class ) );
+			}
+		}
 		doors = rollDoors( jumpRoom + 1 );
 		paid = jumpRoom - 1;
 		while (hero.lvl < levels[jumpRoom-1]) hero.earnExp( hero.maxExp(), RoomRun.class );
@@ -455,9 +488,9 @@ public class RoomRun {
 			float smith = room >= 4 && !smithOffered ? 1 : 0;
 			//a rat skull draws elites too, 1 without it
 			float skull = Math.min( 2, RatSkull.exoticChanceMultiplier() );
-			float[] weights = {40, room >= 4 ? 14*skull : 0, 8, 7, 0, 2*smith, smith};
+			float[] weights = {40, room >= 4 ? 14*skull : 0, 8, 7, 0, 2*smith, smith, 14};
 			//the same quiet room is never entered twice in a row
-			if (type == SHOP || type == BLESSING) weights[type] = 0;
+			if (type == SHOP || type == BLESSING || type == EVENT) weights[type] = 0;
 
 			int first = Random.chances( weights );
 			int[] offer = {first};
@@ -484,6 +517,25 @@ public class RoomRun {
 		} finally {
 			Random.popGenerator();
 		}
+	}
+
+	//one not met yet this run, from its own generator so loading changes nothing
+	public static void pickEvent(){
+		ArrayList<Class> fit = new ArrayList<>();
+		for (Class c : RoomEvent.ALL){
+			if (((RoomEvent) Reflection.newInstance( c )).fits()) fit.add( c );
+		}
+		ArrayList<Class> fresh = new ArrayList<>( fit );
+		fresh.removeAll( met );
+		//all of them met, they start over
+		if (fresh.isEmpty()){
+			met.clear();
+			fresh = fit;
+		}
+		Random.pushGenerator( id + 1000L*Dungeon.room );
+		event = fresh.get( Random.Int( fresh.size() ) );
+		Random.popGenerator();
+		met.add( event );
 	}
 
 	//the doors behind one of these, the same roll moveOn makes once you take it
@@ -550,6 +602,7 @@ public class RoomRun {
 	public static Level newLevel(){
 		if (Dungeon.room == 0)  return new ShoreLevel();
 		if (type == BOSS)       return new GooRoomLevel();
+		if (type == EVENT)      return new EventLevel();
 		return new RoomLevel();
 	}
 
@@ -574,7 +627,12 @@ public class RoomRun {
 		type = doors[door];
 		Dungeon.room++;
 		Dungeon.depth = depthOf( Dungeon.room );
-		if (Dungeon.room % 10 == 1) rollFinds();
+		if (Dungeon.room % 10 == 1){
+			rollFinds();
+			//it stays in its own region
+			gnoll = 0;
+		}
+		if (type == EVENT) pickEvent();
 		doors = rollDoors( Dungeon.room + 1 );
 		Level level = Dungeon.newLevel();
 
@@ -630,6 +688,10 @@ public class RoomRun {
 	private static final String CLASS_LEVEL	= "class_level";
 	private static final String ABILITY		= "ability";
 	private static final String DEBUG		= "debug";
+	private static final String EVENT_CLASS	= "event";
+	private static final String MET			= "met";
+	private static final String GRAVE		= "grave";
+	private static final String GNOLL		= "gnoll";
 
 	public static void store( Bundle bundle ){
 		Bundle run = new Bundle();
@@ -660,6 +722,10 @@ public class RoomRun {
 		run.put( CLASS_LEVEL, classLevel );
 		run.put( ABILITY, ability );
 		run.put( DEBUG, debug );
+		if (event != null) run.put( EVENT_CLASS, event );
+		run.put( MET, met.toArray( new Class[0] ) );
+		run.put( GRAVE, grave.toArray( new Class[0] ) );
+		run.put( GNOLL, gnoll );
 		bundle.put( ROOM_RUN, run );
 	}
 
@@ -695,6 +761,13 @@ public class RoomRun {
 		classLevel = run.contains( CLASS_LEVEL ) ? run.getInt( CLASS_LEVEL ) : 1;
 		ability = run.getInt( ABILITY );
 		debug = run.getBoolean( DEBUG );
+		//nor do they have events
+		gnoll = run.getInt( GNOLL );
+		event = run.contains( EVENT_CLASS ) ? run.getClass( EVENT_CLASS ) : null;
+		met = new ArrayList<>();
+		if (run.contains( MET )) met.addAll( Arrays.asList( run.getClassArray( MET ) ) );
+		grave = new ArrayList<>();
+		if (run.contains( GRAVE )) grave.addAll( Arrays.asList( run.getClassArray( GRAVE ) ) );
 		over = false;
 		unsaved = false;
 	}

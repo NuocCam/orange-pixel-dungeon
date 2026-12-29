@@ -24,8 +24,16 @@ package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
@@ -78,6 +86,8 @@ public class Bank {
 		public boolean won;
 		public Class[] augments = new Class[0];
 		public int[] ranks = new int[0];
+		//what it carried, for the grave the next run can find
+		public Class[] gear = new Class[0];
 
 		//only for the window right after a run, not saved
 		public int rooms, purse, fromGold, total, exp, levelBefore, level;
@@ -87,6 +97,7 @@ public class Bank {
 		private static final String WON			= "won";
 		private static final String AUGMENTS	= "augments";
 		private static final String RANKS		= "ranks";
+		private static final String GEAR		= "gear";
 
 		@Override
 		public void storeInBundle( Bundle bundle ) {
@@ -95,6 +106,7 @@ public class Bank {
 			bundle.put( WON, won );
 			bundle.put( AUGMENTS, augments );
 			bundle.put( RANKS, ranks );
+			bundle.put( GEAR, gear );
 		}
 
 		@Override
@@ -104,6 +116,8 @@ public class Bank {
 			won = bundle.getBoolean( WON );
 			augments = bundle.getClassArray( AUGMENTS );
 			ranks = bundle.getIntArray( RANKS );
+			//runs from before there were graves
+			if (bundle.contains( GEAR )) gear = bundle.getClassArray( GEAR );
 		}
 	}
 
@@ -280,6 +294,26 @@ public class Bank {
 		return classLevel( cls ) / 3;
 	}
 
+	//equipped first, without what every hero of a class starts with or what was only lent
+	private static Class[] gear( Hero hero ){
+		Belongings b = hero.belongings;
+		ArrayList<Item> items = new ArrayList<>( Arrays.asList( b.weapon, b.armor, b.artifact, b.misc, b.ring, b.secondWep ) );
+		for (Item item : b) items.add( item );
+
+		ArrayList<Class> result = new ArrayList<>();
+		for (Item item : items){
+			boolean kind = (item instanceof MeleeWeapon && ((MeleeWeapon) item).tier > 1)
+					|| (item instanceof Armor && !(item instanceof ClothArmor))
+					|| item instanceof Ring || item instanceof Wand || item instanceof Artifact;
+			//class armor, the cloak and the tome are unique
+			if (kind && !item.unique && !item.given && result.size() < 12 && !result.contains( item.getClass() )
+					&& !Arrays.asList( RoomRun.UNUSED ).contains( item.getClass() )){
+				result.add( item.getClass() );
+			}
+		}
+		return result.toArray( new Class[0] );
+	}
+
 	//gold is what is left at the end and was picked up in rooms
 	public static Run payOut( long id, Hero hero, int purse, int gold, int room, int elites, int bosses, int tide, boolean won ){
 		load();
@@ -329,6 +363,7 @@ public class Bank {
 			if ((offered & (1L << i)) != 0) seen[i]++;
 		}
 
+		run.gear = gear( hero );
 		lastRuns.add( run );
 		if (lastRuns.size() > 10) lastRuns.remove( 0 );
 		count( run );

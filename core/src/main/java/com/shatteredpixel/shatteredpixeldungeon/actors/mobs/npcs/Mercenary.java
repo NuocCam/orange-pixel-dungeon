@@ -41,6 +41,8 @@ public class Mercenary extends DirectableAlly {
 	private int level = 6;
 	private int hiredAt = 6;
 	private float partialHeal = 0;
+	//rooms they stay, fewer for one who only pays a debt
+	public int term = 5;
 
 	public void setLevel( int depth ){
 		level = depth;
@@ -66,7 +68,7 @@ public class Mercenary extends DirectableAlly {
 
 	//paid for two new floors, or five rooms
 	public boolean done(){
-		if (Dungeon.rooms) return Dungeon.room >= hiredAt + 5;
+		if (Dungeon.rooms) return Dungeon.room >= hiredAt + term;
 		return Statistics.deepestFloor >= hiredAt + 2;
 	}
 
@@ -80,7 +82,7 @@ public class Mercenary extends DirectableAlly {
 	}
 
 	public void leave(){
-		GLog.i( Messages.get(this, "leave") );
+		GLog.i( Messages.get(this, term == 5 ? "leave" : "leave_freed") );
 		destroy();
 		if (sprite != null) sprite.die();
 	}
@@ -109,12 +111,14 @@ public class Mercenary extends DirectableAlly {
 
 	@Override
 	public String description() {
+		if (term != 5) return Messages.get(this, "desc_freed");
 		return Messages.get(this, Dungeon.rooms ? "desc_rooms" : "desc");
 	}
 
 	private static final String LEVEL = "merc_level";
 	private static final String HIRED_AT = "hired_at";
 	private static final String PARTIAL_HEAL = "partial_heal";
+	private static final String TERM = "term";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -122,6 +126,7 @@ public class Mercenary extends DirectableAlly {
 		bundle.put( LEVEL, level );
 		bundle.put( HIRED_AT, hiredAt );
 		bundle.put( PARTIAL_HEAL, partialHeal );
+		bundle.put( TERM, term );
 	}
 
 	@Override
@@ -129,6 +134,7 @@ public class Mercenary extends DirectableAlly {
 		level = bundle.getInt( LEVEL );
 		hiredAt = bundle.getInt( HIRED_AT );
 		partialHeal = bundle.getFloat( PARTIAL_HEAL );
+		if (bundle.contains( TERM )) term = bundle.getInt( TERM );
 		HT = 15 + 6*level;
 		defenseSkill = 4 + level;
 		super.restoreFromBundle( bundle );

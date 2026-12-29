@@ -20,6 +20,7 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Gnoll;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -74,7 +75,7 @@ public class FreedCaptive extends DirectableAlly {
 	@Override
 	protected boolean act() {
 		//slowly mends between fights, 2% every 10 turns like a hired sword
-		if (state != HUNTING && HP < HT){
+		if (!Dungeon.rooms && state != HUNTING && HP < HT){
 			partialHeal += HT * 0.002f;
 			if (partialHeal >= 1){
 				HP = Math.min( HT, HP + (int)partialHeal );
@@ -86,7 +87,7 @@ public class FreedCaptive extends DirectableAlly {
 
 	@Override
 	public void die( Object cause ) {
-		GLog.n( Messages.get( this, "died", template.name() ) );
+		GLog.n( Messages.get( this, Dungeon.rooms ? "died_rooms" : "died", template.name() ) );
 		super.die( cause );
 	}
 
@@ -97,7 +98,7 @@ public class FreedCaptive extends DirectableAlly {
 
 	@Override
 	public String description() {
-		return Messages.get( this, "desc", template.name() );
+		return Messages.get( this, Dungeon.rooms ? "desc_rooms" : "desc", template.name() );
 	}
 
 	private static final String KIND = "kind";
