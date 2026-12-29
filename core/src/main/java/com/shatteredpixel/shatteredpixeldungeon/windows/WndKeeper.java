@@ -23,7 +23,11 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ShoreKeeper;
+import com.shatteredpixel.shatteredpixeldungeon.items.DragonEgg;
+import com.shatteredpixel.shatteredpixeldungeon.items.HalfAnkh;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.MercContract;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.levels.ShoreLevel;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Augment;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.AugmentSet;
@@ -32,11 +36,14 @@ import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
@@ -53,10 +60,12 @@ public class WndKeeper extends Window {
 	private static final int WIDTH		= 122;
 	private static final int WIDTH_L	= 200;
 	private static final int BUTTON		= 34;
+	private static final int BOX		= 20;
 
-	//what is for sale, under the title and the obols
+	//what is for sale, under the header
 	private ScrollPane list;
-	private final ArrayList<Buy> buttons = new ArrayList<>();
+	//prices and slots
+	private final ArrayList<Tap> taps = new ArrayList<>();
 
 	public WndKeeper( ShoreKeeper keeper ) {
 		super();
@@ -97,37 +106,51 @@ public class WndKeeper extends Window {
 			return;
 		}
 
+		//your obols, on the title's line
 		Bank.load();
-		RenderedTextBlock obols = PixelScene.renderTextBlock(Messages.get(this, "obols", Bank.obols), 6);
+		RenderedTextBlock obols = PixelScene.renderTextBlock(Integer.toString(Bank.obols), 9);
 		obols.hardlight(TITLE_COLOR);
-		obols.setPos(0, pos + 4);
+		obols.setPos(width - obols.width(), title.top() + (title.height() - obols.height())/2);
+		PixelScene.align(obols);
 		add(obols);
-		pos = (float)Math.ceil(obols.bottom() + 1);
+		Image coin = coin();
+		coin.x = obols.left() - coin.width() - 2;
+		coin.y = title.top() + (title.height() - coin.height())/2;
+		PixelScene.align(coin);
+		add(coin);
+		title.setRect(0, 0, coin.x - 2, 0);
+
+		RenderedTextBlock hint = PixelScene.renderTextBlock(
+				Messages.get(this, keeper instanceof ShoreKeeper.Sigrun ? "hint_augments" : "hint"), 5);
+		hint.maxWidth(width);
+		hint.hardlight(0x999999);
+		hint.setPos(0, pos + 3);
+		add(hint);
+		pos = (float)Math.ceil(hint.bottom() + 3);
 
 		Component shelves = new Component();
 		float tall = 0;
 		//a little is left at the side for the scroll bar
 		for (int i = 0; i < racks; i++) {
+			float top = i == 0 ? 0 : (float)Math.ceil(tall) + 3;
 			tall = keeper instanceof ShoreKeeper.Dagna
-					? good(shelves, keeper, line, i, tall + 4, width - 3)
-					: rack(shelves, keeper, line, i, tall + 4, width - 3);
+					? good(shelves, keeper, line, i, top, width - 3)
+					: rack(shelves, keeper, line, i, top, width - 3);
 		}
-		tall = (float)Math.ceil(tall);
+		//one more, or the tails of the last letters get cut
+		tall = (float)Math.ceil(tall) + 1;
 		shelves.setSize(width, tall);
 
 		RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_BLK);
 		float most = (int)((Game.height - insets.top - insets.bottom) / camera.zoom - 20 - pos);
 		float shown = Math.min(tall, most);
 
-		//the pane takes every tap, so it has to find the button itself
+		//the pane takes every tap, so it has to find what was hit itself
 		list = new ScrollPane(shelves) {
 			@Override
 			public void onClick( float x, float y ) {
-				for (Buy buy : buttons) {
-					if (buy.active && buy.inside(x, y)) {
-						buy.click();
-						return;
-					}
+				for (Tap tap : taps) {
+					if (tap.tap(x, y)) return;
 				}
 			}
 		};
@@ -144,37 +167,70 @@ public class WndKeeper extends Window {
 		if (list != null) list.setRect(list.left(), list.top(), list.width(), list.height());
 	}
 
-	//one set of weapons, augments, artifacts or trinkets, with its price on the right
+	//one set of weapons, augments, artifacts or trinkets: name and price over a slot for each thing
 	private float rack( Component shelves, ShoreKeeper keeper, String line, int set, float top, int width ) {
 		AugmentSet book = keeper instanceof ShoreKeeper.Sigrun ? ShoreKeeper.Sigrun.BOOKS[set] : null;
 		boolean relics = keeper instanceof ShoreKeeper.Archibald;
 		String key = book != null ? null : "set_" + (relics ? RoomRun.RELIC_NAMES : RoomRun.SET_NAMES)[set];
 
-		String things = "";
-		for (Class thing : book != null ? Augment.ALL : (relics ? RoomRun.RELIC_SETS : RoomRun.WEAPON_SETS)[set]) {
-			if (book != null && ((Augment) Reflection.newInstance(thing)).set() != book) continue;
-			if (!things.isEmpty()) things += ", ";
-			things += Messages.get(thing, "name");
+		top = separator(shelves, top, width);
+		RenderedTextBlock name = PixelScene.renderTextBlock(book == null ? Messages.get(this, key) : book.title(), 8);
+		if (book != null) name.hardlight(book.color);
+		name.maxWidth(width - BUTTON - 3);
+		name.setPos(0, top + Math.max(0, (14 - name.height())/2));
+		PixelScene.align(name);
+		shelves.add(name);
+
+		if (book == null ? Bank.owned.contains(key) : ShoreKeeper.Sigrun.owns(book)) {
+			RenderedTextBlock owned = PixelScene.renderTextBlock(Messages.get(this, "owned"), 6);
+			owned.hardlight(0x66DD77);
+			owned.setPos(width - owned.width(), top + (14 - owned.height())/2);
+			PixelScene.align(owned);
+			shelves.add(owned);
+		} else {
+			int price = book != null ? book.price : relics ? ShoreKeeper.Archibald.price() : ShoreKeeper.Thomas.price();
+			Buy buy = new Buy(Integer.toString(price)) {
+				@Override
+				protected void onClick() {
+					boolean bought = book != null ? ShoreKeeper.Sigrun.buy(book)
+							: relics ? ShoreKeeper.Archibald.buy(set) : ShoreKeeper.Thomas.buy(set);
+					if (!bought) return;
+					if (Dungeon.level instanceof ShoreLevel) ((ShoreLevel) Dungeon.level).showRacks();
+					//they have something else to say once all is gone
+					boolean soldOut = book != null ? ShoreKeeper.Sigrun.soldOut() : relics && ShoreKeeper.Archibald.soldOut();
+					again(keeper, soldOut ? keeper.greet() : line);
+				}
+			};
+			buy.price(price);
+			place(shelves, buy, width - BUTTON, top, BUTTON);
 		}
 
-		boolean owned = book == null ? Bank.owned.contains(key) : ShoreKeeper.Sigrun.owns(book);
-		int price = book != null ? book.price : relics ? ShoreKeeper.Archibald.price() : ShoreKeeper.Thomas.price();
-		Buy buy = new Buy(owned ? Messages.get(this, "owned") : Integer.toString(price)) {
-			@Override
-			protected void onClick() {
-				boolean bought = book != null ? ShoreKeeper.Sigrun.buy(book)
-						: relics ? ShoreKeeper.Archibald.buy(set) : ShoreKeeper.Thomas.buy(set);
-				if (!bought) return;
-				if (Dungeon.level instanceof ShoreLevel) ((ShoreLevel) Dungeon.level).showRacks();
-				//they have something else to say once all is gone
-				boolean soldOut = book != null ? ShoreKeeper.Sigrun.soldOut() : relics && ShoreKeeper.Archibald.soldOut();
-				again(keeper, soldOut ? keeper.greet() : line);
-			}
-		};
-		if (!owned) buy.icon(new Image(Assets.Interfaces.ICONS, 160, 88, 7, 7));
-		buy.enable(!owned && Bank.obols >= price);
-		return row(shelves, book == null ? Messages.get(this, key) : book.title(),
-				book == null ? -1 : book.color, Messages.capitalize(things), buy, BUTTON, top, width);
+		float under = (float)Math.ceil(Math.max(name.bottom(), top + 14) + 2);
+		float across = 0;
+		for (Class thing : book != null ? Augment.ALL : (relics ? RoomRun.RELIC_SETS : RoomRun.WEAPON_SETS)[set]) {
+			Object it = Reflection.newInstance(thing);
+			if (book != null && ((Augment) it).set() != book) continue;
+			slot(shelves, thing, book != null ? ((Augment) it).image() : new ItemSprite((Item) it), across, under);
+			across += BOX + 2;
+		}
+		float bottom = under + BOX;
+		if (book == null) return bottom;
+
+		//and what the book's steps give
+		float pos = bottom + 3;
+		for (int step = 2; step <= 4; step++) {
+			WndAugmentPick.StepBox box = new WndAugmentPick.StepBox(step, book.color, true, false);
+			box.setPos(0, pos);
+			shelves.add(box);
+			RenderedTextBlock desc = PixelScene.renderTextBlock(book.desc(step), 6);
+			desc.maxWidth(width - 12);
+			desc.hardlight(0xBBBBBB);
+			desc.setPos(12, pos + 1);
+			PixelScene.align(desc);
+			shelves.add(desc);
+			pos = Math.max(box.bottom(), desc.bottom()) + 3;
+		}
+		return pos - 3;
 	}
 
 	//one of dagna's goods: a price, then take it or put it back
@@ -185,8 +241,23 @@ public class WndKeeper extends Window {
 		boolean trinket = key.equals("trinket");
 
 		String about = Messages.get(this, "good_" + key + "_line");
-		if (trinket && worn && Bank.trinket != null) {
-			about += "\n_" + Messages.titleCase(Messages.get(Bank.trinket, "name")) + "_";
+		//what is shown in the slot, and what a tap on it opens
+		Class item = null;
+		int holder = 0;
+		switch (key) {
+			case "pouch":		holder = ItemSpriteSheet.GOLD;			break;
+			case "ring":		holder = ItemSpriteSheet.RING_HOLDER;	break;
+			case "trinket":
+				holder = ItemSpriteSheet.TRINKET_HOLDER;
+				if (worn && Bank.trinket != null) {
+					item = Bank.trinket;
+					about += "\n_" + Messages.titleCase(Messages.get(Bank.trinket, "name")) + "_";
+				}
+				break;
+			case "jar":			item = SoulJar.class;		break;
+			case "contract":	item = MercContract.class;	break;
+			case "ankh":		item = HalfAnkh.class;		break;
+			case "egg":			item = DragonEgg.class;		break;
 		}
 
 		String label = !owned ? Integer.toString(ShoreKeeper.Dagna.PRICES[good])
@@ -206,34 +277,55 @@ public class WndKeeper extends Window {
 				if (trinket && !worn) GameScene.show(fresh.new WndPick(keeper, line));
 			}
 		};
-		if (!owned) buy.icon(new Image(Assets.Interfaces.ICONS, 160, 88, 7, 7));
-		buy.enable(owned || Bank.obols >= ShoreKeeper.Dagna.PRICES[good]);
+		if (!owned) buy.price(ShoreKeeper.Dagna.PRICES[good]);
 		//her words are longer than a price
-		return row(shelves, Messages.get(this, "good_" + key), -1, about, buy, BUTTON + 6, top, width);
-	}
+		int button = BUTTON + 6;
 
-	//a name over a few small words, with the button on the right
-	private float row( Component shelves, String title, int color, String about, Buy buy, int button, float top, int width ) {
-		RenderedTextBlock name = PixelScene.renderTextBlock(title, 7);
-		if (color != -1) name.hardlight(color);
-		name.maxWidth(width - button - 3);
-		name.setPos(0, top);
+		top = separator(shelves, top, width);
+		slot(shelves, item, item == null ? new ItemSprite(holder) : new ItemSprite((Item) Reflection.newInstance(item)), 0, top);
+
+		RenderedTextBlock name = PixelScene.renderTextBlock(Messages.get(this, "good_" + key), 8);
+		name.maxWidth(width - BOX - button - 6);
+		name.setPos(BOX + 3, top + Math.max(0, (14 - name.height())/2));
+		PixelScene.align(name);
 		shelves.add(name);
+		place(shelves, buy, width - button, top, button);
 
-		RenderedTextBlock text = PixelScene.renderTextBlock(about, 5);
-		text.maxWidth(width - button - 3);
-		text.hardlight(0xAAAAAA);
-		text.setPos(0, name.bottom() + 2);
+		RenderedTextBlock text = PixelScene.renderTextBlock(about, 6);
+		text.maxWidth(width - BOX - 3);
+		text.hardlight(0xBBBBBB);
+		text.setPos(BOX + 3, Math.max(name.bottom() + 2, buy.bottom() + 1));
+		PixelScene.align(text);
 		shelves.add(text);
 
-		float bottom = text.bottom();
-		buy.setRect(width - button, top + (bottom - top - 14)/2, button, 14);
+		return Math.max(top + BOX, text.bottom());
+	}
+
+	//a black line over a row, returns where the row starts
+	private float separator( Component shelves, float top, int width ) {
+		ColorBlock line = new ColorBlock(width, 1, 0xFF000000);
+		line.y = top;
+		shelves.add(line);
+		return top + 4;
+	}
+
+	private void place( Component shelves, Buy buy, float x, float y, int width ) {
+		buy.setRect(x, y, width, 14);
 		PixelScene.align(buy);
 		shelves.add(buy);
-		buttons.add(buy);
+		taps.add(buy);
+	}
 
-		//the button can be taller than a short row, and the pane would cut it
-		return Math.max(bottom, buy.bottom());
+	//like a slot in a bag. With an item or augment behind it, a tap says what it does
+	private void slot( Component shelves, Class what, Image picture, float x, float y ) {
+		Slot slot = new Slot(what, picture);
+		slot.setRect(x, y, BOX, BOX);
+		shelves.add(slot);
+		if (what != null) taps.add(slot);
+	}
+
+	private static Image coin() {
+		return new Image(Assets.Interfaces.ICONS, 160, 88, 7, 7);
 	}
 
 	//the same window, scrolled where it was
@@ -301,15 +393,72 @@ public class WndKeeper extends Window {
 		}
 	}
 
-	private static class Buy extends RedButton {
+	private interface Tap {
+		//false when it wasnt hit
+		boolean tap( float x, float y );
+	}
+
+	private static class Buy extends RedButton implements Tap {
 
 		Buy( String label ) {
 			super(label, 6);
 		}
 
-		void click() {
+		//too dear turns it off, but the price has to stay easy to read
+		void price( int price ) {
+			icon(coin());
+			if (Bank.obols >= price) return;
+			enable(false);
+			textColor(0xFF7766);
+			text.alpha(1f);
+			icon.alpha(1f);
+		}
+
+		@Override
+		public boolean tap( float x, float y ) {
+			if (!active || !inside(x, y)) return false;
 			Sample.INSTANCE.play(Assets.Sounds.CLICK);
 			onClick();
+			return true;
+		}
+	}
+
+	private static class Slot extends Component implements Tap {
+
+		private final Class what;
+		private final ColorBlock back;
+		private final Image picture;
+
+		Slot( Class what, Image picture ) {
+			this.what = what;
+			this.picture = picture;
+			//darker than in a bag, so it looks like something to tap
+			back = new ColorBlock(BOX, BOX, 0x50000000);
+			add(back);
+			add(picture);
+		}
+
+		@Override
+		protected void layout() {
+			back.x = x;
+			back.y = y;
+			picture.x = x + (width - picture.width())/2;
+			picture.y = y + (height - picture.height())/2;
+			PixelScene.align(picture);
+		}
+
+		@Override
+		public boolean tap( float x, float y ) {
+			if (!inside(x, y)) return false;
+			Sample.INSTANCE.play(Assets.Sounds.CLICK);
+			Object it = Reflection.newInstance(what);
+			if (it instanceof Augment) {
+				MayhemTab.about((Augment) it, "");
+			} else {
+				//identified without the hero, so nothing counts as found
+				GameScene.show(new WndInfoItem(((Item) it).identify(false)));
+			}
+			return true;
 		}
 	}
 }

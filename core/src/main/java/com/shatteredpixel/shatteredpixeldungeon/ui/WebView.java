@@ -22,6 +22,7 @@ package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.badlogic.gdx.graphics.Pixmap;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.Web;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -62,8 +63,7 @@ public class WebView extends Component {
 	//the regions in their order, then the middle
 	public static final int[] COLORS = {0xD75046, 0xE1AA46, 0x966ED7, 0x5FBE5F, 0x5096EB, 0xEBE196, 0xFF9933};
 
-	private static final int GOLD = 0xFFC846, NEXT = 0xD7D7CD, SHUT = 0x45474A, ROAD = 0x7FE0FF,
-			BACK = 0x0E0F11, DARK = 0x17181B;
+	private static final int GOLD = 0xFFC846, NEXT = 0xF0EBDC, ROAD = 0x7FE0FF, DARK = 0x14100E;
 
 	//half the size of a talent, by its kind
 	private static final float[] HALF = {15, 5.5f, 10, 21};
@@ -287,7 +287,7 @@ public class WebView extends Component {
 		mini.update();
 
 		back.count = 0;
-		back.rect( 0, 0, EDGE, solid( BACK ) );
+		back.rect( 0, 0, EDGE, solid( brown( 0.35f ) ) );
 		back.dirty = true;
 		look();
 	}
@@ -377,7 +377,7 @@ public class WebView extends Component {
 		shapes.count = 0;
 		//a soft tint for each region, and a dark middle
 		for (int i = 0; i < 6; i++){
-			int tint = shade( COLORS[i], 0.09f ) + 0x080808;
+			int tint = shade( COLORS[i], 0.08f ) + brown( 0.42f );
 			for (int step = 0; step < 10; step++){
 				double a = Math.toRadians( -150 + 60*i + 6*step ), b = Math.toRadians( -150 + 60*i + 6*(step+1) );
 				float ax = 420*(float)Math.cos(a), ay = 420*(float)Math.sin(a);
@@ -385,7 +385,11 @@ public class WebView extends Component {
 				shapes.quad( 0, 0, ax, ay, bx, by, bx, by, solid( tint ) );
 			}
 		}
-		shapes.rect( 0, 0, 44, uv( DISC, BACK ) );
+		for (int step = 0; step < 24; step++){
+			double a = Math.toRadians( 15*step ), b = Math.toRadians( 15*(step+1) );
+			float bx = 44*(float)Math.cos(b), by = 44*(float)Math.sin(b);
+			shapes.quad( 0, 0, 44*(float)Math.cos(a), 44*(float)Math.sin(a), bx, by, bx, by, solid( brown( 0.3f ) ) );
+		}
 
 		//lines, the ones which matter on top
 		int from = -1;
@@ -401,17 +405,18 @@ public class WebView extends Component {
 		for (int i = 0; i < Web.links.length; i += 2){
 			int a = Web.links[i], b = Web.links[i+1];
 			boolean hasA = owned.contains(a) || a == start, hasB = owned.contains(b) || b == start;
+			shapes.line( Web.x[a], Web.y[a], Web.x[b], Web.y[b], 4, solid( DARK ) );
 			if (hasA && hasB) continue;
-			shapes.line( Web.x[a], Web.y[a], Web.x[b], Web.y[b], 1.6f, solid( hasA || hasB ? 0x787054 : 0x3A3C3E ) );
+			shapes.line( Web.x[a], Web.y[a], Web.x[b], Web.y[b], 2, solid( brown( hasA || hasB ? 2.2f : 1.15f ) ) );
 		}
 		for (int i = 1; i < way.size(); i++){
 			int a = way.get(i-1), b = way.get(i);
-			shapes.line( Web.x[a], Web.y[a], Web.x[b], Web.y[b], 3, solid( ROAD ) );
+			shapes.line( Web.x[a], Web.y[a], Web.x[b], Web.y[b], 2, solid( ROAD ) );
 		}
 		for (int i = 0; i < Web.links.length; i += 2){
 			int a = Web.links[i], b = Web.links[i+1];
 			if ((owned.contains(a) || a == start) && (owned.contains(b) || b == start)){
-				shapes.line( Web.x[a], Web.y[a], Web.x[b], Web.y[b], 3, solid( GOLD ) );
+				shapes.line( Web.x[a], Web.y[a], Web.x[b], Web.y[b], 2, solid( GOLD ) );
 			}
 		}
 
@@ -428,29 +433,37 @@ public class WebView extends Component {
 
 			int shape = kind == Web.NAMED ? SQUARE : kind == Web.KEYSTONE ? DIAMOND : DISC;
 			//a ring around the picked one, a glow around what the search found
-			if (i == picked)  shapes.rect( wx, wy, half + (kind == Web.KEYSTONE ? 6 : 4), uv( shape, 0xFFFFFF ) );
-			else if (hit)     shapes.rect( wx, wy, half + (kind == Web.KEYSTONE ? 6 : 4), uv( shape, ROAD ) );
+			if (i == picked || hit){
+				shapes.rect( wx, wy, half + 3, uv( shape, half + 3, i == picked ? 0xFFFFFF : ROAD ) );
+			}
+			shapes.rect( wx, wy, half + 1, uv( shape, half + 1, DARK ) );
 
 			int rim = has ? GOLD
 					: onRoad ? ROAD
 					: next[i] ? NEXT
-					: kind == Web.SMALL ? (later ? shade( SHUT, 0.8f ) : SHUT)
-					: shade( color, later ? 0.4f : 0.65f );
-			if (kind == Web.START && i != start) rim = shade( color, 0.6f );
+					: kind == Web.SMALL ? brown( later ? 0.8f : 1.3f )
+					: kind == Web.START ? shade( color, 0.6f )
+					: shade( color, later ? 0.4f : 0.7f );
 			if (found != null && !hit) rim = shade( rim, 0.55f );
-			shapes.rect( wx, wy, half, uv( shape, rim ) );
 
 			if (kind == Web.SMALL){
-				float light = found != null ? (hit ? 0.95f : 0.25f)
-						: has ? 0.95f : next[i] || onRoad ? 0.6f : later ? 0.25f : 0.42f;
-				shapes.rect( wx, wy, half - 1.4f, uv( DISC, shade( color, light ) ) );
+				float light = found != null ? (hit ? 1 : 0.3f)
+						: has ? 1 : next[i] || onRoad ? 0.75f : later ? 0.3f : 0.5f;
+				shapes.rect( wx, wy, half, uv( DISC, half, rim ) );
+				shapes.rect( wx, wy, half - 1, uv( GEM, half - 1, shade( color, light ) ) );
 			} else if (kind == Web.START){
-				shapes.rect( wx, wy, half - 2, uv( DISC, DARK ) );
+				shapes.rect( wx, wy, half, uv( DISC, half, rim ) );
+				shapes.rect( wx, wy, half - 2, uv( DISC, half - 2, DARK ) );
 				RectF face = avatar( HeroClass.valueOf( Web.key[i].toUpperCase(Locale.ENGLISH) ), i == start );
-				shapes.quad( wx-7.2f, wy-9, wx+7.2f, wy-9, wx+7.2f, wy+9, wx-7.2f, wy+9, face );
+				shapes.quad( wx-6, wy-7.5f, wx+6, wy-7.5f, wx+6, wy+7.5f, wx-6, wy+7.5f, face );
 			} else {
-				shapes.rect( wx, wy, half - (kind == Web.KEYSTONE ? 3.5f : 1.5f), uv( shape, DARK ) );
+				if (kind == Web.KEYSTONE){
+					shapes.rect( wx, wy, half, uv( DIAMOND, half, rim ) );
+					shapes.rect( wx, wy, half - 2, uv( DIAMOND, half - 2, brown( 0.6f ) ) );
+				}
 				shapes.rect( wx, wy, 8, icon( Web.key[i], lit ) );
+				//the same frame as a talent button
+				if (kind == Web.NAMED) shapes.rect( wx, wy, half, button( rim ) );
 			}
 		}
 		shapes.dirty = true;
@@ -460,7 +473,7 @@ public class WebView extends Component {
 	public Image picture( int id ){
 		Image image = new Image( atlas() );
 		if (Web.kind[id] == Web.SMALL){
-			image.frame( uv( DISC, COLORS[Web.region[id]] ) );
+			image.frame( uv( GEM, 5, COLORS[Web.region[id]] ) );
 		} else if (Web.kind[id] == Web.START){
 			image.frame( avatar( HeroClass.valueOf( Web.key[id].toUpperCase(Locale.ENGLISH) ), true ) );
 		} else {
@@ -563,9 +576,9 @@ public class WebView extends Component {
 	// *** the picture of everything: shapes and icons painted as they are first needed ***
 
 	private static final String ATLAS = "mayhem_web";
-	private static final int DISC = 0, SQUARE = 1, DIAMOND = 2;
-	//cells of 32, 16 in a row
-	private static final int CELL = 32, SIZE = 512;
+	private static final int DISC = 0, SQUARE = 1, DIAMOND = 2, GEM = 3;
+	//cells of 48, 21 in a row
+	private static final int CELL = 48, SIZE = 1024;
 	private static final HashMap<Long, RectF> cells = new HashMap<>();
 	//painted since it was last sent to the graphics card
 	private static boolean stale;
@@ -581,41 +594,68 @@ public class WebView extends Component {
 	}
 
 	private static int shade( int color, float by ){
-		return ((int)(((color >> 16) & 0xFF) * by) << 16) | ((int)(((color >> 8) & 0xFF) * by) << 8)
-				| (int)((color & 0xFF) * by);
+		return (Math.min( 255, (int)(((color >> 16) & 0xFF) * by) ) << 16)
+				| (Math.min( 255, (int)(((color >> 8) & 0xFF) * by) ) << 8)
+				| Math.min( 255, (int)((color & 0xFF) * by) );
 	}
 
-	//one point in the middle of a disc, for lines and blocks
+	//the color inside the game's windows, which is grey in the old style
+	private static int brown( float by ){
+		return shade( TextureCache.get( Assets.Interfaces.chrome() ).bitmap.getPixel( 10, 10 ) >>> 8, by );
+	}
+
+	//one point in the middle of a square, for lines and blocks
 	private static RectF solid( int color ){
-		RectF disc = uv( DISC, color );
-		float u = (disc.left + disc.right)/2, v = (disc.top + disc.bottom)/2;
+		RectF square = uv( SQUARE, 4, color );
+		float u = (square.left + square.right)/2, v = (square.top + square.bottom)/2;
 		return new RectF( u, v, u, v );
 	}
 
-	private static RectF uv( int shape, int color ){
+	//hard pixels, one for each unit of the web
+	private static RectF uv( int shape, float half, int color ){
 		SmartTexture tx = atlas();
-		long key = ((long)shape << 32) | color;
+		int size = (int)(2*half);
+		long key = ((long)(shape*100 + size) << 32) | color;
 		RectF uv = cells.get( key );
 		if (uv != null) return uv;
 
-		int left = cells.size() % 16 * CELL, top = cells.size() / 16 * CELL;
-		for (int y = 0; y < CELL; y++){
-			for (int x = 0; x < CELL; x++){
-				//four samples a pixel, for soft edges
-				int in = 0;
-				for (int s = 0; s < 4; s++){
-					float dx = Math.abs( x + 0.25f + 0.5f*(s%2) - 16 ), dy = Math.abs( y + 0.25f + 0.5f*(s/2) - 16 );
-					boolean inside;
-					if (shape == DIAMOND)      inside = dx + dy <= 16;
-					else if (shape == SQUARE)  inside = Math.max( dx - 11, 0 )*Math.max( dx - 11, 0 )
-							+ Math.max( dy - 11, 0 )*Math.max( dy - 11, 0 ) <= 25;
-					else                       inside = dx*dx + dy*dy <= 256;
-					if (inside) in++;
+		int left = cells.size() % 21 * CELL, top = cells.size() / 21 * CELL;
+		for (int y = 0; y < size; y++){
+			for (int x = 0; x < size; x++){
+				float dx = Math.abs( x + 0.5f - half ), dy = Math.abs( y + 0.5f - half );
+				boolean inside;
+				if (shape == DIAMOND)      inside = dx + dy <= half;
+				else if (shape == SQUARE)  inside = dx + dy < size - 1;
+				else                       inside = dx*dx + dy*dy <= half*half;
+				int pixel = color;
+				if (shape == GEM){
+					//light from the top left
+					if (x + y < size*0.6f)       pixel = shade( color, 1.35f );
+					else if (x + y > size*1.25f) pixel = shade( color, 0.7f );
 				}
-				tx.bitmap.drawPixel( left + x, top + y, (color << 8) | (in*255/4) );
+				tx.bitmap.drawPixel( left + x, top + y, inside ? (pixel << 8) | 0xFF : 0 );
 			}
 		}
-		return keep( key, tx, left, top, CELL, CELL );
+		return keep( key, tx, left, top, size, size );
+	}
+
+	//the frame of a talent button in another color
+	private static RectF button( int color ){
+		SmartTexture tx = atlas();
+		long key = ((SPDSettings.orangeInterface() ? 5L : 6L) << 48) | color;
+		RectF uv = cells.get( key );
+		if (uv != null) return uv;
+
+		int left = cells.size() % 21 * CELL, top = cells.size() / 21 * CELL;
+		Pixmap source = TextureCache.get( Assets.Interfaces.talentButton() ).bitmap;
+		for (int y = 0; y < 20; y++){
+			for (int x = 0; x < 20; x++){
+				int pixel = source.getPixel( x, y );
+				int most = Math.max( pixel >>> 24, Math.max( (pixel >>> 16) & 0xFF, (pixel >>> 8) & 0xFF ) );
+				tx.bitmap.drawPixel( left + x, top + y, (shade( color, most/200f ) << 8) | (pixel & 0xFF) );
+			}
+		}
+		return keep( key, tx, left, top, 20, 20 );
 	}
 
 	private static RectF keep( long key, SmartTexture tx, int left, int top, int w, int h ){
@@ -631,7 +671,7 @@ public class WebView extends Component {
 		RectF uv = cells.get( key );
 		if (uv != null) return uv;
 
-		int left = cells.size() % 16 * CELL, top = cells.size() / 16 * CELL;
+		int left = cells.size() % 21 * CELL, top = cells.size() / 21 * CELL;
 		//kept by the cache, reading the png again for each icon is slow
 		Pixmap source = TextureCache.get( sheet ).bitmap;
 		for (int y = 0; y < h; y++){
@@ -650,7 +690,7 @@ public class WebView extends Component {
 
 	private static RectF icon( String name, boolean lit ){
 		int icon = PICTURES.containsKey( name ) ? PICTURES.get( name ) : 0;
-		long key = (3L << 32) | (icon*2 + (lit ? 1 : 0));
+		long key = (3L << 48) | (icon*2 + (lit ? 1 : 0));
 		if (icon >= 1000){
 			return cut( key, Assets.Interfaces.BUFFS_LARGE, (icon-1000)%16*16, (icon-1000)/16*16, 16, 16, lit );
 		}
@@ -659,7 +699,7 @@ public class WebView extends Component {
 
 	//the face of the hero, as on the save list in light armor
 	private static RectF avatar( HeroClass cls, boolean lit ){
-		return cut( (4L << 32) | (cls.ordinal()*2 + (lit ? 1 : 0)), cls.spritesheet(), 0, 15, 12, 15, lit );
+		return cut( (4L << 48) | (cls.ordinal()*2 + (lit ? 1 : 0)), cls.spritesheet(), 0, 15, 12, 15, lit );
 	}
 
 	// *** quads of one texture, drawn in one go ***

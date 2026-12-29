@@ -265,13 +265,18 @@ public class MayhemTab extends Component {
 		}
 
 		private void info(){
-			String text = "";
-			for (int rank = 1; rank <= augment.most(); rank++){
-				text += Messages.get( WndAugmentPick.class, "at_rank", rank ) + ": " + augment.desc( rank ) + "\n";
-			}
-			if (augment.costly()) text += "\n" + augment.cost( augment.most() ) + "\n";
-			text += "\n" + Messages.get( MayhemTab.class, "taken", Bank.taken[index] );
-			GameScene.show( new WndTitledMessage( augment.image(), augment.name(), text ) );
+			about( augment, "\n\n" + Messages.get( MayhemTab.class, "taken", Bank.taken[index] ) );
 		}
+	}
+
+	//every rank of an augment and what it costs you, sigrun's shop shows it too
+	public static void about( Augment augment, String more ){
+		String text = "";
+		for (int rank = 1; rank <= augment.most(); rank++){
+			if (rank > 1) text += "\n";
+			text += Messages.get( WndAugmentPick.class, "at_rank", rank ) + ": " + augment.desc( rank );
+		}
+		if (augment.costly()) text += "\n\n" + augment.cost( augment.most() );
+		GameScene.show( new WndTitledMessage( augment.image(), augment.name(), text + more ) );
 	}
 }

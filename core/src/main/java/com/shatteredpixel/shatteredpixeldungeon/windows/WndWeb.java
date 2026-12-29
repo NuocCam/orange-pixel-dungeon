@@ -63,6 +63,9 @@ public class WndWeb extends Window {
 	private static int picked = -1;
 	private static String word = "";
 
+	//the edge of the frame around the web
+	private static final int SIDE = 5;
+
 	private final HeroClass cls;
 	private final WebView view;
 
@@ -93,12 +96,17 @@ public class WndWeb extends Window {
 		resize( (int)((Game.width - insets.left - insets.right) / camera.zoom),
 				(int)((Game.height - insets.top - insets.bottom) / camera.zoom) );
 
-		ColorBlock shade = new ColorBlock( PixelScene.uiCamera.width, PixelScene.uiCamera.height, 0xFF0E0F11 );
+		ColorBlock shade = new ColorBlock( PixelScene.uiCamera.width, PixelScene.uiCamera.height, 0xFF000000 );
 		shade.camera = PixelScene.uiCamera;
 		add( shade );
 
 		boolean wide = PixelScene.landscape();
-		headHeight = wide ? 18 : 33;
+		headHeight = wide ? 21 : 36;
+
+		//the frame of any other window, as big as the screen
+		NinePatch frame = Chrome.get( Chrome.Type.WINDOW );
+		frame.size( width, height );
+		add( frame );
 
 		view = new WebView( cls ){
 			@Override
@@ -112,10 +120,7 @@ public class WndWeb extends Window {
 			}
 		};
 		add( view );
-		view.setRect( 0, headHeight, width, height - headHeight );
-
-		ColorBlock head = new ColorBlock( width, headHeight, 0xFF0A0A0A );
-		add( head );
+		view.setRect( SIDE, headHeight, width - 2*SIDE, height - headHeight - SIDE );
 
 		//Ivar himself, a tap on him closes it again
 		IconButton ivar = new IconButton( new ShoreKeeper.IvarSprite() ){
@@ -125,11 +130,11 @@ public class WndWeb extends Window {
 			}
 		};
 		add( ivar );
-		ivar.setRect( 0, 1, 17, 15 );
+		ivar.setRect( SIDE, 4, 17, 15 );
 
 		RenderedTextBlock name = PixelScene.renderTextBlock( Messages.titleCase( cls.title() ), wide ? 7 : 9 );
 		name.hardlight( TITLE_COLOR );
-		name.setPos( ivar.right() + 1, (17 - name.height()) / 2 );
+		name.setPos( ivar.right() + 1, 4 + (15 - name.height()) / 2 );
 		PixelScene.align( name );
 		add( name );
 
@@ -140,7 +145,7 @@ public class WndWeb extends Window {
 			}
 		};
 		add( close );
-		close.setRect( width - 15, 2, 13, 13 );
+		close.setRect( width - SIDE - 14, 5, 13, 13 );
 
 		points = PixelScene.renderTextBlock( 6 );
 		add( points );
@@ -290,10 +295,10 @@ public class WndWeb extends Window {
 		buyPoint.text( Messages.get( this, "buy_point", price ) );
 		buyPoint.enable( price > 0 && Bank.obols >= price );
 
-		float row = wide ? 9 : 25;
+		float row = wide ? 12 : 27;
 		float across = Math.max( 46, buyPoint.reqWidth() + 6 );
-		buyPoint.setRect( width - across - (wide ? 18 : 2), row - 7, across, 14 );
-		float left = wide ? buyPoint.left() - 4 - obols.width() - 9 - points.width() - 8 : 3;
+		buyPoint.setRect( width - SIDE - across - (wide ? 17 : 1), row - 7, across, 14 );
+		float left = wide ? buyPoint.left() - 4 - obols.width() - 9 - points.width() - 8 : SIDE + 2;
 		points.setPos( left, row - points.height()/2 );
 		PixelScene.align( points );
 		coin.x = wide ? points.right() + 8 : buyPoint.left() - 4 - obols.width() - 9;
@@ -339,10 +344,10 @@ public class WndWeb extends Window {
 	private void place(){
 		boolean wide = PixelScene.landscape();
 		if (card != null){
-			float across = wide ? 104 : Math.min( 150, width - 4 );
+			float across = wide ? 104 : Math.min( 150, width - 2*SIDE - 2 );
 			card.setRect( 0, 0, across, 0 );
-			float left = wide ? (far ? width - across - 2 : 2) : (width - across) / 2;
-			float top = wide || far ? height - card.height() - 2 : headHeight + 2;
+			float left = wide ? (far ? width - SIDE - across - 1 : SIDE + 1) : (width - across) / 2;
+			float top = wide || far ? height - SIDE - card.height() - 1 : headHeight + 2;
 			card.setRect( (int)left, (int)top, across, card.height() );
 		}
 
@@ -350,8 +355,8 @@ public class WndWeb extends Window {
 		boolean low = card != null && !wide && !far;
 		boolean rightSide = card != null && wide && far;
 
-		float at = rightSide ? width - 3*19 - 1 : 2;
-		float top = low ? height - 20 : headHeight + 2;
+		float at = rightSide ? width - SIDE - 3*19 : SIDE + 1;
+		float top = low ? height - SIDE - 19 : headHeight + 2;
 		for (StyledButton button : new StyledButton[]{fit, search, totals}){
 			button.setRect( at, top, 18, 18 );
 			at += 19;
@@ -359,12 +364,12 @@ public class WndWeb extends Window {
 		if (chip != null){
 			float across = chip.reqWidth() + 8;
 			//with no card it sits at the bottom, clear of the region names
-			chip.setRect( rightSide ? width - across - 2 : 2,
-					card == null ? height - 17 : low ? top - 17 : top + 20, across, 15 );
+			chip.setRect( rightSide ? width - SIDE - across - 1 : SIDE + 1,
+					card == null ? height - SIDE - 16 : low ? top - 17 : top + 20, across, 15 );
 		}
 
 		float map = view.minimapSize();
-		view.minimap( rightSide ? 2 : width - map - 2, low ? height - map - 2 : headHeight + 2 );
+		view.minimap( rightSide ? SIDE + 1 : width - SIDE - map - 1, low ? height - SIDE - map - 1 : headHeight + 2 );
 	}
 
 	@Override
