@@ -120,7 +120,7 @@ public class Freezing extends Blob {
 	
 	//legacy functionality from before this was a proper blob. Returns true if this cell is visible
 	public static boolean affect( int cell ) {
-		
+		LockRunes.chill( cell );
 		Char ch = Actor.findChar( cell );
 		if (ch != null) {
 			if (Dungeon.level.water[ch.pos]){
