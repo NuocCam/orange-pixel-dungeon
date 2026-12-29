@@ -59,8 +59,7 @@ public class StartScene extends PixelScene {
 	public void create() {
 		super.create();
 		
-		//mayhem only starts from the title screen list, never from an empty slot here
-		GamesInProgress.selectedMayhem = false;
+		//the alternative modes only start from the title screen list, never from an empty slot here
 		GamesInProgress.selectedOmenRoad = false;
 		GamesInProgress.selectedRooms = false;
 		GamesInProgress.selectedShore = false;
@@ -289,8 +288,6 @@ public class StartScene extends PixelScene {
 					}
 				} else if (!info.customSeed.isEmpty()){
 					steps.hardlight(1f, 1.5f, 0.67f);
-				} else if (info.mayhem){
-					steps.hardlight(2f, 1.1f, 0.4f);
 				} else if (info.omenRoad){
 					steps.hardlight(1.4f, 0.8f, 2f);
 				} else if (info.rooms){

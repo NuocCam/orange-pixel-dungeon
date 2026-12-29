@@ -21,10 +21,12 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.RoomRun;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.HeroSelectScene;
@@ -37,7 +39,6 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Image;
-import com.watabou.utils.DeviceCompat;
 
 //the list behind the alternative mode button, one row for each mode
 public class WndAltModes extends Window {
@@ -53,65 +54,48 @@ public class WndAltModes extends Window {
 		PixelScene.align( title );
 		add( title );
 
-		int floor = SPDSettings.mayhemBest();
-		String record;
-		if (floor == 0)         record = Messages.get(this, "best_none");
-		else if (floor > 10)    record = Messages.get(this, "best_won", SPDSettings.mayhemBestTurns());
-		else                    record = Messages.get(this, "best", floor);
-
 		float top = title.bottom() + 4;
 
-		//still being built, so debug builds only
-		if (DeviceCompat.isDebug()) {
-			RedButton rooms = new RedButton( Messages.get(this, "rooms") ){
-				@Override
-				protected void onClick() {
-					//carry on the run there is
-					int slot = -1;
-					for (GamesInProgress.Info info : GamesInProgress.checkAll()){
-						if (info.rooms) slot = info.slot;
-					}
-					if (slot == -1){
-						RoomRun.openShore();
-						return;
-					}
+		Bank.load();
+		int room = 0;
+		for (int best : Bank.bestRoom) room = Math.max( room, best );
 
-					GamesInProgress.curSlot = slot;
-					SPDSettings.intro( false );
-					Dungeon.hero = null;
-					Dungeon.daily = Dungeon.dailyReplay = false;
-					ActionIndicator.clearAction();
-					InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
-					ShatteredPixelDungeon.switchScene( InterlevelScene.class );
+		RedButton mayhem = new RedButton( Messages.get(this, "rooms") ){
+			@Override
+			protected void onClick() {
+				//carry on the run there is
+				int slot = -1;
+				for (GamesInProgress.Info info : GamesInProgress.checkAll()){
+					if (info.rooms) slot = info.slot;
 				}
-			};
-			rooms.icon( Icons.get( Icons.ENTER ) );
-			rooms.setRect( 0, top, WIDTH, 18 );
-			add( rooms );
-			top = rooms.bottom() + 4;
-		}
+				if (slot == -1){
+					showNotice();
+					return;
+				}
 
-		float bottom = addMode( top, Messages.get(this, "mayhem"), mayhemIcon(),
-				Messages.get(HeroSelectScene.class, "mayhem_desc"), record, true );
+				GamesInProgress.curSlot = slot;
+				Dungeon.hero = null;
+				Dungeon.daily = Dungeon.dailyReplay = false;
+				ActionIndicator.clearAction();
+				InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+				ShatteredPixelDungeon.switchScene( InterlevelScene.class );
+			}
+		};
+		float bottom = addMode( top, mayhem, mayhemIcon(),
+				room == 0 ? Messages.get(this, "best_none") : Messages.get(this, "best_room", room) );
 
-		floor = SPDSettings.omenRoadBest();
+		int floor = SPDSettings.omenRoadBest();
+		String record;
 		if (floor == 0)         record = Messages.get(this, "best_none");
 		else if (floor > 26)    record = Messages.get(this, "best_road_won");
 		else                    record = Messages.get(this, "best", floor);
 
-		bottom = addMode( bottom + 4, Messages.get(this, "omen_road"), omenRoadIcon(),
-				Messages.get(HeroSelectScene.class, "omen_road_desc"), record, false );
-
-		resize( WIDTH, (int)bottom );
-	}
-
-	//a mode's button and its record line under it, returns where the line ends
-	private float addMode( float top, String name, Image icon, String desc, String record, boolean mayhem ){
-		RedButton btn = new RedButton( name ){
+		RedButton omen = new RedButton( Messages.get(this, "omen_road") ){
 			@Override
 			protected void onClick() {
-				ShatteredPixelDungeon.scene().addToFront( new WndOptions( mayhem ? mayhemIcon() : omenRoadIcon(),
-						name, desc,
+				ShatteredPixelDungeon.scene().addToFront( new WndOptions( omenRoadIcon(),
+						Messages.get(WndAltModes.class, "omen_road"),
+						Messages.get(HeroSelectScene.class, "omen_road_desc"),
 						Messages.get(WndAltModes.class, "choose_hero"),
 						Messages.get(WndAltModes.class, "back") ){
 					@Override
@@ -125,13 +109,19 @@ public class WndAltModes extends Window {
 						}
 						GamesInProgress.selectedClass = null;
 						GamesInProgress.curSlot = slot;
-						GamesInProgress.selectedMayhem = mayhem;
-						GamesInProgress.selectedOmenRoad = !mayhem;
+						GamesInProgress.selectedOmenRoad = true;
 						ShatteredPixelDungeon.switchScene( HeroSelectScene.class );
 					}
 				} );
 			}
 		};
+		bottom = addMode( bottom + 4, omen, omenRoadIcon(), record );
+
+		resize( WIDTH, (int)bottom );
+	}
+
+	//a mode's button and its record line under it, returns where the line ends
+	private float addMode( float top, RedButton btn, Image icon, String record ){
 		btn.icon( icon );
 		btn.setRect( 0, top, WIDTH, 18 );
 		add( btn );
@@ -143,6 +133,23 @@ public class WndAltModes extends Window {
 		add( best );
 
 		return best.bottom();
+	}
+
+	//shown each time you set out for the shore from here, while the mode is a test
+	private static void showNotice(){
+		//the same face as on the about screen
+		Image logo = new Image( Assets.Interfaces.ORANGE_AVATAR );
+		logo.scale.set( 0.5f );
+		ShatteredPixelDungeon.scene().addToFront( new WndOptions( logo,
+				Messages.get(WndAltModes.class, "notice_title"),
+				Messages.get(WndAltModes.class, "notice_body"),
+				Messages.get(WndAltModes.class, "enter"),
+				Messages.get(WndAltModes.class, "back") ){
+			@Override
+			protected void onSelect( int index ) {
+				if (index == 0) RoomRun.openShore();
+			}
+		} );
 	}
 
 	private static Image omenRoadIcon(){

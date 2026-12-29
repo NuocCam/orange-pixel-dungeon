@@ -27,11 +27,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Awareness;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSight;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedLargeArea;
@@ -261,16 +259,13 @@ public class Dungeon {
 	public static boolean graveyard;
 	public static boolean frozen;
 
-	//the ten floor sprint, set at the start of a run and never changed after
-	public static boolean mayhem;
-
-	//the full run where every floor has a feeling, also set at the start and never changed
+	//the full run where every floor has a feeling, set at the start of a run and never changed after
 	public static boolean omenRoad;
 
-	//the first hidden floor is the dragon's hoard, set at the start of a run like mayhem
+	//the first hidden floor is the dragon's hoard, set at the start of a run like the omen road
 	public static boolean dragonOath;
 
-	//a run through single rooms, set at the start like mayhem
+	//a run through single rooms, set at the start like the omen road
 	public static boolean rooms;
 	//0 is the shore
 	public static int room;
@@ -365,13 +360,12 @@ public class Dungeon {
 		initialVersion = version = Game.versionCode;
 		//daily runs have to stay the same for everyone
 		rooms = !daily && GamesInProgress.selectedRooms;
-		mayhem = !rooms && !daily && GamesInProgress.selectedMayhem;
-		omenRoad = !rooms && !daily && !mayhem && GamesInProgress.selectedOmenRoad;
+		omenRoad = !rooms && !daily && GamesInProgress.selectedOmenRoad;
 		room = 0;
 		if (rooms && !GamesInProgress.selectedShore) RoomRun.start();
 		dragonOath = false;
-		//mayhem has its own scaling, and the omen road is meant to be played as it is
-		challenges = rooms || mayhem || omenRoad ? 0 : SPDSettings.challenges();
+		//rooms have their own scaling, and the omen road is meant to be played as it is
+		challenges = rooms || omenRoad ? 0 : SPDSettings.challenges();
 		//and no oath in a daily either
 		if (daily) challenges &= ~Challenges.DRAGON_OATH;
 		mobsToChampion = 1;
@@ -453,8 +447,6 @@ public class Dungeon {
 			hero.updateHT( false );
 			new DragonEgg().collect( hero.belongings.backpack );
 		}
-
-		if (mayhem) Buff.affect( hero, MayhemTracker.class );
 	}
 
 	//a run sworn before the oath was a challenge. No debuff, but no badges either
@@ -806,7 +798,6 @@ public class Dungeon {
 	private static final String JUNGLE		= "jungle";
 	private static final String GRAVEYARD	= "graveyard";
 	private static final String FROZEN		= "frozen";
-	private static final String MAYHEM		= "mayhem";
 	private static final String OMEN_ROAD	= "omen_road";
 	private static final String ROOMS		= "rooms";
 	private static final String ROOM		= "room";
@@ -841,7 +832,6 @@ public class Dungeon {
 			bundle.put( JUNGLE, jungle );
 			bundle.put( GRAVEYARD, graveyard );
 			bundle.put( FROZEN, frozen );
-			bundle.put( MAYHEM, mayhem );
 			bundle.put( OMEN_ROAD, omenRoad );
 			bundle.put( ROOMS, rooms );
 			bundle.put( ROOM, room );
@@ -966,7 +956,6 @@ public class Dungeon {
 		jungle = bundle.getBoolean( JUNGLE );
 		graveyard = bundle.getBoolean( GRAVEYARD );
 		frozen = bundle.getBoolean( FROZEN );
-		mayhem = bundle.getBoolean( MAYHEM );
 		omenRoad = bundle.getBoolean( OMEN_ROAD );
 		dragonOath = bundle.getBoolean( DRAGON_OATH );
 		rooms = bundle.getBoolean( ROOMS );
@@ -1131,7 +1120,6 @@ public class Dungeon {
 		info.jungle = bundle.getBoolean( JUNGLE );
 		info.graveyard = bundle.getBoolean( GRAVEYARD );
 		info.frozen = bundle.getBoolean( FROZEN );
-		info.mayhem = bundle.getBoolean( MAYHEM );
 		info.omenRoad = bundle.getBoolean( OMEN_ROAD );
 		info.rooms = bundle.getBoolean( ROOMS );
 		info.room = bundle.getInt( ROOM );

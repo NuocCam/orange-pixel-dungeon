@@ -84,7 +84,6 @@ public class TitleScene extends PixelScene {
 		super.create();
 
 		//only the alternative mode window turns this on
-		GamesInProgress.selectedMayhem = false;
 		GamesInProgress.selectedOmenRoad = false;
 		GamesInProgress.selectedRooms = false;
 		GamesInProgress.selectedShore = false;

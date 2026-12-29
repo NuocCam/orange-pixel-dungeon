@@ -23,8 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
@@ -74,11 +72,6 @@ public enum Rankings {
 	
 	public ArrayList<Record> records;
 	public int lastRecord;
-	//mayhem descent runs are ten floors long, so they get a table of their own
-	public ArrayList<Record> mayhemRecords;
-	public int lastMayhem = -1;
-	//not saved, lets the rankings screen open on the table the last run went into
-	public boolean latestWasMayhem = false;
 	public int totalNumber;
 	public int wonNumber;
 
@@ -134,12 +127,10 @@ public enum Rankings {
 		rec.score       = calculateScore();
 		rec.customSeed  = Dungeon.customSeedText;
 		rec.daily       = Dungeon.daily;
-		rec.mayhem      = Dungeon.mayhem;
 		rec.omenRoad    = Dungeon.omenRoad;
 		//only the old kind of oath run gets its own mark, the challenge counts like the rest
 		rec.oath        = Dungeon.legacyOath();
 		//not from debug runs, and a custom seed could be replayed for a fast win
-		if (rec.mayhem && !DeviceCompat.isDebug() && rec.customSeed.isEmpty()) MayhemTracker.record( win );
 		if (rec.omenRoad && !DeviceCompat.isDebug() && rec.customSeed.isEmpty()) {
 			int floor = win ? 27 : Math.min( Statistics.deepestFloor, 26 );
 			if (floor > SPDSettings.omenRoadBest()) SPDSettings.omenRoadBest( floor );
@@ -167,16 +158,9 @@ public enum Rankings {
 			return;
 		}
 
-		latestWasMayhem = rec.mayhem;
-		if (rec.mayhem){
-			lastMayhem = insert( mayhemRecords, rec );
-			lastRecord = -1;
-		} else {
-			lastRecord = insert( records, rec );
-			lastMayhem = -1;
-		}
+		lastRecord = insert( records, rec );
 
-		if (rec.customSeed.isEmpty() && !rec.mayhem && !rec.omenRoad && !rec.oath) {
+		if (rec.customSeed.isEmpty() && !rec.omenRoad && !rec.oath) {
 			totalNumber++;
 			if (win) {
 				wonNumber++;
@@ -289,7 +273,6 @@ public enum Rankings {
 	public static final String CHALLENGES   = "challenges";
 	public static final String GAME_VERSION = "game_version";
 	public static final String SEED         = "seed";
-	public static final String MAYHEM       = "mayhem";
 	public static final String OMEN_ROAD    = "omen_road";
 	public static final String DRAGON_OATH  = "dragon_oath";
 	public static final String CUSTOM_SEED	= "custom_seed";
@@ -297,7 +280,6 @@ public enum Rankings {
 	public static final String DAILY_REPLAY	= "daily_replay";
 	public static final String HIDDEN_DEPTHS = "hidden_depths";
 	public static final String HIDDEN_KINDS  = "hidden_kinds";
-	public static final String AUGMENTS      = "augments";
 
 	public void saveGameData(Record rec){
 		if (Dungeon.hero == null){
@@ -329,19 +311,12 @@ public enum Rankings {
 			}
 		}
 
-		//the journey tab shows these, the augments are buffs so they have to be read before buffs go
-		//an old record saved again after an update has neither loaded any more, so they're kept
-		if (old != null && old.contains( AUGMENTS )){
-			rec.gameData.put( AUGMENTS, old.getClassArray( AUGMENTS ) );
+		//the journey tab shows these
+		//an old record saved again after an update has none loaded any more, so they're kept
+		if (old != null && old.contains( HIDDEN_DEPTHS )){
 			rec.gameData.put( HIDDEN_DEPTHS, old.getIntArray( HIDDEN_DEPTHS ) );
 			rec.gameData.put( HIDDEN_KINDS, old.getStringArray( HIDDEN_KINDS ) );
 		} else {
-			ArrayList<Class> augments = new ArrayList<>();
-			for (MayhemAugment a : MayhemTracker.augments(Dungeon.hero)){
-				augments.add(a.getClass());
-			}
-			rec.gameData.put( AUGMENTS, augments.toArray(new Class[0]) );
-
 			SparseArray<HiddenLevel.Kind> hidden = HiddenLevel.visited();
 			int[] hiddenDepths = hidden.keyArray();
 			String[] hiddenKinds = new String[hiddenDepths.length];
@@ -394,7 +369,6 @@ public enum Rankings {
 		rec.gameData.put( CUSTOM_SEED, Dungeon.customSeedText );
 		rec.gameData.put( DAILY, Dungeon.daily );
 		rec.gameData.put( DAILY_REPLAY, Dungeon.dailyReplay );
-		rec.gameData.put( MAYHEM, Dungeon.mayhem );
 		rec.gameData.put( OMEN_ROAD, Dungeon.omenRoad );
 		rec.gameData.put( DRAGON_OATH, Dungeon.dragonOath );
 	}
@@ -441,14 +415,12 @@ public enum Rankings {
 			Dungeon.customSeedText = rec.gameData.getString(CUSTOM_SEED);
 			Dungeon.daily = rec.gameData.getBoolean(DAILY);
 			Dungeon.dailyReplay = rec.gameData.getBoolean(DAILY_REPLAY);
-			Dungeon.mayhem = rec.gameData.getBoolean(MAYHEM);
 			Dungeon.omenRoad = rec.gameData.getBoolean(OMEN_ROAD);
 			Dungeon.dragonOath = rec.gameData.getBoolean(DRAGON_OATH);
 		} else {
 			Dungeon.seed = -1;
 			Dungeon.customSeedText = "";
 			Dungeon.daily = Dungeon.dailyReplay = false;
-			Dungeon.mayhem = false;
 			Dungeon.omenRoad = false;
 			Dungeon.dragonOath = false;
 		}
@@ -458,8 +430,6 @@ public enum Rankings {
 	private static final String LATEST	= "latest";
 	private static final String TOTAL	= "total";
 	private static final String WON     = "won";
-	private static final String MAYHEM_RECORDS = "mayhem_records";
-	private static final String LATEST_MAYHEM  = "latest_mayhem";
 
 	public static final String LATEST_DAILY	        = "latest_daily";
 	public static final String DAILY_HISTORY_DATES  = "daily_history_dates";
@@ -471,8 +441,6 @@ public enum Rankings {
 		bundle.put( LATEST, lastRecord );
 		bundle.put( TOTAL, totalNumber );
 		bundle.put( WON, wonNumber );
-		bundle.put( MAYHEM_RECORDS, mayhemRecords );
-		bundle.put( LATEST_MAYHEM, lastMayhem );
 
 		bundle.put(LATEST_DAILY, latestDaily);
 
@@ -502,8 +470,6 @@ public enum Rankings {
 		}
 		
 		records = new ArrayList<>();
-		mayhemRecords = new ArrayList<>();
-		lastMayhem = -1;
 		
 		try {
 			Bundle bundle = FileUtils.bundleFromFile( RANKINGS_FILE );
@@ -513,24 +479,12 @@ public enum Rankings {
 			}
 			lastRecord = bundle.getInt( LATEST );
 
-			if (bundle.contains( MAYHEM_RECORDS )){
-				for (Bundlable record : bundle.getCollection( MAYHEM_RECORDS )) {
-					mayhemRecords.add( (Record)record );
-				}
-				lastMayhem = bundle.getInt( LATEST_MAYHEM );
-			} else {
-				//from before v2.0.0 mayhem runs sat in the main table, move them across
-				Record latest = lastRecord >= 0 && lastRecord < records.size() ? records.get( lastRecord ) : null;
-				for (Record rec : records.toArray( new Record[0] )){
-					if (rec.mayhem){
-						records.remove( rec );
-						mayhemRecords.add( rec );
-					}
-				}
-				Collections.sort( mayhemRecords, scoreComparator );
-				lastRecord = records.indexOf( latest );
-				lastMayhem = mayhemRecords.indexOf( latest );
+			//mayhem descent is gone, and its ten floor runs dont fit this table
+			Record latest = lastRecord >= 0 && lastRecord < records.size() ? records.get( lastRecord ) : null;
+			for (Record rec : records.toArray( new Record[0] )){
+				if (rec.mayhem) records.remove( rec );
 			}
+			lastRecord = records.indexOf( latest );
 			
 			totalNumber = bundle.getInt( TOTAL );
 			if (totalNumber == 0) {
@@ -570,9 +524,7 @@ public enum Rankings {
 	//clears all loaded data
 	public void unload(){
 		records = null;
-		mayhemRecords = null;
 		lastRecord = totalNumber = wonNumber = 0;
-		lastMayhem = -1;
 		latestDaily = null;
 	}
 	
@@ -623,9 +575,6 @@ public enum Rankings {
 
 		public String desc(){
 			if (win){
-				if (mayhem){
-					return Messages.get(this, "mayhem_won");
-				}
 				if (oath){
 					return Messages.get(this, "oath_won");
 				}
@@ -692,7 +641,6 @@ public enum Rankings {
 			bundle.put( SCORE, score );
 			bundle.put( SEED, customSeed );
 			bundle.put( DAILY, daily );
-			bundle.put( MAYHEM, mayhem );
 			bundle.put( OMEN_ROAD, omenRoad );
 			bundle.put( OATH, oath );
 

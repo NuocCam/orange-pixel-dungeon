@@ -103,7 +103,7 @@ public class Regeneration extends Buff {
 					delay /= SaltCube.healthRegenMultiplier();
 				}
 
-				partialRegen += MayhemAugment.regenFactor( target ) / delay;
+				partialRegen += 1f / delay;
 
 				if (partialRegen >= 1) {
 					target.HP += (int)partialRegen;

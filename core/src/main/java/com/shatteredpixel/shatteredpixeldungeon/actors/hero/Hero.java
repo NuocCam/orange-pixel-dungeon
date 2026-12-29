@@ -24,7 +24,6 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Lone;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulDrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AscendantCitrine;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MedicKit;
@@ -1714,7 +1713,6 @@ public class Hero extends Char {
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		if (Dungeon.mayhem) MayhemAugment.Bloodthirst.drink( this, enemy, damage );
 		if (Dungeon.rooms) RoomTracker.onHit( this, enemy, damage );
 		//a blazing weapon only sets its fire further down
 		boolean lit = enemy.buff( Burning.class ) != null;
@@ -1972,7 +1970,6 @@ public class Hero extends Char {
 		//the warden takes his own, much bigger share
 		if (src instanceof Char && !(src instanceof RimeWarden) || src instanceof Hailcaller.Hail) HearthLantern.drain(5);
 
-		if (Dungeon.mayhem) MayhemAugment.LastStand.check(this);
 		if (Dungeon.rooms && !(src instanceof Hunger)) RoomTracker.onHurt(this);
 
 		//an egg in your bag gets hit just as hard, by whatever got past your shield
@@ -2512,9 +2509,9 @@ public class Hero extends Char {
 	
 	@Override
 	protected synchronized void onRemove() {
-		//same as super, except we retain charger and mayhem augments for rankings purposes
+		//same as super, except we retain charger and room augments for rankings purposes
 		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger || buff instanceof MayhemAugment || buff instanceof RoomTracker
+			if (buff instanceof MeleeWeapon.Charger || buff instanceof RoomTracker
 					|| buff instanceof Augment){
 				Actor.remove(buff);
 			} else {
@@ -2725,7 +2722,6 @@ public class Hero extends Char {
 
 		if (travelling && pos != from) ChargingHorn.onStep(this, pos - from);
 		if (travelling && pos != from) Lance.onStep(this);
-		if (Dungeon.mayhem && travelling && pos != from) MayhemAugment.EmberTrail.step(this, from);
 		if (Dungeon.rooms && travelling && pos != from) Wildfire.EmberTrail.step(this, from);
 		if (Dungeon.rooms && travelling && pos != from) Unseen.EchoStep.step(this);
 		

@@ -55,6 +55,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.MobInfo;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -82,7 +83,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
-import com.watabou.utils.DeviceCompat;
+import com.watabou.utils.FileUtils;
 import com.watabou.utils.RectF;
 import com.watabou.utils.Reflection;
 
@@ -147,8 +148,9 @@ public class WndJournal extends WndTabbed {
 		badgesTab.setRect(0, 0, width, height);
 		badgesTab.updateList();
 
-		//only where the mode can be opened, see WndAltModes
-		if (DeviceCompat.isDebug()) {
+		//only once you have been to the shore, so nobody else finds an empty page.
+		//the ferryman writes the bank when he first greets you
+		if (FileUtils.fileExists( Bank.BANK_FILE )) {
 			mayhemTab = new MayhemTab();
 			add(mayhemTab);
 			mayhemTab.setRect(0, 0, width, height);

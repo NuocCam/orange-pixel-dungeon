@@ -146,10 +146,7 @@ public class HeroSelectScene extends PixelScene {
 
 		String titleKey = "title";
 		int titleColor = Window.TITLE_COLOR;
-		if (GamesInProgress.selectedMayhem){
-			titleKey = "mayhem_title";
-			titleColor = 0xFF9933;
-		} else if (GamesInProgress.selectedOmenRoad){
+		if (GamesInProgress.selectedOmenRoad){
 			titleKey = "omen_road_title";
 			titleColor = OMEN_ROAD_COLOR;
 		}
@@ -416,8 +413,6 @@ public class HeroSelectScene extends PixelScene {
 	private void updateOptionsColor(){
 		if (!SPDSettings.customSeed().isEmpty()){
 			btnOptions.icon().hardlight(1f, 1.5f, 0.67f);
-		} else if (GamesInProgress.selectedMayhem){
-			btnOptions.icon().hardlight(2f, 1.1f, 0.4f);
 		} else if (GamesInProgress.selectedOmenRoad){
 			btnOptions.icon().hardlight(1.4f, 0.8f, 2f);
 		} else if (SPDSettings.challenges() != 0){
@@ -705,7 +700,7 @@ public class HeroSelectScene extends PixelScene {
 			buttons.add(seedButton);
 			add(seedButton);
 
-			if (!GamesInProgress.selectedMayhem && !GamesInProgress.selectedOmenRoad) {
+			if (!GamesInProgress.selectedOmenRoad) {
 				StyledButton dailyButton = new StyledButton(Chrome.Type.BLANK, Messages.get(HeroSelectScene.class, "daily"), 6){
 
 					private static final long SECOND = 1000;
@@ -849,8 +844,8 @@ public class HeroSelectScene extends PixelScene {
 					@Override
 					protected void onClick() {
 
-						//no challenges to randomize in mayhem
-						if (!GamesInProgress.selectedMayhem && !GamesInProgress.selectedOmenRoad
+						//no challenges to randomize on the omen road
+						if (!GamesInProgress.selectedOmenRoad
 								&& (Badges.isUnlocked(Badges.Badge.VICTORY) || DeviceCompat.isDebug())){
 							ShatteredPixelDungeon.scene().addToFront(new WndRandomize());
 						} else {

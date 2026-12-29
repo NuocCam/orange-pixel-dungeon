@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpinningOrange;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
+import com.shatteredpixel.shatteredpixeldungeon.mayhem.Bank;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
@@ -50,7 +51,6 @@ import com.watabou.noosa.audio.Music;
 import com.watabou.utils.FileUtils;
 import com.watabou.utils.RectF;
 
-import java.util.ArrayList;
 import java.util.Collections;
 
 public class WelcomeScene extends PixelScene {
@@ -160,6 +160,9 @@ public class WelcomeScene extends PixelScene {
 					if (GamesInProgress.curSlot == -1 || Rankings.INSTANCE.totalNumber > 0){
 						SPDSettings.intro(false);
 						ShatteredPixelDungeon.switchScene(TitleScene.class);
+					//hero select has no way back during the tutorial, and a room run may be waiting
+					} else if (FileUtils.fileExists( Bank.BANK_FILE )){
+						ShatteredPixelDungeon.switchScene(TitleScene.class);
 					} else {
 						ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
 					}
@@ -251,9 +254,7 @@ public class WelcomeScene extends PixelScene {
 
 			try {
 				Rankings.INSTANCE.load();
-				ArrayList<Rankings.Record> all = new ArrayList<>( Rankings.INSTANCE.records );
-				all.addAll( Rankings.INSTANCE.mayhemRecords );
-				for (Rankings.Record rec : all){
+				for (Rankings.Record rec : Rankings.INSTANCE.records){
 					try {
 						Rankings.INSTANCE.loadGameData(rec);
 						Rankings.INSTANCE.saveGameData(rec);
@@ -274,7 +275,6 @@ public class WelcomeScene extends PixelScene {
 					}
 				}
 				Collections.sort(Rankings.INSTANCE.records, Rankings.scoreComparator);
-				Collections.sort(Rankings.INSTANCE.mayhemRecords, Rankings.scoreComparator);
 				Rankings.INSTANCE.save();
 			} catch (Exception e) {
 				//if we encounter a fatal error, then just clear the rankings

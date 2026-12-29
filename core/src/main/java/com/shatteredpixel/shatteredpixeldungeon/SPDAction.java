@@ -235,7 +235,9 @@ public class SPDAction extends GameAction {
 					//if we have no custom key here, find the first one from defaults and merge it
 					for (int i : defaults.keySet()){
 						if (defaults.get(i) == a){
-							merged.put(i, defaults.remove(i));
+							//an action from a newer version mustn't take a key you gave to another one
+							if (merged.containsKey(i))  defaults.remove(i);
+							else                        merged.put(i, defaults.remove(i));
 							break;
 						}
 					}

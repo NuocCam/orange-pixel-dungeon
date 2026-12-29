@@ -57,7 +57,9 @@ public class WndRunEnd extends Window {
 		add(title);
 
 		String body = Messages.get(this, "room", Dungeon.room);
-		if (!RoomRun.won) {
+		if (RoomRun.won) {
+			body += "\n" + Messages.get(this, "more_later");
+		} else {
 			if (RoomRun.killer == null) {
 				body += "\n" + Messages.get(this, "gave_up");
 			} else {

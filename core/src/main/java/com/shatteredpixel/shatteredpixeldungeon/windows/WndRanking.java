@@ -30,7 +30,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -65,7 +64,6 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.DeviceCompat;
-import com.watabou.utils.Reflection;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -469,7 +467,7 @@ public class WndRanking extends WndTabbed {
 		}
 	}
 
-	//orange's own run details: the hidden floors you walked into and the mayhem augments you took
+	//orange's own run details: the hidden floors you walked into
 	private class JourneyTab extends Group{
 
 		private static final int GAP = 4;
@@ -506,33 +504,6 @@ public class WndRanking extends WndTabbed {
 						pos = line.bottom() + 2;
 					}
 					pos += GAP;
-				}
-			}
-
-			Class[] augments = data.contains(Rankings.AUGMENTS) ? data.getClassArray(Rankings.AUGMENTS) : null;
-			if (augments != null && augments.length > 0) {
-				addTitle(Messages.get(this, "augments"));
-				int col = 0;
-				for (Class c : augments) {
-					if (c == null) continue;
-					final MayhemAugment augment = (MayhemAugment) Reflection.newInstance(c);
-					if (augment == null) continue;
-					RedButton btn = new RedButton(augment.name(), 6) {
-						@Override
-						protected void onClick() {
-							Image icon = Icons.get(Icons.CHALLENGE_COLOR);
-							icon.hardlight(2f, 1.1f, 0.4f);
-							ShatteredPixelDungeon.scene().addToFront(
-									new WndTitledMessage(icon, augment.name(), augment.desc()));
-						}
-					};
-					float w = (WIDTH - 2) / 2f;
-					btn.setRect(col * (w + 2), pos, w, 14);
-					add(btn);
-					if (++col == 2) {
-						col = 0;
-						pos = btn.bottom() + 2;
-					}
 				}
 			}
 		}

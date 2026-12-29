@@ -195,7 +195,6 @@ public class RelicShard extends Item {
 	}
 
 	public static int shopDepth() {
-		if (Dungeon.mayhem) return 6; //mayhem ends at the first shop
 		//only one shop a run sells one
 		Random.pushGenerator( Dungeon.seed ^ 0x52454C4000000L );
 			int depth = 16;

@@ -44,7 +44,6 @@ public class GamesInProgress {
 	public static HeroClass selectedClass;
 	public static boolean randomizedClass = false;
 	//picked from the title screen, read by Dungeon.init, never saved
-	public static boolean selectedMayhem;
 	public static boolean selectedOmenRoad;
 	public static boolean selectedRooms;
 	//the lobby of the room mode, not a run yet
@@ -119,7 +118,8 @@ public class GamesInProgress {
 				
 				Bundle bundle = FileUtils.bundleFromFile(gameFile(slot));
 
-				if (bundle.getInt( "version" ) < ShatteredPixelDungeon.v3_1_1) {
+				//mayhem descent was taken out, its runs cant go on
+				if (bundle.getInt( "version" ) < ShatteredPixelDungeon.v3_1_1 || bundle.getBoolean( "mayhem" )) {
 					info = null;
 				} else {
 
@@ -157,7 +157,6 @@ public class GamesInProgress {
 		info.jungle = Dungeon.jungle;
 		info.graveyard = Dungeon.graveyard;
 		info.frozen = Dungeon.frozen;
-		info.mayhem = Dungeon.mayhem;
 		info.omenRoad = Dungeon.omenRoad;
 		info.rooms = Dungeon.rooms;
 		info.room = Dungeon.room;
@@ -202,7 +201,6 @@ public class GamesInProgress {
 		public boolean jungle;
 		public boolean graveyard;
 		public boolean frozen;
-		public boolean mayhem;
 		public boolean omenRoad;
 		public boolean rooms;
 		public int room;

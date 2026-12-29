@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemTracker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -882,8 +881,6 @@ public class Badges {
 	public static void validateBossSlain() {
 		if (Dungeon.rooms) return;
 
-		if (Dungeon.mayhem) MayhemTracker.bossSlain();
-
 		Badge badge = null;
 		switch (Dungeon.depth) {
 		case 5:
@@ -1288,7 +1285,7 @@ public class Badges {
 		//no badges at all in rooms, the journal ones come from normal runs too
 		if (Dungeon.rooms) return;
 
-		if (badge == null || (badge.type != BadgeType.JOURNAL && (!Dungeon.customSeedText.isEmpty() || Dungeon.mayhem || Dungeon.legacyOath()))) {
+		if (badge == null || (badge.type != BadgeType.JOURNAL && (!Dungeon.customSeedText.isEmpty() || Dungeon.legacyOath()))) {
 			return;
 		}
 		
@@ -1327,7 +1324,7 @@ public class Badges {
 	public static void unlock( Badge badge ){
 		if (Dungeon.rooms) return;
 
-		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || (Dungeon.customSeedText.isEmpty() && !Dungeon.mayhem && !Dungeon.legacyOath()))){
+		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || (Dungeon.customSeedText.isEmpty() && !Dungeon.legacyOath()))){
 			global.add( badge );
 			saveNeeded = true;
 		}

@@ -156,8 +156,6 @@ public class AscensionChallenge extends Buff {
 	public static float statModifier(Char ch){
 		//in rooms enemies are just a bit stronger. Char and the stone glyph keep it out of armor and hit odds
 		if (Dungeon.rooms) return ch.alignment == Char.Alignment.ENEMY ? 1.1f : 1f;
-		//the ten floor sprint uses this same lever
-		if (Dungeon.mayhem) return MayhemTracker.statModifier(ch);
 
 		if (Dungeon.hero == null || Dungeon.hero.buff(AscensionChallenge.class) == null){
 			return 1;

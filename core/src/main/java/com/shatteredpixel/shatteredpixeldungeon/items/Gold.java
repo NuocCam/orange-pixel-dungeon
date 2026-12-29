@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -67,8 +66,7 @@ public class Gold extends Item {
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());
 
-		//in mayhem, wyrm tithe can set half of it aside for the dragon
-		int kept = Dungeon.mayhem && !fromSale ? MayhemAugment.WyrmTithe.tithe( hero, quantity ) : quantity;
+		int kept = quantity;
 		if (Dungeon.rooms && !fromSale) {
 			kept += Bonus.round( kept * Bonus.web( "gold" ) );
 			RoomRun.found += kept;

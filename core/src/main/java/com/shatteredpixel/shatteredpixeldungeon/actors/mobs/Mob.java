@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MayhemAugment;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PactShade;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DragonCorpse;
@@ -1131,10 +1130,6 @@ public abstract class Mob extends Char {
 			SoulJar.onKill( this, cause );
 			RitualDagger.onKill( this );
 			if (Dungeon.rooms) RoomTracker.onKill( this, cause );
-			if (Dungeon.mayhem) {
-				MayhemAugment.BountyMark.claim( this );
-				MayhemAugment.ChainReaction.blast( this );
-			}
 
 			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){
 				if (Dungeon.hero.subClass == HeroSubClass.BERSERKER && Dungeon.hero.hasTalent(Talent.LETHAL_RAGE)){
@@ -1214,16 +1209,14 @@ public abstract class Mob extends Char {
 		for (ChampionEnemy champion : buffs(ChampionEnemy.class)){
 			if (this instanceof Swarm && ((Swarm)this).generation > 0) break;
 			//a bounty that got away, or letting it go would pay better
-			if (buff( MayhemAugment.BountyMark.class ) != null
-					|| (Dungeon.rooms && buff( LongHunt.Bounty.Mark.class ) != null)) break;
+			if (Dungeon.rooms && buff( LongHunt.Bounty.Mark.class ) != null) break;
 			spoils = true;
 			//the challenge makes far more champions, so they drop spoils only 1 in 4 times
 			if (Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES) && Random.Int(4) != 0) continue;
 			Dungeon.level.drop(new ChampionSpoils().kind(ChampionForm.kindOf(champion)), pos).sprite.drop();
 		}
 		//a bounty that got away takes its shard with it
-		if (buff( MayhemAugment.BountyMark.class ) == null
-				&& !(Dungeon.rooms && buff( LongHunt.Bounty.Mark.class ) != null)) RelicShard.rareKill( this );
+		if (!(Dungeon.rooms && buff( LongHunt.Bounty.Mark.class ) != null)) RelicShard.rareKill( this );
 
 		//laurel: its own loot, else a potion or scroll
 		if (spoils && ChampionLaurel.rewards()){

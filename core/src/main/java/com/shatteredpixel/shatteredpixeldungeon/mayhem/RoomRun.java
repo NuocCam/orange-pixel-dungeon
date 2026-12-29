@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
-import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -409,8 +408,6 @@ public class RoomRun {
 		Game.switchScene( InterlevelScene.class, new Game.SceneChangeCallback() {
 			@Override
 			public void beforeCreate() {
-				//rooms have no guidebook, so the tutorial would never give the toolbar back
-				SPDSettings.intro( false );
 				Dungeon.hero = null;
 				Dungeon.daily = Dungeon.dailyReplay = false;
 				ActionIndicator.clearAction();
@@ -597,6 +594,8 @@ public class RoomRun {
 			ShatteredPixelDungeon.reportException( e );
 			Dungeon.deleteGame( slot, true );
 		}
+		//still in the menus, a new run there mustnt take itself for one of these
+		Dungeon.rooms = false;
 	}
 
 	private static boolean offers( int[] doors, int type ){
