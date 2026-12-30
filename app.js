@@ -57,7 +57,7 @@ const UI = {
 	vi: {
 		search: 'Tìm vật phẩm, kẻ địch, cơ chế...', none: 'Không tìm thấy gì', home: 'Trang chủ', contents: 'Mục lục',
 		tagline: 'Vật phẩm, kẻ địch và cơ chế của Orange Pixel Dungeon, gồm cả những gì giữ lại từ Shattered Pixel Dungeon.',
-		talents: 'Thiên phú', tier: 'Bậc', points: 'điểm', abilities: 'Kỹ năng giáp', subclasses: 'Chuyên chức', drops: 'Rơi đồ', ability: 'Đặc điểm',
+		talents: 'Tài năng', tier: 'Bậc', points: 'điểm', abilities: 'Kỹ năng giáp', subclasses: 'Nghiệp phụ', drops: 'Rơi đồ', ability: 'Đặc điểm',
 		missing: 'Không tìm thấy trang', nopage: 'Chưa có trang chi tiết cho mục này.',
 		foot: 'Wiki của người hâm mộ. Orange Pixel Dungeon dựa trên Shattered Pixel Dungeon của Evan Debenham, dựa trên Pixel Dungeon của Watabou. Hình ảnh và chữ trong game theo giấy phép GPL-3.0.',
 		scaled: 'Một số chỉ số chiến đấu không cố định. Xem chi tiết bên dưới.',
