@@ -81,9 +81,27 @@ public class Orange_v2_X_Changes {
 
 	public static void add_v2_1_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v2.1.3");
+		release(changeInfos, "v2.1.4");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.CHALLENGE_COLOR), Messages.get(Orange_v2_X_Changes.class, "v214_mayhem_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v214_mayhem_text")));
+
+		changes = section(changeInfos, "changes", CharSprite.WARNING);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS), Messages.get(Orange_v2_X_Changes.class, "v214_descent_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v214_descent_text")));
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.LANGS), Messages.get(Orange_v2_X_Changes.class, "v214_viet_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v214_viet_text")));
+
+		changes.addButton( new ChangeButton( ChangeIcons.V061_BUGFIX, Messages.get(ChangesScene.class, "bugfixes"),
+				Messages.get(Orange_v2_X_Changes.class, "v214_fixes_text")));
+
+		release(changeInfos, "v2.1.3");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( new SheepSprite(), Messages.get(Orange_v2_X_Changes.class, "v213_floors_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v213_floors_text")));
