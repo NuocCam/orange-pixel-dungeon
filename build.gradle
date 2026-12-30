@@ -17,8 +17,8 @@ allprojects {
         appIssuesPage = 'https://github.com/NuocCam/orange-pixel-dungeon/issues'
 
         //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 1006
-        appVersionName = '2.1.4'
+        appVersionCode = 1007
+        appVersionName = '2.1.5'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 

@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.ui.changelist;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BadgeBanner;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.ChangesScene;
@@ -35,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.GhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GnollSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GravekeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HalvardSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.IjiraqSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -81,9 +83,16 @@ public class Orange_v2_X_Changes {
 
 	public static void add_v2_1_Changes( ArrayList<ChangeInfo> changeInfos ) {
 
-		release(changeInfos, "v2.1.4");
+		release(changeInfos, "v2.1.5");
 
 		ChangeInfo changes = section(changeInfos, "new", Window.TITLE_COLOR);
+
+		changes.addButton( new ChangeButton( HeroSprite.avatar(HeroClass.MAGESEEKER, 1), Messages.get(Orange_v2_X_Changes.class, "v215_seeker_title"),
+				Messages.get(Orange_v2_X_Changes.class, "v215_seeker_text")));
+
+		release(changeInfos, "v2.1.4");
+
+		changes = section(changeInfos, "new", Window.TITLE_COLOR);
 
 		changes.addButton( new ChangeButton( Icons.get(Icons.CHALLENGE_COLOR), Messages.get(Orange_v2_X_Changes.class, "v214_mayhem_title"),
 				Messages.get(Orange_v2_X_Changes.class, "v214_mayhem_text")));
