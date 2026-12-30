@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.TaciteGlaive;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Ripple;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mageseeker.HoldTheGate;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PactShade;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SoulJar;
@@ -1157,7 +1158,8 @@ public abstract class Mob extends Char {
 			//50/75/100%, any kill of his, the ripple's too
 			if (Dungeon.hero.subClass == HeroSubClass.TRUTHSEEKER && Dungeon.hero.hasTalent(Talent.ENDLESS_HUNT) && usesMagic()
 					&& (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment
-							|| cause instanceof Ripple || cause instanceof Wand || cause instanceof Bomb)
+							|| cause instanceof Ripple || cause instanceof Wand || cause instanceof Bomb
+							|| cause instanceof HoldTheGate.Gate)
 					&& Random.Float() < 0.25f + 0.25f*Dungeon.hero.pointsInTalent(Talent.ENDLESS_HUNT)){
 				TaciteGlaive.refill(Dungeon.hero);
 			}

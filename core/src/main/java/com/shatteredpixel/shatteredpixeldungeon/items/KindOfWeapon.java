@@ -28,6 +28,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mageseeker.HoldTheGate;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.TaciteGlaive;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
@@ -271,6 +273,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 			return false;
 		} else {
 			boolean[] passable = BArray.not(Dungeon.level.solid, null);
+			if (this instanceof TaciteGlaive) HoldTheGate.Gate.open(passable);
 			for (Char ch : Actor.chars()) {
 				if (ch != owner) passable[ch.pos] = false;
 			}

@@ -51,7 +51,10 @@ public class Ripple {
 	//a strike ripples from any enemy, a plain melee hit only from a magic user
 	public static void onHit( Hero hero, Char enemy, int damage ){
 		if (enemy.alignment != Char.Alignment.ENEMY) return;
-		if (!(hero.belongings.abilityWeapon instanceof TaciteGlaive)){
+		if (hero.belongings.abilityWeapon instanceof TaciteGlaive){
+			//tacite rush ripples once for the whole swing
+			if (((TaciteGlaive) hero.belongings.abilityWeapon).spent) return;
+		} else {
 			Char body = MobPart.body(enemy);
 			if (hero.belongings.attackingWeapon() instanceof MissileWeapon
 					|| !(body instanceof Mob) || !((Mob) body).usesMagic()){

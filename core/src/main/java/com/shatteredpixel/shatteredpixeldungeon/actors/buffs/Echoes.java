@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mageseeker.HoldTheGate;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.MobPart;
@@ -100,7 +102,8 @@ public class Echoes extends Buff implements ActionIndicator.Action {
 	//a melee attack on a real enemy, asked once for each
 	public static void onAttack( Hero hero, boolean hit ){
 		if (hero.belongings.abilityWeapon instanceof TaciteGlaive){
-			if (hit) gain(hero);
+			//tacite rush gives one for the whole swing
+			if (hit && !((TaciteGlaive) hero.belongings.abilityWeapon).spent) gain(hero);
 		} else if (hero.belongings.attackingWeapon() instanceof TaciteGlaive){
 			Echoes echoes = Buff.affect(hero, Echoes.class);
 			//after as many attacks as the strike needs, the next hit gives one
@@ -152,6 +155,13 @@ public class Echoes extends Buff implements ActionIndicator.Action {
 				|| hero.isCharmedBy(enemy) || !Dungeon.level.heroFOV[cell]){
 			GLog.w(Messages.get(TaciteGlaive.class, "ability_no_target"));
 			return;
+		}
+		Ballistica aim = new Ballistica(hero.pos, cell, Ballistica.STOP_TARGET);
+		for (int c : aim.subPath(1, aim.dist)){
+			if (Blob.volumeAt(c, HoldTheGate.Gate.class) > 0){
+				GLog.w(Messages.get(this, "gate"));
+				return;
+			}
 		}
 
 		hero.busy();

@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Ripple;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mageseeker.HoldTheGate;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Echoes;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.TaciteGlaive;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
@@ -1144,6 +1146,16 @@ public abstract class Char extends Actor {
 				bleedSrc = Vorpal.class;
 			}
 			((Char) src).buff(Vorpal.VorpalTracker.class).detach();
+		}
+
+		//5/10/15/20% less next to his gate
+		if (this instanceof Hero && ((Hero) this).hasTalent(Talent.HOLD_THE_LINE)){
+			for (int i : PathFinder.NEIGHBOURS8){
+				if (Blob.volumeAt(pos+i, HoldTheGate.Gate.class) > 0){
+					damage *= 1f - 0.05f*((Hero) this).pointsInTalent(Talent.HOLD_THE_LINE);
+					break;
+				}
+			}
 		}
 
 		Class<?> srcClass = src.getClass();

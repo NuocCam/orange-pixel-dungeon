@@ -1152,7 +1152,9 @@ public enum Talent {
 					dmg += 1 + hero.pointsInTalent(FOLLOW_THROUGH);
 					hero.buff(FollowThroughTracker.class).detach();
 				}
-				if (hero.belongings.abilityWeapon instanceof TaciteGlaive){
+				//tacite rush arms it once it is over
+				if (hero.belongings.abilityWeapon instanceof TaciteGlaive
+						&& !((TaciteGlaive) hero.belongings.abilityWeapon).rushing){
 					Buff.affect(hero, FollowThroughTracker.class);
 				}
 			} else if (Buff.count(hero, FollowThroughCounter.class, 1).count() >= 3){

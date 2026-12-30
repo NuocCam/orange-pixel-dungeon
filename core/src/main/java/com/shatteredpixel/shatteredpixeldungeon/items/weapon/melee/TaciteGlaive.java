@@ -63,6 +63,9 @@ public class TaciteGlaive extends MeleeWeapon {
 	//attacks still needed before the next strike
 	public int recharge = 0;
 
+	//set while tacite rush swings it: no level bonus, and after the first hit no more ripples or echoes
+	public boolean rushing, spent;
+
 	@Override
 	public int max(int lvl) {
 		return  8 +     //8 base, down from 10
@@ -184,7 +187,7 @@ public class TaciteGlaive extends MeleeWeapon {
 		if (exStr > 0) {
 			damage += Hero.heroDamageIntRange(0, exStr);
 		}
-		return Math.round(damage * Masterwork.damageMulti(best)) + hero.lvl/2;
+		return Math.round(damage * Masterwork.damageMulti(best)) + (rushing ? 0 : hero.lvl/2);
 	}
 
 	//one off the first glaive in the bag, or off the one in hand if there is none there
