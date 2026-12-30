@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Echoes;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalCircle;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalEmpower;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
@@ -432,6 +433,12 @@ public abstract class Wand extends Item {
 				lvl += 2;
 			}
 
+			//paid for with one of his echoes
+			Echoes echoes = charger.target.buff(Echoes.class);
+			if (echoes != null && echoes.overcharged == this){
+				lvl += ((Hero)charger.target).pointsInTalent(Talent.OVERCHARGE);
+			}
+
 			if (charger.target.buff(MagicalEmpower.class) != null){
 				lvl += charger.target.buff(MagicalEmpower.class).getUpgrades();
 			}
@@ -494,6 +501,9 @@ public abstract class Wand extends Item {
 	}
 
 	public void wandUsed() {
+		Echoes echoes = curUser.buff(Echoes.class);
+		if (echoes != null) echoes.overcharged = null;
+
 		if (!isIdentified()) {
 			float uses = Math.min( availableUsesToID, Talent.itemIDSpeedFactor(Dungeon.hero, this) );
 			availableUsesToID -= uses;
@@ -818,6 +828,7 @@ public abstract class Wand extends Item {
 									}
 								});
 					} else {
+						if (curUser.subClass == HeroSubClass.KINDLED) Echoes.overcharge(curUser, curWand);
 						curWand.fx(shot, new Callback() {
 							public void call() {
 								curWand.onZap(shot);

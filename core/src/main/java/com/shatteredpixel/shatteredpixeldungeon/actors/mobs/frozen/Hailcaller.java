@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -64,7 +65,7 @@ public class Hailcaller extends Shaman {
 
 	@Override
 	protected boolean act() {
-		if (paralysed > 0){
+		if (paralysed > 0 || buff(Silence.class) != null){
 			if (marked != null){
 				marked = null;
 				wait = WAIT;
@@ -111,7 +112,7 @@ public class Hailcaller extends Shaman {
 
 	@Override
 	protected boolean doAttack( Char enemy ) {
-		if (Dungeon.level.adjacent( pos, enemy.pos )){
+		if (Dungeon.level.adjacent( pos, enemy.pos ) || buff(Silence.class) != null){
 			return super.doAttack( enemy );
 		}
 		if (wait > 0){

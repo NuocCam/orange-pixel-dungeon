@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Ripple;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Echoes;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.TaciteGlaive;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
@@ -645,6 +647,9 @@ public abstract class Char extends Actor {
 			int hpBefore = enemy.HP;
 			enemy.damage( effectiveDamage, this );
 			if (blow) Anvil.struck((Hero) enemy, this, blocked);
+			if (this instanceof Hero && ((Hero) this).subClass == HeroSubClass.TRUTHSEEKER){
+				Ripple.onHit((Hero) this, enemy, effectiveDamage);
+			}
 
 			if (enemy.buff(Sanguine.SanguineTracker.class) != null) {
 				//only what really got through counts, not shields or the like
@@ -1165,6 +1170,10 @@ public abstract class Char extends Actor {
 		//TODO improve this when I have proper damage source logic
 		if (AntiMagic.RESISTS.contains(src.getClass())){
 			if (this instanceof Hero){
+				//even when nothing gets through, it was swallowed
+				if (((Hero) this).subClass == HeroSubClass.KINDLED && AntiMagic.MOB_MAGIC.contains(src.getClass())){
+					Echoes.swallow((Hero) this, src);
+				}
 				//the whole hit is gone, before the seal
 				if (((Hero) this).hasTalent(Talent.SWALLOWED_WHOLE)
 						&& Random.Float() < 0.1f*((Hero) this).pointsInTalent(Talent.SWALLOWED_WHOLE)){

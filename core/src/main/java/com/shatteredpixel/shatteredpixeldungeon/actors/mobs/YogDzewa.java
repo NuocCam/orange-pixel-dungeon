@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -196,6 +197,9 @@ public class YogDzewa extends Mob {
 			return true;
 		} else {
 
+			//silence stops his beams, the ones already aimed too
+			if (buff(Silence.class) != null) targetedCells.clear();
+
 			//delay fire on a rooted hero
 			if (!targetedCells.isEmpty() && !Dungeon.hero.rooted) {
 				boolean terrainAffected = false;
@@ -249,7 +253,7 @@ public class YogDzewa extends Mob {
 				targetedCells.clear();
 			}
 
-			if (abilityCooldown <= 0){
+			if (abilityCooldown <= 0 && buff(Silence.class) == null){
 
 				int beams = 1 + (HT - HP)/400;
 				HashSet<Integer> affectedCells = new HashSet<>();

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -81,7 +82,7 @@ public class Necromancer extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (summoning && state != HUNTING){
+		if (summoning && (state != HUNTING || buff(Silence.class) != null)){
 			summoning = false;
 			if (sprite instanceof NecromancerSprite) ((NecromancerSprite) sprite).cancelSummoning();
 		}
@@ -272,6 +273,9 @@ public class Necromancer extends Mob {
 		
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
+			//silenced it can only walk up like any other
+			if (buff(Silence.class) != null) return super.act(enemyInFOV, justAlerted);
+
 			enemySeen = enemyInFOV;
 
 			if (enemySeen){

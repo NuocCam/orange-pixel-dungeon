@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -47,7 +48,7 @@ public class SpectralNecromancer extends Necromancer {
 
 	@Override
 	protected boolean act() {
-		if (summoning && state != HUNTING){
+		if (summoning && (state != HUNTING || buff(Silence.class) != null)){
 			summoning = false;
 			if (sprite instanceof SpectralNecromancerSprite) {
 				((SpectralNecromancerSprite) sprite).cancelSummoning();

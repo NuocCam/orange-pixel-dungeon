@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -139,7 +140,7 @@ public abstract class Elemental extends Mob {
 		if (super.canAttack(enemy)){
 			return true;
 		} else {
-			return rangedCooldown < 0 && new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT ).collisionPos == enemy.pos;
+			return rangedCooldown < 0 && buff(Silence.class) == null && new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT ).collisionPos == enemy.pos;
 		}
 	}
 	
@@ -147,6 +148,7 @@ public abstract class Elemental extends Mob {
 		
 		if (Dungeon.level.adjacent( pos, enemy.pos )
 				|| rangedCooldown > 0
+				|| buff(Silence.class) != null
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT ).collisionPos != enemy.pos) {
 			
 			return super.doAttack( enemy );
@@ -166,7 +168,7 @@ public abstract class Elemental extends Mob {
 	@Override
 	public int attackProc( Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
-		meleeProc( enemy, damage );
+		if (buff(Silence.class) == null) meleeProc( enemy, damage );
 		
 		return damage;
 	}
@@ -276,6 +278,8 @@ public abstract class Elemental extends Mob {
 
 		@Override
 		protected boolean act() {
+			if (buff(Silence.class) != null) targetingPos = -1;
+
 			//fire a charged attack instead of any other action, as long as it is possible to do so
 			if (targetingPos != -1 && state == HUNTING){
 				//account for bolt hitting walls, in case position suddenly changed
@@ -302,13 +306,13 @@ public abstract class Elemental extends Mob {
 			if (super.canAttack(enemy)){
 				return true;
 			} else {
-				return rangedCooldown < 0 && new Ballistica( pos, enemy.pos, Ballistica.STOP_SOLID | Ballistica.STOP_TARGET ).collisionPos == enemy.pos;
+				return rangedCooldown < 0 && buff(Silence.class) == null && new Ballistica( pos, enemy.pos, Ballistica.STOP_SOLID | Ballistica.STOP_TARGET ).collisionPos == enemy.pos;
 			}
 		}
 
 		protected boolean doAttack( Char enemy ) {
 
-			if (rangedCooldown > 0) {
+			if (rangedCooldown > 0 || buff(Silence.class) != null) {
 
 				return super.doAttack( enemy );
 

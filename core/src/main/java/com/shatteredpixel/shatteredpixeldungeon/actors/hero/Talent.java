@@ -529,6 +529,13 @@ public enum Talent {
 		public String name() { return QUIET_MIND.title(); }
 		public String desc() { return QUIET_MIND.desc(); }
 	}
+	//on an enemy a ripple touched, the truthseeker can't miss it
+	public static class UnmaskedTracker extends FlavourBuff {
+		public int icon() { return BuffIndicator.INVERT_MARK; }
+		public void tintIcon(Image icon) { icon.hardlight(0.3f, 1f, 1f); }
+		public String name() { return UNMASKED.title(); }
+		public String desc() { return UNMASKED.desc(); }
+	}
 	//used for metamorphed searing light
 	public static class SearingLightCooldown extends FlavourBuff{
 		@Override

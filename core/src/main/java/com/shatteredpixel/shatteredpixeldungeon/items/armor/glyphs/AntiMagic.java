@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Ripple;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Echoes;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
@@ -84,6 +86,23 @@ public class AntiMagic extends Armor.Glyph {
 
 	private static ItemSprite.Glowing TEAL = new ItemSprite.Glowing( 0x88EEFF );
 	
+	//what enemies throw at you, the kindled mageseeker swallows these
+	public static final HashSet<Class> MOB_MAGIC = new HashSet<>();
+	static {
+		MOB_MAGIC.add( DM100.LightningBolt.class );
+		MOB_MAGIC.add( Kamikaze.Blast.class );
+		MOB_MAGIC.add( Gloom.DarkMagic.class );
+		MOB_MAGIC.add( Shaman.EarthenBolt.class );
+		MOB_MAGIC.add( Hailcaller.Hail.class );
+		MOB_MAGIC.add( GlacierGolem.Gust.class );
+		MOB_MAGIC.add( RimeWarden.Quench.class );
+		MOB_MAGIC.add( CrystalWisp.LightBeam.class );
+		MOB_MAGIC.add( Warlock.DarkBolt.class );
+		MOB_MAGIC.add( Eye.DeathGaze.class );
+		MOB_MAGIC.add( YogFist.BrightFist.LightBeam.class );
+		MOB_MAGIC.add( YogFist.DarkFist.DarkBolt.class );
+	}
+
 	public static final HashSet<Class> RESISTS = new HashSet<>();
 	static {
 		RESISTS.add( MagicalSleep.class );
@@ -135,18 +154,10 @@ public class AntiMagic extends Armor.Glyph {
 
 		RESISTS.add( WarpBeacon.class );
 		
-		RESISTS.add( DM100.LightningBolt.class );
-		RESISTS.add( Kamikaze.Blast.class );
-		RESISTS.add( Gloom.DarkMagic.class );
-		RESISTS.add( Shaman.EarthenBolt.class );
-		RESISTS.add( Hailcaller.Hail.class );
-		RESISTS.add( GlacierGolem.Gust.class );
-		RESISTS.add( RimeWarden.Quench.class );
-		RESISTS.add( CrystalWisp.LightBeam.class );
-		RESISTS.add( Warlock.DarkBolt.class );
-		RESISTS.add( Eye.DeathGaze.class );
-		RESISTS.add( YogFist.BrightFist.LightBeam.class );
-		RESISTS.add( YogFist.DarkFist.DarkBolt.class );
+		RESISTS.add( Echoes.Bolt.class );
+		RESISTS.add( Ripple.class );
+
+		RESISTS.addAll( MOB_MAGIC );
 	}
 	
 	@Override

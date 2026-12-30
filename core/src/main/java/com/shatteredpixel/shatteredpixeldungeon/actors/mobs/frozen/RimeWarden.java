@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -133,6 +134,9 @@ public class RimeWarden extends Mob {
 		Buff.affect(this, Ice.class);
 		check();
 
+		//silence unravels a quench which is winding up
+		if (buff(Silence.class) != null) winding = 0;
+
 		if (winding > 0){
 			//once started it always finishes, being held only puts it off
 			if (paralysed <= 0){
@@ -160,7 +164,7 @@ public class RimeWarden extends Mob {
 			target = Dungeon.hero.pos;
 		}
 
-		if (quenchWait <= 0 && thawed && state == HUNTING && paralysed <= 0
+		if (quenchWait <= 0 && buff(Silence.class) == null && thawed && state == HUNTING && paralysed <= 0
 				&& enemy != null && enemy.isAlive() && enemy.invisible <= 0
 				&& !isCharmedBy(enemy) && reaches(enemy.pos)){
 			windUp();

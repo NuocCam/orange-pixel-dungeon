@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.graveyard;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -77,6 +78,12 @@ public class Gloom extends GraveMob {
 		return Random.NormalIntRange( 4, 10 );
 	}
 
+	//only for its claws while silenced
+	@Override
+	public int attackSkill( Char target ) {
+		return buff(Silence.class) != null ? 12 : super.attackSkill(target);
+	}
+
 	@Override
 	public int drRoll() {
 		return super.drRoll() + Random.NormalIntRange(0, 4);
@@ -100,6 +107,8 @@ public class Gloom extends GraveMob {
 
 	@Override
 	protected boolean canAttack( Char enemy ) {
+		//silenced it has only its claws
+		if (buff(Silence.class) != null) return super.canAttack(enemy);
 		Candlelight candles = candles();
 		if (candles != null && (candles.realLight(pos) || candles.realLight(enemy.pos))){
 			return false;
@@ -109,6 +118,7 @@ public class Gloom extends GraveMob {
 
 	@Override
 	protected boolean doAttack( Char enemy ) {
+		if (buff(Silence.class) != null) return super.doAttack(enemy);
 		casting = true;
 		revealToHero();
 		if (sprite != null){

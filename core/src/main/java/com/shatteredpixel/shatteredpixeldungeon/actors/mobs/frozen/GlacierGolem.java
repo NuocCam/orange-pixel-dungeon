@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.frozen;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -130,7 +131,7 @@ public class GlacierGolem extends DM200 {
 	}
 
 	private boolean canGust( Char ch ){
-		return gustWait <= 0 && Dungeon.level.distance(pos, ch.pos) <= 5
+		return gustWait <= 0 && buff(Silence.class) == null && Dungeon.level.distance(pos, ch.pos) <= 5
 				&& new Ballistica(pos, ch.pos, Ballistica.PROJECTILE).collisionPos == ch.pos;
 	}
 

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Echoes;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Lone;
@@ -576,8 +577,12 @@ public class Hero extends Char {
 			cut = buff(Talent.OneCutTracker.class);
 			if (cut != null) accMulti = INFINITE_ACCURACY;
 		}
+		//also asked before, a harmless thing can't fill his eye
+		boolean echoing = subClass == HeroSubClass.KINDLED
+				&& enemy.alignment == Alignment.ENEMY && !enemy.isInvulnerable(getClass());
 		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
 		if (cut != null) cut.detach();
+		if (echoing) Echoes.onAttack(this, result);
 		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
 			if (buff(Talent.PreciseAssaultTracker.class) != null){
 				buff(Talent.PreciseAssaultTracker.class).detach();
@@ -591,6 +596,10 @@ public class Hero extends Char {
 
 	@Override
 	public int attackSkill( Char target ) {
+		if (subClass == HeroSubClass.TRUTHSEEKER && MobPart.body(target).buff(Talent.UnmaskedTracker.class) != null){
+			return INFINITE_ACCURACY;
+		}
+
 		KindOfWeapon wep = belongings.attackingWeapon();
 		
 		float accuracy = 1;

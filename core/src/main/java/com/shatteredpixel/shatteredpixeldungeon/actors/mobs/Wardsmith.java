@@ -22,6 +22,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -118,7 +119,8 @@ public class Wardsmith extends Mob {
 	private boolean sealing() {
 		return alignment == Alignment.ENEMY && state == HUNTING && paralysed <= 0
 				&& buff( Charm.class ) == null && buff( Amok.class ) == null
-				&& buff( Terror.class ) == null && buff( Dread.class ) == null;
+				&& buff( Terror.class ) == null && buff( Dread.class ) == null
+				&& buff( Silence.class ) == null;
 	}
 
 	private Char warded() {
