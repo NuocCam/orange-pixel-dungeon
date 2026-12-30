@@ -113,6 +113,8 @@ public class Web {
 	}
 
 	public static int start( HeroClass cls ){
+		//the web has no start of his own yet, he grows from the warrior's
+		if (cls == HeroClass.MAGESEEKER) cls = HeroClass.WARRIOR;
 		return id(cls.name().toLowerCase(Locale.ENGLISH));
 	}
 

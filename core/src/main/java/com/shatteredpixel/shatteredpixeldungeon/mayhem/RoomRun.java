@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.mayhem;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -568,6 +569,7 @@ public class RoomRun {
 		if (over) return;
 		over = true;
 		won = victory;
+		if (won) Badges.validateMageseekerUnlock();
 		killer = cause == null ? null : cause.getClass();
 		//the bank before the save goes, a killed app mustnt lose the money
 		result = Bank.payOut( id, Dungeon.hero, purse, Math.min( Math.max( 0, Dungeon.gold - pouch ), found ),

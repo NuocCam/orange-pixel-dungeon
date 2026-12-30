@@ -47,6 +47,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.RectF;
+import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
 
@@ -313,6 +314,12 @@ public class StartScene extends PixelScene {
 				hero.x = x+8;
 				hero.y = y + (height - hero.height())/2f;
 				align(hero);
+				
+				//a long name shrinks instead of running under the stairs
+				float room = x + width - 40 - (hero.x + hero.width() + 6);
+				float zoom = 1f/Math.round(PixelScene.defaultZoom*DeviceCompat.getRealPixelScaleX());
+				name.zoom(zoom);
+				if (name.width() > room) name.zoom(zoom*room/name.width());
 				
 				name.setPos(
 						hero.x + hero.width() + 6,

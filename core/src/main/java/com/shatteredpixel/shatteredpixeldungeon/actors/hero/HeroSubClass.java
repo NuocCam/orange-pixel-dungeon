@@ -51,7 +51,10 @@ public enum HeroSubClass {
 	PALADIN(HeroIcon.PALADIN),
 
 	//no class offers it, it only comes from vesk's mask
-	CULTIST(HeroIcon.CULTIST);
+	CULTIST(HeroIcon.CULTIST),
+
+	KINDLED(HeroIcon.KINDLED),
+	TRUTHSEEKER(HeroIcon.TRUTHSEEKER);
 
 	int icon;
 

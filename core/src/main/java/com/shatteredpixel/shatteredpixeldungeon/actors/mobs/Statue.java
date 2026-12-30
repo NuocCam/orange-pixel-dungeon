@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.FihBlade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RunicHammer;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.TaciteGlaive;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.StatueSprite;
@@ -86,6 +87,7 @@ public class Statue extends Mob {
 
 	public boolean makeRival( Weapon like ){
 		if (!(like instanceof MeleeWeapon) || like instanceof MagesStaff || like instanceof Pickaxe) return false;
+		if (like instanceof TaciteGlaive) return false;
 		if (like instanceof RunicHammer || like instanceof FihBlade || ((MeleeWeapon) like).relic) return false;
 		Weapon w = Reflection.newInstance( like.getClass() );
 		if (w == null) return false;

@@ -76,6 +76,9 @@ public class WndHeroInfo extends WndTabbed {
 			case CLERIC:
 				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME, null);
 				break;
+			case MAGESEEKER:
+				tabIcon = new ItemSprite(ItemSpriteSheet.TACITE_GLAIVE, null);
+				break;
 		}
 
 		int finalHeight = MIN_HEIGHT;
@@ -206,6 +209,10 @@ public class WndHeroInfo extends WndTabbed {
 							Icons.TALENT.get(),
 							new ItemSprite(ItemSpriteSheet.CUDGEL),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
+					break;
+				case MAGESEEKER:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.UNBROKEN_SEAL),
+							new ItemSprite(ItemSpriteSheet.TACITE_GLAIVE)};
 					break;
 			}
 			for (Image im : icons) {

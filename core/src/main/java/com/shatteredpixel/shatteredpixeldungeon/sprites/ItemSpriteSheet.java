@@ -1114,6 +1114,18 @@ public class ItemSpriteSheet {
 		assignItemRect(HALF_ANKH,            7, 16);
 	}
 
+	private static final int MAGESEEKER      = CUST+138;  //4 slots
+	public static final int TACITE_GLAIVE       = MAGESEEKER+0;
+	public static final int UNBROKEN_SEAL       = MAGESEEKER+1;
+	public static final int ARMOR_MAGESEEKER    = MAGESEEKER+2;
+	public static final int TACITE_SPLINTER     = MAGESEEKER+3;
+	static{
+		assignItemRect(TACITE_GLAIVE,       15, 16);
+		assignItemRect(UNBROKEN_SEAL,       13, 13);
+		assignItemRect(ARMOR_MAGESEEKER,    12, 12);
+		assignItemRect(TACITE_SPLINTER,     10, 11);
+	}
+
 	//for smaller 8x8 icons that often accompany an item sprite
 	public static class Icons {
 

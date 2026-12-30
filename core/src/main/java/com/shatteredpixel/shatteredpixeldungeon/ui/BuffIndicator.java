@@ -148,6 +148,8 @@ public class BuffIndicator extends Component {
 	public static final int HOLY_MANTLE = CUST+1;
 	public static final int IMPLODE     = CUST+2;
 	public static final int BIFROST     = CUST+3;
+	public static final int ECHOES      = CUST+4;
+	public static final int SILENCED    = CUST+5;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;

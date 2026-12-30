@@ -44,6 +44,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
 import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
+import com.shatteredpixel.shatteredpixeldungeon.items.UnbrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
@@ -132,6 +133,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.remains.BrokenHilt;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.BrokenStaff;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.CloakScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.SealShard;
+import com.shatteredpixel.shatteredpixeldungeon.items.remains.TaciteSplinter;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.TornPage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRime;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfSacrifice;
@@ -163,6 +165,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RisingBlade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Tempest;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Venomtail;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RunicHammer;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.TaciteGlaive;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.Bundle;
 
@@ -277,7 +280,7 @@ public enum Catalog {
 
 		MISC_EQUIPMENT.addItems(BrokenSeal.class, SpiritBow.class, Waterskin.class, VelvetPouch.class, FoodPouch.class,
 				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class, Amulet.class,
-				GravelightMatch.class);
+				GravelightMatch.class, UnbrokenSeal.class, TaciteGlaive.class);
 
 
 
@@ -330,7 +333,7 @@ public enum Catalog {
 				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class,
 				GeckoTail.class, WolfPelt.class, DireWolfPelt.class, BearPelt.class,
 				BlessedTaper.class, DeathMask.class, CultistDeathMask.class, ChampionSpoils.class,
-				MercContract.class);
+				MercContract.class, TaciteSplinter.class);
 
 	}
 

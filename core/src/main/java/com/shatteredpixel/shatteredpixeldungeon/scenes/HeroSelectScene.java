@@ -335,6 +335,8 @@ public class HeroSelectScene extends PixelScene {
 			background.visible = false;
 
 			int btnWidth = HeroBtn.MIN_WIDTH;
+			//seven heroes dont fit a narrow screen
+			if (btnWidth * heroBtns.size() > w) btnWidth = (int)(w / heroBtns.size());
 
 			float curX = insets.left + (w - btnWidth * heroBtns.size()) / 2f;
 			if (curX > 0) {

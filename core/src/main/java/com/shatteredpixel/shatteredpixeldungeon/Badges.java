@@ -92,6 +92,7 @@ public class Badges {
 		MASTERY_HUNTRESS,
 		MASTERY_DUELIST,
 		MASTERY_CLERIC,
+		MASTERY_MAGESEEKER,
 		FOUND_RATMOGRIFY,
 
 		//bronze
@@ -100,6 +101,7 @@ public class Badges {
 		UNLOCK_HUNTRESS             ( 3 ),
 		UNLOCK_DUELIST              ( 4 ),
 		UNLOCK_CLERIC               ( 5 ),
+		UNLOCK_MAGESEEKER           ( CUST+15 ),
 		MONSTERS_SLAIN_1            ( 6 ),
 		MONSTERS_SLAIN_2            ( 7 ),
 		GOLD_COLLECTED_1            ( 8 ),
@@ -1000,6 +1002,9 @@ public class Badges {
 			case CLERIC:
 				badge = Badge.MASTERY_CLERIC;
 				break;
+			case MAGESEEKER:
+				badge = Badge.MASTERY_MAGESEEKER;
+				break;
 		}
 		
 		unlock(badge);
@@ -1047,6 +1052,19 @@ public class Badges {
 	public static void validateClericUnlock(){
 		if (!isUnlocked(Badge.UNLOCK_CLERIC)){
 			displayBadge( Badge.UNLOCK_CLERIC );
+		}
+	}
+
+	//won in rooms, where displayBadge gives nothing
+	public static void validateMageseekerUnlock(){
+		if (!isUnlocked(Badge.UNLOCK_MAGESEEKER)){
+			global.add( Badge.UNLOCK_MAGESEEKER );
+			saveNeeded = true;
+			saveGlobal();
+
+			GLog.h( Messages.get(Badges.class, "new", Badge.UNLOCK_MAGESEEKER.title() + " (" + Badge.UNLOCK_MAGESEEKER.desc() + ")") );
+			GLog.newLine();
+			PixelScene.showBadge( Badge.UNLOCK_MAGESEEKER );
 		}
 	}
 	
@@ -1472,6 +1490,7 @@ public class Badges {
 
 		if (badge == Badge.BOSS_SLAIN_1_ALL_CLASSES){
 			for (HeroClass cls : HeroClass.values()){
+				if (cls == HeroClass.MAGESEEKER) continue;
 				result += "\n";
 				if (isUnlocked(firstBossClassBadges.get(cls)))  result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                            result += Messages.titleCase(cls.title());
@@ -1482,6 +1501,7 @@ public class Badges {
 		} else if (badge == Badge.VICTORY_ALL_CLASSES) {
 
 			for (HeroClass cls : HeroClass.values()){
+				if (cls == HeroClass.MAGESEEKER) continue;
 				result += "\n";
 				if (isUnlocked(victoryClassBadges.get(cls)))    result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                            result += Messages.titleCase(cls.title());
@@ -1492,8 +1512,9 @@ public class Badges {
 		} else if (badge == Badge.BOSS_SLAIN_3_ALL_SUBCLASSES){
 
 			for (HeroSubClass cls : HeroSubClass.values()){
-				//cultist comes from vesk's deal, the badge doesnt ask for it
-				if (cls == HeroSubClass.NONE || cls == HeroSubClass.CULTIST) continue;
+				//cultist comes from vesk's deal, the badge doesnt ask for it. his two neither
+				if (cls == HeroSubClass.NONE || cls == HeroSubClass.CULTIST
+						|| cls == HeroSubClass.KINDLED || cls == HeroSubClass.TRUTHSEEKER) continue;
 				result += "\n";
 				if (isUnlocked(thirdBossSubclassBadges.get(cls)))   result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                                result += Messages.titleCase(cls.title()) ;

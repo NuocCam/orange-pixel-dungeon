@@ -548,6 +548,8 @@ public enum Icons {
 				return new ItemSprite(ItemSpriteSheet.RAPIER);
 			case CLERIC:
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME);
+			case MAGESEEKER:
+				return new ItemSprite(ItemSpriteSheet.TACITE_GLAIVE);
 			default:
 				return null;
 		}

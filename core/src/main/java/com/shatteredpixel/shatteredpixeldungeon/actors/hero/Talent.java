@@ -224,6 +224,23 @@ public enum Talent {
 	BLOOD_TITHE(CUST+52, 3), SPREADING_ROT(CUST+53, 3), DREAD_WHISPER(CUST+54, 3), BLACK_WARD(CUST+55, 3), CURSE_BEARER(CUST+56, 3), SOUL_ROT(CUST+57, 3),
 	ATK_SPEED_ENHANCE(CUST+12, 4), ACC_ENHANCE(CUST+13, 4), EVA_ENHANCE(CUST+14, 4), BETTER_CHOICE(CUST+15, 3),
 
+	//Mageseeker T1
+	GUARDS_RATION(CUST+58), SEE_THROUGH(CUST+59), FOLLOW_THROUGH(CUST+60), FIRST_WATCH(CUST+61), RESTLESS_BLADE(CUST+62),
+	//Mageseeker T2
+	QUIET_MIND(CUST+63), BURNT_OFFERING(CUST+64), UNYIELDING(CUST+65), ON_THE_SCENT(CUST+66), ONE_CUT(CUST+67), SWALLOWED_WHOLE(CUST+68),
+	//Mageseeker T3
+	SUNDER(CUST+69, 3), LAST_POST(CUST+70, 3),
+	//Kindled T3
+	BORROWED_FIRE(CUST+71, 3), OVERCHARGE(CUST+72, 3), PIERCING_GAZE(CUST+73, 3), OVERFLOW(CUST+74, 3), RISING_FLAME(CUST+75, 3), LAST_GLANCE(CUST+76, 3),
+	//Truthseeker T3
+	RESONANCE(CUST+77, 3), DISSONANCE(CUST+78, 3), ENDLESS_HUNT(CUST+79, 3), LONG_WAVE(CUST+80, 3), UNMASKED(CUST+81, 3), ANSWERING_CALL(CUST+82, 3),
+	//Last Toll T4
+	LINGERING_TOLL(CUST+83, 4), SPELLBREAKER(CUST+84, 4), CALM_AFTER(CUST+85, 4),
+	//Hold the Gate T4
+	STRONGHOLD(CUST+86, 4), IRON_SPIKES(CUST+87, 4), HOLD_THE_LINE(CUST+88, 4),
+	//Tacite Rush T4
+	OUTER_EDGE(CUST+89, 4), PRESS_ON(CUST+90, 4), REEL_IN(CUST+91, 4),
+
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
 	//Ratmogrify T4
@@ -485,6 +502,8 @@ public enum Talent {
 					return 154;
 				case CLERIC:
 					return 186;
+				case MAGESEEKER:
+					return CUST+92;
 			}
 		} else {
 			return icon;
@@ -1232,6 +1251,9 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, SATIATED_SPELLS, HOLY_INTUITION, SEARING_LIGHT, SHIELD_OF_LIGHT, WARDING_LIGHT);
 				break;
+			case MAGESEEKER:
+				Collections.addAll(tierTalents, GUARDS_RATION, SEE_THROUGH, FOLLOW_THROUGH, FIRST_WATCH, RESTLESS_BLADE);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1261,6 +1283,9 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, ENLIGHTENING_MEAL, RECALL_INSCRIPTION, SUNRAY, DIVINE_SENSE, BLESS, DIVINE_BLAST);
 				break;
+			case MAGESEEKER:
+				Collections.addAll(tierTalents, QUIET_MIND, BURNT_OFFERING, UNYIELDING, ON_THE_SCENT, ONE_CUT, SWALLOWED_WHOLE);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1289,6 +1314,9 @@ public enum Talent {
 				break;
 			case CLERIC:
 				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING);
+				break;
+			case MAGESEEKER:
+				Collections.addAll(tierTalents, SUNDER, LAST_POST);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1358,6 +1386,12 @@ public enum Talent {
 				break;
 			case CULTIST:
 				Collections.addAll(tierTalents, BLOOD_TITHE, SPREADING_ROT, DREAD_WHISPER, BLACK_WARD, CURSE_BEARER, SOUL_ROT);
+				break;
+			case KINDLED:
+				Collections.addAll(tierTalents, BORROWED_FIRE, OVERCHARGE, PIERCING_GAZE, OVERFLOW, RISING_FLAME, LAST_GLANCE);
+				break;
+			case TRUTHSEEKER:
+				Collections.addAll(tierTalents, RESONANCE, DISSONANCE, ENDLESS_HUNT, LONG_WAVE, UNMASKED, ANSWERING_CALL);
 				break;
 		}
 		for (Talent talent : tierTalents){

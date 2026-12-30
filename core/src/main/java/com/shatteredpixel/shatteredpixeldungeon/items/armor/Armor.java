@@ -45,6 +45,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PrismaticImage;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Masterwork;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
+import com.shatteredpixel.shatteredpixeldungeon.items.UnbrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.AntiEntropy;
@@ -272,13 +273,14 @@ public class Armor extends EquipableItem {
 			Talent.onItemEquipped(hero, this);
 			hero.spend( timeToEquip( hero ) );
 
-			if (Dungeon.hero.heroClass == HeroClass.WARRIOR && checkSeal() == null){
+			if ((Dungeon.hero.heroClass == HeroClass.WARRIOR || Dungeon.hero.heroClass == HeroClass.MAGESEEKER)
+					&& checkSeal() == null){
 				BrokenSeal seal = oldArmor != null ? oldArmor.checkSeal() : null;
 				if (seal != null && (!cursed || (seal.getGlyph() != null && seal.getGlyph().curse()))){
 
-					GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.SEAL),
+					GameScene.show(new WndOptions(new ItemSprite(seal.image()),
 							Messages.titleCase(seal.trueName()),
-							Messages.get(Armor.class, "seal_transfer"),
+							seal instanceof UnbrokenSeal ? Messages.get(UnbrokenSeal.class, "seal_transfer") : Messages.get(Armor.class, "seal_transfer"),
 							Messages.get(Armor.class, "seal_transfer_yes"),
 							Messages.get(Armor.class, "seal_transfer_no")){
 						@Override
@@ -314,7 +316,8 @@ public class Armor extends EquipableItem {
 
 	@Override
 	public void activate(Char ch) {
-		if (seal != null) Buff.affect(ch, BrokenSeal.WarriorShield.class).setArmor(this);
+		//the unbroken seal gives no shield
+		if (seal != null && !(seal instanceof UnbrokenSeal)) Buff.affect(ch, BrokenSeal.WarriorShield.class).setArmor(this);
 	}
 
 	public void affixSeal(BrokenSeal seal){
@@ -328,7 +331,7 @@ public class Armor extends EquipableItem {
 		if (seal.getGlyph() != null){
 			inscribe(seal.getGlyph());
 		}
-		if (isEquipped(Dungeon.hero)){
+		if (isEquipped(Dungeon.hero) && !(seal instanceof UnbrokenSeal)){
 			Buff.affect(Dungeon.hero, BrokenSeal.WarriorShield.class).setArmor(this);
 		}
 	}
@@ -650,7 +653,9 @@ public class Armor extends EquipableItem {
 			}
 		}
 
-		if (seal != null) {
+		if (seal instanceof UnbrokenSeal) {
+			info += "\n\n" + Messages.get(UnbrokenSeal.class, "seal_attached", UnbrokenSeal.magicReduction(tier));
+		} else if (seal != null) {
 			info += "\n\n" + Messages.get(Armor.class, "seal_attached", seal.maxShield(tier, level()));
 		}
 		

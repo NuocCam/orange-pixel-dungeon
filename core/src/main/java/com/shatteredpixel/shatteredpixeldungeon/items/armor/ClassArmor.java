@@ -119,6 +119,9 @@ abstract public class ClassArmor extends Armor {
 			case CLERIC:
 				classArmor = new ClericArmor();
 				break;
+			case MAGESEEKER:
+				classArmor = new MageseekerArmor();
+				break;
 		}
 		
 		classArmor.level(armor.trueLevel());

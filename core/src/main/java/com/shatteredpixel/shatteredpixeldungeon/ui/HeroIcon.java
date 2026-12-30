@@ -60,6 +60,8 @@ public class HeroIcon extends Image {
 	public static final int PRIEST      = 10;
 	public static final int PALADIN     = 11;
 	public static final int CULTIST     = CUST+0;
+	public static final int KINDLED     = CUST+16;
+	public static final int TRUTHSEEKER = CUST+17;
 
 	//abilities
 	public static final int HEROIC_LEAP     = 16;
@@ -81,6 +83,9 @@ public class HeroIcon extends Image {
 	public static final int TRINITY         = 32;
 	public static final int POWER_OF_MANY   = 33;
 	public static final int RATMOGRIFY      = 34;
+	public static final int LAST_TOLL       = CUST+18;
+	public static final int HOLD_THE_GATE   = CUST+19;
+	public static final int TACITE_RUSH     = CUST+20;
 
 	//cleric spells
 	public static final int GUIDING_LIGHT   = 40;
