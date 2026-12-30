@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.TaciteGlaive;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Elastic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.PowerOfLife;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
@@ -458,6 +460,75 @@ public enum Talent {
 			return BuffIndicator.SPELL_FOOD;
 		}
 	}
+	//a bonus of the mageseeker's talents waiting for its moment, goes when the talent does
+	public static abstract class TalentTracker extends CounterBuff {
+		Talent talent;
+		{ type = buffType.POSITIVE; }
+
+		@Override
+		public boolean act() {
+			if (!Dungeon.hero.hasTalent(talent)) detach();
+			spend(TICK);
+			return true;
+		}
+
+		@Override
+		public String name() {
+			return talent.title();
+		}
+
+		@Override
+		public String desc() {
+			return talent.desc(Dungeon.hero.metamorphedTalents.containsValue(talent));
+		}
+	}
+	public static class GuardsRationTracker extends TalentTracker {
+		{ talent = GUARDS_RATION; }
+		public int icon() { return BuffIndicator.WEAPON; }
+		public void tintIcon(Image icon) { icon.hardlight(1f, 0.6f, 0.2f); }
+	}
+	public static class BurntOfferingTracker extends TalentTracker {
+		{ talent = BURNT_OFFERING; }
+		public int icon() { return BuffIndicator.WEAPON; }
+		public void tintIcon(Image icon) { icon.hardlight(1f, 0.2f, 0.2f); }
+	}
+	public static class FollowThroughTracker extends TalentTracker {
+		{ talent = FOLLOW_THROUGH; }
+		public int icon() { return BuffIndicator.WEAPON; }
+		public void tintIcon(Image icon) { icon.hardlight(0.3f, 0.7f, 1f); }
+	}
+	//hits counted for metamorphed follow through, no icon
+	public static class FollowThroughCounter extends TalentTracker {
+		{ talent = FOLLOW_THROUGH; }
+	}
+	//used for metamorphed one cut
+	public static class OneCutTracker extends TalentTracker {
+		{ talent = ONE_CUT; }
+		public int icon() { return BuffIndicator.INVERT_MARK; }
+		public void tintIcon(Image icon) { icon.hardlight(1f, 0.2f, 0.2f); }
+	}
+	public static class FirstWatchCooldown extends FlavourBuff {
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.3f, 0.7f, 1f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 30f); }
+		public String name() { return FIRST_WATCH.title(); }
+		public String desc() { return FIRST_WATCH.desc(); }
+	}
+	//a barrier of its own, so it adds to other ones
+	public static class FirstWatchBarrier extends Barrier {}
+	public static class QuietMindTracker extends FlavourBuff {
+		{
+			type = buffType.POSITIVE;
+			for (Class c : AntiMagic.RESISTS){
+				if (Buff.class.isAssignableFrom(c)) immunities.add(c);
+			}
+		}
+		public int icon() { return BuffIndicator.IMMUNITY; }
+		public void tintIcon(Image icon) { icon.hardlight(0.3f, 0.7f, 1f); }
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+		public String name() { return QUIET_MIND.title(); }
+		public String desc() { return QUIET_MIND.desc(); }
+	}
 	//used for metamorphed searing light
 	public static class SearingLightCooldown extends FlavourBuff{
 		@Override
@@ -620,7 +691,7 @@ public enum Talent {
 			}
 		}
 
-		if (talent == HEIGHTENED_SENSES || talent == FARSIGHT || talent == DIVINE_SENSE){
+		if (talent == HEIGHTENED_SENSES || talent == FARSIGHT || talent == DIVINE_SENSE || talent == ON_THE_SCENT){
 			Dungeon.observe();
 			Dungeon.hero.checkVisibleMobs();
 		}
@@ -672,6 +743,18 @@ public enum Talent {
 		}
 		if (hero.hasTalent(IRON_STOMACH)){
 			Buff.affect(hero, WarriorFoodImmunity.class);
+		}
+		if (hero.hasTalent(GUARDS_RATION)){
+			Buff.affect(hero, GuardsRationTracker.class);
+		}
+		if (hero.hasTalent(QUIET_MIND)){
+			//the harmful magic effects are the debuffs anti-magic knows
+			for (Buff b : hero.buffs()){
+				if (AntiMagic.RESISTS.contains(b.getClass())) b.detach();
+			}
+			if (hero.pointsInTalent(QUIET_MIND) == 2){
+				Buff.prolong(hero, QuietMindTracker.class, 5f);
+			}
 		}
 		if (hero.hasTalent(EMPOWERING_MEAL)){
 			//2/3 bonus wand damage for next 3 zaps
@@ -833,6 +916,16 @@ public enum Talent {
 	}
 
 	public static void onScrollUsed( Hero hero, int pos, float factor, Class<?extends Item> cls ){
+		if (hero.hasTalent(BURNT_OFFERING)){
+			if (hero.heroClass == HeroClass.MAGESEEKER){
+				TaciteGlaive.refill(hero);
+				if (hero.pointsInTalent(BURNT_OFFERING) == 2){
+					Buff.affect(hero, BurntOfferingTracker.class);
+				}
+			} else {
+				Buff.affect(hero, BurntOfferingTracker.class);
+			}
+		}
 		if (hero.hasTalent(INSCRIBED_POWER)){
 			// 2/3 empowered wand zaps
 			Buff.affect(hero, ScrollEmpower.class).reset((int) (factor * (1 + hero.pointsInTalent(INSCRIBED_POWER))));
@@ -944,6 +1037,14 @@ public enum Talent {
 		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
 			if (item instanceof Ring) ((Ring) item).setKnown();
 		}
+		if (hero.hasTalent(SEE_THROUGH) && !item.cursedKnown
+				&& (item instanceof Weapon || item instanceof Armor)){
+			item.cursedKnown = true;
+			if (hero.pointsInTalent(SEE_THROUGH) == 2
+					&& (item instanceof Weapon ? ((Weapon) item).hasGoodEnchant() : ((Armor) item).hasGoodGlyph())){
+				GLog.i(Messages.get(Talent.class, SEE_THROUGH.name() + ".enchanted", item.trueName()));
+			}
+		}
 	}
 
 	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
@@ -1020,6 +1121,44 @@ public enum Talent {
 				hero.buff(PatientStrikeTracker.class).detach();
 				dmg += Random.IntRange(hero.pointsInTalent(Talent.PATIENT_STRIKE), 2);
 			}
+		}
+
+		//his strike for the mageseeker, any attack for other heroes
+		if (hero.hasTalent(GUARDS_RATION) && hero.buff(GuardsRationTracker.class) != null
+				&& (hero.heroClass != HeroClass.MAGESEEKER || hero.belongings.abilityWeapon instanceof TaciteGlaive)){
+			//3/5 bonus damage
+			dmg += 1 + 2*hero.pointsInTalent(GUARDS_RATION);
+			hero.buff(GuardsRationTracker.class).detach();
+		}
+
+		if (hero.hasTalent(BURNT_OFFERING) && hero.buff(BurntOfferingTracker.class) != null
+				&& (hero.heroClass != HeroClass.MAGESEEKER || hero.belongings.abilityWeapon instanceof TaciteGlaive)){
+			//4 for him at +2, 3/6 for others
+			dmg += hero.heroClass == HeroClass.MAGESEEKER ? 4 : 3*hero.pointsInTalent(BURNT_OFFERING);
+			hero.buff(BurntOfferingTracker.class).detach();
+		}
+
+		if (hero.hasTalent(FOLLOW_THROUGH) && !(hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+			//2/3 bonus damage
+			if (hero.heroClass == HeroClass.MAGESEEKER){
+				if (hero.buff(FollowThroughTracker.class) != null){
+					dmg += 1 + hero.pointsInTalent(FOLLOW_THROUGH);
+					hero.buff(FollowThroughTracker.class).detach();
+				}
+				if (hero.belongings.abilityWeapon instanceof TaciteGlaive){
+					Buff.affect(hero, FollowThroughTracker.class);
+				}
+			} else if (Buff.count(hero, FollowThroughCounter.class, 1).count() >= 3){
+				dmg += 1 + hero.pointsInTalent(FOLLOW_THROUGH);
+				hero.buff(FollowThroughCounter.class).detach();
+			}
+		}
+
+		//metamorphed restless blade, 4/8% for a free attack
+		if (hero.heroClass != HeroClass.MAGESEEKER && hero.hasTalent(RESTLESS_BLADE)
+				&& !(hero.belongings.attackingWeapon() instanceof MissileWeapon)
+				&& Random.Float() < 0.04f*hero.pointsInTalent(RESTLESS_BLADE)){
+			Buff.affect(hero, LethalMomentumTracker.class, 0f);
 		}
 
 		if (hero.hasTalent(DEADLY_FOLLOWUP) && enemy.alignment == Char.Alignment.ENEMY) {

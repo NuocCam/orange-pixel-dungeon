@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Lone;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChestCurse;
@@ -569,7 +570,14 @@ public class Hero extends Char {
 				&& enemy.alignment == Alignment.ENEMY && !enemy.isInvulnerable(getClass())){
 			TaciteGlaive.onWeaponAttack(this);
 		}
+		//metamorphed one cut, the attack after a melee kill can't miss
+		Talent.OneCutTracker cut = null;
+		if (hasTalent(Talent.ONE_CUT) && !(belongings.attackingWeapon() instanceof MissileWeapon)){
+			cut = buff(Talent.OneCutTracker.class);
+			if (cut != null) accMulti = INFINITE_ACCURACY;
+		}
 		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
+		if (cut != null) cut.detach();
 		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
 			if (buff(Talent.PreciseAssaultTracker.class) != null){
 				buff(Talent.PreciseAssaultTracker.class).detach();
@@ -642,6 +650,16 @@ public class Hero extends Char {
 		}
 	}
 	
+	@Override
+	public float resist( Class effect ){
+		float result = super.resist(effect);
+		//unyielding only shortens the debuffs, magic damage is the seal's job
+		if (hasTalent(Talent.UNYIELDING) && Buff.class.isAssignableFrom(effect) && AntiMagic.RESISTS.contains(effect)){
+			result *= 1f - 0.25f*pointsInTalent(Talent.UNYIELDING);
+		}
+		return result;
+	}
+
 	@Override
 	public int defenseSkill( Char enemy ) {
 

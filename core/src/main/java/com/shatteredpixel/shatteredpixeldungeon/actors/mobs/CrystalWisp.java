@@ -50,6 +50,11 @@ public class CrystalWisp extends Mob{
 		properties.add(Property.INORGANIC);
 	}
 
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
+
 	public CrystalWisp(){
 		super();
 		switch (Random.Int(3)){

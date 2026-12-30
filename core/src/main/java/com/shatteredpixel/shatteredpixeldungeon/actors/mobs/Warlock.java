@@ -58,6 +58,11 @@ public class Warlock extends Mob {
 
 		properties.add(Property.UNDEAD);
 	}
+
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
 	
 	@Override
 	public int damageRoll() {

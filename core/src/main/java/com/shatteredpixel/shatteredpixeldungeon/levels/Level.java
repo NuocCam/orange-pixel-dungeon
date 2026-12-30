@@ -1906,7 +1906,13 @@ public abstract class Level implements Bundlable {
 				mindVisRange = Math.max(mindVisRange, EyeOfNewt.mindVisionRange());
 			}
 
-			if (mindVisRange >= 1) {
+			//like heightened senses, 6/10 tiles but only magic users
+			int scentRange = 0;
+			if (((Hero) c).hasTalent(Talent.ON_THE_SCENT)) {
+				scentRange = 2 + 4 * ((Hero) c).pointsInTalent(Talent.ON_THE_SCENT);
+			}
+
+			if (mindVisRange >= 1 || scentRange >= 1) {
 
 				//power of many's life link spell allows allies to get divine sense
 				Char ally = PowerOfMany.getPoweredAlly();
@@ -1920,7 +1926,8 @@ public abstract class Level implements Bundlable {
 						continue;
 					}
 					int p = mob.pos;
-					if (!fieldOfView[p] && (distance(c.pos, p) <= mindVisRange || (ally != null && distance(ally.pos, p) <= mindVisRange))) {
+					if (!fieldOfView[p] && (distance(c.pos, p) <= mindVisRange || (ally != null && distance(ally.pos, p) <= mindVisRange)
+							|| (mob.usesMagic() && distance(c.pos, p) <= scentRange))) {
 						for (int i : PathFinder.NEIGHBOURS9) {
 							heroMindFov[mob.pos + i] = true;
 						}

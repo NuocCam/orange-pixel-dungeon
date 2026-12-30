@@ -160,6 +160,8 @@ public abstract class Mob extends Char {
 	protected static final float TIME_TO_WAKE_UP = 1f;
 
 	protected boolean firstAdded = true;
+	//was hunting the hero when it last acted, for first watch
+	private boolean huntedHero = false;
 	protected void onAdd(){
 		if (firstAdded) {
 			//modify health for ascension challenge if applicable, only on first add
@@ -273,6 +275,8 @@ public abstract class Mob extends Char {
 
 		//no need to actually save this, must be false
 		firstAdded = false;
+		//a hunt which was saved is no new one
+		huntedHero = this.state == HUNTING;
 	}
 
 	//mobs need to remember their targets after every actor is added
@@ -284,6 +288,11 @@ public abstract class Mob extends Char {
 		return Reflection.newInstance(spriteClass);
 	}
 	
+	//its ranged attack is magic, for the mageseeker's talents
+	public boolean usesMagic(){
+		return false;
+	}
+
 	@Override
 	protected boolean act() {
 		
@@ -324,6 +333,17 @@ public abstract class Mob extends Char {
 
 		AiState curState = state;
 		boolean result = state.act( enemyInFOV, justAlerted );
+
+		boolean hunts = state == HUNTING && enemy == Dungeon.hero && alignment == Alignment.ENEMY;
+		if (hunts && !huntedHero && Dungeon.hero.hasTalent(Talent.FIRST_WATCH)
+				&& Dungeon.hero.buff(Talent.FirstWatchCooldown.class) == null){
+			//2/4 shielding
+			int shield = 2*Dungeon.hero.pointsInTalent(Talent.FIRST_WATCH);
+			Buff.affect(Dungeon.hero, Talent.FirstWatchBarrier.class).setShield(shield);
+			Buff.affect(Dungeon.hero, Talent.FirstWatchCooldown.class, 30f);
+			Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING);
+		}
+		huntedHero = hunts;
 
 		//if we just swapped into hunting, this gets processed again
 		processSwarmIntel(enemyInFOV && state == curState);
@@ -1138,6 +1158,14 @@ public abstract class Mob extends Char {
 				if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
 						&& Random.Float() < 0.34f + 0.33f* Dungeon.hero.pointsInTalent(Talent.LETHAL_MOMENTUM)){
 					Buff.affect(Dungeon.hero, Talent.LethalMomentumTracker.class, 0f);
+				}
+				if (Dungeon.hero.heroClass != HeroClass.MAGESEEKER
+						&& Dungeon.hero.hasTalent(Talent.ONE_CUT)
+						&& !(Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)
+						&& Random.Float() < 0.5f*Dungeon.hero.pointsInTalent(Talent.ONE_CUT)){
+					//a fresh one, the attack which got the kill takes the old one with it
+					Buff.detach(Dungeon.hero, Talent.OneCutTracker.class);
+					Buff.affect(Dungeon.hero, Talent.OneCutTracker.class);
 				}
 				if (Dungeon.hero.heroClass != HeroClass.DUELIST
 						&& Dungeon.hero.hasTalent(Talent.LETHAL_HASTE)

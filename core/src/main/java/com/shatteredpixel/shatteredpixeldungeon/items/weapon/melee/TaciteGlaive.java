@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -39,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
+import com.watabou.utils.Random;
 import java.util.ArrayList;
 
 public class TaciteGlaive extends MeleeWeapon {
@@ -141,8 +144,18 @@ public class TaciteGlaive extends MeleeWeapon {
 				AttackIndicator.target(enemy);
 				//3 attacks, 2 from level 10, 1 from level 20
 				recharge = hero.lvl >= 20 ? 1 : hero.lvl >= 10 ? 2 : 3;
+				//restless blade rolls before the blow, so a kill can't refund twice
+				if (hero.heroClass == HeroClass.MAGESEEKER && hero.hasTalent(Talent.RESTLESS_BLADE)
+						&& Random.Float() < 0.15f*hero.pointsInTalent(Talent.RESTLESS_BLADE)){
+					recharge = 0;
+				}
 				if (hero.attack(enemy, 1f, 0, 1f)) {
 					Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
+				}
+				if (recharge > 0 && !enemy.isAlive()
+						&& hero.heroClass == HeroClass.MAGESEEKER && hero.hasTalent(Talent.ONE_CUT)
+						&& Random.Float() < 0.5f*hero.pointsInTalent(Talent.ONE_CUT)){
+					recharge = 0;
 				}
 				Invisibility.dispel();
 				hero.spendAndNext(hero.attackDelay());
@@ -190,6 +203,14 @@ public class TaciteGlaive extends MeleeWeapon {
 			glaive.recharge--;
 			updateQuickslot();
 		}
+	}
+
+	//every strike he carries is ready again
+	public static void refill(Hero hero){
+		for (TaciteGlaive glaive : hero.belongings.getAllItems(TaciteGlaive.class)){
+			glaive.recharge = 0;
+		}
+		updateQuickslot();
 	}
 
 	@Override

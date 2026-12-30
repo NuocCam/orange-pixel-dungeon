@@ -509,6 +509,11 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
+		public boolean usesMagic() {
+			return true;
+		}
+
+		@Override
 		protected void incrementRangedCooldown() {
 			//ranged attack has no cooldown
 		}
@@ -572,6 +577,11 @@ public abstract class YogFist extends Mob {
 			spriteClass = FistSprite.Dark.class;
 
 			canRangedInMelee = false;
+		}
+
+		@Override
+		public boolean usesMagic() {
+			return true;
 		}
 
 		@Override

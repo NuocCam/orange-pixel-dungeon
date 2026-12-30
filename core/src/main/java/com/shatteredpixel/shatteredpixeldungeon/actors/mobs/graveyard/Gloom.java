@@ -60,6 +60,11 @@ public class Gloom extends GraveMob {
 		lootChance = 1f;
 	}
 
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
+
 	//used so resistances can tell it's magic
 	public static class DarkMagic {}
 

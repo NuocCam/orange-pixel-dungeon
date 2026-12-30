@@ -77,6 +77,11 @@ public abstract class Elemental extends Mob {
 		flying = true;
 	}
 
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
+
 	protected boolean summonedALly;
 	
 	@Override

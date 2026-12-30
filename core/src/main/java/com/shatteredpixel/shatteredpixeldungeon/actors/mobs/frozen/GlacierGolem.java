@@ -49,6 +49,11 @@ public class GlacierGolem extends DM200 {
 		HUNTING = new Gusting();
 	}
 
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
+
 	private int gustWait = 0;
 
 	public static class Gust{}

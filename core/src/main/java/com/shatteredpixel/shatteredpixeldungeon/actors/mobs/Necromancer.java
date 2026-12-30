@@ -65,6 +65,11 @@ public class Necromancer extends Mob {
 		
 		HUNTING = new Hunting();
 	}
+
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
 	
 	public boolean summoning = false;
 	public int summoningPos = -1;

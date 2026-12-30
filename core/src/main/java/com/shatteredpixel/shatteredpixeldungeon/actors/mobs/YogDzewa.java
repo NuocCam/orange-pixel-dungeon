@@ -85,6 +85,11 @@ public class YogDzewa extends Mob {
 		properties.add(Property.STATIC);
 	}
 
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
+
 	private int phase = 0;
 
 	private float abilityCooldown;

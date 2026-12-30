@@ -67,6 +67,11 @@ public class Succubus extends Mob {
 
 		properties.add(Property.DEMONIC);
 	}
+
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
 	
 	@Override
 	public int damageRoll() {

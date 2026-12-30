@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.TaciteGlaive;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Unseen;
 import com.shatteredpixel.shatteredpixeldungeon.mayhem.augments.Anvil;
@@ -445,6 +446,20 @@ public abstract class Char extends Actor {
 
 				if (h.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null){
 					dr = 0;
+				}
+
+				if (h.hasTalent(Talent.SUNDER)){
+					//his strike ignores 20/40/60%, others get 5/10/15% on melee
+					if (h.heroClass == HeroClass.MAGESEEKER){
+						if (h.belongings.abilityWeapon instanceof TaciteGlaive){
+							dr = Math.round(dr * (1f - 0.2f*h.pointsInTalent(Talent.SUNDER)));
+						}
+					} else if (!(h.belongings.attackingWeapon() instanceof MissileWeapon)){
+						//rounded by chance, or it would do nothing against light armor
+						float left = dr * (1f - 0.05f*h.pointsInTalent(Talent.SUNDER));
+						dr = (int)left;
+						if (Random.Float() < left % 1) dr++;
+					}
 				}
 			}
 
@@ -1150,6 +1165,11 @@ public abstract class Char extends Actor {
 		//TODO improve this when I have proper damage source logic
 		if (AntiMagic.RESISTS.contains(src.getClass())){
 			if (this instanceof Hero){
+				//the whole hit is gone, before the seal
+				if (((Hero) this).hasTalent(Talent.SWALLOWED_WHOLE)
+						&& Random.Float() < 0.1f*((Hero) this).pointsInTalent(Talent.SWALLOWED_WHOLE)){
+					dmg = 0;
+				}
 				Armor armor = ((Hero) this).belongings.armor();
 				if (armor != null && armor.checkSeal() instanceof UnbrokenSeal){
 					dmg = Math.round(dmg * (100 - UnbrokenSeal.magicReduction(armor.tier)) / 100f);
@@ -1160,6 +1180,17 @@ public abstract class Char extends Actor {
 				dmg -= Random.NormalIntRange(0, buff(ArcaneArmor.class).level());
 			}
 			if (dmg < 0) dmg = 0;
+		} else if (src instanceof Char && this instanceof Hero && HP < HT/2f
+				&& ((Hero) this).hasTalent(Talent.LAST_POST)){
+			Hero h = (Hero) this;
+			int points = h.pointsInTalent(Talent.LAST_POST);
+			if (h.heroClass != HeroClass.MAGESEEKER){
+				//4/7/10%
+				dmg = Math.round(dmg * (99 - 3*points) / 100f);
+			} else if (h.belongings.armor() != null && h.belongings.armor().checkSeal() instanceof UnbrokenSeal){
+				//a third, half or two thirds of what the seal does against magic
+				dmg = Math.round(dmg * (600 - UnbrokenSeal.magicReduction(h.belongings.armor().tier)*(1 + points)) / 600f);
+			}
 		}
 		
 		if (buff( Paralysis.class ) != null) {

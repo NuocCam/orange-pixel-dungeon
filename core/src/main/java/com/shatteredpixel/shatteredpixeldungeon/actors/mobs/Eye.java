@@ -68,6 +68,11 @@ public class Eye extends Mob {
 	}
 
 	@Override
+	public boolean usesMagic() {
+		return true;
+	}
+
+	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange(20, 30);
 	}

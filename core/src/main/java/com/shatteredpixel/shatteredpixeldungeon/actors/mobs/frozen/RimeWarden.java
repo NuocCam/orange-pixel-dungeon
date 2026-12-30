@@ -69,6 +69,11 @@ public class RimeWarden extends Mob {
 		properties.add(Property.BOSS);
 	}
 
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
+
 	private boolean thawed;
 	//turns since it was last somewhere warm
 	private int cold;

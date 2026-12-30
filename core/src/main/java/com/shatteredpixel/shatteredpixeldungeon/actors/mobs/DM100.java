@@ -56,6 +56,11 @@ public class DM100 extends Mob {
 		properties.add(Property.ELECTRIC);
 		properties.add(Property.INORGANIC);
 	}
+
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
 	
 	@Override
 	public int damageRoll() {

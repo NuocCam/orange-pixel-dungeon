@@ -59,6 +59,11 @@ public class Wardsmith extends Mob {
 		HUNTING = new Hunting();
 	}
 
+	@Override
+	public boolean usesMagic() {
+		return true;
+	}
+
 	//actor id of the warded mob, 0 for none
 	public int bound;
 	public int cooldown;
