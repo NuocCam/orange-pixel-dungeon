@@ -51,6 +51,7 @@ import com.watabou.utils.FileUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -358,6 +359,11 @@ public class Badges {
 
 			} catch (IOException e) {
 				global = new HashSet<>();
+			}
+
+			//for those who had everyone before he came
+			if (global.containsAll(OTHER_HEROES) && global.add( Badge.UNLOCK_MAGESEEKER )){
+				saveNeeded = true;
 			}
 		}
 	}
@@ -1055,16 +1061,12 @@ public class Badges {
 		}
 	}
 
-	//won in rooms, where displayBadge gives nothing
-	public static void validateMageseekerUnlock(){
-		if (!isUnlocked(Badge.UNLOCK_MAGESEEKER)){
-			global.add( Badge.UNLOCK_MAGESEEKER );
-			saveNeeded = true;
-			saveGlobal();
+	private static final List<Badge> OTHER_HEROES = Arrays.asList( Badge.UNLOCK_MAGE, Badge.UNLOCK_ROGUE,
+			Badge.UNLOCK_HUNTRESS, Badge.UNLOCK_DUELIST, Badge.UNLOCK_CLERIC );
 
-			GLog.h( Messages.get(Badges.class, "new", Badge.UNLOCK_MAGESEEKER.title() + " (" + Badge.UNLOCK_MAGESEEKER.desc() + ")") );
-			GLog.newLine();
-			PixelScene.showBadge( Badge.UNLOCK_MAGESEEKER );
+	private static void validateMageseekerUnlock(){
+		if (!isUnlocked(Badge.UNLOCK_MAGESEEKER) && global.containsAll(OTHER_HEROES)){
+			displayBadge( Badge.UNLOCK_MAGESEEKER );
 		}
 	}
 	
@@ -1321,6 +1323,8 @@ public class Badges {
 			GLog.h( Messages.get(Badges.class, "new", badge.title() + " (" + badge.desc() + ")") );
 			GLog.newLine();
 			PixelScene.showBadge( badge );
+
+			validateMageseekerUnlock();
 		}
 	}
 	
